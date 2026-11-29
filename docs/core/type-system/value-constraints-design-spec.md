@@ -286,9 +286,11 @@ For authored literals, `validate_literal` returns these domain errors:
 
 - A violated constraint returns `HolonError::ValueConstraintViolation`, carrying the stable
   family code, value-type identity, constraint identity, constraint-type identity,
-  contributing-descriptor identity, and the evaluator's typed violation evidence.
-  `Measured` carries the observed measure and configured bounds. `TemplateSyntax`
-  carries the parser's reason and half-open UTF-8 byte span in the decoded template.
+  contributing-descriptor identity, and a formatted `detail` string. The pure evaluator
+  produces typed `ConstraintViolationEvidence`: `Measured` carries the observed measure
+  and configured bounds; `TemplateSyntax` carries the parser's reason and half-open
+  UTF-8 byte span in the decoded template. The literal-validation boundary formats
+  that evidence into `detail`; the public error payload does not carry the typed evidence.
 - Invalid configuration or an unusable/non-concrete constraint-type lineage returns
   `DescriptorSchemaInvalid` with `SchemaInvalidityKind::InvalidConstraintConfiguration`.
   A non-applicable attachment uses `IncompatibleConstraintFamily` instead.
