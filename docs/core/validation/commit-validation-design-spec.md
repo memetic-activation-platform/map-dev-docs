@@ -51,8 +51,12 @@ Consumers such as Agent Spaces own their declarative domain commitments, includi
   required. `Abandoned` and already `Committed` entries remain observable lifecycle records in the
   Nursery and are not live validation or node-persistence candidates. Already committed entries
   may remain eligible for relationship persistence retry.
-- `LocalHolonSpace` bootstrap is the sole intended permanent exception to that public-gate rule. It
-  remains a narrowly scoped bootstrap path, not a second general ingress or mutation API.
+- [Core Schema bootstrap](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#first-space-bootstrap)
+  stages the described `CoreSchemaSpace` and Core Schema graph through the ordinary loader and
+  persists them through Commit. The
+  [internal provisioning mode](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#bootstrap-authorization-boundary)
+  begins without a current Space and authorizes the fixed `LocalHolonSpace` infrastructure
+  locator write after the graph commits.
 - Holon deletion is outside this specification. Current `DeleteHolon` paths perform immediate
   deletion without Commit, while descriptor-independent PVL validates the structural deletion
   target. A future deletion-semantics design must define `Allow` / `Block` / `Cascade` behavior
@@ -858,6 +862,17 @@ Undefined combinations fail explicitly. A graph-only candidate changes the saved
 a version-producing sibling publishes its own explicitly staged relationships. Neither silently
 merges the other's edits, and persistence is independent of candidate processing order.
 
+#### Key composition evidence
+
+For `ForCreate` and `ForUpdateNewVersion`, assess the subject's authored key
+with the [shared composition contract](../type-system/schema-design-spec.md#96-key-composition-and-identity-contract).
+Collect required declaring-owner evidence from final authored forward occurrences
+of live candidates in the assessment. Match the exact subject candidate and
+retain the declaring candidate's lineage, stored key, and occurrence provenance.
+Map missing or conflicting required evidence to a `DS-KEY-005` finding on the
+subject. Incomplete preparation leaves the check unevaluable and must block the affected candidate under the
+readiness and blocking rules. Operational read failures remain errors.
+
 #### Key uniqueness evidence
 
 `DS-KEY-006` is a Holon-level, Contextual check in the local HolonSpace. A create or
@@ -1293,28 +1308,44 @@ name and ValueType are fixed concrete declarations, not inherited override produ
 Requiredness is the property's own `IsValueRequired` value or, when absent, the `DefaultValue`
 its governing meta-type declares for `IsValueRequired`; it is not inherited (see [Property
 requiredness](../type-system/schema-design-spec.md#property-requiredness)). Its subject consists
-of the property identity, that descriptor, and an optional value. It determines
+of the property identity, that descriptor, and an optional value. Shared core contextual
+ValueType resolution uses the bound holder before constructing the narrower validation
+subject; it does not enlarge that subject's authority. Property Validation determines
 required-property presence and other property-level commitments without receiving its containing
 holon.
 
-For a present value, Property Validation resolves the selected `ValueType`, creates the narrower
-Value Validation input, and delegates. An absent optional property does not enter Value Validation.
+For a present value, validation consumes the contextual ValueType resolved by shared core,
+creates the narrower Value Validation input, and delegates. Ordinary properties resolve to
+their declared `ValueType`. For a default declaration, the existing DS-DEFAULT-002 semantics
+resolve the carrying PropertyType's selected `ValueType`. An absent optional property does not
+enter Value Validation, although its contextual type can still be resolved for presentation.
+
+The [core contextual ValueType model](../type-system/descriptor-semantics-rules.md#contextual-valuetype-resolution)
+owns this derivation. Validation's prepared descriptor packages and structural diagnoses
+supply its facts to the same interpretation used by ordinary core consumers. Resolution
+does not require successful EHD construction or a read of the field's actual value.
+`DefaultValueConformance` consumes the shared target and delegates to ordinary value
+assessment; it does not maintain a second DefaultValue-specific type-resolution algorithm.
+Missing, ambiguous, or unusable dependencies retain their attributed findings and operational
+failure distinctions. They do not cause validation to fall back to BaseValue's broad contract.
 
 `PropertyValueConformance` (`DS-PROP-002`) dispatches for execution evidence and
 binding-compatibility proof. It records no independent findings in scalar value validation.
 The fixed property traversal records `UnresolvedLocalDependency` for a populated property without
-exactly one usable authored `ValueType`. This selection is distinct from inherited
-property-member contributions in a HolonType contract, whose repetitions and conflicts retain
-their evidence. Native-kind rules own representation mismatch findings; fixed attachment traversal
-owns scalar evaluation. The property handler repeats neither. Value-constraint findings use the
-canonical `PropertyValueConformance` identity as `rule_key` whether or not its handler is bound;
-binding neither activates nor suppresses evaluation.
+exactly one usable authored `ValueType` or usable contextual resolution. The contextual value
+descriptor governs the value. This selection is distinct from inherited property-member
+contributions in a HolonType contract, whose repetitions and conflicts retain their evidence.
+Native-kind rules own representation mismatch findings; fixed attachment traversal owns scalar
+evaluation. The property handler repeats neither. Value-constraint findings use the canonical
+`PropertyValueConformance` identity as `rule_key` whether or not its handler is bound; binding
+neither activates nor suppresses evaluation.
 
 ## 10. Value Validation
 
-Value Validation is governed only by the `ValueType` selected by its `PropertyType`. It assesses
-intrinsic validity of the value for that type, including native `BaseValue`/`ValueType` kind
-compatibility and every effective configured value constraint, such as length, range, pattern, or
+Value Validation is governed by the contextual ValueType supplied by shared core resolution.
+It receives the resolved ValueDescriptor and value, not authority to rediscover the holder or
+reinterpret DefaultValue semantics. It assesses intrinsic validity of the value for that type,
+including native `BaseValue`/`ValueType` kind compatibility and every effective configured value constraint, such as length, range, pattern, or
 allowed values. Enum membership and other fixed type semantics remain rules or descriptor-kernel
 algorithms where they are not configured constraints.
 

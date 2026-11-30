@@ -238,6 +238,46 @@ must not conceal graph traversal.
 Effective values are computed views. They are not copied into authoritative
 local descriptor state.
 
+### 8.3 Contextual ValueType resolution
+
+The shared core descriptor layer owns contextual ValueType resolution for a
+property occurrence bound to its holding holon. The
+[kernel definition](../../type-system/descriptor-semantics-rules.md#contextual-valuetype-resolution)
+is authoritative. Declared ValueType is the property's local `ValueType` target;
+contextual ValueType is the type governing that occurrence. "Effective" retains
+its inheritance-flattening meaning, including the resolved type's effective
+constraints.
+
+Ordinary occurrences resolve to their declared ValueType. The canonical
+`DefaultValue` occurrence on a PropertyType resolves to that holding PropertyType's
+selected ValueType under the existing default-declaration semantics. This
+interpretation has one core implementation; validation and DAHN do not each
+recognize DefaultValue and derive its target independently. No redundant schema
+rule, new relationship path declaration, or inspection of native value contents
+is required.
+
+The runtime input is a bound holder and PropertyDescriptor. The result supplies
+the exact declared and contextual ValueDescriptors and semantic provenance.
+Resolution does not read the stored field, materialize a default, validate a
+value, or select a Visualizer. A missing or unusable dependency is an explicit
+error, distinct from an absent optional value. Contextual results are not global
+properties of a PropertyDescriptor: two holders can give the same DefaultValue
+field different contextual types.
+
+Acquisition and semantic interpretation remain separate. Ordinary consumers use
+bound references and existing prepared descriptor products. Validation supplies
+its prepared facts and structural diagnoses to the same core interpretation,
+so incomplete candidate definitions can be diagnosed without recursively
+constructing an EHD. This does not add a dependency from holons_core to
+holons_validation, or turn DAHN selection into validation execution.
+
+DAHN retains holder/property context through child composition and uses the
+resolved contextual descriptor for typed Value selection. Validation passes that
+descriptor to its existing value-assessment path. Reuse retains the exact
+definition dependencies and applicable Session or frozen-scope lifetime; it must
+not share a contextual answer solely because two occurrences use the same field
+descriptor.
+
 ## 9. Runtime API and Encapsulation
 
 Typed Rust wrappers are part of the general MAP core-struct pattern. Descriptor
@@ -534,6 +574,7 @@ The result supplies:
 | `effective_constraints()` | `EffectiveConstraints` |
 | `effective_key_rule()` | Singular access to `EffectiveInstanceKeyRule` |
 | `instance_type_kind()` | Optional nearest defining anchor, prepared from the same lineage |
+| `instance_deletion_allowed()` | Restrictive permission prepared from the same lineage, retaining its semantic error |
 
 Name-based lookup and permission-to-use-contract helpers operate on the same
 prepared products. Effective-schema methods move from HolonDescriptor and
@@ -569,6 +610,58 @@ still applies. Construction and singular-only navigation do not initiate this
 warming. An instance availability request for one partition reads that partition
 directly, so singular-only availability does not traverse the plural collection.
 The SDK's typed plural accessor reaches the same Rust operation.
+
+#### Ordinary consumption and structural prerequisites
+
+Ordinary inherited HolonType schema reads acquire EffectiveHolonDescriptor. A
+missing prepared result invokes ordinary acquisition or reports its error; it
+does not authorize a second inheritance-computation path. This includes saved
+cloning, full saved-relationship enumeration, ordinary declaration lookup,
+and effective instance deletion permission. Saved cloning reads only authored
+declarations, including maximum-zero declarations omitted from navigation.
+
+`instance_relationships()` retains every effective declared occurrence for
+diagnostics. `declared_relationships()` supplies the authored contract for
+cloning and declaration lookup, rejecting duplicate base names with
+DuplicateInheritedDeclaration. `get_declared_relationship_by_name()` searches
+that contract, not inverse or navigation-only definitions.
+`get_relationship_by_name()` searches prepared navigation; distinct identities
+matching the requested name produce AmbiguousRelationshipTraversal. Repeated
+occurrences of one identity remain observable without becoming name ambiguity.
+
+Construction and structural prerequisites use explicitly internal assembly
+operations. Default population assembles preparation requests; staged mutation
+classification establishes lifecycle before assessment; definitional comparison
+also participates in unfinished schema assembly. Dance invocation and command
+scope binding are prerequisites of the construction Dance itself. These
+operations may read an already-published saved product or a completed product in
+the active frozen-validation scope without initiating construction. Otherwise
+their named assembly helpers use the shared kernel computation. This exception
+is justified by the operation's construction dependency, not by cache absence.
+No assembly result is retained across mutable edits outside frozen validation.
+
+Commit persistence reuses one bounded source-contract projection for both inverse
+name and endpoint-binding resolution. It restores an existing saved effective
+product when available; during bootstrap it computes that projection from the
+accepted authored contract without constructing a new EHD while its runtime
+prerequisites are themselves being committed. This projection belongs to one
+committed source in the current invocation and is not an editing-time cache.
+
+`instance_deletion_allowed()` is a prepared restrictive permission. The
+constructor reads the self-first resolved lineage without another Extends walk;
+the first false value disallows deletion, so a subtype cannot widen an ancestor's
+restriction. Missing or malformed declaration values retain the established
+semantic error for this product. Operational reads abort preparation, even if
+the provider's error has a semantic-looking shape. Other structurally readable
+products remain available when the permission alone has a semantic error.
+The guarded HolonDescriptor convenience accessor delegates to this same product.
+
+The permission is transported as a value-or-error entry in the existing compact
+PreparedSchema property. It contains no bound references, adds no authored
+permission property, and shares the result's Session or frozen-scope retirement.
+Missing prepared permission is an explicit product error, never a request to
+traverse the source lineage again. Exact immutable schema versions and their
+lineage dependencies govern reuse; no successor selection is introduced.
 
 ### 14.3 NavigableRelationships and instance availability
 
@@ -756,14 +849,10 @@ compact final policy projections for its relationship identities; those values
 come from RelationshipDescriptor acquisition rather than a second derivation
 algorithm or policy authority.
 
-The runtime retains normal request binding and structural safeguards. It does
-not run semantic source validation or a second conformance pass over its own
-result or response. The existing bounded explicit-conformance accommodation for
-descriptor-valued endpoints remains: the five effective vocabulary endpoints
-and ContributionCollection retain their semantic category targets until general
-endpoint eligibility can express them. The accommodation is not eager validation
-and does not widen endpoints. Guest-local construction below 200 ms remains a
-design target, distinct from host transport time and observed benchmark results.
+Construction applies request binding and structural safeguards. Semantic
+conformance of the result is assessed at its validation boundary. Result endpoints follow the [schema's describing-type compatibility contract](../../type-system/schema-design-spec.md#85a-effective-descriptor-result-schema).
+Guest-local construction below 200 ms remains a design target, distinct from
+host transport time and observed benchmark results.
 
 ### 14.7 Participation in the space Session
 
@@ -872,9 +961,37 @@ neither validation outcomes nor eagerly hydrated source/target graphs.
 Guests are stateless across requests. The received graphs belong to that guest
 execution; subsequent host reset cannot retire them. Capture must observe one
 coherent selected host registry and owner state or retry across retirement.
-Returning the agent transaction's pools must not rebind or republish the received
-registry-owner state into the active host Session. Ordinary Commands preserve
-actual owner identity and do not expose registry infrastructure for public mutation.
+Commit responses may carry a full selected registry-owner snapshot separately
+from the returned agent transaction pools. Bind and validate that graph at the
+transport boundary into unpublished runtime products. General response binding
+must not install a registry or publish products into the active host Session.
+
+Commit reconciliation first applies its authoritative persistence-effect verdict.
+Only a retained originating Session that remains current and active may adopt
+returned saved products. Descriptor-affecting Complete, Incomplete, uncertain
+outcomes and retired originating Sessions discard the return. A Rejected response
+may contribute eligible saved products when reconciliation proves no persistence
+and retains the originating Session. Frozen candidate products remain excluded.
+
+Validate every selected result and its dependencies before publication, including
+sealed state, exact source identity, saved describing type and prepared metadata.
+Malformed, missing or duplicate graph members reject the entire optional return.
+Merge pool membership, the registry root and both exact-ID indexes atomically
+against Session retirement. Allocate result handles under the live host registry
+owner; the returned owner's identity is provenance, never overwrite authority.
+Preserve concurrent host products and in-flight construction state. Existing host
+selections win duplicate exact identities, including conflicting returned payloads;
+repeated full snapshots therefore do not replace existing handles or allocate
+another result for an already selected identity.
+
+Absent or malformed optional cache data, capture failure and adoption failure do
+not change an acknowledged Commit outcome or imply that persistence is safe to
+retry. Discard unpublished data and retain the authoritative response; malformed
+agent state or an unusable authoritative response keeps the conservative uncertain
+outcome/reset contract. Measure full-snapshot bytes and capture, binding, adoption,
+construction and end-to-end cost before introducing delta transport.
+Ordinary Commands preserve actual owner identity and do not expose registry
+infrastructure for public mutation.
 
 #### Per-reference reuse and validation acquisition
 
@@ -1016,7 +1133,7 @@ operational failures abort preparation without publishing a successful partial e
 
 | Descriptor kind | Prepared semantic payload | Supporting payload / exclusions |
 | --- | --- | --- |
-| HolonType | Instance properties; declared instance relationships; singular and plural navigable relationships (combined accessor preserves occurrences); afforded Dances; afforded Commands; constraints; validation bindings; effective instance key rule; effective Instance TypeKind | Exact described type, prepared relationship policies and declaring origins. Navigation excludes maximum-zero occurrences. The two navigation partitions are projections, not separate inherited vocabularies. |
+| HolonType | Instance properties; declared instance relationships; singular and plural navigable relationships (combined accessor preserves occurrences); afforded Dances; afforded Commands; constraints; validation bindings; effective instance key rule; effective Instance TypeKind; restrictive instance deletion permission | Exact described type, prepared relationship policies and declaring origins. Navigation excludes maximum-zero occurrences. The two navigation partitions are projections, not separate inherited vocabularies. |
 | ValueType | Effective Instance TypeKind; native value-kind classification (including array classification); afforded operators; constraints; validation bindings | Self-first lineage and per-occurrence declaring origins. Native value kind is distinct from the general TypeKind projection. Enum variants and array element declarations retain their local kernel semantics. |
 | PropertyType | Effective Instance TypeKind; constraints; validation bindings | Self-first lineage and per-occurrence declaring origins. Property name, requiredness, and ValueType are fixed concrete declarations, not inherited override products. Abstract property families can contribute constraints and bindings; concrete properties cannot be extended. |
 | RelationshipType (declared and inverse) | Final membership cache policy: Reuse, Fresh, or bounded age with its age parameter | Exact relationship identity; direction and definitional inputs; inherited MembershipCacheMaxAgeMillis resolved from one lineage. Declared/inverse policies remain distinct. Omitted maximum age resolves to Fresh unless declared-definitional Reuse applies. Local source/target declarations remain references; this contract does not imply eager target hydration or inheritance of every relationship field. |
@@ -1070,11 +1187,23 @@ inherit or treating a generic carrier's fields as category semantics.
 
 ### Key composition boundary
 
-Descriptor Runtime gathers semantic key inputs through the existing descriptor facades and shared
-descriptor kernel. Composition formatting is pure and WASM-safe over typed, already-resolved
-inputs. Loader assembly, runtime composition, and Commit assessment share this semantic resolution
-path; they do not introduce a separate key resolver or semantic IR. In particular, semantic key
-resolution does not belong in `map_schema_semantic`.
+Descriptor Runtime resolves the selected rule instance through the shared
+descriptor kernel. The strategy and relationship descriptors identify its inputs.
+A configured pair selector can identify an inverse whose paired declared
+descriptor identifies the authoritative forward occurrence. `EnumVariantRule`
+uses the canonical `Variants` relationship descriptor for concrete variants.
+Preparation matches descriptor and candidate identities to the final authored
+occurrences in scope and preserves the declaring references. The
+[declaring-owner evidence contract](../../type-system/schema-design-spec.md#declaring-owner-evidence)
+defines completeness and outcomes for standalone composition, Commit, and
+tools. Shared preparation and validation match descriptor identities without
+branching on particular subject or owner type names.
+
+Composition is read-only. It formats prepared inputs with pure, WASM-safe code and
+returns a key, explicit keylessness, or a typed failure. Producers explicitly
+compose and set a staged key through the writable-reference surface. Commit and
+producer operations share the composer. Loader assembly preserves authored keys
+for Commit assessment.
 
 ## 15. Definition and Extension Governance
 
