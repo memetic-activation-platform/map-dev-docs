@@ -181,31 +181,89 @@ the persistence index for key discovery:
 
 Earlier keyed `Owns` entries are retained. They record historical discovery
 keys, while lookup determines whether the requested key remains currently
-resolvable by examining the visible lineage heads. These index entries do not
+resolvable by examining the visible active lineage heads and requiring their
+actual Key to match the requested key. Historical entries are candidate-discovery
+metadata, not aliases that bypass current-key matching. A lineage rekeyed from
+K1 to K2 therefore remains indexed by both keys, but default lookup by K1 returns
+not found if none of its active heads has Key K1. These index entries do not
 create another logical ownership relationship, change the physical target, or
 materialize an additional inverse occurrence. Uniqueness checking uses the retained key-to-lineage
 associations directly, without selecting visible heads: a historical committed key remains
 associated with that lineage even when read-time lookup no longer resolves it to a current version.
 
-### 5.2 Multiple candidates against a saved source
+Home Space ownership is established once under the general
+[write-once membership contract](../type-system/relationship-constraints-design-spec.md#write-once-membership-and-fixed-home-space).
+Enforcement applies from the first persisted assignment, including successors; an immutable governing
+`DescribedBy` association prevents retyping around it. Removal or reassignment rejects before any
+Commit writes, so those forbidden operations never enter inverse deletion. Initial infrastructure
+creation and binding-equivalent no-ops remain valid. There is no legacy ownership compatibility or
+migration path and no supported ownership-transfer operation. Retained initial occurrence-free and
+later keyed entries remain protected; fresh environments do not eliminate historical key evidence.
+Other supported cleanup must also preserve that evidence.
 
-Graph-only candidates contribute pending relationship deltas against the exact saved source.
-Compose disjoint changes only where existing occurrence identity, duplicate, ordering, and
-idempotence semantics define an unambiguous result; run applicable checks on the combined bucket.
-An addition and removal of the same occurrence conflict. Repeated operations follow existing
-idempotence rules, and matching targets alone do not prove occurrence identity. Unsupported
-combinations fail explicitly rather than allowing a candidate snapshot to overwrite another.
-They are reported as deterministic candidate findings that reject the Commit before writes; no
-separate staging-conflict error variant is introduced.
+<a id="52-multiple-candidates-against-a-saved-source"></a>
 
-Delivery status and temporary enforcement limits are recorded in the
-[Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
+### 5.2 Single continuation of an exact saved source
 
-A version-producing candidate publishes its own explicitly staged outgoing declared relationships
-from the new source ID, including unchanged cloned relationships. A graph-only sibling's edits
-remain against the predecessor; neither candidate silently incorporates the other's changes.
-Both processing orders must yield the same persistence result. Ancestry recorded during staging
-is persisted only for a published successor, not added to a graph-only saved source.
+The [transaction staging contract](transactions-design-spec.md#81-candidate-ancestry-and-lifecycle)
+permits at most one distinct staged continuation of an exact saved holon version per transaction,
+regardless of no-op, graph-only or version-producing disposition. Repeated staging reuses the existing editable candidate;
+Commit defensively rejects a duplicate-source workset before any write, including reconstructed
+state. No same-source sibling-delta composition or candidate-order resolution is supported.
+Multiple edits on one continuation and retries of that same retained continuation remain supported.
+The source identity is Space-scoped and version-exact, not merely a key or lineage root.
+
+A graph-only continuation applies its recorded changes to non-definitional relationship buckets
+anchored at its saved source. A version-producing continuation publishes its explicitly staged
+outgoing relationships under its new version, preserving predecessor history. Ancestry recorded
+during staging is persisted only for a published successor, not added to a graph-only saved source.
+Independent clones are new lineages; continuations of different saved versions may coexist, including
+versions in one lineage. Their contributions can still support the same Lineage-bound inverse and
+must be accounted for according to the resulting local graph. The single-continuation rule does
+not remove that requirement or establish authority beyond the committing cell.
+
+Within the one continuation, removal/addition intent and retries retain the existing occurrence,
+duplicate, ordering and idempotence semantics. A target-level summary is not an exact physical
+occurrence identity. Unsupported ambiguous operations must be refused before writes; the rule
+neither authorizes broad target-matched deletion nor permits deletion of retained historical key
+associations. An empty net delta must not be interpreted as intent to resurrect removed membership.
+These obligations and Complete/Rejected/Incomplete remediation/resubmission remain unchanged.
+
+Delivery status and remaining exact-removal, inverse and retry work are recorded in the
+[Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#relationship-removal-correctness-follow-up-834).
+
+### 5.3 Supported set-style removal and deferred occurrence editing
+
+The supported ordinary removal/replacement boundary is local set-style membership: the effective
+authored relationship is unordered and disallows duplicate semantic targets, and the required local
+inverse effects use supported set-style membership. The target is compared under its directional
+binding; the implementation must still establish which physical links represent the intended
+membership and which inverse contributions remain. Set-style policy is not permission to erase
+historical keyed evidence or every physical record with an equal target.
+
+Removing a target from a supported set removes its one semantic membership. Multiple saved source
+versions may contribute to one Lineage-bound inverse; retain that inverse while any supported
+contributor remains. Preserve the existing one-continuation, exact physical effect and
+Complete/Rejected/Incomplete remediation/resubmission contracts.
+
+Manually ordered collection edits, duplicate/occurrence-specific removal, occurrence-property edits,
+and other operations requiring an undelivered occurrence identity/order contract are unavailable.
+Reject such unsupported operations before any Commit persistence. Do not silently interpret an
+ordered collection as an unordered set, select an arbitrary occurrence, erase every matching target,
+or implement a general occurrence editor as part of ordinary removal. Unexpected repeated physical
+occurrences or ambiguous evidence also require refusal unless the supported set contract establishes
+an unambiguous effect. Preserve repeated-occurrence warnings through that decision; a known
+set-style no-op/idempotent edit need not become an unsupported occurrence operation merely because
+a conservative summary contains a warning.
+
+Full occurrence-aware support is deferred until the shared manually ordered/occurrence collection
+contract is defined and implemented, including stable occurrence identity distinct from changing
+position, ordering metadata, supported remove/move/replace effects, paired inverse behavior and
+intent preserved through transport/retry. Ordering and duplicate policy remain separate descriptor
+semantics; their editing capabilities can share that underlying occurrence contract. The
+[relationship collection specification](../type-system/relationship-constraints-design-spec.md#collection-editing-boundary)
+owns those semantics. Existing representational or storage support for occurrence IDs is not proof
+that the complete editing contract is implemented.
 
 ## 6. Deferred cross-space inverse materialization
 

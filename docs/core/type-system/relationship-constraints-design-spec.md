@@ -59,8 +59,8 @@ represented by equivalent links to descendant versions.
 
 Target binding is directional. The ownership pair is intentionally asymmetric:
 
-- `OwnedBy` uses `Version` binding; it relates one holon version to one
-  HolonSpace version.
+- `OwnedBy` uses `Lineage` binding; it relates one holon version to its established
+  Home Space lineage.
 - `Owns` uses `Lineage` binding; it relates a HolonSpace to an entire holon
   lineage and physically targets that lineage's root.
 
@@ -83,6 +83,45 @@ In this specification, **endpoint type declaration** is the sole term for the
 does not appear through `Constraints`, and must not be shortened to
 "source-type constraint" or "target-type constraint." `CardinalityConstraint`
 is the only first-class constraint holon in this relationship model.
+
+<a id="write-once-membership-and-fixed-home-space"></a>
+
+## Fixed membership and versioning policies
+
+`MembershipFixedAtFirstCommit.PropertyType` is licensed through
+`MetaDeclaredRelationshipType.MetaRelationshipType.InstanceProperties`, defaults to false,
+and fixes the declared membership at first publication, including empty membership where
+cardinality permits it. An empty committed membership cannot receive a later one-time
+assignment. Construction before publication remains editable; binding-equivalent changes
+remain no-ops. This policy is descriptor-driven and applies across source versions.
+
+Initial uses are `OwnedBy` with Lineage binding, `DescribedBy` with Version binding,
+and the proposed `SpaceProfile.ProfileOfSpace` with Lineage binding. Every new holon
+establishes its required Home Space, including bootstrap self-ownership. Independent clones
+start new lineages and receive their destination Space through normal creation. Updates
+preserve the established owner even if another Space is current; current context must not
+replace saved ownership.
+
+Every version of one holon lineage retains the same exact governing TypeDescriptor version.
+Commit compares against the authoritative saved predecessor; a proposed replacement descriptor
+cannot license its own adoption. Ordinary adoption of a newer version in the same descriptor
+lineage is also refused. Initial descriptor attachment and valid initial-creation retries remain
+supported. Governing-schema migration requires a separate design.
+
+`InstanceVersioningAllowed.PropertyType` is licensed through
+`MetaHolonType.MetaTypeDescriptor.InstanceProperties` and defaults to true. Its effective
+permission is the logical AND across the describing type's Extends lineage, following
+InstanceDeletionAllowed. A denial cannot be widened by a descendant. HolonSpace declares false.
+Initial creation, no-op Commit, permitted graph-only edits and incoming inverse maintenance
+remain valid. A property or definitional change requiring a successor is refused for a
+non-versionable type. Other non-versionable types may have immutable creation-time properties
+or keys; HolonSpace's keyless/property-free model is its own effective descriptor contract.
+
+Shared mutation and defensive Commit assessment enforce these policies before writes,
+including reconstructed inputs. They cannot be bypassed by retyping or successor publication.
+Endpoint retraction/deletion remains governed by its separate contract. Historical initial
+occurrence-free and later keyed Owns entries for contained holons remain retained. No ownership
+transfer, legacy grandfathering or migration path is introduced.
 
 ## Directionality
 
@@ -176,6 +215,29 @@ one effective declared relationship descriptor under `DS-BIND-002` and
 - An ordered relationship requires valid authoritative ordering metadata for
   each occurrence; incidental storage or insertion order is not semantic
   order.
+
+### Collection editing boundary
+
+The general occurrence conformance rules above retain their target meaning for ordered and
+duplicate-allowing collections. They do not establish that every editing operation is available.
+The currently supported ordinary removal/replacement profile is local set-style membership:
+unordered, duplicate-disallowing authored collections and supported set-style local inverse effects.
+Physical occurrence identity, directional binding, retained evidence and inverse contributions must
+still establish the exact effect. An unordered declaration alone does not make ambiguous stored
+occurrences safe to remove.
+
+Until the shared manually ordered/occurrence collection semantics are implemented, operations
+requiring order changes, duplicate-specific selection, occurrence-property editing or other
+undelivered occurrence semantics must be refused before persistence. Do not infer support from
+storage-level occurrence IDs or incidental collection order. An explicit remove-all-occurrences
+contract is not inferred from a target-only request.
+
+The future contract must distinguish occurrence identity from position and define ordering metadata,
+remove/move/replace effects, duplicate policy, inverse contributions, transport and retry behavior.
+This capability precedes enabling full occurrence-aware removal. It is separate from DeletionSemantic
+(endpoint deletion), type versionability and relationship-level write-once policy. Supported set-style
+removal correctness and idempotent/no-op behavior do not depend on delivering that entire future
+capability; unsupported forms remain unavailable rather than acquiring guessed semantics.
 
 ### Stored occurrences and effective values
 
