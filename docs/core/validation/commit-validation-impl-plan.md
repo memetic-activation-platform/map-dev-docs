@@ -864,7 +864,7 @@ may start once the gates it depends on are closed.
 | 3. Test boundaries and source binding | Test boundaries are closed: Sweettest bootstrap and `LoadHolons` diagnostics for assembly and Commit, focused Descriptor Runtime tests before enforcement. Source binding has a gap. No existing check establishes per-package source binding: `map-schema` verification deliberately resolves no references, and no component consumes the emitted `load_with` dependency lists. A dependency-based loader can host the check, but loading every dependency into one Space does not by itself prove that each authored reference binds to one version within its own package's dependency closure. The component that retains package provenance and performs the check is undecided. | Decide before VAL-C3d is specified |
 | 4. Declaring-owner preparation | Closed. VAL-C3c-2 prepares evidence from exact authored, Version-bound forward occurrences selected by strategy and relationship descriptor identities, and tests it through standalone composition and `assess_commit_candidates`. It does not traverse Lineage-bound inverses. | VAL-C3c-2 implements |
 | 5. Execution map | Open for configured key-rule assessment and `DS-KEY-003`. The seeded inventory has no rule identity for assessing staged configured key-rule instances, and the `DS-KEY-003` route is unrecorded. VAL-C3c-2 configuration checks do not depend on either decision. | Decide before VAL-C3f is specified |
-| 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. `HolonSpace` keeps `HolonSpaceNameRule.FormatRule` until the Space identity work in [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles its key policy. | VAL-C3c-2 implements |
+| 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. C3c-2 temporarily preserves `HolonSpaceNameRule.FormatRule`; [map-holons #834](https://github.com/evomimic/map-holons/issues/834) implements the approved keyless, domain-property-free, non-versionable HolonSpace contract together with the required bootstrap and producer changes. The Space key policy is settled. | VAL-C3c-2 implements selection migration; #834 implements the Space transition |
 
 ## Specification corrections and plan reconciliation
 
@@ -1080,9 +1080,11 @@ instances, the selection migration, and the Core vocabulary that the strategies 
   select `Canonical.DescribedTypeRule` there. Remove `FormatRule.KeyRuleType`'s redundant local
   selection and `TypeName` licensing. Migrate every descriptor-form selection, in Core and
   extension packages, to its canonical instance reference, and check the selection cycle through
-  ordinary Core bootstrap. Configured selections keep their instances. `HolonSpace` keeps
-  `HolonSpaceNameRule.FormatRule` until the Space identity work in
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles its key policy.
+  ordinary Core bootstrap. Configured selections keep their instances. C3c-2 temporarily
+  preserves `HolonSpaceNameRule.FormatRule`.
+  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) implements the approved
+  keyless, domain-property-free, non-versionable HolonSpace contract together with the required
+  bootstrap and producer changes; it does not reopen the Space key policy.
 - Move `RelationshipPairRule.KeyRuleType` from the Theme schema into Core key rules with the
   other strategy types. Declare `FirstKeyRelationship` and `SecondKeyRelationship` as required
   singular selectors targeting `MetaRelationshipType.MetaTypeDescriptor`, and license them and
@@ -1166,16 +1168,19 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
   historical key collisions, and affected consumers. Record canonical and configured key-rule
   instances as one key-policy population. Validate fresh imports.
   Existing-Space migration is outside this delivery because there are no long-running Spaces.
-- Apply the family-policy map. Every imported population must have an effective keyed rule
-  and the explicit name or stable-identifier inputs its strategy requires. Cover Validation Rules, design tokens, visualizers/dancers/canvases, themes,
+- Apply the family-policy map. Every imported population must have an effective key policy:
+  either a keyed strategy with the explicit name or stable-identifier inputs it requires,
+  or explicit `NoneRule` with no semantic `Key`. Cover Validation Rules, design tokens, visualizers/dancers/canvases, themes,
   meta-design-system instances, and theme assignments. Give the six specialized visualizer
   descriptors distinct semantic names.
 - Preserve code-referenced keys unless deliberately changed with all consumers. Correct
   mismatches and references. Align relationship-derived key inputs with each strategy's
   authoring and lifecycle contract.
 - Build on the canonical instances, instance-only selections, and Core `RelationshipPairRule`
-  vocabulary delivered by VAL-C3c-2. Record the `HolonSpace` key policy once
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles Space identity.
+  vocabulary delivered by VAL-C3c-2. Record the approved keyless HolonSpace policy in the
+  family-policy map and coordinate its activation with
+  [map-holons #834](https://github.com/evomimic/map-holons/issues/834), which owns the
+  domain-property-free, non-versionable Space transition and required bootstrap/producer changes.
 - Reconcile PersonAgent with [Agent Spaces Design §2.2.2](../agent-spaces/agent-spaces-design-spec.md#222-approved-personagent-name-and-key-contract),
   which specifies `NoneRule` and no `Key`. The authored schema still selects
   `PersonAgentName.FormatRule` and the personal-setup producer composes a name key. Coordinate the
@@ -1224,8 +1229,12 @@ bootstrap still loads. Full corpus enforcement is verified in VAL-C3f.
   Keyed `Owns` index entries require a semantic key.
 - Support keyless saved holons in affected read/hydration paths, including relationship loading
   that currently expects every SmartLink to carry a key. Keep physical empty-key encoding
-  separate from semantic keylessness. Preserve loader authored keys; keyless loader input
-  remains unsupported because loader references are key-based.
+  separate from semantic keylessness. Preserve loader authored keys. General keyless
+  import-reference support is outside C3e; the existing key-based import-reference path is
+  unchanged by this unit. [map-holons #834](https://github.com/evomimic/map-holons/issues/834)
+  supplies the bounded bootstrap adaptation using the runtime-designated Space, including a
+  staged keyless Space. Loads remain relocatable without Space string lookup or new import
+  identifiers. `LoadHolons` retains its built-in Commit and existing Commit retry semantics.
 
 **Exit:** a caller explicitly composes and sets a key before public Commit. A programmatically
 staged `NoneRule` holon commits, appears in `SavedHolons`, and has correct ownership/relationships
