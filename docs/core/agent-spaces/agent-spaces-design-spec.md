@@ -1,8 +1,8 @@
 # MAP Agent Spaces — Reconciled Design Specification
 
-**Version:** 0.12 (supported first-space lifecycle and available choices)
+**Version:** 0.14 (stable HolonSpace and shared mutation policies)
 
-**Date:** 2026-11-25
+**Date:** 2026-11-27
 
 **Project:** MAP / Agent Spaces  
 **Status:** Design direction with explicit implementation gates; not a claim of implemented behavior
@@ -17,11 +17,11 @@ The conceptual progression is:
 
 **HolochainAgent → operational unclaimed HolonSpace → prepared identity and authorization evidence → atomic BioSocialAgent creation and acquisition → sovereign AgentSpace → delegated operational Dancers.**
 
-**Agents are wholes that act and parts that participate. I-Spaces provide their sovereign interiors; We-Spaces provide environments for their participation.** A HolonSpace may support interaction and collective emergence as a We-Space; when a legitimately constituted collective BioSocialAgent acquires it, it becomes that Agent's I-Space without ceasing to function as a We-Space.
+**Agents are wholes that act and parts that participate. I-Spaces provide their sovereign interiors; We-Spaces provide environments for their participation.** Every HolonSpace inherently provides a We-Space context for interaction, coordination and self-organization; this does not imply collective agency. When a legitimately constituted BioSocialAgent acquires it, the existing HolonSpace additionally becomes that Agent's I-Space without losing its We-Space aspect. This applies to personal and collective spaces alike.
 
 This specification reconciles the earlier Agent Spaces design draft (2026-11-04), the Agent Spaces implementation plan (2026-11-09), and the bootstrap/acquisition design (2026-11-10). It supersedes the earlier proposed `AgentSpace extends HolonSpace; ISpace extends AgentSpace; WeSpace extends AgentSpace` inheritance hierarchy. It retains the earlier specifications' Persona, participation, privacy, collective agency, and DAHN ownership requirements.
 
-**Scope:** Agent/space ontology, I-Space and We-Space roles, Holochain grounding, CoreSchema access, onboarding and acquisition, authorization, ownership, contextual identity, Agreement eligibility, Dancers, persistence, and staged delivery boundaries. Detailed authentication protocols, TrustChannel transport, full Promise Weave, collective governance, and multi-AgentSpace runtime infrastructure remain separate design work. The initial personal lifecycle covers provisioning, constitution and compatible Open. Upgrade, DHT migration and rehabilitation of incompatible Spaces retain a separate future design boundary (§6.7); retaining an incompatible store does not provide recovery.
+**Scope:** Agent/space ontology, I-Space and We-Space roles, Holochain grounding, CoreSchema access, onboarding and acquisition, authorization, ownership, contextual identity, Agreement eligibility, Dancers, persistence, and staged delivery boundaries. Detailed authentication protocols, general TrustChannel transport, full Promise Weave and collective governance remain separate design work. The bounded additional-space substrate follows §§5.3 and 9; concrete runtime/reference/security mechanisms remain with their owning designs. The initial personal lifecycle covers provisioning, constitution and compatible Open. Upgrade, DHT migration and rehabilitation of incompatible Spaces retain a separate future design boundary (§6.7); retaining an incompatible store does not provide recovery.
 
 **Normative language:** MUST and MUST NOT state target design invariants. Proposed names and deferred capabilities are not implemented contracts until their owning schema/design decisions are approved. An unclaimed HolonSpace may be provisioned before its sovereign association exists. This does not relax the complete-interior requirement for any BioSocialAgent admitted as committed state.
 
@@ -29,9 +29,35 @@ This specification reconciles the earlier Agent Spaces design draft (2026-11-04)
 
 ### 2.1 Holon and HolonSpace
 
-A Holon is MAP's general representational unit at any scale. A Holon does not imply an Agent or AgentSpace. A **HolonSpace** is the foundational bounded container for holons and relationships, and the authoritative home of its locally stewarded holons. Each holon has **exactly one Home Space**. References, remote representations, and permissible immutable runtime caches do not transfer authoritative ownership.
+A Holon is MAP's general representational unit at any scale. A Holon does not imply an Agent or AgentSpace. A **HolonSpace** is the foundational bounded container for holons and relationships, and the authoritative home of its locally stewarded holons. Every HolonSpace is inherently a We-Space; its existence and participants do not by themselves constitute a BioSocialAgent or establish sovereignty. Each holon has **exactly one Home Space**. References, remote representations, and permissible immutable runtime caches do not transfer authoritative ownership.
 
 Core HolonSpace capabilities—query, validation, transactions, recognition, navigation, and references—MUST remain usable without an associated BioSocialAgent. A HolonSpace may be provisioned before sovereign acquisition; its identity MUST persist through acquisition and restart.
+
+### 2.1.1 Stable HolonSpace and immutable Home Space assignment
+
+**Settled direction:** HolonSpace instances are non-versionable. A HolonSpace has one enduring saved identity rather than a sequence of successor versions. A holon's authoritative Home Space is established at creation and cannot be removed or reassigned by ordinary mutation across that holon's lineage. These restrictions are applications of general descriptor policies, not rules implemented by checking for the name HolonSpace or OwnedBy.
+
+The shared type system must express non-versionability as a type-level policy and write-once relationship membership as a relationship-level policy. Exact descriptor property names, inheritance/default rules and TDL representation remain shared design handoffs; `WriteOnce` is a working label, not an existing approved TDL clause. Initial uncommitted construction can be corrected. Once a value is committed, write-once membership persists across source versions and cannot be bypassed by graph-only updates, successor creation or retyping. Equality follows the relationship's effective target binding; cardinality independently requires the appropriate initial membership. Neither policy determines endpoint deletion, which retains its separate DeletionSemantic contract.
+
+**Enforcement from creation:** Home Space assignment follows the general
+[write-once membership contract](../type-system/relationship-constraints-design-spec.md#write-once-membership-and-fixed-home-space)
+from its first persisted assignment. The governing DescribedBy association is immutable across the
+source lineage, so a successor or retyping cannot weaken that rule. Shared mutation and defensive
+Commit assessment reject removal/reassignment before any Commit writes. Initial infrastructure
+creation and binding-equivalent no-ops remain supported. There is no legacy ownership-data
+compatibility, grandfathering, backfill or migration path. This boundary prevents the forbidden
+ownership edit from triggering destructive inverse cleanup; retained initial and later key entries
+still exist in fresh environments and must remain intact.
+
+**Definitional relationships on non-versionable types:** definitional relationships may be sourced from a non-versionable HolonType. Their committed membership is effectively write-once: a definitional change would require a new source version, and the type-level policy forbids that version. This is a general consequence of the two policies, not an authored WriteOnce flag automatically inserted into the schema. Initial uncommitted construction remains editable. No-op membership edits remain no-ops under the applicable target-binding semantics.
+
+HolonSpace therefore retains inherited definitional DescribedBy and directly declared definitional AffordsTransactionModel; neither needs to be weakened or given a Space-specific override. Non-definitional relationships may still change without producing a Space successor, subject to cardinality, endpoint compatibility, authority and any explicit write-once policy. An explicit relationship-level write-once policy remains independently useful for non-definitional relationships, such as fixed Home Space assignment, and for relationships whose source type is versionable. The same source-type policy must govern classification and Commit validation so graph-only changes or retyping cannot bypass the restriction.
+
+**Descriptive state:** properties stored directly on the non-versionable Space cannot be edited by publishing a successor. Mutable description/configuration should be carried by separately versionable holons linked through non-definitional relationships, or be computed presentation where appropriate. Moving the existing Description property to a related holon is a candidate; `Description` is a possible HolonType name, not an approved declaration. Its relationship name, cardinality, ownership, descriptive fields and version-selection policy remain open. Stable naming/key fields, DisplayName and existing Space-renaming flows also require explicit reconciliation; do not assume that properties become mutable in place.
+
+**Inbound binding proposal:** references targeting a non-versionable HolonSpace can use Version binding to name its sole saved identity. Review all declared and inverse inbound relationships, including OwnedBy and HasInterior, against their owning contracts before adopting that binding uniformly. The current Lineage-bound declarations remain the recorded implementation/design baseline until this proposal is reconciled. Owns targets contained holons, which may still be versionable; their lineage accounting and historical key retention are unaffected by the Space's non-versionability.
+
+These decisions do not rewrite or replace an already saved Space or authorize migration of existing Space successors. Compatibility treatment of such retained state remains separate future design. Initial provisioning, constitution and compatible Open must preserve the original Space and use the supported availability boundary; no implicit rebootstrap or rehabilitation is introduced.
 
 ### 2.2 Agent and kinds of agency
 
@@ -97,7 +123,7 @@ Home Space correspondence is a semantic identity invariant, not permission to ch
 
 `IsDefinitional true` makes a change to the Agent's interior membership definitionally significant; it does not establish cardinality, prohibit replacement, or automatically rewrite referring holons when a target publishes a successor. `TargetBinding Lineage` preserves the target-lineage association; it does not itself select a current version, define source-lineage membership, or establish historical immutability.
 
-Both endpoint holons may evolve through ordinary versioning without changing the sovereign endpoint-lineage pair. Declared membership must be preserved in ordinary Agent successors. Replacing a reference to a version with another reference to the same lineage must not be mistaken for a new sovereign membership. Inverse realization and traversal must agree with the declared association across endpoint versions; an empty inverse bucket on a successor cannot prove that the space is unclaimed. Selecting current endpoint content follows an explicit version-resolution policy, including its treatment of multiple heads, rather than silently treating a lineage root as the latest version.
+The earlier design allowed both endpoint holons to evolve through ordinary versioning. The stable-HolonSpace direction in §2.1.1 supersedes ordinary Space-successor creation; Agent successors still retain the same established Space association. Current binding/traversal declarations below remain subject to the explicit inbound-binding reconciliation, not an implicit corpus change. Declared membership must be preserved in ordinary Agent successors. Replacing a reference to a version with another reference to the same lineage must not be mistaken for a new sovereign membership. Inverse realization and traversal must agree with the declared association across endpoint versions; an empty inverse bucket on a successor cannot prove that the space is unclaimed. Selecting current endpoint content follows an explicit version-resolution policy, including its treatment of multiple heads, rather than silently treating a lineage root as the latest version.
 
 Two historical invariants apply after completed acquisition:
 
@@ -112,19 +138,19 @@ Prefer configured constraints through the existing descriptor attachment and sha
 
 **I-Space** denotes a HolonSpace as the sovereign interior of exactly one BioSocialAgent. It supports the Agent's internal organization, information, resources, and operational Dancers; it does not exercise the Agent's agency.
 
-**We-Space** denotes a HolonSpace as a shared environment for interaction and coordination among participating Agents. A HolonSpace can provide this context without a sovereign BioSocialAgent. An unclaimed HolonSpace may therefore function as a We-Space, subject to its applicable bootstrap/admission authority.
+**We-Space** is the inherent aspect of every HolonSpace as a context for interaction, coordination and self-organization among constituent or participating agents. It exists whether or not a sovereign BioSocialAgent has been constituted. This inherent aspect grants neither membership nor execution authority; operations and admission remain subject to their applicable contracts.
 
-**I-Space and We-Space are complementary, potentially simultaneous aspects of the same HolonSpace.** Acquisition adds the I-Space aspect without removing the shared-context capacity. Neither aspect requires a separate HolonType, aspect holon, wrapper, or replacement space merely to distinguish its meaning.
+**I-Space and We-Space are complementary, simultaneous aspects of an acquired HolonSpace.** Before acquisition its We-Space aspect already exists. Acquisition adds the I-Space aspect without removing that inherent shared-context capacity. Neither aspect requires a separate HolonType, aspect holon, wrapper, or replacement space merely to distinguish its meaning.
 
 The conceptual participation contract is **Agent — HasRoleIn → We-Space**. An Agent may participate in zero or more We-Spaces. The participating entity is the Agent, not its I-Space. Participation does not move its sovereign interior, merge spaces, or transfer authoritative Home Space ownership.
 
-**Holonic whole/part duality belongs to the Agent:** a BioSocialAgent is a whole with a sovereign interior and may participate as a part in larger holonic structures. Its I-Space provides its interior; We-Spaces provide environments for participation.
+**Holonic whole/part duality:** as a whole, a HolonSpace is a We-Space containing participating agents and their interactions. As the sovereign interior of a BioSocialAgent it supports that Agent's participation as a part of larger holarchical structures. The BioSocialAgent, not its I-Space, participates in higher-level We-Spaces. Neither the environment nor its I-Space aspect independently exercises the Agent's agency.
 
 A shared We-Space does not automatically constitute a collective Agent. Collective membership, We-Space participation, emergence of organization, legitimate collective constitution, and sovereign acquisition remain distinct. A guest can participate without becoming a constituent member; a collective Agent can itself participate in other We-Spaces.
 
 ### 2.5 Collective emergence in an existing We-Space
 
-Agents may interact, coordinate, and self-organize within an unclaimed HolonSpace functioning as a We-Space. If a collective is legitimately constituted as a BioSocialAgent, its creation and authorized acquisition of that same space occur in one atomic MAP transaction. The collective Agent is distinct from the space and is homed in it.
+Agents may interact, coordinate, and self-organize within an unclaimed HolonSpace through its inherent We-Space aspect. Collective agency may emerge through this process; emergence is distinct from formal recognition and constitution in MAP and does not itself establish a sovereign association. If a collective is legitimately constituted as a BioSocialAgent, its creation and authorized acquisition of that same space occur in one atomic MAP transaction. The collective Agent is distinct from the space and is homed in it.
 
 The space becomes the collective's sovereign I-Space **without ceasing to be its participants' We-Space**, preserving its identity and existing holons. Emergence is a developmental process, not a mandatory persistent sovereignty state. No Emergent state is prescribed.
 
@@ -168,7 +194,7 @@ Promise Weave supports richer Agreement formation but is not a prerequisite for 
 
 ### 5.1 Runtime boundaries
 
-MAP retains its single **AgentSpace hApp architecture**, with the existing MAP DNA, target coordinator zome `holon_space`, integrity zome `holons_integrity`, Holochain EntryType `HolonNode`, and LinkType `SmartLink`. Current manifests still name the hApp `map-holons` and coordinator `holons`; the settled AgentSpace/holon_space rename is deferred implementation work (see the [architecture state note](agent-space-arch.md#holochain-naming-and-provisioned-spaces)). Semantic HolonTypes are descriptors, not additional Holochain EntryTypes. Independently provisioned spaces will correspond to distinct space/DHT contexts when multi-AgentSpace infrastructure is implemented. Dancers execute inside an AgentSpace without additional hApps/DHTs.
+MAP retains its single **AgentSpace hApp architecture**, with the existing MAP DNA, target coordinator zome `holon_space`, integrity zome `holons_integrity`, Holochain EntryType `HolonNode`, and LinkType `SmartLink`. Current manifests still name the hApp `map-holons` and coordinator `holons`; the settled AgentSpace/holon_space rename is deferred implementation work (see the [architecture state note](agent-space-arch.md#holochain-naming-and-provisioned-spaces)). Semantic HolonTypes are descriptors, not additional Holochain EntryTypes. Independently provisioned spaces require appropriate distinct cell/DHT contexts under that same hApp architecture. An installed hApp instance, a CellId, a HolonSpace identity and a sovereign BioSocialAgent identity remain distinct. Another installed instance or DNA modifier does not introduce a new hApp type. DHT isolation requires the appropriate distinct DNA identity; an additional author or application label alone is insufficient. Dancers execute inside an AgentSpace without additional hApps/DHTs.
 
 Every operation affecting authoritative distributed MAP state ultimately requires authorized HolochainAgent execution. The implementation MUST distinguish:
 
@@ -186,17 +212,21 @@ Every operational HolonSpace requires access to a compatible authoritative CoreS
 
 **Initial single-space deployment:** provision one personal HolonSpace, bootstrap packaged CoreSchema locally and load Agent Spaces before constituting the PersonAgent and its sovereign interior. Locally created holons are homed in that space. Hosting CoreSchema does not require the personal space's display name or durable identity to be `MAP.CoreSchemaSpace`; its durable identity is independent of its Welcome-supplied or default display name. Existing code uses that bootstrap name/key; reconciling those assumptions belongs to AS2, preserving existing content and lineage rather than creating another space. Future local bootstrap versus authoritative remote CoreSchema sourcing is deployment configuration, not a Welcome question. Remote sourcing and a second DHT are outside AS1.
 
-Acquisition itself requires no change to HolonSpaceName, DisplayName, Description, Key or lineage identity. Initial provisioning properties remain independently meaningful. An Agent-derived display label may be computed in presentation without rewriting persistent properties. Making currently required properties optional or changing the space key rule requires a separate explicit schema decision; it is not implied by acquisition.
+Acquisition itself requires no change to HolonSpaceName, DisplayName, Description, Key or identity. The non-versionable-Space direction (§2.1.1) excludes renaming by publishing a Space successor; mutable descriptive state needs its own supported representation. Initial provisioning properties remain independently meaningful. An Agent-derived display label may be computed in presentation without rewriting persistent properties. Making currently required properties optional or changing the space key rule requires a separate explicit schema decision; it is not implied by acquisition.
 
 The existing CoreSchema bootstrap and readiness behavior MUST be preserved through the transition to sovereign acquisition. Concrete functions, repository touchpoints, and migration tasks belong in `agent-spaces-impl-plan.md`; this specification does not claim onboarding or acquisition is already implemented.
 
-### 5.3 Future multi-AgentSpace CoreSchema access
+### 5.3 CoreSchema access from additional HolonSpaces
 
-Future independently provisioned HolonSpaces should resolve an existing authoritative CoreSchemaSpace instead of creating new authoritative CoreSchema graphs. Future bootstrap must address trusted CoreSchemaSpace identity, network/DNA discovery, schema-root reference, compatibility, authentication/trust anchor, read-only descriptor retrieval, and immutable cache/version policy.
+Additional independently provisioned HolonSpaces MUST reference the existing authoritative CoreSchema rather than bootstrap competing authoritative copies. The first HolonSpace retains its existing identity, locally bootstrapped CoreSchema, Agent Spaces definitions and established PersonAgent association; introducing another space does not replace, retype or reprovision it. A CoreSchema descriptor retains its authoritative Home Space, exact version identity and lineage when accessed elsewhere. Immutable caches are representations of that authority, not newly homed instances.
 
-The future initial connection cannot depend circularly on an existing PersonAgent, ordinary Agreement, or TrustChannel. Concrete transport, authorization, and reference-resolution protocols are **deferred and not required for the first personal deployment**.
+Additional-space provisioning distinguishes execution-cell creation, schema availability, semantic HolonSpace creation, sovereign constitution, authorized acquired-space Open and inter-space interaction. An empty Holochain cell is not yet a fully provisioned semantic HolonSpace. Provisioning an unacquired HolonSpace establishes neither a PersonAgent nor HasInterior/IsInteriorOf, and grants no unrestricted Dancer execution. It can later be acquired in place under the existing sovereign contracts.
 
-**Compatibility constraint:** early APIs MUST preserve distinctions between local ownership, authoritative Home Space, references, and cached immutable versions. They MUST NOT assume that all descriptors are necessarily locally homed, but they need not implement remote resolution yet. The first-space bootstrap may be implemented locally without building a speculative multi-space abstraction framework.
+A bounded local deployment MAY configure a trusted reference to the already provisioned CoreSchemaSpace before generalized network discovery exists. The binding must identify the source Space and execution context and the supported schema/version basis. Read scope, caller admission, failure behavior and identity-preserving node/relationship resolution must be explicit. Access to CoreSchema confers no write or sovereign authority over its Home Space. Merely passing a Space ID, resolving a route or selecting another cell supplies no authorization.
+
+Descriptor access must work where interpretation and validation execute, including guest execution; host cache availability alone is insufficient. External references must not be silently interpreted as locally owned IDs. Exact immutable cache content, its reference provenance and schema dependencies must preserve the source identities. An unavailable descriptor dependency blocks the affected operation instead of causing a local canonical import, invented fallback or relaxed validation.
+
+The initial connection cannot depend circularly on an existing PersonAgent in the new Space, ordinary Agreement or general TrustChannel. A constrained local read/provisioning contract can precede production inter-space trust, subject to its own admission and isolation guarantees. General network discovery, arbitrary remote queries, write interaction and negotiated governance remain separate capabilities. A generalized schema registry is not prescribed.
 
 ## 6. Provisioning, acquisition, and runtime readiness
 
@@ -364,13 +394,15 @@ This inventory preserves the earlier design's useful associations while reflecti
 
 The table's role-qualified sources and targets are semantic descriptions, **not proposed new HolonTypes**. Exact descriptor identities, inverse names, bindings, and enforcement placement remain design gates; the mandatory BioSocialAgent interior and zero-or-one space sovereign cardinalities are settled. Additional associations to Enquiries, Offers, Promises, Promise Weaves, Modules, descriptors, and DAHN preferences belong to their respective owning designs. Association does not imply authorization to traverse or disclose private identity mappings.
 
-## 9. Deployment compatibility and deferred multi-AgentSpace infrastructure
+## 9. Incremental multi-space environments and deployment compatibility
 
-The first personal deployment operates one authoritative HolonSpace that also serves as MAP.CoreSchemaSpace. Independent-space provisioning, remote CoreSchema resolution, cross-DHT discovery, inter-space TrustChannels, and cross-space admission are a separately designed infrastructure undertaking, not prerequisites for initial sovereignty or Agent-owned personal configuration.
+The first personal HolonSpace remains the authoritative CoreSchema host. A minimum additional-space substrate can be established independently of personal VisualizerUsages, Slot preferences, generalized DAHN Agent/context selection, profiling, Personas, shared admission and collective constitution. Its genuine dependencies are independent durable execution contexts, schema/reference availability, safe routing and the authority required for each exposed operation. The inherent We-Space aspect of every HolonSpace requires none of that infrastructure to exist conceptually.
 
-Early interfaces MUST preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor and device identities; one authoritative Home Space; explicit sovereign context; local stewardship versus remote references/caches; and acyclic schema dependencies. They must not assume all future descriptors are locally homed or conflate technical keys with sovereign principals.
+A supported local deployment can distinguish multiple provisioned spaces, rediscover their identities after restart, select the intended execution context and use the permitted operations there. This does not imply that every space supports the same operations. Additional-space provisioning, CoreSchema access, explicit local routing, repeatable constitution and governed inter-space interaction retain separate capability boundaries. Basic infrastructure and nonprivileged discovery may proceed while first-space security/validation integration is unfinished; additional constitution and acquired-space Open remain gated on their applicable Client Security and shared enforcement contracts. Even development cell installation requires a bounded trusted provisioning path; development mode is not a general authority bypass.
 
-Supporting these distinctions does not require speculative transport, remote resolution, full Agreements, or a multi-space framework in the first deployment. Representing several Agents within one space, or recognizing its complementary I-Space/We-Space aspects, does not prove independently operating spaces or production shared admission.
+Early interfaces MUST preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor, CellId and device identities; one authoritative Home Space; explicit sovereign context; local stewardship versus remote references/caches; and acyclic schema dependencies. Per-space transactions, caches, schema evidence and runtime decisions must not leak across selected contexts. The original first Space's content and identities must survive both successful and failed additional-space provisioning.
+
+Generalized cross-space policy, Agreement negotiation, production TrustChannels, multi-device identity continuity, complete remote query traversal and full DAHN multi-space navigation are not prerequisites for the bounded substrate. Each later workflow depends only on the mechanisms it actually uses. Collective constitution within an existing We-Space does not inherently require inter-space transport; crossing a space boundary introduces the corresponding authorization and reference contracts. Upgrade and rehabilitation remain separate future design (§6.7), not an implicit purpose or result of provisioning another Space.
 
 ## 10. Persistence and runtime requirements
 
@@ -408,14 +440,14 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 9. **Dancer authority:** definitions/packages may preexist acquisition; operational Dancers require acquired sovereignty, delegated authority and runtime readiness, without another hApp/DHT.
 10. **Persistent identity:** acquisition and restart preserve HolonSpace identity; MAP PersonAgent identity is not a device or AgentPubKey.
 11. **No bootstrap escalation:** unclaimed-space privileges cannot authorize ordinary sovereign operations after acquisition.
-12. **Collective distinction:** We-Space participation does not automatically constitute a collective Agent, membership, or I-Space.
+12. **Inherent We-Space and collective distinction:** every HolonSpace is a We-Space; neither its existence nor participation automatically constitutes a collective Agent, membership or I-Space.
 13. **Agent participation:** Agents, not their I-Spaces, participate in We-Spaces through contextual roles; participation does not transfer Home Space ownership or sovereign interiors.
 14. **Holonic duality:** the Agent is a whole with an interior and may be a part through participation; an AgentSpace does not independently exercise agency.
 15. **PersonAgent/Person distinction:** PersonAgent is a BioSocialAgent and digital extension; Person is an ordinary informational domain holon, not a sovereign Agent.
 16. **Contextual privacy:** public Persona or Visualizer references do not expose private Agent identity mappings or configuration.
 17. **Independent ownership:** Home Space, semantic Agent owner, and applicable configuration scope remain separate.
 18. **Deployment independence:** initial sovereignty and personal configuration do not depend on independent-space infrastructure, while preserving future compatibility.
-19. **Complementary aspects:** a HolonSpace may simultaneously be a sovereign I-Space and a shared We-Space; collective acquisition preserves its existing shared-context capacity.
+19. **Complementary aspects:** every HolonSpace inherently has a We-Space aspect; authorized acquisition adds an I-Space aspect while preserving the existing shared context. Emergent agency and formal constitution remain distinct.
 20. **Atomic acquisition:** BioSocialAgent creation, Home Space, sovereign association and authorization state form one atomic MAP transaction.
 21. **Sovereignty continuity:** acquisition persists independently of runtime readiness; there is no separate persistent Active sovereignty state.
 
@@ -435,9 +467,9 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 - **D7 — Personal Usage semantics:** approve ownership/inverse, multiplicity, Home Space, applicable scopes, key isolation, deletion/reassignment and migration of existing records.
 - **D8 — DAHN integration:** resolve index validity, selection precedence, background persistence and context changes consistently with owner-directed composition.
 
-### Deferred capabilities
+### Incremental infrastructure and later capabilities
 
-- **D9 — Independent-space infrastructure:** space/DHT provisioning, discovery, authoritative remote CoreSchema access, references, caches and continuity.
+- **D9 — Incremental independent-space substrate:** resolve independent cell/DHT lifecycle, durable Space/context binding, explicit local selection, bounded access to the existing authoritative CoreSchema, guest-side external descriptor interpretation and reference persistence. A trusted locally configured source is permitted under §5.3; exact admission, routing and cache contracts require owning runtime/reference/security design. Personalization and generalized inter-space governance are not blanket prerequisites. General remote interaction remains separately gated.
 - **D10 — Persona lifecycle:** durable Persona/key relation, rotation, revocation, Holochain identity mapping and private disclosure.
 - **D11 — We-Space participation:** qualified roles, admission, routing and shared/personal configuration; complementary space aspects and Agent-side participation are settled.
 - **D12 — Agreements and collective governance:** accountable-party eligibility, constitution and representative authority, AgreementParticipation, Roles, TrustChannels and external commitments. Collective emergence and acquisition of an existing We-Space are supported architecturally; exact governance remains open.
@@ -447,6 +479,10 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 
 
 ## 14. Design provenance
+
+- Stable-Space decision, 2026-11-27: general type-level non-versionability and relationship-level write-once policy are the intended mechanisms for stable HolonSpace identity and fixed Home Space assignment. Refinement: definitional relationships remain valid on non-versionable types and their committed membership is effectively write-once; the earlier requirement to make every outgoing Space relationship non-definitional is superseded. Related descriptive holons and uniformly Version-bound inbound Space references remain proposals (§2.1.1).
+
+- Multi-space reconciliation, 2026-11-25: every HolonSpace is inherently a We-Space; acquisition adds the I-Space aspect without changing Agent-side participation. The bounded additional-space substrate is independent of personalization; provision, schema access, routing, constitution and governed interaction remain distinct capabilities. Existing authority and first-space identity are preserved.
 
 - Supported first-space lifecycle reconciliation, 2026-11-25: available choices derive from compatibility, durable evidence and authority; incompatible-Space retention provides no recovery. Upgrade, DHT migration and rehabilitation retain a separate future design boundary. Baselined Commit semantics and shared validation/security ownership are unchanged.
 

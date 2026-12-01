@@ -353,8 +353,11 @@ HolonType acquisition uses the shared runtime's
 Prepare requiredness defaults once per governing meta-type and native value kind once per selected
 ValueType. Reuse one structural diagnosis per exact definition for kind, role, and contract
 interpretation; universal contracts retain the exact governing meta-type's member identities.
-Graph-only overlap preparation retains target-binding facts and bounded added-target evidence,
-without hydrating unrelated endpoint graphs or saved relationship populations. Schema dependency
+Continuation uniqueness preparation uses exact Space-scoped saved source identities before
+relationship assessment; duplicate-source candidates reject without inspecting their target deltas
+or hydrating saved relationship populations. Existing graph-only overlap preparation is a delivered
+implementation artifact pending reconciliation to that invariant, not a source of permission for
+same-source siblings. Schema dependency
 cycle assessment declares `DependsOn` demand; discovery does not independently justify it.
 Constraint declaration assessment consumes prepared contributions, retains configuration and
 provenance for findings, and preserves inherited obligations. DS-KEY-006 service evidence remains
@@ -793,8 +796,15 @@ consistent with `versioned_source_id`. The latter records the saved baseline, no
 lineage root, and does not confer identity equivalence. Recording ancestry does not itself force
 publication or add a new predecessor edge to a graph-only saved source.
 
-Repeated candidate IDs are rejected without overwriting pool entries. Distinct candidates sharing
-a saved source, key, or lineage remain enumerable; otherwise-valid sibling successors are allowed.
+Repeated candidate IDs are rejected without overwriting pool entries. The
+[transaction staging invariant](../transactions/transactions-design-spec.md#81-candidate-ancestry-and-lifecycle)
+also permits at most one distinct staged continuation per exact Space-scoped saved source version
+in a transaction, across all no-op, graph-only and version-producing dispositions. Multiple edits
+reuse that continuation; independent clones and continuations of different saved versions are not
+duplicate continuations. Key/lineage equality alone does not establish a duplicate. Supporting saved
+reads and immutable descriptor products do not consume continuation slots. Defensive validation
+rejects reconstructed duplicate-source worksets before writes rather than merging, discarding or
+reordering candidates; rejection must preserve the original retained work and diagnostic identities.
 
 A prerequisite exists only where an identified check consumes an input from an actual definition.
 An unrelated finding on that definition does not create one. An invalid staged successor does not
@@ -831,13 +841,37 @@ binding anchors an occurrence to a lineage; it does not imply selection of an un
 Pending collection preparation does not rewrite stored references or stage additional definitions.
 Each assessment attempt prepares fresh inputs before evaluation and permits no intervening mutation.
 
-Multiple graph-only candidates against one saved source contribute deltas, not competing snapshots.
-Adding and removing the same occurrence is a conflict. Disjoint changes compose only when existing
-occurrence identity, duplicate, idempotence, and ordering semantics define one result and applicable
-checks pass on the combined collection. Matching targets alone do not establish occurrence identity.
-Undefined combinations fail explicitly. A graph-only candidate changes the saved source's graph;
-a version-producing sibling publishes its own explicitly staged relationships. Neither silently
-merges the other's edits, and persistence is independent of candidate processing order.
+Multiple distinct staged continuations of one exact saved source are invalid before persistence,
+even when edits are disjoint or one candidate's edits cancel to an empty net delta. A graph-only
+continuation and a version-producing continuation of that same source are not a supported pair.
+There is no same-source sibling-composition requirement. Preserve each rejected candidate's
+identity for diagnostics; do not overwrite its peer or reinterpret immutable definition identity
+as shared mutation ownership.
+
+Within a single continuation, prepare actual pending operations under the supported set-style
+removal contract and existing idempotence rules. The ordinary profile is local unordered,
+duplicate-disallowing authored membership with supported set-style inverse effects. Detect and
+refuse unsupported manually ordered or occurrence-specific edits, as well as ambiguous physical
+removal, before any writes; do not implement their full semantics in this validation increment.
+Matching targets alone does not establish physical occurrence identity. Preserve conservative
+repeated-occurrence evidence until supported set behavior or refusal is established; known set-style
+no-op/idempotent edits remain allowed. Full occurrence-aware editing follows the separately
+implemented [ordered/occurrence collection contract](../type-system/relationship-constraints-design-spec.md#collection-editing-boundary). Different saved source versions may still
+contribute to a common Lineage-bound inverse, so resulting inverse support and retained historical
+key evidence remain part of applicable shared assessment/persistence. The uniqueness invariant does
+not grant safe deletion, eliminate current-Commit inverse effects or change retry semantics.
+
+#### Write-once ownership admission
+
+Apply the general [write-once membership contract](../type-system/relationship-constraints-design-spec.md#write-once-membership-and-fixed-home-space)
+from the first persisted Home Space assignment. Initial infrastructure creation is permitted;
+committed removal/reassignment rejects before any Commit writes, for both graph-only and
+version-producing continuations. Binding-equivalent no-ops remain valid. The immutable governing
+`DescribedBy` association and preserved lineage policy prevent a successor or retyping from
+weakening the rule. Mutation-time enforcement is backed by defensive assessment of reconstructed
+worksets. No legacy ownership compatibility, backfill or migration is supported. This admission
+boundary prevents forbidden ownership edits from initiating inverse cleanup; it does not relax
+retention of initial occurrence-free or later historical keyed entries in other supported paths.
 
 #### Key uniqueness evidence
 
@@ -1318,6 +1352,17 @@ one occurrence use the Multi-hop Relationship Validation scope.
 
 Cardinality consumers follow [effective cardinality constraint consumption](../type-system/relationship-constraints-design-spec.md#effective-cardinality-constraint-consumption).
 
+### Commit-established lineage membership
+
+Version publication and topology preparation must ensure authored Predecessor and
+materialized Successor edges remain within the native version lineage. Reject
+cross-lineage predecessor sets or topology before successful Commit/publication,
+using the established prospective nursery and persistence boundaries. Ordinary
+reads trust this invariant rather than fetching each successor record to compare
+its lineage metadata. This ownership applies independently of eager discovery,
+lazy realization, or a speculative reference-variant design. Observing later Delete
+facts remains read work; it is not membership revalidation.
+
 ## 12. Multi-hop Relationship Validation
 
 Multi-hop Relationship Validation evaluates bounded patterns and aggregate commitments after the
@@ -1370,6 +1415,38 @@ buckets affected by the staged relationship deltas. A bucket is conceptually ide
 For `A —R→ B`, the affected buckets are `(A, R)` and, when `B` is Commit-local, `(B, R⁻¹)`.
 If `B` belongs to the committing Space but its bucket is owned by another cell, Commit rejects
 with `RelationshipCoordinationRequired` rather than treating the inverse as deferred.
+
+### 12.1.1 Relationship reads and cardinality
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+Commit obtains relationship values through the Reference Layer, accepting observations
+permitted by existing relationship cache policy. It then applies the existing
+effective cardinality constraints to the retrieved effective result, under normal
+binding/duplicate-aware counting rules. Validation does not force RequireFresh.
+
+A saved Lineage-bound occurrence with zero active heads yields no related holon and
+is indistinguishable from absent linkage for this cardinality assessment. A unique
+head contributes its selected reference. Multiple active heads contribute one
+unresolved LineageReference per occurrence; fetch and cardinality do not force
+singular selection or multiply the target count. Cardinality can pass while a later
+content-dependent validation operation reports ambiguity on that reference. ExactlyOne, OneOrMore, other minima,
+and maxima use the same existing constraint path. Do not add an independent
+availability evaluator or a second count over omitted persisted memberships.
+Resolution failures remain operational errors, not missing-related-holon findings.
+
+Retain Commit's established prospective nursery assessment and trait-based access
+to authored transient/staged references. Version-bound historical targets remain
+exact after deletion. Raw occurrence facts remain necessary for persistence,
+inverse maintenance, and explicitly historical assessments; ordinary cardinality
+uses the relationship result rather than treating omitted historical links as
+present. The [relationship read/cardinality contract](../type-system/relationship-constraints-design-spec.md#active-target-availability-at-commit)
+does not guarantee future availability or an atomic/global snapshot.
 
 ### 12.2 Normalize declared relationship deltas
 
@@ -1520,8 +1597,9 @@ The implementation and its tests must demonstrate at least:
 - a candidate whose assessment is blocked only by a cause reported on another definition receives
   its own explaining finding and is not marked `Validated`;
 - a failed required read aborts the assessment and preserves prior outcomes;
-- exact saved references, staged ancestry, sibling candidates, and supported overlapping graph-only
-  deltas preserve their separate identities and persistence effects;
+- exact saved references and staged ancestry preserve identity; a second distinct continuation of
+  one exact saved source rejects before writes even with net-empty or disjoint edits, while independent
+  clones, different-source continuations and same-continuation retries retain their own contracts;
 - an inherited active binding is discovered through ordinary effective relationships;
 - an unbound seeded rule is not discovered;
 - an active mandatory binding with an unregistered or unimplemented key produces

@@ -773,3 +773,74 @@ The [Issue 852 delivery summary](../../performance/test-performance/issue-852-de
 records the later bounded-verification and test-setup consolidation results.
 Guest-to-host registry return and the declarative required-binding-retention gap
 remain separate follow-ups; closing Issue 852 does not establish either capability.
+
+## Foundational binding metadata follow-up — Issue 885
+
+Pending [Issue 885](https://github.com/evomimic/map-holons/issues/885) must extend
+PreparedRelationship and RelationshipPolicyBinding with completed TargetBinding,
+projected through the existing RelationshipDescriptor direct property accessor in
+both prepared-schema construction and guest association binding. Extend existing
+transport payloads; do not add a second host schema-discovery sequence or policy table.
+
+Implement bounded foundational acquisition for DescribedBy, Extends, and
+InstanceRelationships using their canonical Core definition identities and existing
+scope-aware Core lookup. Consumers retain bound HolonReference values and access
+through ReadableHolon; lifecycle routing and staged-first precedence remain behind
+Reference Layer traits and lookup implementations. Saved fallback occurs only on
+HolonNotFound. Missing/malformed staged metadata and duplicate-key failures must
+not fall back to saved definitions. Do not resolve a staged reference by saved ID.
+
+The current construction/association-suppression guard is not a TargetBinding
+source. Replace that gap with definition-derived foundational metadata; do not use
+construction depth to assume Version binding or disable ordinary declared policies.
+Preserve descriptor-independent saved-key fallback and lineage topology reads below
+binding discovery, and retain existing trait calls for other construction inputs.
+A blanket persisted-membership migration is not part of this design.
+
+Verify staged-only, saved-only, and split staged/saved descriptor graphs, including
+transient descriptors referencing staged definitions, staged shadowing of a saved
+Core definition, missing completed TargetBinding, duplicate candidates, and saved
+lookup/transport failures. Confirm construction terminates without repeated effective
+descriptor acquisition, preserves bound reference identity, and emits the same
+metadata through prepared and guest-bound routes. This is planned work, not a claim
+of completed implementation.
+
+### Existing relationship cache authority
+
+Issue 885 must preserve relationship cache policy as the authority for retained
+relationship results. Perform version selection on the existing fetch/refresh path,
+not via a separate remembered lineage-resolution cache. A new transaction does not
+force refresh when the existing policy permits reuse. RequireFresh re-runs retrieval
+and selection; policy-bearing results must remain compatible with the requested
+policy and result requirement. Returned exact references remain unchanged. Preserve
+existing descriptor-product snapshot rules, scope-aware lookup, and cache/lifecycle
+behavior. No additional lineage-specific Commit/publication/Delete invalidation is
+required. Transaction-bounded traversal working state is permissible only as an
+implementation detail, without an independently observable cache lifetime.
+Verify cache hits, expiry, refresh, result-policy isolation, and stable prior refs.
+
+### LineageReference and eager discovery follow-up
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+The candidate would introduce LineageReference through HolonReference and ReadableHolon.
+Preserve bound root/lineage identity and optional selected version. Version-bound
+retrieval selects the exact target immediately. Ordinary Lineage-bound fetch eagerly
+discovers heads, omits zero, selects one, and returns one unresolved reference for
+multiple heads. Ordinary version-dependent access on an unresolved reference applies
+default singular selection and reports zero/multiple outcomes as errors. Explicit
+all-heads reads return one selected reference per head. Do not defer operational
+discovery failures as reference ambiguity. No whole-fetch failure solely for branching.
+
+Preserve selection state and lineage identity through existing wire/SDK boundaries,
+selected-version stability across refresh, existing cache policy authority, and
+trait-based access to staged/transient definitions. Review equality/hash, reference
+identity, collection indexing, and singular-version accessors before implementation;
+their precise unresolved-reference contracts are not settled by this delivery note.
+Cover mixed zero/one/multiple targets, unaffected sibling reads, cardinality without
+selection, access-time ambiguity, explicit all-heads reads, and round trips.

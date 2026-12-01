@@ -766,3 +766,37 @@ and its query integration remain Validation Track C3 work, with the coordination
 boundary recorded above. Space Navigator issue #792 separately owns the
 collection-afforded Search Dance and consumer integration. Projection, saved
 queries and later operator slices retain their own delivery scopes.
+
+## Reference Layer lineage-resolution adoption — Issue 885
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+[Issue 885](https://github.com/evomimic/map-holons/issues/885) remains pending.
+Adopt its shared ordinary-read default in SeedHolons and Expand without a separate
+query successor walker: eager head discovery, omission on zero, a selected
+LineageReference on one, and one unresolved LineageReference on multiple heads.
+Do not fail collection fetch solely for branching. Propagate ambiguity only when
+an expression needs a singular version through reference access. Preserve exact Version-bound traversal.
+Update root-assuming tests to request Root explicitly through supported read paths;
+retain regression coverage for mixed branching/nonbranching results, deferred
+per-reference ambiguity, explicit all-heads results, retractions, repeated occurrences,
+and operational failures. Explicit rich Reference Layer reads must preserve grouping
+through transport; they do not imply new Query schema parameters. Manual ordering
+is not a prerequisite and must not be inferred from storage/vector order.
+
+### Existing relationship cache authority
+
+Issue 885 adoption must keep the existing relationship cache policy authoritative
+for Query, Expand, bulk, and ordinary relationship reads. A hit returns the retained
+relationship result; a miss/expiry/RequireFresh triggers retrieval and version
+selection behind that cache. Do not add an independent transaction-scoped lineage
+cache, force new-transaction head refresh, or add publication/Delete lineage
+invalidation. Temporary traversal deduplication is working state, not another
+freshness policy. Test permitted hits, expiry, RequireFresh, policy/result isolation,
+and exact-reference stability through existing routes. Do not claim an atomic DHT
+snapshot or introduce new Query schema freshness parameters implicitly.

@@ -1452,7 +1452,7 @@ Neither change is part of the reader removal. Materialized validation graphs are
 implementation plan; #822 introduces no persisted or cross-assessment cache.
 
 Regression coverage must assert zero schema-side backend relationship queries after
-construction, with instance reads distinguished. Cover saved/staged bootstrap, sibling candidates,
+construction, with instance reads distinguished. Cover saved/staged bootstrap, duplicate-source rejection,
 corrected retry, malformed links, known-empty sets, mutual description, invalid cycles,
 independent findings, operational errors, and zero writes on rejection. Compare repeated
 import and commit-conflict runs, including sparse/high-fanout demand; report timing,
@@ -1471,35 +1471,101 @@ universal replacement index. The target contracts are defined in
 [transaction staging](../transactions/transactions-design-spec.md#81-candidate-ancestry-and-lifecycle),
 and [relationship persistence](../transactions/relationship-persistence-design-spec.md#52-multiple-candidates-against-a-saved-source).
 This correction was delivered in [PR #837](https://github.com/evomimic/map-holons/pull/837).
-The requirements below record that baseline. The temporary required-anchor restriction introduced
-with it is superseded by the [readiness-context retirement unit](#readiness-context-retirement-831).
+The requirements below record that baseline with the explicitly reconciled current continuation
+policy. As of 2026-11-27, the one-continuation-per-exact-saved-source rule supersedes its earlier
+same-source sibling/overlap permissions; it is not a claim that the delivered code already enforces
+that rule. The temporary required-anchor restriction introduced with #829 is superseded by the
+[readiness-context retirement unit](#readiness-context-retirement-831).
+
+### Relationship-removal correctness follow-up (#834)
+
+**Scope reconciliation — 2026-11-27.** [PR #880](https://github.com/evomimic/map-holons/pull/880),
+including [cae2f013](https://github.com/evomimic/map-holons/commit/cae2f013f16b7ded49b9573fbd7fd13b2937231c),
+delivered ordinary graph-only replacement, last-member removal and inverse cleanup. Existing guest
+coverage demonstrates retention of a shared Lineage-bound inverse until its final saved contributor
+is removed. The earlier description of all graph-only removal as absent is superseded, not a reason
+to reimplement delivered behavior. No new test run is claimed by this documentation update.
+
+The new [single-continuation rule](../transactions/transactions-design-spec.md#81-candidate-ancestry-and-lifecycle)
+changes the remaining [#834](https://github.com/evomimic/map-holons/issues/834) work as follows. The 2026-11-27 collection-scope refinement limits this follow-up to supported local set-style removal; full occurrence-aware editing is deferred until the shared ordered/occurrence collection semantics are implemented:
+
+| Concern / proposed test | Revised disposition |
+| --- | --- |
+| A net-empty staged candidate restores a sibling's removed relationship | Two continuations of that exact saved source must be refused at staging, with defensive Commit rejection before writes. Test that invariant, including a net-empty candidate and both orders; do not build a same-source delta-composition engine. |
+| Graph-only removal beside a version-producing sibling from the same exact saved source | The combination is invalid, as are two version-producing siblings. Replace successful-composition/order-independence expectations with no-write rejection. This is a transaction-wide source rule, not a relationship-name exception. |
+| Different saved versions of one lineage support a shared inverse | Still valid inputs where otherwise permitted; preserve contribution accounting and test that one removal does not erase another version's support, including relevant current-Commit changes. Different exact sources must not be mistaken for duplicates merely because their lineage matches. |
+| Inverse cleanup can delete historical keyed Owns entries | Implement/consume general write-once Home Space enforcement from the first persisted assignment, with immutable governing DescribedBy across the source lineage. Reject removal/reassignment before any Commit writes, including graph-only, successor and reconstructed inputs. No legacy ownership compatibility or migration is required. This prevents the triggering cleanup; prove that initial occurrence-free and later keyed entries remain unchanged. Preserve infrastructure creation and binding-equivalent no-ops. No relationship-name exception or ownership-transfer cleanup is needed; occurrence-ID filtering alone is not protection. |
+| Target-level removal summary selects ambiguous physical links | Limit support to unambiguous set-style membership and its required inverse effects. Reject unsupported manually ordered, duplicate/occurrence-specific or ambiguous operations before writes. Preserve the repeated-occurrence warning until the decision; do not implement an occurrence editor here. Full support depends on the separately implemented ordered/occurrence collection contract. |
+| Incomplete replacement retry after forward deletion | Still required: retry the same retained continuation, complete outstanding inverse cleanup and persist replacement exactly once. An absent old forward link is not proof that inverse work finished. |
+
+Keep within the existing Commit contract: retain original identities, staged/saved work and
+supported remediation/resubmission, including Committed candidates with pending relationship work.
+Do not add transaction-wide rollback, general C4 activation, ownership transfer, cross-cell
+coordination or generalized graph merging. Single-candidate netting and no-op behavior remain
+meaningful tests; same-source duplicate candidates are rejected rather than composed. The slot
+rule does not itself solve historical-index deletion or ambiguous physical occurrence selection.
+
+**Ownership enforcement gate:** before this follow-up is complete, land or pin a verified shared
+implementation of write-once Home Space membership from creation and immutable governing
+DescribedBy across the lineage. Exact descriptor spelling/representation belongs to that shared
+handoff, but enforcement is a required delivery gate, not an optional future safeguard. No legacy
+data migration, grandfathering or support for previously mutable ownership is required. Test initial
+infrastructure creation, binding-equivalent no-ops, and rejection of removal/reassignment through
+graph-only edits, staged successors and reconstructed Commit inputs before any writes. Verify that
+saved ownership, the initial occurrence-free keyed entry and later retained key claims are unchanged.
+A valid retry may finish initial ownership creation idempotently; it may not authorize reassignment.
+Other supported cleanup retains historical evidence. These are semantic enforcement requirements;
+Client Security authorization and baselined Commit outcomes remain separate and unchanged.
+
+**Set-style implementation boundary:** consume the [collection editing contract](../type-system/relationship-constraints-design-spec.md#collection-editing-boundary)
+and [persistence profile](../transactions/relationship-persistence-design-spec.md#53-supported-set-style-removal-and-deferred-occurrence-editing).
+Support local unordered, duplicate-disallowing authored membership and supported set-style inverse
+effects. Keep exact physical matching, historical-key protection, distinct-version inverse support
+and Incomplete retry correctness for that profile. Recognize unsupported ordered/occurrence edits
+and reject before writes; full support is not a completion requirement for #834. Conservative warning
+markers must not be dropped, but supported set-style netting/idempotence may be resolved as no-op
+where the contract establishes that effect. Tests should prove both the supported path and no-write
+refusal, not require successful repeated-occurrence collapse, manual reordering or occurrence-property
+editing. Existing storage/wire occurrence representation does not establish those capabilities.
+
+The separate ordered/occurrence capability must first define and implement occurrence identity,
+position/order metadata, remove/move/replace semantics, inverse effects and transport/retry behavior.
+Rashaan's general validation track consumes the applicable contract without expanding this removal
+fix into ordered-collection implementation. Existing baseline tests remain credited rather than
+reclassified as evidence of full occurrence editing.
+
+Implement/refine source-slot admission and defensive validation in their shared transaction/
+validation owners, and consume that boundary in #834's persistence tests. Existing data structures
+and tests supporting same-source overlaps remain historical implementation to reconcile, not
+required behavior to preserve. Update #834's tracking text separately when synchronizing issue
+acceptance; this documentation update does not change its GitHub body or claim any fix has landed.
 
 ### Required implementation boundary
 
 - Use ordinary bound references and one descriptor-kernel traversal. Exact saved definitions and
   explicitly referenced staged successors retain separate content, products, and declaring provenance.
 - Separate candidate, definition, lineage, and key identities. Every candidate keeps its temporary
-  ID; no-op/graph-only candidates share the source's definition identity without sharing mutable
-  pending snapshots. Pool insertion rejects repeated IDs and preserves complete enumeration of
-  distinct same-source/key candidates. Otherwise-valid sibling successors remain supported.
+  ID; no-op/graph-only candidates retain the source's definition identity without substituting mutable
+  pending snapshots. Enforce at most one distinct continuation per exact Space-scoped saved source
+  per transaction. Refuse a second at staging without replacing prior work; reject malformed/wire-
+  reconstructed duplicate-source worksets before persistence, including net-empty and mixed-disposition
+  cases. Same-handle reuse/retry is allowed. Independent clones and different exact saved sources are
+  not duplicates solely because they share a key or lineage. Preserve diagnostics and pool enumeration.
 - Immediately after cloning in `stage_new_version`, set `Predecessor` to the exact saved source,
   matching `versioned_source_id`. Do not mark an unchanged candidate version-producing merely for
   recording ancestry, or persist that edge onto a graph-only saved source. Preserve full versus
   touched-only relationship scope across retry.
-- Compose supported overlapping graph-only edits as deltas under existing occurrence semantics.
-  Add/remove of the same occurrence conflicts; disjoint and repeated operations require defined
-  composition/idempotence and passing active collection checks. Undefined combinations fail with
-  deterministic candidate findings. Do not add occurrence-editing APIs, a general merge framework,
-  or C4 checks. Graph-only and new-version siblings persist their separate explicitly staged effects
-  in either processing order.
+- Replace same-source overlap composition with the single-continuation invariant. No-op, graph-only
+  and version-producing continuations compete for the same exact-source slot; empty net deltas are
+  not exemptions. Keep multiple edits on the one continuation. Do not introduce a merge framework,
+  general occurrence-editing APIs or C4 checks. Different saved source versions may still coexist
+  and require correct shared inverse-support accounting.
 - Record graph-only removals at mutation time, netted against same-session additions and carried
-  with the staged holon's touched-relationship state across wire projection and retry. Conflict
-  detection uses these recorded deltas and adds no saved-collection reads. Any graph-only removal
-  that overlaps another candidate's change to the same source relationship fails as a candidate
-  finding. **Known gap:** graph-only Commit does not yet delete removed forward or inverse
-  occurrences (relationship persistence §5); a single-candidate removal is validated but not
-  persisted. This existing behavior is unchanged here, and the persistence fix is tracked in
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834).
+  with the staged holon's touched-relationship state across wire projection and retry. Source-slot
+  uniqueness must not depend on whether those deltas are empty. PR #880 delivered ordinary
+  replacement, last-member removal and local inverse cleanup; #834 now concerns remaining supported
+  removal correctness, exact physical effects and retry boundaries, as reconciled below. Preserve
+  historical keyed Owns evidence and existing Complete/Rejected/Incomplete behavior.
 - Make `Components` and `Rules` Lineage-bound; leave `ComponentOf` and `RuleOf` Version-bound. Update
   TDL and regenerate canonical imports/projections. Do not select active heads or alter directional
   cardinality semantics. Preserve exact version ownership and historical membership; Schema
@@ -1562,14 +1628,19 @@ rekeys, rather than preserving the prohibition. No general Core upgrade protocol
   Book v2 → staged Title v2 assesses and persists that exact contract. Invalid Title v2 remains its
   own subject, not an ancestry-only prerequisite of Book v1.
 - Cover exact inheritance, ValueTypes, constraints/types, rule families, provenance, split bootstrap,
-  operational and foreign-reference failures, distinct same-key/source candidates, and supported
-  sibling publication. Confirm pool collisions never overwrite candidates.
+  operational and foreign-reference failures, independent same-key candidates and different saved
+  sources. Confirm duplicate-source continuations refuse/reject without overwriting existing work,
+  while repeated use of one handle and independent clones remain supported.
 - Staging from a non-root version exposes that exact predecessor. No-op staging remains no-op;
   graph-only persistence leaves saved ancestry unchanged; publication and full/touched-only retry
   preserve the correct edge and scope.
-- Test disjoint graph-only deltas, same-occurrence conflicts, repeated/idempotent operations,
-  same-target distinct occurrences, explicit unsupported cases, and graph-only/new-version siblings
-  in both processing orders. Inspect persisted results from a fresh transaction.
+- Test one continuation with supported set-style idempotent/netted operations and exact removal
+  effects. Refuse unsupported manually ordered, duplicate/occurrence-specific and ambiguous edits
+  before writes; defer their successful editing cases until the ordered/occurrence capability lands.
+  Replace same-source sibling-composition tests with staging refusal and defensive pre-write rejection
+  for two graph-only, graph-only/new-version and two version-producing continuations, including a
+  net-empty candidate. Check both candidate orders for malformed worksets. Retain distinct-source-
+  version inverse-contribution tests and fresh persisted observations.
 - Verify Lineage-bound inverse membership, exact forward ownership, explicit new-Schema membership,
   and preserved ownership history. Assert DS-SCHEMA-001 without member scans and DS-SCHEMA-002
   unbound/inactive with an accurately reported gap.
@@ -1590,7 +1661,8 @@ rekeys, rather than preserving the prohibition. No general Core upgrade protocol
 ### Performance comparison handoff
 
 The #829 Phase 9 comparison must include a no-op or graph-only update with a cold saved cache,
-in addition to canonical bootstrap, an ordinary create Commit, and the sibling control. Immutable
+in addition to canonical bootstrap, an ordinary create Commit, and a duplicate-source rejection
+control (the earlier supported same-source sibling control is superseded). Immutable
 products for no-op/graph-only candidates read the exact saved definition through a SmartReference;
 the in-memory staged clone does not supply those products. Record backend link reads, product
 construction counts, and elapsed time separately for each case. This update case exposes saved
@@ -2005,7 +2077,7 @@ additional validation facts; complete descriptor payload acquisition stays in th
 | Kind and role classification (`kind_semantics.rs`, `structural_diagnosis.rs`) | Diagnosed lineage member keys; inherited `DefinesInstanceTypeKind` designations and the selected anchor's direct describer; `IsAbstractType` for descriptor checks | Prepared product; bound reads | Consume supported descriptor facts and shared diagnosis; retain required fields and bootstrap primitives without repeated lineage discovery. |
 | Schema ownership and workset (`assessment/schema_view.rs`, `SchemaWorkset::prepare`; `schema_ownership.rs`) | Candidate `ComponentOf`/`RuleOf`; each owner's describing lineage | Bound read | None; already bounded. |
 | Governing contract (`assessment/descriptor_package.rs`) | Inputs of `ComputedEffectiveSchema::resolve`; Properties, Dances, Commands, and (for instance-defining types) Relationships name indexes; contract contributions | Prepared product | Acquire HolonType products only for demanded definitions at the HolonType acquisition level above. Restore saved definitions per reference; compute candidates locally. |
-| Graph-only overlap (`assessment/graph_only_deltas.rs`, `classify_graph_only_delta_overlaps`) | Candidate descriptor's effective schema, for the relationship's target binding; the candidate's staged members; added-target identity, lineage, and key | Prepared product; bound read | Consume prepared target-binding facts and bounded added-target evidence. Neither acquisition nor classification hydrates unrelated endpoint graphs or saved relationship populations. |
+| Delivered graph-only overlap, superseded by exact-source continuation uniqueness (`assessment/graph_only_deltas.rs`, `classify_graph_only_delta_overlaps`) | Candidate descriptor's effective schema, for the relationship's target binding; the candidate's staged members; added-target identity, lineage, and key | Prepared product; bound read | Consume prepared target-binding facts and bounded added-target evidence. Neither acquisition nor classification hydrates unrelated endpoint graphs or saved relationship populations. |
 | Binding roles (`assessment/subjects.rs`, `BindingRoleMemo::prepare`) | Effective `ValidationBindings` contributions; each binding's `DescribedBy`; family and declaring-definition roles | Prepared product; own derivation (`extends_role` fallback) | Acquire shared binding contributions and prepare family/declaring-role facts; retain validation dispatch locally and remove the fallback walk. |
 | Universal contracts (`assessment/commit.rs`, `prepare_universal_contracts`) | The exact governing meta-type's effective contributions | Own derivation (`UniversalDescriptorContract::from_meta_type`) | Build from prepared contributions, preserving exact member identities. |
 | Contract usability (`ConstructedAssessment::assess`) | Governing lineage; effective-member product findings | Prepared product; own derivation (lineage re-diagnosis) | Reuse the structural diagnosis. |
@@ -2091,7 +2163,7 @@ Required attribution:
 Remove or repurpose the empty `EffectiveConstraints` and `EffectiveBindings` spans.
 
 Reuse the bounded workload manifest: ordinary create/visualizer-slot, shared type, descriptor edits,
-new version, mixed, no-op, graph-only, graph-only overlap, controlled registry populations, governor
+new version, mixed, no-op, graph-only, duplicate-source rejection (superseding same-source overlap), controlled registry populations, governor
 reuse, and bootstrap. Assert outcomes per workload and graph-only branch evidence. Record actual
 received population and governor membership rather than inferring conditions from workload names.
 Distinguish first construction, repeated execution, and pre-existing Session reuse. Use targeted
@@ -2192,3 +2264,51 @@ reported passing `npm run check` and `npm run test:unit:shared` in Nix. Sweettes
 and maintainer validation. Scalar/relationship modules in the target layout are delivered with
 their functionality, not as empty placeholders in #856. Delivery order remains
 #822 → #856 → #811 → #812; this structural change is not a semantic prerequisite for C3.
+
+## Relationship-read cardinality follow-up — Issue 885
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+Pending [Issue 885](https://github.com/evomimic/map-holons/issues/885) adoption must
+feed the ordinary Reference Layer relationship result into existing effective
+cardinality validation. Accept observations permitted by existing relationship cache
+policy; do not force RequireFresh, introduce a separate availability evaluator,
+or independently count omitted historical linkage for cardinality.
+
+For saved Lineage-bound occurrences, zero heads yield no related holon, one head
+yields its selected reference, and multiple heads yield one unresolved
+LineageReference per occurrence. Cardinality must not force singular selection;
+version-dependent validation operations propagate ambiguity only on access. Apply existing
+Minimum/Maximum and binding/duplicate-aware counting rules after retrieval. Cover
+ExactlyOne and OneOrMore with no current targets; configured minimum two; zero
+minimum; ordinary maximum checks on retrieved results; mixed zero/one/multi-head
+collections; cardinality passing with an unresolved member; later per-reference
+access ambiguity while unrelated members stay usable; explicit all-heads results; cache hits,
+expiry/refresh; and operational errors that must not become empty relationships.
+Compare zero-head results with never-established linkage to verify identical
+cardinality outcomes. Preserve historical occurrences for persistence/history work.
+
+Retain Commit's established prospective nursery model and bound authored references;
+do not introduce a staged overlay into saved navigation or saved-only descriptor
+access. Binding metadata follows the
+[descriptor plan](../core-runtime/descriptors/descriptors-impl-plan.md#foundational-binding-metadata-follow-up--issue-885).
+Later retraction does not retroactively revalidate earlier Commit results or imply
+a global/future availability guarantee.
+
+## Commit-time topology membership — shared invariant
+
+Issue 885 must rely on Commit-established lineage membership rather than introduce
+read-time foreign-lineage/existence preflight for every successor. Audit/reuse the
+existing shared-lineage-root publication check and ensure authored/materialized
+topology is consistent before successful publication. Do not claim full gate coverage
+from the existing storage predecessor check alone. Add focused write-path rejection
+coverage where missing, including mixed staged/saved predecessor sets. Read traversal
+must have evidence that no exact successor-record fetch is performed merely to
+revalidate membership. Preserve decoding/transport failures, safe convergence/cycle
+bookkeeping, and failures of required exact reads/Delete-evidence requests. This is
+shared work, not adoption of the speculative LineageReference or lazy collection.

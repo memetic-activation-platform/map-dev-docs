@@ -212,12 +212,45 @@ propagate unchanged.
 If a requested traversal is legal but has no targets, `Expand` returns an empty
 collection for that input. If any input member cannot legally traverse the
 requested channel, the expression fails validation. Successful expansion
-preserves storage traversal order and duplicate occurrences. Explicit
+preserves the supplied relationship occurrence order and duplicate occurrences;
+incidental storage-return order is not authoritative manual ordering. Explicit
 `Distinct` and `OrderBy` expressions own deduplication and reordering.
 When `ExpansionPredicate` is present, it evaluates against the expanded target
 holons, not the source holons. It has the same meaning as filtering the expanded
 collection with that Predicate. It does not filter relationship descriptors or
 SmartLink payloads as though they were candidate holons.
+
+### Relationship target-version resolution
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+SeedHolons and Expand inherit the
+[ordinary Reference Layer read contract](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+Each saved Lineage-bound occurrence contributes nothing for zero active heads,
+a selected LineageReference for one, or one unresolved LineageReference for multiple
+heads. Fetching a collection does not fail solely on branching. Later expression
+operations that read an unresolved reference's version-dependent content report
+ambiguity there; fetching/counting alone does not force singular selection.
+Explicit all-active-heads reads can return one selected reference per head. Version-bound traversal stays exact. Relationship membership
+and returned-version counts are distinct; no query-specific preferred branch or
+successor walker is introduced. Existing exact source references are not advanced.
+Query execution follows the existing relationship cache policy. A permitted cache
+hit reuses its relationship result; a miss or required refresh performs retrieval
+and binding-aware version selection. Neither a Query invocation nor a new logical
+transaction forces an independent head refresh against that policy. There is no
+query-specific or transaction-scoped remembered-lineage cache. RequireFresh uses
+the existing relationship refresh path and never retargets earlier exact results.
+This is not an atomic DHT snapshot. Explicit historical or branch-inspection reads
+use shared policy-bearing Reference Layer operations; this does not itself add a
+Query schema parameter or operator.
+
+Ordering follows occurrence semantics, not incidental storage-return order; manual
+sequence positions belong to occurrence groups rather than selected versions.
 
 ### Shared Predicate model and schema contract
 

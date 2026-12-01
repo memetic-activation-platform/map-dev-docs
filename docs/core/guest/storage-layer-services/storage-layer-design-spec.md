@@ -802,6 +802,25 @@ No planner decision may depend on optional target-property cache coverage.
 Exact-key and key-prefix selection are safe because `CanonicalKey` is a
 mandatory structural segment, including an empty segment for keyless types.
 
+### Reference Layer lineage interpretation
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+SmartLink expansion supplies persisted occurrence facts; it does not choose active
+versions, enforce per-occurrence read requirements, or discard retracted lineage
+membership. The [Reference Layer read contract](../../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads)
+owns those decisions. Ordinary Lineage-bound reads omit zero-head occurrences,
+return a selected LineageReference for one head, and return one unresolved
+LineageReference on branching. Ambiguity is reported on subsequent singular-version
+reference access, not collection fetch. Explicit all-heads policies return one
+selected reference per head with occurrence provenance. Physical root-targeted
+persistence, exact reads, and descriptor-agnostic storage remain unchanged.
+
 ## 12. Version-Specific Identity
 
 Every persisted `LocalId` and SmartLink endpoint is based on an exact Holochain
@@ -1329,6 +1348,25 @@ The fact that Holochain action structures may permit another update topology
 does not weaken this MAP invariant. MAP consistently interprets
 `original_action_address` as the lineage-root pointer, and that Holochain field
 does not cross the storage-layer boundary.
+
+### Commit-established topology and read responsibilities
+
+Successful Commit/persistence establishes consistent lineage membership for native
+version records and authored/materialized Predecessor/Successor edges. Reject
+cross-lineage predecessor sets or topology before publication. Read-side lineage
+selection trusts that invariant: querying successor SmartLinks must not entail
+loading each successor record merely to compare lineage metadata or repeat Commit
+validation. Keep transport decoding and traversal bookkeeping, not semantic
+membership revalidation, on the read path.
+
+Active-head discovery still needs structural-head topology and current Delete
+facts. Delete evidence targets exact version actions and does not erase historical
+records. The current has_visible_holon_delete implementation uses get_details and
+inspects RecordDetails.deletes; that response includes a record. Avoiding application
+holon decoding does not imply a metadata-only network fetch. Eager discovery can
+therefore incur record-detail work for every terminal head, even when no target's
+properties are subsequently read. No metadata-only optimization or measured latency
+reduction is assumed by this design.
 
 ### 15.7 Authority and consistency
 

@@ -322,6 +322,25 @@ algebra, and query traversal mechanisms as the rest of the MAP graph.
 
 ---
 
+### Lineage membership is established at Commit
+
+Successful Commit establishes that every authored Predecessor and materialized
+Successor topology edge stays within the target version's lineage, consistently
+with the native lineage-root identity. Cross-lineage predecessor sets and topology
+must be rejected before successful publication. This is a write-time invariant,
+not a semantic predicate to re-evaluate on every relationship or saved-key read.
+
+Ordinary successor traversal trusts committed topology. It follows SmartLinks by
+identity without retrieving every successor record to compare its lineage metadata
+against the starting root. Visited/active-path tracking supports convergence and
+safe termination without re-fetching records to re-prove membership. Structural
+wire decoding and failures of reads actually needed by an operation still propagate.
+
+Structural-head discovery and Delete observation remain read work: successors and
+retraction facts can become visible after a version was committed. Query topology
+first, then obtain Delete evidence for structural heads under existing freshness
+policy. Retraction evidence is a current fact, not repeated membership validation.
+
 ## 5.6 Structural and active heads
 
 A **structural head** is a version for which no known `Successor` exists within
@@ -352,6 +371,41 @@ write another Delete action. Deletion never cascades to descendants implicitly
 or promotes a predecessor: restoring prior semantic state requires a new
 version in lineage history, not mutation of the existing successor topology.
 
+### Ordinary relationship navigation
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+Physical Lineage binding to a root establishes identity, not a selected version.
+Ordinary relationship fetch eagerly discovers active heads: zero omits the logical
+occurrence, one returns a LineageReference selecting that head, and multiple return
+one unresolved LineageReference. Branching does not invalidate the whole fetch.
+Ordinary version-dependent access on that reference requires one version and reports
+ambiguity if several remain. Other fetched references stay usable. Version-bound
+fetch selects its exact target immediately, including after Delete.
+
+HolonReference promises a singular version's readable state upon successful access.
+A selected version remains pinned; a later cache refresh cannot retarget that handle.
+Explicit all-active-heads reads return one selected reference per head. Explicit
+Root, StructuralHeads, History and singular-selection operations remain available.
+Operational discovery failures remain retrieval errors, not deferred ambiguity.
+See [Runtime Shared Types](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+Lifecycle differences remain behind reference traits, preserving authored staged
+and transient references. Exact source selection and inverse source anchoring are
+not implicitly changed by target resolution.
+
+Commit cardinality consumes the ordinary effective relationship result under
+existing cache policy. Zero-head omissions count as absent linkage; a branching
+occurrence contributes one unresolved member under the usual binding/duplicate-aware
+counting rules. Cardinality can pass while a later content-dependent access reports
+ambiguity. ExactlyOne and OneOrMore need no separate validator. Historical facts
+remain available to persistence/history operations, without an atomic/global or
+future availability guarantee.
+
 ## 5.7 Saved-holon lookup
 
 Lineage ownership and version-bound navigation are distinct. `Owns` is the one
@@ -376,12 +430,30 @@ yields `HolonNotFound`; one yields a bound `SmartReference`; two or more yield
 `MultipleLineageHeads`. Historical indexed keys therefore do not by themselves
 remain currently resolvable after a later linear key change or branch closure.
 
+The default is current-key matching, not historical-key alias resolution. For
+`V1(K1) -> V2(K1) -> V3(K2) -> V4(K2)` with V4 the sole active head,
+`lookup(K1)` returns HolonNotFound and `lookup(K2)` returns V4. Neither V2 nor
+V4 is returned for K1. Historical key entries discover candidate lineages; they
+do not assert that a selected version still carries that key. A successful
+lookup always returns a version whose actual Key equals the requested key.
+
+Key matching precedes the saved lookup's uniqueness requirement. If a lineage
+has two active heads with different keys, a lookup may still succeed when only
+one active head matches the requested key. This differs from ordinary unfiltered
+relationship fetch, which retains multiple heads as one unresolved reference per
+occurrence and reports ambiguity on subsequent version-dependent access. Both operations reuse active-head selection without sharing every
+result requirement. A historical-key alias or last-version-matching-key feature
+would require an explicit additional contract; neither is the default.
+
 The guest traverses each indexed lineage root's successor graph depth-first. It keeps a
 completed `visited` set and an active-path set: a completed target is valid
 convergence and is not traversed again; an active-path target is a cycle and is
 a lineage-integrity error. Missing visible successors make the current version
-a head. Invalid targets or malformed links are lineage-integrity errors, while
-SmartLink or service read failures propagate unchanged.
+a head. Traversal trusts Commit-established lineage membership; it does not fetch
+successor records to check their lineage root or preflight every target's existence.
+Malformed transport/link decoding and required service-read failures still propagate.
+Missing data encountered during a required exact read or Delete-evidence request is
+not equivalent to an undeleted head or valid emptiness.
 
 Version-bound relationships remain exact immutable-version navigation. They do
 not perform fresh key discovery and are not redirected when a successor adopts
@@ -393,9 +465,15 @@ Delete actions as retraction facts. It does not redirect a version-bound
 reference or remove historical `OwnedBy`, `Owns`, keyed-index, `Predecessor`,
 or `Successor` facts.
 
-The observed structural and active heads are those visible during the
-invocation's ordinary DHT reads. They do not imply an atomic or globally
-current lineage state. Generic SmartLink expansion and its storage boundary are
+The observed structural and active heads derive from ordinary visible DHT reads.
+For relationship navigation, the existing relationship cache policy determines
+whether a retained result is reused or retrieval and version selection run again.
+RequireFresh uses the existing refresh path to re-run both. There is no separate
+lineage-resolution cache or transaction-boundary override of the relationship
+cache policy, and no additional lineage-specific publication/Delete invalidation.
+Saved-key lookup retains its own existing operation contract rather than acquiring
+an independent remembered-head cache. These observations do not imply an atomic
+or globally current lineage state. Generic SmartLink expansion and its storage boundary are
 defined by the [Storage Layer and SmartLink Design Specification](../guest/storage-layer-services/storage-layer-design-spec.md); shared operation and
 error contracts are defined by [Runtime Shared Types](../core-runtime/runtime-shared-types.md).
 

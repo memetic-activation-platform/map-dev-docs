@@ -271,14 +271,37 @@ relationship changes can remain graph-only against the saved source.
 
 `stage_new_holon` (`stage_new`) and `stage_new_from_clone` establish new lineages independently of
 key equality. Changing a key through `stage_new_version` does not establish a new lineage.
-Every staged candidate retains its own temporary ID, even where no-op/graph-only candidates share
-the saved source's definition identity. Pool insertion rejects repeated IDs without overwriting
-entries; key-index collision handling must not hide distinct candidates from enumeration.
+Every staged candidate retains its own temporary ID. Pool insertion rejects repeated IDs without
+overwriting entries; key-index collision handling must not hide distinct candidates from enumeration.
 
-Publishing a successor does not redirect saved references. Multiple otherwise-valid successors of
-one saved source are supported. Pending graph-only edits require the explicit composition rules in
-the [relationship persistence specification](relationship-persistence-design-spec.md#52-multiple-candidates-against-a-saved-source),
-not identity equivalence or implicit snapshot replacement.
+**One continuation per exact saved source.** Within a transaction, at most one distinct staged
+continuation may originate from any exact saved holon version. The source identity includes its
+Space scope; neither a shared key nor a common lineage root defines the uniqueness boundary.
+This applies regardless of whether the continuation ultimately produces no action, graph-only work
+or a new version. Multiple edits belong on the same staged continuation. Reusing that same handle
+is not a second continuation; staging must not silently replace, overwrite or merge it with another.
+Initial staging must refuse a second distinct continuation without changing the existing work.
+
+The invariant also applies to reconstructed/projected transaction state. Before any persistence,
+Commit must reject a workset containing distinct continuations of the same exact saved source,
+including a net-empty candidate or graph-only/version-producing pair. Do not compose their deltas
+or resolve the conflict by candidate order. Retrying the same retained continuation after Incomplete
+is permitted and does not create a second continuation; its source and pending relationship intent
+remain preserved. A no-op or completed continuation does not permit a second distinct continuation
+of that same source within the same transaction. Replacing or releasing a registered continuation
+would require a separately defined transaction-lifecycle operation; abandonment alone is not an
+implicit exemption from this rule.
+
+Independent clones establish new lineages and are not continuations for this rule. Saved read
+references, immutable descriptor products and repeated uses of one staged handle do not count as
+additional staged continuations. Continuations from different exact saved versions remain distinct
+and may share a lineage; applicable validation and inverse-support accounting still apply.
+Publishing a successor does not redirect saved references. The rule does not prohibit branching in
+separate transactions or supply cross-transaction conflict/commitment guarantees. Relationship
+persistence follows [its single-continuation contract](relationship-persistence-design-spec.md#52-single-continuation-of-an-exact-saved-source).
+
+This rule supersedes the earlier permission for same-source staged siblings; code that still admits
+those combinations is implementation awaiting reconciliation, not the intended transaction contract.
 
 ## 9. Relationship-read policy
 

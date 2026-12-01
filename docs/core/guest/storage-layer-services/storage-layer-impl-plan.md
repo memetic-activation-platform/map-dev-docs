@@ -580,3 +580,55 @@ missing-value policy, ordering, filtering, limiting, and query execution. It
 must not include Holochain Create/Update selection, record decoding, lineage
 root encoding, or host-function invocation; those remain storage-layer
 responsibilities implemented by SL2.
+
+## Reference Layer lineage-resolution follow-up — Issue 885
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+[map-holons Issue 885](https://github.com/evomimic/map-holons/issues/885) is pending
+Reference Layer work above the delivered storage substrate, not a storage SL2 unit.
+Its ordinary reads retain flat collections and eagerly discover active heads per
+Lineage-bound occurrence: zero omits the occurrence, one yields a selected
+LineageReference, and multiple yield one unresolved LineageReference. Report ambiguity
+on subsequent singular-version access, not whole-collection fetch. Explicit
+all-active-heads reads yield one selected reference per head.
+Explicit policy reads carry occurrence groups and provenance. Share the resolver
+with saved-key lookup, GetAllHolons, and personal-space lookup while preserving their
+operation-specific contracts. Keep storage expansion exact and descriptor-unaware.
+Manual ordering is separate delivery; preserve occurrence properties now without
+claiming that sequence assignment, validation, reorder operations, or UI are complete.
+
+### Existing relationship cache authority
+
+Issue 885 version selection runs behind the existing relationship cache. Its policy
+governs result retention and refresh; storage still returns exact descriptor-unaware
+facts. Do not add a separate remembered lineage-resolution cache, transport-level
+head-retention protocol, new-transaction forced refresh, or lineage-specific
+publication/Delete invalidation. RequireFresh uses the existing relationship
+freshness path to re-run retrieval and selection. Temporary traversal state may be
+transaction-bounded without becoming another cache or freshness contract. Returned
+references stay exact; no atomic DHT snapshot is implied.
+
+## Discovery cost comparison without read-time membership revalidation
+
+Shared Issue 885 requirement: lineage membership is assured before successful
+Commit/publication. Remove the successor walker's get_holon/lineage-root comparison
+when its only purpose is to revalidate committed membership. Preserve topology
+iteration, safe traversal bookkeeping, and errors from actual required reads.
+Verify write-path membership rejection separately from read-path behavior.
+
+Both eager and lazy alternatives remain subject to existing cache policy. Eager
+discovery traverses every target lineage and checks every terminal head for Delete
+facts before returning. The current head-status helper calls get_details and receives
+record details, so eager population remains potentially expensive despite removing
+intermediate membership reads. Do not claim a metadata-only Delete API or measured
+performance gain. Lazy retrieval defers this work for targets never accessed;
+explicit whole-collection membership realization pays it when requested. Compare
+successor-link queries, terminal-head detail requests, app-holon decoding, transport
+calls, and partial versus full consumption separately. Keep lazy realization and
+LineageReference speculative pending comparison and selection.

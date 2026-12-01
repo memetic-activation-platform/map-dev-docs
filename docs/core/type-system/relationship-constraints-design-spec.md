@@ -74,6 +74,25 @@ does not appear through `Constraints`, and must not be shortened to
 "source-type constraint" or "target-type constraint." `CardinalityConstraint`
 is the only first-class constraint holon in this relationship model.
 
+## Write-once membership and fixed Home Space
+
+Write-once membership is a general relationship policy enforced from the first persisted
+assignment. Initial uncommitted construction remains editable; infrastructure-supplied creation
+and binding-equivalent no-ops remain supported. Once committed, membership cannot be removed or
+reassigned, whether by graph-only mutation or by publishing a successor in the source lineage.
+The governing `DescribedBy` association is immutable across that lineage: retyping or substituting
+a different governing contract cannot weaken the established policy. Shared mutation and Commit
+assessment enforce this rule; defensive assessment rejects violations before any Commit writes.
+The rule is descriptor-driven, not a check for a relationship or HolonType name.
+
+Home Space assignment uses this policy from creation. The supported environment starts with that
+policy enforced; there is no legacy ownership-data compatibility, grandfathering, backfill or
+migration path. Ordinary ownership transfer is unavailable. Historical key-to-lineage entries can
+still arise in fresh environments and remain retained discovery/uniqueness evidence. Preventing
+ownership removal/reassignment prevents its inverse cleanup from deleting those entries; it does
+not authorize other cleanup to delete them. Initial entries without occurrence IDs and later keyed
+entries have the same retention obligation. Endpoint deletion retains its separate contract.
+
 ## Directionality
 
 A declared relationship and its inverse are separate descriptor holons. Each
@@ -166,6 +185,70 @@ one effective declared relationship descriptor under `DS-BIND-002` and
 - An ordered relationship requires valid authoritative ordering metadata for
   each occurrence; incidental storage or insertion order is not semantic
   order.
+
+### Collection editing boundary
+
+The general occurrence conformance rules above retain their target meaning for ordered and
+duplicate-allowing collections. They do not establish that every editing operation is available.
+The currently supported ordinary removal/replacement profile is local set-style membership:
+unordered, duplicate-disallowing authored collections and supported set-style local inverse effects.
+Physical occurrence identity, directional binding, retained evidence and inverse contributions must
+still establish the exact effect. An unordered declaration alone does not make ambiguous stored
+occurrences safe to remove.
+
+Until the shared manually ordered/occurrence collection semantics are implemented, operations
+requiring order changes, duplicate-specific selection, occurrence-property editing or other
+undelivered occurrence semantics must be refused before persistence. Do not infer support from
+storage-level occurrence IDs or incidental collection order. An explicit remove-all-occurrences
+contract is not inferred from a target-only request.
+
+The future contract must distinguish occurrence identity from position and define ordering metadata,
+remove/move/replace effects, duplicate policy, inverse contributions, transport and retry behavior.
+This capability precedes enabling full occurrence-aware removal. It is separate from DeletionSemantic
+(endpoint deletion), type versionability and relationship-level write-once policy. Supported set-style
+removal correctness and idempotent/no-op behavior do not depend on delivering that entire future
+capability; unsupported forms remain unavailable rather than acquiring guessed semantics.
+
+### Active-target availability at Commit
+
+> **Candidate design, not adopted.** LineageReference and deferred per-reference
+> ambiguity in this section describe an alternative under evaluation. The comparison
+> baseline uses existing reference variants and errors during ordinary fetch when
+> a target lineage has multiple active heads. Shared cache, key-matching, lifecycle,
+> and cardinality decisions remain in force. See the [design comparison](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+> Candidate-specific requirements and tests are conditional on design selection.
+
+Commit applies the existing effective cardinality constraints after obtaining the
+relationship result through the Reference Layer and its existing relationship cache
+policy. There is no separate lineage-availability validator, additional minimum
+check over persisted membership, or special ExactlyOne/OneOrMore handling.
+
+For saved Lineage-bound reads, zero active heads produce no related holon and are
+indistinguishable from never-established linkage for ordinary cardinality assessment.
+A unique active head contributes its selected reference. Multiple active heads
+contribute one unresolved LineageReference per logical occurrence; they do not fail
+the fetch or inflate the target count. Standard cardinality can pass before a later
+version-dependent reference access reports ambiguity.
+Use the existing binding/duplicate-aware target-count rules on the retrieved
+effective relationship result. Apply every effective applicable Minimum and Maximum
+through normal cardinality validation. ExactlyOne, OneOrMore, configured larger
+minima, and zero minima follow directly from those existing constraints.
+
+Validation accepts observations permitted by the existing relationship cache policy;
+it does not force RequireFresh or create another observation cache. Resolution
+failures remain errors, not zero targets or missing-link findings. Access-time
+ambiguity propagates only when assessment actually needs the target's selected
+version/content; cardinality alone does not force singular version selection.
+Version-bound targets retain exact historical readability after deletion. Authored
+transient and staged references retain their existing trait-based read behavior and
+Commit's established prospective assessment model.
+
+Omission from the read result does not delete persisted occurrences or historical
+provenance. Persistence, inverse maintenance, and explicit historical assessments
+retain those facts for their own purposes; standard relationship cardinality does
+not separately count omitted historical links. A later Delete may change subsequent
+reads without retroactive validation or a future/global availability guarantee.
+See the [runtime read contract](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
 
 ### Stored occurrences and effective values
 
