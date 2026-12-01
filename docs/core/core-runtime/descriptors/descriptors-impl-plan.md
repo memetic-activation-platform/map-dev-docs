@@ -920,3 +920,16 @@ the displayed stages execute sequentially, their completed durations plus the
 reported window-open time imply approximately 172 seconds (2 minutes 52 seconds)
 overall. The user subsequently confirmed that `npm start` behavior was nominal.
 These observations provide a user-reported startup baseline.
+
+## Holon Evolution integration
+
+The shared [Holon Evolution Implementation
+Plan](../../architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
+
+Adopt the shared standalone lineage-resolution boundary for saved descriptor navigation.
+Preserve exact prepared definitions, Session/frozen-scope reuse, authored staged/transient
+inputs and semantic Extends inheritance. Coordinate membership-cache reuse with the derived
+resolution registry and RequireFresh; do not add a descriptor-specific resolver. Verify bounded
+foundational binding lookup does not recurse through the navigation under construction. Existing
+Issue 885 scope needs reconciliation with this design; this note does not update its GitHub body
+or claim delivery.

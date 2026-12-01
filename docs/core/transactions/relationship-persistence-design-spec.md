@@ -75,9 +75,25 @@ The declared occurrence is the authoritative authored fact. Its inverse occurren
 materialized traversal fact and is not authored independently.
 
 Materialization reverses stored declared occurrences, not virtual values produced by applying
-descriptor inheritance to the declared direction. An inverse traversal reads the resulting
-materialized inverse occurrences, subject only to the kernel-selected inheritance rule of the
-inverse relationship itself.
+descriptor inheritance to the declared direction. Raw inverse retrieval reads the resulting
+materialized inverse occurrences. Semantic inheritance follows the kernel-selected rule of the
+inverse relationship itself; ordinary evolutionary filtering follows the scoped projection below.
+
+### Materialization and effective inverse navigation
+
+The [Holon Evolution Design
+Specification](../architecture/holon-evolution-design-spec.md#72-version-bound-effective-inverse-navigation)
+adds a read projection over materialized inverse evidence for known-unaffiliated source
+lineages. It selects the applicable source version across the whole lineage, then filters exact
+inverse occurrences by that identity. It does not select only among related historical versions,
+author new inverse facts, delete history or retarget physical Version-bound links.
+
+Materialization, semantic Extends inheritance, contribution accounting, asymmetric inverse
+source anchoring and prospective Commit-local bucket assessment retain this specification's
+existing responsibilities. Ordinary effective filtering does not replace raw occurrence inputs
+needed to persist, validate or retry affected buckets. Other directional combinations require
+their explicit participation contract; root-targeted historical evidence alone cannot establish
+a current roster.
 
 ## 4. Space-local core invariant
 

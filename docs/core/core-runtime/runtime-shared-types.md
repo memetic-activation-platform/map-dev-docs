@@ -146,6 +146,54 @@ Use `HolonCollection` when a runtime shared type needs to carry a plural holon-b
 Variables, output binding names, and derivation structure should not be embedded in `HolonCollection`.
 Those belong to operation intent, `ExecutionPlan` holons, `InteractiveNavigationSession`, or result holons.
 
+### Binding-aware relationship reads
+
+The [Holon Evolution Design Specification](../architecture/holon-evolution-design-spec.md) owns
+independent LatestSettled selection for known-unaffiliated saved lineages. A successful
+selection contributes an exact HolonReference; successful absence omits that occurrence; failure
+propagates. Branching is resolved to common settled ancestry, not carried as an unresolved
+HolonReference or treated as an ordinary multiple-head error.
+
+A standalone LineageReference identifies a lineage. A LineageCollection resolves its occurrences
+to an ordinary exact HolonCollection. Neither is a new HolonReference variant, and
+LineageReference implements neither ReadableHolon nor WritableHolon. Ordinary consumers continue
+to use bound exact references and the existing readable/writable traits after resolution.
+
+Forward Version-bound occurrences stay exact. Ordinary effective Version-bound inverse reads
+select across the entire source lineage, then retain only materialized occurrences matching that
+exact selection. Historical and raw Predecessor/Successor reads bypass effective filtering.
+Asymmetric inverse source anchoring and contribution/participation semantics require their
+owning relationship contracts; root resolution alone cannot establish current inverse
+membership.
+
+Authored transient/staged collections retain their bound references and explicitly staged
+successors. Commit's prospective candidate graph is not replaced by committed resolution, and
+ordinary saved navigation does not gain a staged overlay. Occurrence order, duplicates and
+provenance survive resolution; root smart properties cannot masquerade as selected-version
+content. Effective saved cardinality consumes successfully resolved membership, with all
+applicable constraints applied normally. Required errors cannot become omitted targets.
+
+### Lineage Resolution Registry and cache authority
+
+The shared derived registry retains Some(exact identity) and None for successful independent
+determinations. It never stores failure as absence, a graph or a mutable target handle.
+Space/access context isolates entries; EU-configured results cannot share independent entries.
+Explicit ActiveHeads, StructuralHeads, Root and History exploration remain separate plural/exact
+operations.
+
+The Holon Evolution contract owns registry invalidation on publication/retraction, failed
+refresh and in-flight publication safety. Existing relationship-cache policy owns retained exact
+collection reuse: a permitted collection hit can remain valid after registry invalidation.
+Retrieval or explicit re-resolution obtains a compatible determination. RequireFresh bypasses
+both retained collection and retained determination and refreshes needed evidence. Returned
+references stay pinned; a new transaction does not by itself force refresh. Space Session
+retirement of descriptor products remains distinct.
+
+These contracts supersede earlier active-head-count ordinary selection, the
+LineageReference-as-HolonReference-variant proposal and the prohibition on a shared resolution
+registry. They do not change saved-key lookup, physical TargetBinding, prospective validation or
+explicit historical access.
+
 ### Read-Side Semantic Accessors
 
 Some read-side callers have schema-backed expectations about collection shape and should be able to express those expectations directly rather than manually inspecting `members`.
@@ -238,6 +286,10 @@ operation. It returns the sole currently visible lineage head as a bound
 lookup and successor-traversal helpers; those helpers are not
 separate public operations. A returned head's actual `Key` is equal to the
 requested key.
+
+Saved-key lookup retains its existing active-head/actual-key contract.
+LatestSettled-before-key-filtering remains a separately reviewed proposal; introducing ordinary
+resolution does not change lookup errors or key reservations.
 
 The side-neutral `HolonServiceApi` exposes generic SmartLink expansion
 capabilities. Client-side implementations reach their guest counterparts

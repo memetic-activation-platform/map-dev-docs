@@ -1281,6 +1281,14 @@ Schema evolution needs a separate design for composition, carrying members forwa
 removal/moves, and rule-version selection while preserving historical interpretation. Lineage
 membership alone supplies none of those selection policies.
 
+Independent [LatestSettled resolution](../architecture/holon-evolution-design-spec.md) does not
+by itself define that current roster. Components/Rules are Lineage-bound inverses retaining
+historical contribution evidence; selecting a member's version must also establish participation
+in this exact Schema under the eventual composition contract. A selected successor homed in
+another Schema cannot be included merely because its lineage root appears in this Schema's
+historical inverse bucket. EvolutionaryUnit configuration selection remains separate from schema
+packaging and Home Space stewardship.
+
 A Schema and every descriptor in its `Components` collection are stewarded in one MAP Space. This
 is the **Schema locality invariant**: the owning Space is the authoritative location for changing
 the Schema aggregate and its component descriptors. It does not make the Schema a closed semantic

@@ -580,3 +580,15 @@ missing-value policy, ordering, filtering, limiting, and query execution. It
 must not include Holochain Create/Update selection, record decoding, lineage
 root encoding, or host-function invocation; those remain storage-layer
 responsibilities implemented by SL2.
+
+## Holon Evolution evidence integration
+
+The shared [Holon Evolution Implementation
+Plan](../../architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
+
+Audit exact SmartLink traversal, root existence, native Delete evidence, required-read failures
+and Commit-established lineage membership. Support the shared resolver above descriptor-agnostic
+storage without persisting graph/settlement state or introducing a parallel storage primitive.
+Measure topology reads, Delete/detail reads and domain hydration separately; no metadata-only
+Delete API or performance improvement is claimed. Preserve partial-persistence/retry behavior
+and existing SmartLink formats.

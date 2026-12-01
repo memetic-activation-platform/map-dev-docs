@@ -2313,3 +2313,17 @@ reported passing `npm run check` and `npm run test:unit:shared` in Nix. Sweettes
 and maintainer validation. Scalar/relationship modules in the target layout are delivered with
 their functionality, not as empty placeholders in #856. Delivery order remains
 #822 → #856 → #811 → #812; this structural change is not a semantic prerequisite for C3.
+
+## Holon Evolution validation integration
+
+The shared [Holon Evolution Implementation Plan](../architecture/holon-evolution-impl-plan.md)
+owns sequencing and acceptance.
+
+Consume saved effective collections under the shared design while preserving prospective
+nursery/affected-bucket inputs, staged successors, semantic inheritance and
+Complete/Rejected/Incomplete behavior. Cover configured minima/maxima, successful absence,
+settled branching and Version-bound inverse filtering without an independent availability
+evaluator or forced refresh. Audit write-path native lineage membership and topology gates
+before removing read-time membership revalidation. Existing Issue 885 comparison/adoption
+assumptions must be reconciled; this note does not modify the issue body or claim
+implementation.

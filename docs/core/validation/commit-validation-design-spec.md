@@ -1428,6 +1428,31 @@ For `A —R→ B`, the affected buckets are `(A, R)` and, when `B` is Commit-loc
 If `B` belongs to the committing Space but its bucket is owned by another cell, Commit rejects
 with `RelationshipCoordinationRequired` rather than treating the inverse as deferred.
 
+### 12.1.1 Resolution and prospective cardinality
+
+The [Holon Evolution design](../architecture/holon-evolution-design-spec.md) governs ordinary
+saved navigation of known-unaffiliated lineages. Saved cardinality consumes resolved exact
+membership: omit only successful absence and propagate errors. Effective Version-bound inverse
+results select the whole source lineage before filtering applicable materialized occurrences.
+Branching is settled to common ancestry, not counted as an unresolved reference.
+
+This saved-read contract does not replace the prospective Commit-local collection above. Retain
+bound staged/transient references, explicitly staged successors and required derived inverse
+effects. Do not resolve uncommitted candidates through a saved-only registry or add a staged
+overlay to saved navigation. Validate every applicable cardinality against the appropriate
+prospective/effective input, preserving binding, duplicates, occurrence provenance and semantic
+inheritance. Raw history remains available to assessment/persistence requiring historical facts.
+
+Commit accepts observations permitted by existing cache policy and does not add a separate
+active-target availability evaluator or force RequireFresh. A later retraction does not
+retroactively invalidate prior Commit results. Unknown affiliation or unsupported EU
+configuration selection cannot silently use independent resolution.
+
+Publication must establish that every authored Predecessor and required materialized Successor
+stays in the native lineage. The read resolver trusts this membership invariant, while actual
+required reads and malformed evidence retain their errors. Existing Complete/Rejected/Incomplete
+and retry boundaries remain unchanged.
+
 ### 12.2 Normalize declared relationship deltas
 
 Before evaluating constraints, Commit normalizes staged relationship mutations into logical deltas

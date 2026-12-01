@@ -178,3 +178,19 @@ identity, and memo recovery within that scope are specified in
 Ordinary separate reads have no operation-wide snapshot guarantee. An operation
 requiring stable prepared inputs must capture them explicitly; automatic wrapper
 recovery alone does not provide that guarantee.
+
+## Independent lineage resolution state
+
+The [Lineage Resolution
+Registry](../architecture/holon-evolution-design-spec.md#4-lineage-resolution-registry) is
+derived Space/access-context state retaining selected exact identities or successful absence. It
+has evolutionary evidence invalidation and freshness checks; it is not a prepared descriptor
+product or a replacement for this Session's adopted-result contract.
+
+Registry invalidation does not retarget existing exact references, retire an EHD or Visualizer
+result, or reset physical relationship membership. Session retirement alone does not force
+membership retrieval. A permitted cached exact collection may outlive a lineage determination;
+fresh retrieval or explicit re-resolution uses the registry, and RequireFresh bypasses both
+where necessary. Runtime-space termination disposes the registry. Concrete placement and
+coordination follow the Holon Evolution implementation plan without adding a public transaction
+lifecycle.

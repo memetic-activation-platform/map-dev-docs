@@ -177,6 +177,29 @@ one effective declared relationship descriptor under `DS-BIND-002` and
   each occurrence; incidental storage or insertion order is not semantic
   order.
 
+### Effective navigation and cardinality
+
+For saved navigation within [Holon Evolution's supported
+scope](../architecture/holon-evolution-design-spec.md), cardinality consumes successfully
+resolved membership. LatestSettled contributes the selected exact version or omits a successful
+absence; branching alone does not introduce an unresolved member. Effective Version-bound
+inverse cardinality is evaluated after source-lineage selection and exact membership filtering.
+Apply all effective Minimum/Maximum and binding/duplicate policies to that result.
+
+Version binding still names a specific physical version; filtering historical inverse
+memberships does not retarget those links. Historical and raw topology collections remain
+available for their distinct purposes. Semantic inheritance of inverse occurrences remains
+governed by EffectiveValues below, and asymmetric inverse anchoring/contributions require the
+applicable relationship contract. A root-targeted inverse is not proof that the selected version
+still participates.
+
+Commit preserves its prospective nursery, authored staged/transient targets and derived affected
+inverse buckets. Committed resolution cannot replace those candidate inputs. Validation accepts
+permitted cache observations and does not independently force RequireFresh, invent an
+availability validator, or count omitted historical membership again. Errors are not zero
+targets. Retraction can affect later ordinary reads without retroactively invalidating earlier
+Commit results or supplying a future availability guarantee.
+
 ### Stored occurrences and effective values
 
 The declared occurrence is the authoritative authored fact. Commit derives

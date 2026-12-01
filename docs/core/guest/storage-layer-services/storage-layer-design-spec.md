@@ -802,6 +802,25 @@ No planner decision may depend on optional target-property cache coverage.
 Exact-key and key-prefix selection are safe because `CanonicalKey` is a
 mandatory structural segment, including an empty segment for keyless types.
 
+### Reference Layer lineage interpretation
+
+SmartLink expansion returns physical occurrence facts. The [Holon Evolution
+resolver](../../architecture/holon-evolution-design-spec.md) interprets exact
+Predecessor/Successor topology and native Delete evidence above storage; storage does not select
+LatestSettled or filter ordinary effective inverse memberships.
+
+Forward Lineage-bound saved navigation resolves known-unaffiliated roots to exact versions;
+effective Version-bound inverse navigation selects whole source lineages before testing exact
+materialized membership. Explicit historical and topology reads remain exact. Resolution
+preserves occurrence metadata and does not rewrite physical endpoints or introduce new SmartLink
+encodings.
+
+Commit establishes native lineage membership before successful publication. Ordinary topology
+traversal does not materialize each HolonNode solely to recheck it. Reads actually required for
+existence, ancestry, Delete evidence or projections still preserve errors. The derived
+registry's freshness/invalidation is coordinated above storage with existing relationship
+policies; it is not a persisted head index.
+
 ## 12. Version-Specific Identity
 
 Every persisted `LocalId` and SmartLink endpoint is based on an exact Holochain
