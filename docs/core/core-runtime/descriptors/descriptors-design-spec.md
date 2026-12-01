@@ -854,6 +854,56 @@ conformance of the result is assessed at its validation boundary. Result endpoin
 Guest-local construction below 200 ms remains a design target, distinct from
 host transport time and observed benchmark results.
 
+#### Foundational TargetBinding acquisition
+
+Relationship preparation carries the exact directional descriptor association,
+completed TargetBinding, and membership retention policy through the same existing
+retrieval/preparation path. TargetBinding is obtained through the direct completed
+property accessor, not a recursive acquisition of the effective descriptor being
+constructed. Prepared relationship metadata and its association payload carry the
+value; they do not establish a second policy authority.
+
+The bounded foundational acquisition path is: recognized Core relationship role,
+canonical Core definition identity, existing scope-aware Core definition lookup,
+bound HolonReference, and direct TargetBinding property access through ReadableHolon.
+Its initial roles are DescribedBy, Extends, and InstanceRelationships. Their canonical
+keys retain the declared endpoint identities:
+
+- `(HolonType.TypeDescriptor)-[DescribedBy]->(TypeDescriptor)`;
+- `(TypeDescriptor)-[Extends]->(TypeDescriptor)`;
+- `(HolonType.TypeDescriptor)-[InstanceRelationships]->(DeclaredRelationshipType.RelationshipType)`.
+
+This is role-to-definition identity selection, never a name-to-binding policy table.
+It does not grant arbitrary same-named channels Core authority. Additional foundation
+roles require a demonstrated dependency cycle and an explicit authority contract.
+The definition supplies the binding; an in-progress construction guard cannot
+substitute an assumed Version value or disable a declared Lineage policy.
+
+Core lookup owns transaction-local staged-first precedence, saved fallback only on
+HolonNotFound, and error propagation. Saved-only reads retain their real saved scope.
+Descriptor consumers retain the returned HolonReference and use ReadableHolon for
+property and relationship access. Lifecycle differences remain behind Reference
+Layer traits and lookup implementations: no descriptor-consumer variant matching,
+saved-ID conversion, persistence precondition, or manufactured context that changes
+lookup precedence is required. Staged and transient descriptors may continue to
+reference staged, transient, or saved definitions through ordinary bound handles.
+Missing or malformed completed TargetBinding is an explicit error; an incomplete
+staged definition never silently falls back to its saved counterpart.
+
+Saved Core key fallback depends on keyed Owns index expansion, exact reads, lineage
+topology, and Delete evidence through existing service/storage boundaries. These
+primitives do not invoke descriptor-associated ordinary relationship navigation.
+The shared lineage resolver must preserve that dependency direction, so foundational
+binding acquisition cannot recurse through Successor or Owns policy discovery.
+Other construction reads use resolved declarations and normal trait operations.
+
+The existing association-suppression/construction guard alone is insufficient once
+reads require TargetBinding. Foundation acquisition occurs above the local cache
+policy callback, within existing lookup and guest acquisition routes; it must not
+add a mandatory host-side schema-discovery sequence. Explicit raw historical
+membership access remains reserved for operations that require historical facts;
+there is no blanket persisted-membership API migration for descriptor construction.
+
 #### Binding-aware resolution and prepared snapshots
 
 Saved lineage navigation follows [Holon

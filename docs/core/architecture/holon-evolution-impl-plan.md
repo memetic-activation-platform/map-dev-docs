@@ -108,3 +108,16 @@ older failed refresh racing a newer success.
 Record actual code revisions, executed checks, and environment limitations as delivery occurs.
 This plan does not claim changes to existing GitHub issues, successful benchmarks, or
 implemented navigation integration.
+## Cardinality timing and retained retry clarification — 2026-12-01
+
+IE2's ordinary get_related_holons retrieves a LineageCollection and resolves it before returning
+an exact HolonCollection. All ordinary cardinality assessment follows selection and counts
+holons, not versions. Cover optional profile absence/replacement and prospective reactivation
+without profile-specific reservation logic. Preserve historical evidence and general deletion
+permission.
+
+Reuse existing Commit retry state, including saved identities and outstanding relationship work.
+LoadHolons preserves transaction/Nursery state across the transport boundary after Incomplete.
+The canonical prepared-load admission guard's refusal of later Commit is a separate bounded
+issue; it does not require redesigning Commit or adding a continuation mechanism. Bootstrap
+loads remain runtime-relocatable, including a staged keyless Space, with built-in Commit.

@@ -1,6 +1,6 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.4 — Reconciled design direction
+**Revision:** 0.5 — Reconciled design direction
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
 **Scope:** Independent evolution of unaffiliated holons
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
@@ -332,6 +332,25 @@ to ordinary saved navigation.
 Root SmartLink properties cannot be treated as selected-version properties. Retrieve the
 selected version's projection through existing mechanisms when required. Effective cardinality
 uses resolved membership, not unresolved roots or failed reads.
+
+#### Resolve before returning ordinary related holons
+
+For an ordinary saved Lineage-bound relationship, get_related_holons first retrieves a
+LineageCollection, resolves each holon lineage to zero or one selected version, and returns the
+resulting exact HolonCollection. Version selection is complete before ordinary cardinality is
+assessed. Cardinality counts holons in that resolved collection, not their historical versions
+or unresolved lineage entries. Successful absence contributes zero; required resolution failure
+propagates. Occurrence/duplicate policy remains separate from version multiplicity.
+
+A retained historical inverse root does not independently reserve cardinality when its lineage
+resolves to no applicable holon. For a fixed ProfileOfSpace association, all versions retain the
+same Space endpoint, so participation follows that invariant. Ordinary retraction may make an
+optional profile absent without erasing its versions or inverse evidence. A new profile lineage
+must satisfy the resulting resolved inverse cardinality. Publication reviving the earlier lineage
+must also satisfy prospective inverse cardinality, including any replacement still applicable.
+This uses general resolution and validation; it introduces no profile retirement flag or special
+cardinality counter. General deletion permission and unsupported participation profiles retain
+their own contracts.
 
 ### 7.2 Version-bound effective inverse navigation
 

@@ -933,3 +933,33 @@ resolution registry and RequireFresh; do not add a descriptor-specific resolver.
 foundational binding lookup does not recurse through the navigation under construction. Existing
 Issue 885 scope needs reconciliation with this design; this note does not update its GitHub body
 or claim delivery.
+## Foundational binding metadata follow-up — Holon Evolution IE2
+
+Holon Evolution IE2 must extend
+PreparedRelationship and RelationshipPolicyBinding with completed TargetBinding,
+projected through the existing RelationshipDescriptor direct property accessor in
+both prepared-schema construction and guest association binding. Extend existing
+transport payloads; do not add a second host schema-discovery sequence or policy table.
+
+Implement bounded foundational acquisition for DescribedBy, Extends, and
+InstanceRelationships using their canonical Core definition identities and existing
+scope-aware Core lookup. Consumers retain bound HolonReference values and access
+through ReadableHolon; lifecycle routing and staged-first precedence remain behind
+Reference Layer traits and lookup implementations. Saved fallback occurs only on
+HolonNotFound. Missing/malformed staged metadata and duplicate-key failures must
+not fall back to saved definitions. Do not resolve a staged reference by saved ID.
+
+The current construction/association-suppression guard is not a TargetBinding
+source. Replace that gap with definition-derived foundational metadata; do not use
+construction depth to assume Version binding or disable ordinary declared policies.
+Preserve descriptor-independent saved-key fallback and lineage topology reads below
+binding discovery, and retain existing trait calls for other construction inputs.
+A blanket persisted-membership migration is not part of this design.
+
+Verify staged-only, saved-only, and split staged/saved descriptor graphs, including
+transient descriptors referencing staged definitions, staged shadowing of a saved
+Core definition, missing completed TargetBinding, duplicate candidates, and saved
+lookup/transport failures. Confirm construction terminates without repeated effective
+descriptor acquisition, preserves bound reference identity, and emits the same
+metadata through prepared and guest-bound routes. This is planned work, not a claim
+of completed implementation.

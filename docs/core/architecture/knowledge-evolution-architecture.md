@@ -1,7 +1,7 @@
 # MAP Knowledge Evolution Architecture (v0)
 
-**Status:** Draft  
-**Document Type:** Architectural Framework  
+**Status:** Draft
+**Document Type:** Architectural Framework
 **Abbreviation:** KEA
 
 ## 1. Purpose
@@ -36,19 +36,19 @@ The central principle is:
 
 KEA governs five related forms of evolution:
 
-1. **Holon evolution**  
+1. **Holon evolution**
    The creation of new immutable versions of an individual holon.
 
-2. **Concurrent evolution**  
+2. **Concurrent evolution**
    The creation and reconciliation of multiple versions derived independently from a shared predecessor.
 
-3. **Composite-artifact evolution**  
+3. **Composite-artifact evolution**
    The evolution of a knowledge artifact whose definition includes exact versions of component holons or subordinate artifacts.
 
-4. **Release evolution**  
+4. **Release evolution**
    The intentional designation of a coherent published composition as an adoptable milestone.
 
-5. **Dependency evolution**  
+5. **Dependency evolution**
    The explicit adoption of newer versions or releases by dependent holons and knowledge artifacts.
 
 KEA defines how these forms relate but delegates their detailed implementation to subordinate specifications.
@@ -408,6 +408,12 @@ remaining active heads whose actual `Key` equals `K`. No retained active head
 yields `HolonNotFound`; one yields a bound `SmartReference`; two or more yield
 `MultipleLineageHeads`. Historical indexed keys therefore do not by themselves
 remain currently resolvable after a later linear key change or branch closure.
+
+For V1(K1) -> V2(K1) -> V3(K2) -> V4(K2), with V4 the sole active head, lookup(K1)
+returns HolonNotFound and lookup(K2) returns V4. Historical keys discover candidate lineages;
+they are not aliases. Key matching precedes lookup uniqueness, so differently keyed active heads
+can still yield one exact match. Ordinary LatestSettled navigation has a different result
+contract; its introduction does not change saved-key behavior.
 
 This is the existing saved-key contract, separately retained from LatestSettled navigation.
 Settlement-before-key-filtering is a proposal in the Holon Evolution specification and requires
@@ -1156,10 +1162,10 @@ A higher-level release may pin exact releases or versions of subordinate artifac
 
 A knowledge artifact has at least two related histories:
 
-1. **Development history**  
+1. **Development history**
    The detailed lineage of published component and working-composition versions.
 
-2. **Release history**  
+2. **Release history**
    The sparser sequence of steward-designated adoptable milestones.
 
 These histories must not be conflated.
@@ -1251,10 +1257,10 @@ Relevant directions may include:
 
 KEA distinguishes:
 
-1. **Intrinsic compatibility**  
+1. **Intrinsic compatibility**
    Analysis based on the changed artifact itself.
 
-2. **Dependent-relative compatibility**  
+2. **Dependent-relative compatibility**
    Analysis based on the requirements and commitments of a particular consumer.
 
 A change may be intrinsically compatible yet break a consumer that relied on an undocumented behavior.

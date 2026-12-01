@@ -1453,6 +1453,13 @@ stays in the native lineage. The read resolver trusts this membership invariant,
 required reads and malformed evidence retain their errors. Existing Complete/Rejected/Incomplete
 and retry boundaries remain unchanged.
 
+Cardinality refers to the number of holons after shared version selection has narrowed each
+lineage to zero or one selected version. Ordinary saved related-holon retrieval performs that
+resolution before returning its HolonCollection. Neither historical versions nor unresolved
+lineage entries inflate the count. Prospective assessment must account for a proposed publication
+that restores an earlier lineage while another applicable lineage occupies a maximum-one
+relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
+
 ### 12.2 Normalize declared relationship deltas
 
 Before evaluating constraints, Commit normalizes staged relationship mutations into logical deltas

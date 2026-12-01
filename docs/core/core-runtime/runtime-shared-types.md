@@ -173,6 +173,11 @@ provenance survive resolution; root smart properties cannot masquerade as select
 content. Effective saved cardinality consumes successfully resolved membership, with all
 applicable constraints applied normally. Required errors cannot become omitted targets.
 
+Ordinary get_related_holons on a saved Lineage-bound relationship retrieves its LineageCollection,
+resolves it, and returns the resulting exact HolonCollection. Cardinality is evaluated afterward:
+it counts resolved holons, not versions. Successful absence contributes zero; historical evidence
+is not independently counted or reserved. Errors propagate instead of becoming absent members.
+
 ### Lineage Resolution Registry and cache authority
 
 The shared derived registry retains Some(exact identity) and None for successful independent
