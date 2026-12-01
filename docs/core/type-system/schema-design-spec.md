@@ -729,7 +729,9 @@ Under the current `ExtendedTypeRule`, changing the immediate `Extends` parent
 changes the derived key for subsequently created descriptor versions. Because
 `Extends` is definitional, this is a breaking schema change rather than a
 key-stable internal refactor. An ordinary type with local name `Employee` whose
-immediate parent has local name `Person` composes `Employee.Person`.
+immediate parent has local name `Person` composes `Employee.Person`. A descriptor with
+no `Extends` parent, such as the root `TypeDescriptor`, composes its local `TypeName`
+alone. More than one immediate parent is a composition failure.
 
 Specialized meta-types may override that baseline. For example,
 `MetaRelationshipType.MetaTypeDescriptor` selects the relationship key rule,
