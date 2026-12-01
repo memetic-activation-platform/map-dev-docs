@@ -11,7 +11,7 @@
 | IE2 | Saved forward Lineage-bound navigation through standalone LineageReference/LineageCollection into exact HolonCollection. Preserve authored staged/transient references. Integrate permitted membership-cache reuse and RequireFresh. Review saved-key selection separately before changing its contract. |
 | IE3 | Effective Version-bound inverse filtering over complete applicable materialized occurrence evidence. Preserve semantic Extends inheritance and provenance. Gate asymmetric binding cases on their anchoring/participation contracts; do not infer a Schema current roster. |
 | IE4 | Host/guest registry integration, bulk resolution, query extent, selected-version projections and predicate evaluation. Reuse per-lineage determinations within the operation/context without promising a global snapshot. |
-| IE5 | Review schema TargetBinding declarations against directional physical binding and effective navigation. Schema changes require owning-design agreement and regenerated TDL artifacts in map-holons. |
+| IE5 | Review schema TargetBinding declarations against directional physical binding and effective navigation. Apply Version binding to relationships whose declared target type disallows instance versioning, including OwnedBy and ProfileOfSpace targeting HolonSpace; retain HasInterior Version binding. AS2 and SpaceProfile need Version-forward / Lineage-inverse participation design before integration. Schema changes require owning-design agreement and regenerated TDL artifacts in map-holons. |
 
 The earlier Issue 885 comparison notes in descriptor, storage, query and validation plans are
 superseded as design authority by this plan and its design spec. Existing issue bodies and
