@@ -57,12 +57,25 @@ For `Lineage`, the physical SmartLink target is the root version of the target
 lineage. The occurrence applies to the lineage as a whole, so it must not be
 represented by equivalent links to descendant versions.
 
+A relationship whose declared target type disallows instance versioning MUST use `Version`
+binding. Evaluate the target type's effective `InstanceVersioningAllowed` policy, including
+inherited restrictions; `Lineage` binding is invalid for a non-versionable target type.
+This is relationship-descriptor conformance, not an instruction to silently coerce stored
+bindings. It applies independently to declared and inverse directions. A non-versionable source
+type does not constrain the other direction's target binding. Non-versionability does not itself
+imply keylessness or absence of domain properties.
+
 Target binding is directional. The ownership pair is intentionally asymmetric:
 
-- `OwnedBy` uses `Lineage` binding; it relates one holon version to its established
-  Home Space lineage.
+- `OwnedBy` uses `Version` binding; it relates one holon version to the sole saved
+  identity of its established, non-versionable Home Space.
 - `Owns` uses `Lineage` binding; it relates a HolonSpace to an entire holon
   lineage and physically targets that lineage's root.
+
+`HasInterior` and `ProfileOfSpace` likewise target the non-versionable HolonSpace and use
+`Version`. Their inverses, `IsInteriorOf` and `HasSpaceProfile`, target versionable Agent and
+SpaceProfile types and use `Lineage`. Effective inverse participation remains governed by the
+Holon Evolution navigation contract; target binding alone does not prove participation.
 
 The enum ownership pair is also asymmetric: `Variants` is `Version`-bound;
 `VariantOf` is `Lineage`-bound with `ExactlyOne` cardinality. A variant version
@@ -95,8 +108,8 @@ cardinality permits it. An empty committed membership cannot receive a later one
 assignment. Construction before publication remains editable; binding-equivalent changes
 remain no-ops. This policy is descriptor-driven and applies across source versions.
 
-Initial uses are `OwnedBy` with Lineage binding, `DescribedBy` with Version binding,
-and the proposed `SpaceProfile.ProfileOfSpace` with Lineage binding. Every new holon
+Initial uses are `OwnedBy` with Version binding, `DescribedBy` with Version binding,
+and the proposed `SpaceProfile.ProfileOfSpace` with Version binding. Every new holon
 establishes its required Home Space, including bootstrap self-ownership. Independent clones
 start new lineages and receive their destination Space through normal creation. Updates
 preserve the established owner even if another Space is current; current context must not
