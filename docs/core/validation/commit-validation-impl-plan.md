@@ -6,8 +6,21 @@
 > [PR #837](https://github.com/evomimic/map-holons/pull/837). The
 > [readiness-context retirement (#831)](#readiness-context-retirement-831) was delivered on that
 > baseline in [PR #845](https://github.com/evomimic/map-holons/pull/845). Preparation demand and
-> prerequisites (#822) is in progress. The other capabilities retain their separately recorded
-> delivery status.
+> prerequisites ([#822](https://github.com/evomimic/map-holons/issues/822)) was delivered in
+> [PR #854](https://github.com/evomimic/map-holons/pull/854), and the validation crate
+> reorganization ([#856](https://github.com/evomimic/map-holons/issues/856)) in
+> [PR #857](https://github.com/evomimic/map-holons/pull/857). Capability 3 scalar constraints
+> (VAL-C3a, [#811](https://github.com/evomimic/map-holons/issues/811)) and enums, defaults, and
+> remaining property conformance (VAL-C3b, [#812](https://github.com/evomimic/map-holons/issues/812))
+> were delivered together in [PR #869](https://github.com/evomimic/map-holons/pull/869). Positional
+> string templates ([#868](https://github.com/evomimic/map-holons/issues/868)) were delivered in
+> [PR #883](https://github.com/evomimic/map-holons/pull/883). The VAL-C3c-1 key decisions are
+> recorded in the governing specifications through
+> [DevDocs PR #98](https://github.com/memetic-activation-platform/map-dev-docs/pull/98);
+> [DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87) remains open
+> for the remaining gates. VAL-C3c-2 is tracked by
+> [#888](https://github.com/evomimic/map-holons/issues/888). The other capabilities retain their
+> separately recorded delivery status.
 
 ## Purpose
 
@@ -736,8 +749,8 @@ constraint, and migrates `$0` to `{0}`. Stored-key conformance starts in VAL-C3f
 | VAL-C3a | Scalar evaluators, explicit property/value execution contract, signed numeric bounds, `Length16k` restoration | Activates scalar rejection |
 | VAL-C3b | Enum definition/token rules, default-declaration rules, remaining property/holon conformance | Activates enum and default rejection |
 | VAL-C3c-1 | Key decision record, execution map, and acceptance coverage | Closes design gates |
-| VAL-C3c-2 | Descriptor Runtime key resolution/composition, TDL semantic-name correction, and focused pre-enforcement checks | Key enforcement stays inactive |
-| VAL-C3d | Manifest-selected corpus key alignment and source-scope gate | None; corpus and regeneration only |
+| VAL-C3c-2 ([#888](https://github.com/evomimic/map-holons/issues/888)) | Canonical key-rule instances and instance-only selection, Core `RelationshipPairRule` vocabulary, Descriptor Runtime key resolution/composition, TDL semantic-name correction, and focused pre-enforcement checks | Key enforcement stays inactive |
+| VAL-C3d | Manifest-selected corpus key alignment, active Theme pair configuration, and source-scope gate | None; corpus and regeneration only |
 | VAL-C3e | Producer composition through references, commands, and the SDK, coherent staged key lookup, committed keylessness | Keyless candidates persist and can be read correctly |
 | VAL-C3f | Configured-rule and stored-key conformance in Commit, capability exit | Activates key rejection |
 
@@ -804,9 +817,11 @@ Anticipated additions, to be confirmed by each issue:
 
 ### VAL-C3c-1 — Design reconciliation and acceptance coverage
 
-Complete these gates before VAL-C3c-2. Record accepted behavior in the linked
-specifications. Outstanding decisions are tracked in
-[DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87).
+Record accepted behavior in the linked specifications. Outstanding decisions are tracked in
+[DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87). VAL-C3c-1
+is not a separate implementation issue. Each gate is closed in the specifications or assigned to
+the delivery unit that needs it; the gate status table below records the disposition. VAL-C3c-2
+may start once the gates it depends on are closed.
 
 1. **Map semantic-name delivery.** Use the [TDL local name contract](../type-system/tdl/tdl-spec.md#local-semantic-names)
    to scope compiler and emitter changes and the abstract variant anchor corrections.
@@ -840,6 +855,17 @@ specifications. Outstanding decisions are tracked in
    coordinate the declaration and consumer changes with
    [map-holons #839](https://github.com/evomimic/map-holons/issues/839).
 
+#### Gate status
+
+| Gate | Status | Owner |
+| --- | --- | --- |
+| 1. Semantic-name delivery | Closed. The TDL local name contract scopes the compiler, emitter, and anchor corrections. | VAL-C3c-2 implements |
+| 2. Key-policy placement | Closed for the canonical inventory and Core family selections in Schema Design §9.1–9.5. Per-population placement remains corpus alignment work. | VAL-C3d maps populations |
+| 3. Test boundaries and source binding | Test boundaries are closed: Sweettest bootstrap and `LoadHolons` diagnostics for assembly and Commit, focused Descriptor Runtime tests before enforcement. Source binding has a gap. No existing check establishes per-package source binding: `map-schema` verification deliberately resolves no references, and no component consumes the emitted `load_with` dependency lists. A dependency-based loader can host the check, but loading every dependency into one Space does not by itself prove that each authored reference binds to one version within its own package's dependency closure. The component that retains package provenance and performs the check is undecided. | Decide before VAL-C3d is specified |
+| 4. Declaring-owner preparation | Closed. VAL-C3c-2 prepares evidence from exact authored, Version-bound forward occurrences selected by strategy and relationship descriptor identities, and tests it through standalone composition and `assess_commit_candidates`. It does not traverse Lineage-bound inverses. | VAL-C3c-2 implements |
+| 5. Execution map | Open for configured key-rule assessment and `DS-KEY-003`. The seeded inventory has no rule identity for assessing staged configured key-rule instances, and the `DS-KEY-003` route is unrecorded. VAL-C3c-2 configuration checks do not depend on either decision. | Decide before VAL-C3f is specified |
+| 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. `HolonSpace` keeps `HolonSpaceNameRule.FormatRule` until the Space identity work in [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles its key policy. | VAL-C3c-2 implements |
+
 ## Specification corrections and plan reconciliation
 
 | Document or source | Correction | Lands with |
@@ -853,6 +879,7 @@ specifications. Outstanding decisions are tracked in
 | `positional-string-template-spec.md`; `schema-design-spec.md` §9.6 | Normative grammar, parameter checks, rendering, and schema representation | VAL-C3c-1 / DevDocs #87 |
 | `core-schema-bootstrap-design-spec.md`; Core TDL | `HolonSpaceNameRule` uses `{0}` and `TemplateString` selects the specialized ValueType | #868 |
 | `tdl-spec.md` | Authored semantic names and shorthand, declared-only owner evidence | VAL-C3c-1 |
+| `schema-design-spec.md` §9.4 | `RelationshipPairRule.KeyRuleType` is a Core strategy type; configured instances stay with their schemas | VAL-C3c-2 |
 | Validation Schema Design Specification | Updated inventory/execution map | VAL-C3c-1 |
 
 Commit Design Spec §7 already makes attached constraints unconditional; preserve that invariant.
@@ -874,7 +901,7 @@ shared key checks by capability exit.
 | Provisional finding | Count | Notes |
 | --- | --- | --- |
 | Keyed holons whose effective rule is `NoneRule` | 151 | Includes 48 `ValidationRule` instances, 63 `DesignToken` instances, and dahn/dancer/theme/meta-design-system instances; several have no name property |
-| Holons governed by extension-defined `RelationshipPairRule` | 126 | `ThemeTokenAssignment`; authored keys are internally inconsistent |
+| Holons governed by `RelationshipPairRule` | 126 | `ThemeTokenAssignment`; authored keys are internally inconsistent. The strategy was Theme-defined at the snapshot; VAL-C3c-2 moves it to Core key rules |
 | `ExtendedTypeRule` mismatches | 39 | 36 are holon types keyed `{TypeName}.HolonType` under an intermediate parent |
 | Enum-variant keys differing from the earlier `{EnumName}.{Variant}` documentation | 63 | Verify against the governing `{EnumKey}.{VariantTypeName}` policy |
 | `FormatRule` template spellings | 2 instances | The October 7 snapshot found `$0` on `HolonSpaceNameRule` and `{0}` on `ImplementationName`. #868 migrates the Core template and checks the separately loaded Agent Spaces template. C3f checks configured rules through Commit, including unused rules. |
@@ -904,7 +931,7 @@ compatibility explicitly. A mandatory contextual check with missing context fail
 | `AbstractMemberMinimumEnforcement` | `DS-CONFORM-002`; member-specific minimums | Holon / Holon | Evidence-only `Subject` at `MetaTypeDescriptor.HolonType`; fixed traversal enforces minimums | C3b |
 | `EffectiveKeyRuleSelection`, `KeyRuleTargetCompatibility` | `DS-KEY-001/002`; holon-type descriptor | Holon / Holon | Descriptor self-conformance at `MetaHolonType.MetaTypeDescriptor` through the key resolver | C3f |
 | `ExplicitKeylessBaseline` | `DS-KEY-003`; kernel table and canonical root declarations | Holon / Holon for runtime portion | Kernel assertion plus the root-aware declaration route recorded by C3c-1 | C3f |
-| Configured key-rule assessment (identity from gate 5) | Configuration validity of staged key-rule instances, including unused instances | Holon / Holon | Declaration assessment through the C3c-2 configuration checks, with route and attribution recorded by C3c-1 | C3f |
+| Configured key-rule assessment (identity pending gate 5) | Configuration validity of staged key-rule instances, including unused instances | Holon / Holon | Declaration assessment through the C3c-2 configuration checks; route and attribution are decided before VAL-C3f | C3f |
 | `ExplicitKeylessness`, `KeyPresenceAndValue` | `DS-KEY-004/005`; new immutable holon version | Holon / Holon | Holon validation at `HolonType.TypeDescriptor`, using `compose_key` | C3f |
 | `KeyUniqueness` | `DS-KEY-006`; create or new version | Holon (`Contextual` determinism) / Holon | Holon validation at `HolonType.TypeDescriptor`; local-HolonSpace key evidence | #829 |
 
@@ -1043,10 +1070,35 @@ test boundaries and coverage. Public Commit key enforcement stays inactive.
 
 ## VAL-C3c-2 — Descriptor Runtime Key Resolution and Composition
 
-This issue belongs to Descriptor Runtime, not `holons_validation` or a Commit-only API.
+[map-holons #888](https://github.com/evomimic/map-holons/issues/888) delivers this unit. It
+belongs to Descriptor Runtime, not `holons_validation` or a Commit-only API. The resolver is
+tested against the instance-only selection form, so this unit also delivers the canonical
+instances, the selection migration, and the Core vocabulary that the strategies read.
 
-- Extend the existing `HolonDescriptor::effective_key_rule` and `KeyRuleDescriptor` facades
-  over ordinary bound references. Effective `InstanceKeyRule` follows
+- Seed the canonical instances in Core key rules, including `Canonical.TypeNameRule`, with
+  explicit Core `rule_of` provenance. License required `TypeName` on `KeyRuleType.HolonType` and
+  select `Canonical.DescribedTypeRule` there. Remove `FormatRule.KeyRuleType`'s redundant local
+  selection and `TypeName` licensing. Migrate every descriptor-form selection, in Core and
+  extension packages, to its canonical instance reference, and check the selection cycle through
+  ordinary Core bootstrap. Configured selections keep their instances. `HolonSpace` keeps
+  `HolonSpaceNameRule.FormatRule` until the Space identity work in
+  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles its key policy.
+- Move `RelationshipPairRule.KeyRuleType` from the Theme schema into Core key rules with the
+  other strategy types. Declare `FirstKeyRelationship` and `SecondKeyRelationship` as required
+  singular selectors targeting `MetaRelationshipType.MetaTypeDescriptor`, and license them and
+  `TemplateString` through `RelationshipPairRule.KeyRuleType`. Exercise the pair strategy and its
+  configuration checks with a configured test fixture. Give the existing
+  `ThemeTokenAssignmentPairRule` instance only what strict bootstrap requires once those
+  declarations exist: its local `TypeName` and the accepted `{0}.{1}.ThemeTokenAssignment`
+  template. Its selector occurrences, the Theme relationship bindings, and assignment-key
+  alignment remain VAL-C3d work.
+- Prepare declaring-owner evidence from exact authored, Version-bound forward occurrences
+  identified by strategy and relationship descriptor identities. Do not traverse Lineage-bound
+  inverses such as `VariantOf` or `AssignedForTheme`. Establish the Theme case with a focused
+  fixture whose declaring relationship is definitional, rather than through the current Theme
+  TDL, where `HasThemeTokenAssignment` is not yet definitional.
+- Extend the existing `EffectiveHolonDescriptor::effective_key_rule` and `KeyRuleDescriptor`
+  facades over ordinary bound references. Effective `InstanceKeyRule` follows
   the kernel's ordinary `Override` / `EffectiveValues` semantics and selects an instance. Retain
   the selected instance for configuration and resolve its strategy through its describing type
   and canonical descriptor identities. Report zero or multiple selections, abstract strategies,
@@ -1101,8 +1153,10 @@ Fixtures preserve the selected instance identity and prepared `Present` and `Abs
 stored dependency keys through exact references without recursively composing them, reject an empty
 rendered key, and diagnose invalid `FormatRule` and `RelationshipPairRule` configurations. Both
 configured strategies use the shared renderer.
-Key findings are not yet a production Commit gate. Corpus edits remain limited to fixtures and
-required compiler-generated semantic-name corrections; policy/key alignment belongs to VAL-C3d.
+Key findings are not yet a production Commit gate. Corpus edits are limited to the canonical
+instances, selection migration, Core `RelationshipPairRule` vocabulary, the minimal Theme instance
+properties above, fixtures, and required compiler-generated semantic-name corrections. No existing
+holon's key changes. Policy and key alignment belong to VAL-C3d.
 
 ## VAL-C3d — Corpus Key Alignment and Source Gate
 
@@ -1119,16 +1173,15 @@ required compiler-generated semantic-name corrections; policy/key alignment belo
 - Preserve code-referenced keys unless deliberately changed with all consumers. Correct
   mismatches and references. Align relationship-derived key inputs with each strategy's
   authoring and lifecycle contract.
-- Seed the canonical instances, including `Canonical.TypeNameRule`, with explicit Core
-  `rule_of` provenance. License `TypeName` and put the `Canonical.DescribedTypeRule` selection
-  on `KeyRuleType.HolonType`. Remove `FormatRule.KeyRuleType`'s redundant local selection
-  and `TypeName` licensing. Migrate descriptor-form selections to their canonical instance
-  references and check the self-reference through ordinary Core bootstrap.
-- Declare and license `FirstKeyRelationship` and `SecondKeyRelationship` as required singular
-  selectors targeting `MetaRelationshipType.MetaTypeDescriptor`, and license `TemplateString`
-  on `RelationshipPairRule.KeyRuleType`. Give the configured instance the local
-  `TypeName` `ThemeTokenAssignmentPairRule` and configure its template, `AssignedForTheme` in position 0, and `ForDesignToken` in position 1. Align authored
-  assignment keys and references. Make the authored `HasThemeTokenAssignment` direction definitional and
+- Build on the canonical instances, instance-only selections, and Core `RelationshipPairRule`
+  vocabulary delivered by VAL-C3c-2. Record the `HolonSpace` key policy once
+  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles Space identity.
+- Reconcile PersonAgent with [Agent Spaces Design §2.2.2](../agent-spaces/agent-spaces-design-spec.md#222-approved-personagent-name-and-key-contract),
+  which specifies `NoneRule` and no `Key`. The authored schema still selects
+  `PersonAgentName.FormatRule` and the personal-setup producer composes a name key. Coordinate the
+  schema and producer change with Agent Spaces before VAL-C3f enforcement.
+- Complete the `ThemeTokenAssignmentPairRule` configuration with `AssignedForTheme` in
+  position 0 and `ForDesignToken` in position 1. Align authored assignment keys and references. Make the authored `HasThemeTokenAssignment` direction definitional and
   retain Version binding. Make the inverse `AssignedForTheme` Lineage-bound with `ExactlyOne`.
   Keep `ForDesignToken` Version-bound so an assignment retains the exact token it was authored
   against. Verify a Theme successor can reuse an unchanged assignment version without changing
@@ -1136,8 +1189,12 @@ required compiler-generated semantic-name corrections; policy/key alignment belo
 - Align the Core TDL `IsDefinitional` description with the source-version contract. Regenerate
   affected JSON, bootstrap bundles, and resource copies through `map-schema`. Update
   loader metrics and any deliberately changed `type_names` constants.
-- Use existing schema verification to gate single-version source binding in each package and
-  its dependency closure. Add focused coverage for any gaps identified in C3c-1. Exercise the
+- Gate single-version source binding in each package and its dependency closure. No existing
+  check establishes this (C3c-1 gate 3). The check must retain package provenance and prove
+  that each authored reference binds to one version within its own package's dependency
+  closure; a successful load of all dependencies into one Space is insufficient. Decide the
+  owning component, such as schema tooling or the dependency-based loader, before this unit is
+  specified. Exercise the
   shared composer for changed key populations before enforcement, using report-only assessment
   where the prospective Commit view is needed. Use the existing manifest-selected Sweettest
   bootstrap to verify the aligned imports and surface failures through loader diagnostics.
