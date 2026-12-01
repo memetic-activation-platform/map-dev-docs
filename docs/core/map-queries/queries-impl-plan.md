@@ -339,6 +339,8 @@ the output fits the collection-based execution contract before implementation.
 Resolve property-name selections at execution time through shared descriptor
 facilities, following the query-wide name-selection policy. Treat `Project` as explicit
 materialization, not as a replacement for `HolonCollection` navigation.
+The projection field contract must also admit the optional `SourceBindingName`
+qualifier that QRY-C3 (below) uses to read values from correlated binding records.
 
 ### Delivery-boundary adjustment — 2026-09-27
 
@@ -702,6 +704,97 @@ runtime parameter binding, arrays, security-aware operator availability, and
 distributed/pushed-down execution in separate work. Future access-path
 optimizations must preserve the same semantics and expose fallback/failure
 behavior; they must not change the Predicate authored by a consumer.
+
+### QRY-C — Correlated composition
+
+**Added 2026-11-30**
+([map-dev-docs issue 97](https://github.com/memetic-activation-platform/map-dev-docs/issues/97)).
+The [correlated query composition specification](correlated-query-composition-design-spec.md)
+defines binding records, `Bind`, `ExtendBindings`, variable-qualified selectors,
+the binding-source form of `Project`, and `DistinctBindings`. Use `QRY-C1`
+onward without renumbering QRY0–QRY8 or the F-series. These are planned
+delivery boundaries, not claims of completed work or assigned GitHub issues;
+ground each issue against current code before implementation. They are not
+estimated; estimate each one when it is grounded.
+
+These are MAP-native expression types over holon-reference collections. They
+introduce no OpenCypher/GQL semantics and do not depend on QRY8.
+
+Dependency map:
+
+```text
+QRY2 (SeedHolons, Expand) ──────► C1  Bind, ExtendBindings
+QRY-F1–F4 (shared predicates) ──► C2  qualified selectors      (also needs C1, QRY4a)
+QRY4c (Project contract) ───────► C3  binding-source Project   (also needs C1, C2)
+QRY4b (Distinct) ───────────────► C4  DistinctBindings         (also needs C1)
+```
+
+**Test prerequisite.** The map-holons test schema
+`schema-src/test/book-person-inverse.tdl` declares `Book`, `Person`, and
+`AuthoredBy`/`AuthorOf`, but no city type or person-to-place relationship. The
+specification's end-to-end example needs one, such as `City` with `Name` and
+`Population` and `Person.LivesIn -> City`. Add it in C1 or the first slice that
+needs a third variable.
+
+#### QRY-C1 — Binding records, Bind, and ExtendBindings
+
+**Depends on:** QRY2.
+
+Declare `BindingRecord`, `BindingEntry`, `BindingSchema`, `BindingVariable`,
+and `QueryExpressionExecution.ResultBindingSchema` in the Query package, with
+their inverses. Implement `Bind` and `ExtendBindings` as concrete
+`QueryExpression` types through the existing execution lifecycle, including
+binding-schema propagation through `Filter`, `OrderBy`, `Skip`, `Limit`, and
+`Distinct`, whose own behavior is unchanged.
+
+**Delivery proof:** occurrence multiplicity and order through both expressions;
+dropped records for empty or nonqualifying traversals; target-local
+`ExpansionPredicate`; empty-input validation and recorded binding schemas;
+rejection of `Bind` over a binding collection, a root `ExtendBindings`, and
+rebinding; runtime record-shape errors; separate records when a source holon is
+shared; unchanged `Expand` and existing chains; direct and QueryDance parity.
+
+#### QRY-C2 — Variable-qualified selectors
+
+**Depends on:** QRY-C1, QRY-F1–F4, QRY4a.
+
+Add optional `SourceBindingName` to `ComparisonPredicate` and `OrderBySpec`.
+Extend shared predicate validation to take the input binding schema, and resolve
+qualified selectors on the variable's declared type through the existing shared
+descriptor facilities. Qualified leaves are rejected wherever no binding schema
+exists, including seed and expansion predicates and collection Search.
+
+**Delivery proof:** qualified `Filter` and `OrderBy` on binding collections,
+including leaves on different variables under `AllOf`, `AnyOf`, and `Not`;
+validation against declared variable types on empty collections; rejection of
+unqualified property selectors on binding collections and of qualified leaves
+elsewhere; unchanged unqualified behavior and operator affordance resolution.
+
+#### QRY-C3 — Binding-source Project
+
+**Depends on:** QRY-C1, QRY-C2, and the general `Project` output contract from
+QRY4c.
+
+Implement the binding-source form of `Project`: fields that read
+`(SourceBindingName, PropertyName)` from bound holons, one output per record
+occurrence. This slice cannot start until QRY4c settles output naming, the
+output `ElementType` or descriptor, and missing-value behavior.
+
+**Delivery proof:** the specification's end-to-end example yields exactly its
+three outputs in order; shared reads do not merge outputs; required and optional
+source properties follow the QRY4c contract; mixed qualified and unqualified
+fields fail validation.
+
+#### QRY-C4 — DistinctBindings
+
+**Depends on:** QRY-C1, QRY4b.
+
+Implement `DistinctBindings` with the ordered tuple of bound references as its
+key, without changing `Distinct`.
+
+**Delivery proof:** two records with identical assignments collapse under
+`DistinctBindings` and not under `Distinct`; first occurrence and order survive;
+a root `DistinctBindings` fails validation.
 
 ### QRY5 — Composite expressions and diagnostics
 
