@@ -344,7 +344,7 @@ propagates. Occurrence/duplicate policy remains separate from version multiplici
 
 A retained historical inverse root does not independently reserve cardinality when its lineage
 resolves to no applicable holon. For a fixed ProfileOfSpace association, all versions retain the
-same Space endpoint, so participation follows that invariant. Ordinary retraction may make an
+same exact Space endpoint through Version binding, so participation follows that invariant. Ordinary retraction may make an
 optional profile absent without erasing its versions or inverse evidence. A new profile lineage
 must satisfy the resulting resolved inverse cardinality. Publication reviving the earlier lineage
 must also satisfy prospective inverse cardinality, including any replacement still applicable.
@@ -398,13 +398,28 @@ pairs with complete applicable inverse evidence. Other directional combinations 
 anchoring and contribution rules below. Mutable non-definitional relationship handling remains
 separate design work.
 
+#### Non-versionable targets
+
+A relationship targeting a type whose effective `InstanceVersioningAllowed` is false must use
+Version binding, independently in each direction. A non-versionable source does not force
+Version binding on its outgoing relationships to versionable targets. This is a descriptor
+conformance rule, not a read-time binding conversion.
+
+HasInterior, ProfileOfSpace and OwnedBy target the sole saved HolonSpace identity and therefore
+use Version binding. IsInteriorOf and HasSpaceProfile target versionable Agent/profile lineages
+and retain Lineage binding. AS2 and SpaceProfile consequently require the Version-forward /
+Lineage-inverse case below. Their non-versionable Space endpoint removes target-successor
+anchoring ambiguity; it does not by itself establish that a selected source version participates.
+The required participation contract remains to be resolved. Historical sovereign-acquisition
+eligibility is independent of ordinary effective selection and cannot be inferred from absence.
+
 #### Directional binding and inverse scope
 
 | Declared target binding | Inverse target binding | Resolution boundary |
 | --- | --- | --- |
 | Version | Version | Forward stays exact; ordinary effective inverse selects each unaffiliated source lineage, then filters its exact inverse occurrences. |
 | Lineage | Version | Inverse candidates identify exact source versions, but retrieval must establish the correct lineage-targeted forward occurrence's inverse source anchor. The exact-bucket example alone does not define descendant-target traversal. |
-| Version | Lineage | Root-targeted inverse evidence can aggregate contributions from historical source versions. Resolving its root alone does not establish that the selected source still participates. General effective membership requires a separately specified participation/provenance contract. |
+| Version | Lineage | Root-targeted inverse evidence can aggregate contributions from historical source versions. HasInterior/IsInteriorOf and ProfileOfSpace/HasSpaceProfile require this row. A non-versionable target removes target-successor anchoring ambiguity; selected-source participation still requires an explicit contract. |
 | Lineage | Lineage | Both source anchoring and retained contribution/participation semantics require the corresponding relationship contract. |
 
 Directional TargetBinding continues to determine physical endpoints; effective inverse filtering

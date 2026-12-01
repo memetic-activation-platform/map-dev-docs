@@ -12,13 +12,13 @@ Implement the explicitly approved binding changes discovered by the stable-Space
 
 ### 2. Problem Statement (Required)
 
-Current HasInterior is Version-bound; IsInteriorOf, OwnedBy and Owns are Lineage-bound. #870 still requests changing HasInterior to Lineage, while confirmed stable-Space intent makes ordinary Space-successor evolution obsolete. Changing bindings twice would create avoidable schema and compatibility churn.
+The earlier code baseline has Version-bound HasInterior and Lineage-bound IsInteriorOf, OwnedBy and Owns. The approved target-type rule requires Version binding for every relationship targeting a non-versionable type. Retain HasInterior Version binding, change OwnedBy to Version with stable-Space activation, and declare ProfileOfSpace Version-bound. IsInteriorOf, HasSpaceProfile and Owns retain their independently governed Lineage bindings to versionable target types. Remove the stale #870 request for Lineage-bound HasInterior; no implementation delivery is claimed.
 
 ---
 
 ### 3. Dependencies (Required)
 
-Settle stable-Space incoming bindings, governing-descriptor adoption and personal naming with #834/#870 before defining this issue's final declaration list. Coordinate schema work with IE2 foundation metadata. This is an allocation slot, not blanket permission to change TargetBinding everywhere.
+Use the settled non-versionable-target binding rule and exact-governor policy. Coordinate stable-Space activation and the approved keyless naming boundary with #834/#870 before finalizing the implementation declaration inventory. Coordinate schema work with IE2 foundation metadata. This is an allocation slot, not blanket permission to change TargetBinding everywhere.
 
 ---
 
