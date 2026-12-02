@@ -1270,6 +1270,10 @@ seeded `THEME-001/002/003` declarations there against the accepted lineage and v
 C3f's composed-key check and its use of `DS-KEY-006` establish semantic-key conformance and
 local key-claim uniqueness.
 
+When scoping C3f, consider including the Group C preparation optimizations (key-rule products,
+Commit-supplied composition inputs, and once-per-target key-input reads) described in
+[Proposed Commit Validation Optimizations](commit-validation-proposed-optimizations.md#group-c--val-c3f).
+
 ## Non-goals
 
 - Default population in Commit, runtime array values/evaluators, or a second key/constraint
@@ -1417,6 +1421,11 @@ No extension-handler implementation or architectural alternative is approved by 
 - DescriptorPackage construction extended with the relationship-descriptor and cardinality
   demand noted under Capability 3's DescriptorPackage preparation demand.
 - Transaction or graph snapshot support for cardinality coverage.
+
+When planning Capability 4, consider including the Group D optimizations (prepared relationship
+facts, shared occurrence and target evidence, and persistence from the accepted prospective deltas)
+described in
+[Proposed Commit Validation Optimizations](commit-validation-proposed-optimizations.md#group-d--capability-4).
 
 ## Exit demonstration
 
