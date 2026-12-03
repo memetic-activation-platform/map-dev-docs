@@ -89,7 +89,7 @@ Sources:
 | --- | --- | --- | --- |
 | RC1 — Collection representation and access boundary | [#893](https://github.com/evomimic/map-holons/issues/893) | Existing shared-object/cache/query/wire substrate | Defined; not started |
 | RC2 — Occurrence-aware mutation and intent | [#894](https://github.com/evomimic/map-holons/issues/894) | RC1 and #834 | Defined; dependency-ordered |
-| RC3 — Position persistence and renormalization | [#895](https://github.com/evomimic/map-holons/issues/895) | RC2; transitively RC1 and #834; coordinated Holon Evolution exact-pair activation | Defined; dependency-ordered |
+| RC3 — Position persistence and renormalization | [#895](https://github.com/evomimic/map-holons/issues/895) | RC2; transitively RC1 and #834; Holon Evolution #897 and #898 | Defined; dependency-ordered |
 
 The delivery chain is **RC1 #893 → RC2 #894 → RC3 #895**. Additionally,
 [#834](https://github.com/evomimic/map-holons/issues/834) precedes RC2: it owns
@@ -99,14 +99,57 @@ or absorbing its Space naming, ownership, and non-versionability work. If its
 relevant prerequisite is later extracted into an approved smaller unit, update
 this dependency explicitly; do not silently proceed around it.
 
-RC3 must use the [Holon Evolution implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-impl-plan.md)'s
-IE3/IE5 exact-relationship/schema cutover and the effective inverse adapter's
-selection contract. Coordinate the activation dependency with that workstream;
-its implementation issues were not published when this plan was reconciled.
-Do not invent issue numbers or recreate its resolver/registry in RC3. RC1/RC2
-can establish their shared-object contracts without implementing Holon Evolution.
-Consume #834's safety work as reconciled with this exact-pair baseline, not its
-older shared Lineage-bound inverse behavior.
+RC3 consumes the external Holon Evolution delivery issues below, grounded at
+map-holons `c10342ee` against the pinned
+[Holon Evolution implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-impl-plan.md).
+They make its existing increments actionable; they are not additional collection
+units. RC1 has no Holon Evolution prerequisite. RC2 requires RC1 and #834, without
+absorbing the resolver or cutover work.
+
+### Holon Evolution delivery and activation dependencies
+
+| Delivery owner | Existing increment coverage | Prerequisites | Handoff |
+| --- | --- | --- | --- |
+| [#896 — Resolution foundation and standalone LineageReference](https://github.com/evomimic/map-holons/issues/896) | IE1/IE2 | Existing native evidence and runtime context | Authoritative root affiliation, LatestSettled, standalone resolution and registry freshness/error contracts; no ordinary navigation activation |
+| [#897 — Exact relationship and ownership-index cutover preparation](https://github.com/evomimic/map-holons/issues/897) | IE3/IE5 exact writes; IE3/IE4/IE5 index separation and artifacts | #834 and #896 | Activation-ready exact persistence, protected semantic/index distinction and matching schema/runtime/package artifacts; no separate mixed-state publication |
+| [#898 — Effective navigation and coordinated activation](https://github.com/evomimic/map-holons/issues/898) | IE3 inverse adapter; IE4/IE5 consumers and activation | #896 and #897 | Whole-lineage selection then exact participation, ordinary saved-key/query consumers, cache/error integration and verified coordinated activation |
+
+The native issue graph adds **#834 + #896 → #897 → #898** and
+**#894 + #897 + #898 → #895**; #898 also directly depends on #896.
+None of these external issues depends on RC3. If RC1 has landed, the navigation
+integration uses its restricted read handles and aligned IDs; otherwise it
+preserves the existing boundary without creating a second collection API.
+
+#834 is reconciled with exact Version-bound pairs. It supplies bounded lifecycle,
+supported removal and retained-retry safety before cutover preparation. It does
+not depend on #897/#898 or take over their general schema/index/navigation
+migration. Its old shared Lineage-bound inverse tests are historical evidence,
+not acceptance requirements for the new model. #897 owns removing those physical
+assumptions; #898 owns end-to-end activation evidence. Existing #834 naming and
+policy questions stay in that issue and do not become new RC1 design gates.
+
+Before RC3 is enabled or reported complete, #898 must record:
+
+- Review completion and publication of the applicable PR #101 design authority;
+  its explicit merge hold remains in force until the designated review finishes.
+- Matching runtime, canonical/generated schema, bootstrap and package revisions
+  from #897, activated together with the navigation consumers. Preparation may
+  land incrementally; intermediate artifacts must not expose a mixed contract.
+- Guest evidence of per-version exact inverse pairs, protected historical key
+  indexes including the initial entry, select-then-intersect cardinality,
+  selected-version saved-key matching and Complete/Rejected/Incomplete safety.
+- Freshness/error checks across collection and resolution caches, pinned exact
+  references, and preservation of raw history, exact Schema reads and prospective
+  Commit inputs.
+- Fresh-development deployment or explicit refusal of incompatible retained
+  data. Legacy root-collapsed links must not be silently treated as complete
+  per-version evidence; retained-data conversion requires separately approved
+  scope. No general migration framework is introduced here.
+
+These are delivery prerequisites and observable activation evidence for the
+already adopted design, not additional collection architecture decisions.
+RC3 consumes that handoff rather than recreating the resolver/registry or claiming
+PR #101 documentation alone delivered its runtime cutover.
 
 [#541](https://github.com/evomimic/map-holons/issues/541), typed plural writable
 input, remains a separate on-hold workstream, not a prerequisite. Coordinate

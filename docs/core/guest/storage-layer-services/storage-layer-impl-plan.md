@@ -608,3 +608,14 @@ initial key, from per-version semantic Owns links. Verify raw historical reads, 
 pairing/removal and keyless ownership before enabling ordinary effective projection. Storage
 still returns physical occurrence facts; LineageReference resolution and membership filtering
 remain above it. Preserve independent manually ordered/duplicate occurrence work.
+
+Concrete delivery owners are [#896](https://github.com/evomimic/map-holons/issues/896)
+for the resolution foundation, [#897](https://github.com/evomimic/map-holons/issues/897)
+for activation-ready exact persistence/index/schema changes, and
+[#898](https://github.com/evomimic/map-holons/issues/898) for navigation and coordinated
+activation. #897 depends on #834 and #896; #898 depends on #896 and #897.
+Relationship Collections RC3 #895 consumes #897/#898's verified handoff, while
+RC1 remains independent of Holon Evolution. The
+[collection delivery plan](../../architecture/relationship-collections-impl-plan.md#holon-evolution-delivery-and-activation-dependencies)
+records activation evidence and the boundary between preparation and publication.
+PR #101's review hold is unchanged; no runtime or schema activation is claimed.
