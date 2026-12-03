@@ -32,13 +32,13 @@ Keep ordinary forward relationships exact. Raw inverse retrieval retains version
 
 ### 5. Scope and Impact (Required)
 
-Standalone reference operations and the raw/effective retrieval boundary. Keep saved-key matching, prospective Commit inputs and exact topology stable. Root affiliation is part of this integration; detailed EU schema/configuration implementation remains explicitly gated.
+Standalone reference operations and the raw/effective retrieval boundary. Keep this slice's prospective Commit inputs and exact topology stable; activate the approved saved-key policy with IE4. Root affiliation is part of this integration; detailed EU schema/configuration implementation remains explicitly gated.
 
 ---
 
 ### 6. Testing Considerations (Required)
 
-Cover physical root differing from settled version, branch retreat, successful absence/errors, exact retracted forward targets, mixed saved/staged definitions, occurrence preservation, cache hits/refresh, foundation bootstrap termination and raw topology access. Keep existing saved-key tests unchanged.
+Cover physical root differing from settled version, branch retreat, successful absence/errors, exact retracted forward targets, mixed saved/staged definitions, occurrence preservation, cache hits/refresh, foundation bootstrap termination and raw topology access. Keep baseline lookup tests until IE4 activates the approved policy; add new-policy tests with that adapter.
 
 ---
 
@@ -69,7 +69,7 @@ Enablement depends on raw/effective separation, root authority and context isola
 
 ### 10. Additional Context
 
-Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
+Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/395a13e6605067e8ee6c9a409de8de50b6466873/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/395a13e6605067e8ee6c9a409de8de50b6466873/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
 
 Inspected map-holons main: `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`. Draft only; no GitHub issue has been created. The repository enhancement template supplies the section structure.
 

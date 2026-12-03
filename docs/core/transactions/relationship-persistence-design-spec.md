@@ -194,9 +194,9 @@ key-discovery traversal uses the index entries and deduplicates roots.
 - Keyless versions retain exact ownership and require no semantic-key index entry.
 
 Earlier key entries remain retained. They discover candidate lineages, not aliases or additional
-logical members. Existing saved lookup checks visible active heads' actual keys before uniqueness
-of its result; historical key uniqueness separately uses retained key-to-lineage associations.
-Ordinary LatestSettled integration does not change that policy without explicit approval.
+logical members. Ordinary saved lookup resolves each candidate lineage, then matches the selected
+version's actual stored key and assesses result ambiguity. Historical key uniqueness separately
+uses retained key-to-lineage associations and is not relaxed by lookup absence.
 Retraction, effective absence and permitted relationship cleanup do not erase discovery history.
 
 ### 5.2 Multiple candidates against a saved source

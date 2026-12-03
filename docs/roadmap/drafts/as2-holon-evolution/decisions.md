@@ -25,5 +25,12 @@ overriding; affiliated selection honors the adopted EU configuration, with no La
 
 Owns retains per-version semantic inverse evidence. All historical key-to-root index entries,
 including the initial key, have distinct index roles and do not count as membership. Existing
-saved-key matching and historical uniqueness remain unchanged. Implementation must coordinate
+historical uniqueness remains unchanged; ordinary saved-key matching now follows the resolved
+selected version, as recorded below. Implementation must coordinate
 schema/runtime/index consumers and preserve retained Commit retries; no code delivery is claimed.
+
+Ordinary saved-key lookup uses historical key-index entries only to discover lineages, resolves
+each through LineageReference in context, then matches the selected record's actual Key before
+result uniqueness. None/keyless/mismatching selection contributes no match; errors propagate.
+Historical key reservations remain intact. This decision supersedes the earlier deferred
+settlement-before-key-filtering proposal. Key composition remains separate and read-only.

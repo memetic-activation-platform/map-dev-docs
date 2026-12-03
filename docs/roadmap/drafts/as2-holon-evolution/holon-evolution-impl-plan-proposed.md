@@ -3,7 +3,7 @@
 > Review checkpoint: [confirmed decisions](decisions.md) supersede older recommendations and open questions below. This remains an unpublished draft.
 
 **Status:** Draft replacement for the plan in PR #101; not yet adopted. Source-grounded against map-holons main 104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3. No implementation delivery or new runtime verification is claimed.
-**Authority:** [Holon Evolution Design Specification](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md).
+**Authority:** [Holon Evolution Design Specification](https://github.com/memetic-activation-platform/map-dev-docs/blob/395a13e6605067e8ee6c9a409de8de50b6466873/docs/core/architecture/holon-evolution-design-spec.md).
 
 ## Delivery increments
 
@@ -13,7 +13,7 @@
 | IE1b | Derived registry, actual Space/access-context ownership, minimal production acquisition/invalidation, freshness and concurrent refresh. Guest state is request-local: prove the retained runtime scope. |
 | IE2 | Standalone LineageReference over existing identity types and Space handles: derive from an exact reference, read authoritative root affiliation and explicitly resolve to an optional pinned exact reference. Preserve exact forward reads. No HolonReference variant or mandatory LineageCollection. |
 | IE3 | Retire Lineage binding in semantic persistence and integrate effective inverse projection: retain per-version exact pairs, resolve whole source lineages, intersect selected versions with occurrence evidence, then assess cardinality. Preserve raw history and Extends provenance. |
-| IE4 | Bulk/query and host/guest integration with existing membership-cache freshness. Separate per-version semantic Owns from all historical key-to-root index occurrences, including the initial key. Preserve current saved-key matching and uniqueness. |
+| IE4 | Bulk/query and host/guest integration with existing membership-cache freshness. Separate per-version semantic Owns from all historical key-to-root index occurrences, including the initial key. Apply selected-version saved-key matching; preserve historical key reservations. |
 | IE5 | Reconcile every canonical/generated/package declaration and affected consumer to exact relationships: Owns/OwnedBy, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile, Variants/VariantOf, Theme ownership, Schema membership and DAHN references. Activate schema and runtime changes together; preserve historical interpretation. |
 
 The earlier Issue 885 comparison notes in descriptor, storage, query and validation plans are
@@ -31,8 +31,7 @@ introducing a new storage model.
 
 The concrete registry lifetime, eviction policy, synchronization mechanism and freshness
 metadata representation are proposed integration choices, not settled architectural facts. No
-current Rust audit has been performed. Saved-key selection-before-filter remains a separate
-review decision. Multi-predecessor write support, if incomplete in the implementation, is an
+current Rust audit has been performed. Ordinary saved-key resolution before actual-key matching is approved; historical reservations remain intact. Multi-predecessor write support, if incomplete in the implementation, is an
 existing evolutionary write capability gap, not a reason to redesign the resolver or the general
 commit protocol here.
 
@@ -119,7 +118,7 @@ Use the reconciliation report's current-code inventory and the six linked issue 
 - [IE1b registry/coherence](issues/ie1b-registry-and-coherence.md) records an actual owner and minimum cross-boundary route before navigation relies on retention. Full serialized capture, delta transport and bulk tuning can remain IE4.
 - [IE2 forward navigation](issues/ie2-forward-navigation.md) adds standalone reference operations and raw/effective read distinction without recursive binding acquisition. Preserve #887 EHD acquisition and staged references.
 - [IE3 effective inverses](issues/ie3-effective-inverses.md) requires complete per-version exact inverse evidence and the ownership-index cutover. Ordinary projection does not create a current Schema roster.
-- [IE4 query adoption](issues/ie4-query-and-bulk-adoption.md) applies predicates to selected content. Saved-key LatestSettled integration remains blocked on its separate policy decision.
+- [IE4 query adoption](issues/ie4-query-and-bulk-adoption.md) applies predicates to selected content. Ordinary saved-key integration resolves candidate lineages before matching the selected record's actual key; the policy decision is closed.
 - [IE5 binding reconciliation](issues/ie5-schema-binding-reconciliation.md) implements the approved all-Version declaration change; final artifact inventory and activation remain grounding work. Run prerequisite binding audits before the consuming increment, even if their issue grouping is labeled IE5.
 
 ## AS2 and shared lifecycle dependencies
@@ -135,3 +134,5 @@ The approved Space is keyless, domain-property-free and non-versionable. All rel
 Record source revision, actual interface decisions, owner/lifetime, runtime configuration and executed validation per issue. This proposal was grounded by source inspection only. It creates no GitHub issues and claims no new tests or implementation.
 
 The canonical [Holon Evolution implementation plan](../../../core/architecture/holon-evolution-impl-plan.md) owns the retirement slices, ownership-index distinction and verification matrix. This draft refines issue grouping without restoring binding modes or claiming runtime delivery.
+
+The approved saved-key lookup adapter belongs in IE4: historical index candidates -> deduplicated LineageReference -> context-selected exact version -> actual stored key match -> result uniqueness. Keep the shared composer separate; see the canonical plan for the error/recursion and verification matrix.

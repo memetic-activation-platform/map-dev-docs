@@ -32,7 +32,7 @@ For ordinary inverse retrieval, group exact candidates by source lineage, derive
 
 ### 5. Scope and Impact (Required)
 
-Exact inverse persistence, ordinary effective projection and its integration tests. Coordinate per-version Owns and all root key-index roles, including the initial-key entry, with IE4/IE5. Keep existing saved-key matching, exact Schema/history reads, Commit retries and ordered-occurrence ownership boundaries; do not invent a current Schema roster.
+Exact inverse persistence, ordinary effective projection and its integration tests. Coordinate per-version Owns and all root key-index roles, including the initial-key entry, with IE4/IE5. Leave saved-key adapter activation to IE4; preserve exact Schema/history reads and Commit retries and ordered-occurrence ownership boundaries; do not invent a current Schema roster.
 
 ---
 
@@ -69,7 +69,7 @@ Blocking enablement: authoritative descriptor direction, supported source anchor
 
 ### 10. Additional Context
 
-Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
+Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/395a13e6605067e8ee6c9a409de8de50b6466873/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/395a13e6605067e8ee6c9a409de8de50b6466873/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
 
 Inspected map-holons main: `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`. Draft only; no GitHub issue has been created. The repository enhancement template supplies the section structure.
 

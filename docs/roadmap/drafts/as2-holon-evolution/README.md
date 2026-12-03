@@ -13,7 +13,7 @@ The confirmed direction is one non-versionable saved HolonSpace identity. Branch
 - [Current lifecycle/removal #834](https://github.com/evomimic/map-holons/issues/834): now includes non-versionability, write-once ownership, stable governing DescribedBy, one exact-source continuation, removal hardening and Welcome adaptation. These are already tracked; do not create duplicate Holon Evolution issues for them.
 - [Security #872](https://github.com/evomimic/map-holons/issues/872): bounded admission, custody, principal binding, retirement and retained Open. Existing engineering restart is not its complete acceptance.
 - [#885 closure](https://github.com/evomimic/map-holons/issues/885#issuecomment-7285733467): closed as Not Planned. Standalone lineage handles, LatestSettled and a derived registry replace the candidate approach; lineage-aware navigation itself remains needed.
-- [DevDocs PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101), head `de84b289295846a9a7037ebb1b13f776c898365a`: Holon Evolution design revision 0.4, an initial implementation plan, and related reconciliations. The PR is open. The branch-89 staged/working Holon Evolution revision 0.3 is an older copy, not an additional authority to publish.
+- [DevDocs PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101), head `395a13e6605067e8ee6c9a409de8de50b6466873`: Holon Evolution design revision 0.4, an initial implementation plan, and related reconciliations. The PR is open. The branch-89 staged/working Holon Evolution revision 0.3 is an older copy, not an additional authority to publish.
 - Branch-89 unpublished Agent Spaces v0.14 and transaction/validation amendments are inspected local design inputs. The user's confirmation in this chat settles stable Space identity; it does not settle all descriptor naming, binding, key or schema-adoption questions.
 
 ## Disposition of branch 89 work
@@ -27,7 +27,7 @@ This table classifies hunks, not whole files; several files mix retained and obs
 | #870's valid-choice flow, engineering evidence, exclusion of Upgrade | Preserve; much already agrees with current issue | AS2 integration and #872 handoffs |
 | Active-head-count default, LineageReference inside HolonReference, deferred ambiguity and no-resolution-registry requirements | Retire as superseded | #885 closure and PR #101 |
 | Commit-established lineage membership, exact topology, required-error propagation, staged/transient preservation and existing cache-policy invariants | Preserve the semantic needs; reuse code already present and integrate with the new resolver | Holon Evolution / shared publication owners |
-| Saved-key actual-key matching and retained historical index evidence | Preserve existing contract; do not silently apply LatestSettled-before-key-filter | Separate saved-key decision in PR #101 |
+| Saved-key lookup | Resolve each candidate lineage before matching the selected version's actual key | Adopt in IE4; historical reservations and exact branch reads remain independent |
 | Contextual ValueTypes and EHD consumer migration | Already implemented in #887 and separately documented; do not reopen | Prior focused DevDocs commit/PR #99 |
 | Multi-space MS1–MS5 replan | Keep as independent planning work; not an AS2 or IE1 prerequisite | Agent Spaces multi-space track |
 | Space Mirrors / external references | Keep as independent target design; no need to invent them for local lineage resolution | External-reference/TrustChannel track |

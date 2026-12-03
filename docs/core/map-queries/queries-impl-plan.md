@@ -776,7 +776,8 @@ retraction, inverse nonparticipation, root-versus-selected properties, repeated 
 explicit plural history and operational failures. Preserve typed expression inputs, authored
 staged references, occurrence semantics and permitted membership-cache reuse. RequireFresh
 refreshes both collection and resolution evidence; no Query-local resolver or new schema
-freshness parameter is implied. Saved-key selection requires its separate decision.
+freshness parameter is implied. Ordinary saved-key lookup resolves lineages before matching
+the selected record's actual key, under the Holon Evolution implementation plan.
 ## Exact relationships and explicit lineage selection
 
 Relationships persist Version-bound endpoints. Forward expansion preserves exact targets;
