@@ -1,7 +1,7 @@
 # MAP Knowledge Evolution Architecture (v0)
 
-**Status:** Draft  
-**Document Type:** Architectural Framework  
+**Status:** Draft
+**Document Type:** Architectural Framework
 **Abbreviation:** KEA
 
 ## 1. Purpose
@@ -36,19 +36,19 @@ The central principle is:
 
 KEA governs five related forms of evolution:
 
-1. **Holon evolution**  
+1. **Holon evolution**
    The creation of new immutable versions of an individual holon.
 
-2. **Concurrent evolution**  
+2. **Concurrent evolution**
    The creation and reconciliation of multiple versions derived independently from a shared predecessor.
 
-3. **Composite-artifact evolution**  
+3. **Composite-artifact evolution**
    The evolution of a knowledge artifact whose definition includes exact versions of component holons or subordinate artifacts.
 
-4. **Release evolution**  
+4. **Release evolution**
    The intentional designation of a coherent published composition as an adoptable milestone.
 
-5. **Dependency evolution**  
+5. **Dependency evolution**
    The explicit adoption of newer versions or releases by dependent holons and knowledge artifacts.
 
 KEA defines how these forms relate but delegates their detailed implementation to subordinate specifications.
@@ -322,6 +322,14 @@ algebra, and query traversal mechanisms as the rest of the MAP graph.
 
 ---
 
+### Commit-established lineage membership
+
+Successful publication establishes that authored Predecessor and materialized Successor edges
+remain within the version's native lineage. Ordinary topology traversal trusts that invariant
+rather than fetching each domain record to re-prove membership. Required existence, topology,
+Delete-evidence and decoding failures still propagate. General Commit completion and
+partial-persistence contracts remain authoritative.
+
 ## 5.6 Structural and active heads
 
 A **structural head** is a version for which no known `Successor` exists within
@@ -352,29 +360,66 @@ write another Delete action. Deletion never cascades to descendants implicitly
 or promotes a predecessor: restoring prior semantic state requires a new
 version in lineage history, not mutation of the existing successor topology.
 
+### Ordinary independent resolution and effective navigation
+
+The [Holon Evolution Design Specification](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-design-spec.md) owns LatestSettled
+for unaffiliated holons: if any active structural head exists, reduce all structural heads,
+including retracted heads, to common settled ancestry and check that selected version's
+retraction. No active heads or a retracted settled candidate yields no applicable version.
+Branching alone is not an ordinary ambiguity error and does not select a winning branch.
+
+A shared derived Lineage Resolution Registry retains successful exact selections and successful
+absence; errors remain errors. Local evolutionary evidence invalidates its lineage
+determination. Relationship-cache reuse and explicit freshness remain governed by the
+coordinated cache contract in that specification; exact references already returned stay pinned.
+
+Relationships persist exact version endpoints in both directions. Standalone LineageReference
+encapsulates derived lineage identity and explicit context-dependent selection; it is not a
+HolonReference variant or a relationship binding. Forward navigation remains exact. Effective
+inverse reads resolve each whole lineage before intersecting the selected exact version with
+materialized occurrence evidence and assessing cardinality. Historical/structural reads and
+prospective staged validation retain their explicit references.
+
+OwnedBy identifies the enduring saved Home Space. Owns has a semantic exact inverse occurrence
+for each owned version. Its separate key-discovery entries remain root-targeted metadata with
+distinct index roles, including the initial-key entry; they do not count as members or create
+inverses. Historical keys and key reservations remain intact; ordinary saved-key matching uses
+the resolved selected version as specified in §5.7.
+EU affiliation is fixed only on the lineage root at first Commit, including unaffiliated status;
+successors derive it through LineageReference. EU configuration adoption is context-specific.
+
+EvolutionaryUnit (EU) replaces Module as the coordinated-evolution term. An affiliated holon
+follows its applicable EU configuration; unknown affiliation is not permission to use
+independent resolution. This does not rename unrelated programming-language modules or existing
+schema artifacts.
+
 ## 5.7 Saved-holon lookup
 
-Lineage ownership and version-bound navigation are distinct. `Owns` is the one
-logical lineage-ownership relationship: every physical `HolonSpace --Owns-->
-lineage root` SmartLink targets the true root and never a descendant version.
+Semantic ownership retains an exact Owns inverse for every version's OwnedBy occurrence. Key
+discovery is separate root-targeted index metadata. Every index entry, including the initial key,
+has an index occurrence role; it is not a semantic member or an additional inverse. Creation
+ensures the initial-key entry; a new key ensures an entry to the same true root; unchanged or
+previously indexed keys do not create duplicate equivalent entries. Keyless content still has
+semantic ownership without a key-index entry.
 
-Key discovery is persistence-index metadata over keyed `Owns` SmartLinks, not
-a third domain relationship. The initial ownership SmartLink is
-`Owns[key=initial_key] -> root`. When a successor establishes a new key,
-commit ensures one additional `Owns[key=new_key] -> root` index entry. It
-writes no index entry when the key is unchanged, retains historical entries,
-and does not duplicate an entry when a previously indexed key reappears. These
-entries preserve one logical ownership relationship and one physical target;
-they do not alter lineage topology or materialize an additional inverse.
+Ordinary saved-key lookup for K expands the historical key-to-root index in the designated Space,
+deduplicates lineage identities and resolves each through standalone LineageReference in the
+utilization context. Use LatestSettled only for confirmed unaffiliated lineages; affiliated
+lineages use the adopted EU configuration. Omit successful absence, then compare each selected
+version's actual stored Key with K. Keyless selected versions do not match. Neither cached root
+properties nor the index key supplies the selected version's key, and lookup never recomposes it.
 
-A saved-holon lookup for key `K` expands exact keyed `Owns` SmartLinks in the
-current HolonSpace and deduplicates them by lineage-root target. It traverses
-visible `Successor` links from each root to derive structural heads, excludes
-the heads with valid visible Holochain Delete actions, and retains only the
-remaining active heads whose actual `Key` equals `K`. No retained active head
-yields `HolonNotFound`; one yields a bound `SmartReference`; two or more yield
-`MultipleLineageHeads`. Historical indexed keys therefore do not by themselves
-remain currently resolvable after a later linear key change or branch closure.
+After matching, return HolonNotFound for zero results, a pinned exact SmartReference for one, or
+typed key-lookup ambiguity for multiple matching lineages and selected versions. Branching within
+one lineage is resolved before matching and is not itself lookup ambiguity. Required resolution
+or record-read failures remain errors, not absence or permission to ignore a candidate.
+
+For A(alpha) branching to B(beta) and C(gamma), LatestSettled selects A: lookup(alpha) returns A,
+while beta/gamma return not found. Exact B/C access remains available. For V1(K1) -> V2(K1) ->
+V3(K2) -> V4(K2), lookup(K1) returns not found and lookup(K2) returns V4. Historical keys discover
+candidate lineages, never aliases. Historical key reservations remain intact even when no selected
+version currently has that key. The [Holon Evolution contract](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-design-spec.md#73-saved-key-lookup-and-query-extent)
+owns resolution-before-key-matching and its shared freshness behavior.
 
 The guest traverses each indexed lineage root's successor graph depth-first. It keeps a
 completed `visited` set and an active-path set: a completed target is valid
@@ -383,9 +428,10 @@ a lineage-integrity error. Missing visible successors make the current version
 a head. Invalid targets or malformed links are lineage-integrity errors, while
 SmartLink or service read failures propagate unchanged.
 
-Version-bound relationships remain exact immutable-version navigation. They do
-not perform fresh key discovery and are not redirected when a successor adopts
-a different key.
+Version-bound physical occurrences remain pinned to their exact targets and do not perform key
+rediscovery. Forward exact navigation remains exact. Ordinary effective inverse filtering may
+omit historical source versions under the Holon Evolution contract; it does not retarget or
+rewrite those occurrences.
 
 Exact/version-bound references continue to resolve the original immutable
 version after a Delete action. Current discovery alone interprets visible
@@ -935,11 +981,28 @@ distinguishes repeated targets where duplicates are allowed. Paired directional
 realizations preserve shared occurrence identity under the relationship
 persistence contract, including an unordered inverse of an ordered declaration.
 
-It is not a universal relationship identity.
+It is not a standalone or universal relationship identity.
 
 For ordered or duplicate-permitting relationships:
 
-    member identity = OccurrenceId
+    occurrence identity = exact source + relationship + exact target + OccurrenceId
+
+The discriminator may repeat across scopes, including the distinct exact-version
+targets in historical inverse evidence. Such repetition does not collapse the
+occurrences. Ordinary effective inverse selection filters exact evidence; it
+never consolidates persisted pairs into a lineage-root occurrence.
+
+Merge correspondence can recognize a surviving occurrence across compared
+source versions using its retained discriminator and relationship/target
+context within that source lineage. This continuity does not equate the
+different exact persisted directional occurrences or make the discriminator
+a globally identifying key.
+
+Successor publication preserves the discriminator of a surviving occurrence,
+while its complete source-version scope changes. Phase transfer and retries
+preserve it. An independent clone creates new source membership and assigns
+fresh discriminators; it does not inherit the original collection's occurrence
+identity. A new query-result collection follows the same new-membership rule.
 
 For unordered, duplicate-disallowing relationships without a paired identity
 requirement:
@@ -1127,10 +1190,10 @@ A higher-level release may pin exact releases or versions of subordinate artifac
 
 A knowledge artifact has at least two related histories:
 
-1. **Development history**  
+1. **Development history**
    The detailed lineage of published component and working-composition versions.
 
-2. **Release history**  
+2. **Release history**
    The sparser sequence of steward-designated adoptable milestones.
 
 These histories must not be conflated.
@@ -1222,10 +1285,10 @@ Relevant directions may include:
 
 KEA distinguishes:
 
-1. **Intrinsic compatibility**  
+1. **Intrinsic compatibility**
    Analysis based on the changed artifact itself.
 
-2. **Dependent-relative compatibility**  
+2. **Dependent-relative compatibility**
    Analysis based on the requirements and commitments of a particular consumer.
 
 A change may be intrinsically compatible yet break a consumer that relied on an undocumented behavior.
@@ -1414,7 +1477,7 @@ The query layer is responsible for interpreting version graphs according to expl
 - all versions
 - lineage
 - current heads
-- single preferred head
+- LatestSettled for ordinary independent resolution of unaffiliated lineages
 - historical state
 - released compositions
 - dependency-compatible releases
@@ -1463,21 +1526,16 @@ Detailed normative behavior should be defined in subordinate specifications.
 
 The initial specification family is expected to include:
 
-### KEA-01 — Version Lineage Design Specification
+### KEA-01 — Holon Evolution Design Specification
 
-Defines:
+The [Holon Evolution Design Specification](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-design-spec.md) defines independent
+LatestSettled selection, the derived resolution registry, freshness and invalidation, forward
+lineage navigation, and effective Version-bound inverse filtering. Its [implementation
+plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-impl-plan.md) owns delivery increments and verification.
 
-- lineage root
-- runtime `VersionMetadata` and its derivation from Holochain records
-- separation of version metadata from persisted `HolonNode` content
-- `Predecessor` and `Successor` relationship semantics
-- version DAG invariants
-- branches
-- heads
-- ancestry
-- merge-parent representation
-- storage mapping
-- lineage queries
+KEA and storage retain the established identity, metadata, ancestry, retraction, ownership and
+publication contracts. Ordinary saved-key resolution follows Holon Evolution. Merge content and
+detailed coordinated EvolutionaryUnit configuration schemas retain their separate boundaries.
 
 ### KEA-02 — Knowledge Artifact Composition Design Specification
 

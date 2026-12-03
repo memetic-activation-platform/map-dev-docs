@@ -141,6 +141,12 @@ the common runtime `HolonCollection`. They do not use the removed standalone
 Rust `TransientCollection` struct. Collection reads are inherent methods on
 `HolonCollection`, not calls through `HolonCollectionApi`.
 
+Reference-level relationship traversal exposes the
+[restricted collection read handle](../architecture/holons-shared-objects-layer-design-spec.md#restricted-reference-layer-collection-reads),
+including public all-related lookup and iteration. QueryCore's
+`HolonCollectionReference` remains the identity of the operand/result holon;
+it is not the restricted read handle or a source-mutation capability.
+
 Operators may consume and produce sequences of target `HolonReference` values
 while preserving the operator's specified order and multiplicity. Materializing
 a new output collection creates its own membership occurrences and assigns

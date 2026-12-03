@@ -65,6 +65,12 @@ and validation. A separate coordinator implementation plan must cover the
 descriptor-driven policies and runtime structures needed to prepare SmartLink
 requests and consume storage results.
 
+The [Relationship Collections Implementation Plan](../../architecture/relationship-collections-impl-plan.md)
+owns the coordinated RC1–RC3 delivery of runtime occurrence identity, restricted
+collection reads, source mutation intent, and manual-order position persistence.
+Its units consume this storage substrate; they do not broaden storage into
+descriptor-aware ordering or query execution.
+
 ## Delivery Strategy
 
 The new storage API should initially be additive. This allows each storage PR
@@ -580,3 +586,25 @@ missing-value policy, ordering, filtering, limiting, and query execution. It
 must not include Holochain Create/Update selection, record decoding, lineage
 root encoding, or host-function invocation; those remain storage-layer
 responsibilities implemented by SL2.
+
+## Holon Evolution evidence integration
+
+The shared [Holon Evolution Implementation
+Plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
+
+Audit exact SmartLink traversal, root existence, native Delete evidence, required-read failures
+and Commit-established lineage membership. Support the shared resolver above descriptor-agnostic
+storage without persisting graph/settlement state or introducing a parallel storage primitive.
+Measure topology reads, Delete/detail reads and domain hydration separately; no metadata-only
+Delete API or performance improvement is claimed. Preserve partial-persistence/retry behavior
+and existing SmartLink formats.
+
+## Exact inverse and ownership-index integration
+
+All semantic SmartLinks preserve exact endpoints. Remove generic Lineage target normalization
+above storage; do not add a storage version selector or new link encoding. Coordinate with the
+Holon Evolution plan to separate all key-to-root ownership index occurrences, including the
+initial key, from per-version semantic Owns links. Verify raw historical reads, idempotent exact
+pairing/removal and keyless ownership before enabling ordinary effective projection. Storage
+still returns physical occurrence facts; LineageReference resolution and membership filtering
+remain above it. Preserve independent manually ordered/duplicate occurrence work.

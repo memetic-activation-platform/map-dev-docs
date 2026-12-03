@@ -99,13 +99,15 @@ local target or an external target whose routing identity includes an
 identifies one exact persisted directional link. It is assigned by Holochain,
 returned after insertion and decoding, and is not encoded in the `LinkTag`.
 
-`OccurrenceId` is an opaque 128-bit value that identifies one semantic
-relationship occurrence when `IsOrdered` or `AllowsDuplicates` is true. Its
-canonical representation is exactly 16 bytes.
+`OccurrenceId` is an opaque 128-bit occurrence discriminator used when
+`IsOrdered` or `AllowsDuplicates` is true. Its canonical representation is
+exactly 16 bytes. It is never a standalone identifier: complete directional
+occurrence identity is exact source + relationship + exact target + optional
+OccurrenceId, as defined by the insertion identity in Section 5.2.
 
 `SmartLinkId` and `OccurrenceId` are distinct:
 
-- `OccurrenceId` is semantic occurrence identity.
+- `OccurrenceId` discriminates occurrences within their full endpoint/relationship scope.
 - `SmartLinkId` is physical storage-action identity.
 - A declared link and its inverse share an `OccurrenceId` but have different
   `SmartLinkId` values.
@@ -480,17 +482,18 @@ newest-link-by-timestamp read behavior is incidental rather than specified.
 
 Occurrence identity is conditional on ordering and duplicate policy:
 
-- If `IsOrdered` or `AllowsDuplicates` is true, `occurrence_id` must be present
-  and unique for each newly added occurrence.
+- If `IsOrdered` or `AllowsDuplicates` is true, `occurrence_id` must be present.
+  New membership receives a fresh discriminator; validity and lookup use the
+  complete occurrence identity, not uniqueness of ID values alone.
 - If both are false and no paired realization requires shared occurrence
   identity, `occurrence_id` is absent and set-style insertion equivalence applies.
 - An inverse realization preserves the ID of its paired declared occurrence
   even when its own descriptor is unordered and duplicate-free. This does not
-  change inverse ordering or duplicate policy. Where target binding aggregates
-  forward contributions into one logical inverse membership, the
-  [relationship persistence contract](../../transactions/relationship-persistence-design-spec.md#5-local-inverse-materialization)
-  governs contribution provenance; this rule does not require one physical
-  inverse link per forward contribution.
+  change inverse ordering or duplicate policy. Both directions retain exact
+  Version-bound endpoints under the
+  [relationship persistence contract](../../transactions/relationship-persistence-design-spec.md#5-local-inverse-materialization).
+  Historical source versions have separate reversed inverse occurrences; lineage
+  selection/filtering is above persistence, not a stored inverse aggregation.
 
 Different IDs do not make duplicate targets valid when duplicates are
 disallowed. Descriptor-aware conformance enforces target uniqueness separately.
@@ -502,13 +505,23 @@ descriptor and prepare the correct form before storage insertion.
 For relationships requiring occurrence identity, coordination must:
 
 - check and assign occurrence identity when an occurrence is first inserted
-- retain the ID while that occurrence survives transient, staged, committed,
-  cloned, or newly versioned representations
+- retain the discriminator through phase transfer, movement, renormalization,
+  retries, and successor publication for a surviving occurrence
+- assign fresh discriminators to memberships copied into an independent source
+  lineage; a new query-result collection likewise creates new membership
 - assign a new ID to a genuinely new occurrence, even when it has the same
   target
 - reuse the ID on the declared and inverse SmartLinks
 - reuse the ID on commit retries rather than regenerating it
 - preserve occurrence-local properties with the occurrence
+
+Historical inverse evidence may contain the same discriminator paired with
+several different exact target versions. These are distinct complete occurrence
+identities, not an ID collision. For example, `A1 -> B1 [x]` and a successor's
+`A2 -> B1 [x]` have inverse evidence `B1 -> A1 [x]` and `B1 -> A2 [x]`.
+Ordinary effective inverse navigation selects across A's whole lineage and
+intersects the selected exact version with this evidence; historical reads may
+retain both. No extra identity field or aggregate inverse payload is required.
 
 The runtime uses the
 [shared-object collection representation](../../architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation):
@@ -836,6 +849,26 @@ coordinator/query layer decides when and how to apply that semantic ordering.
 No planner decision may depend on optional target-property cache coverage.
 Exact-key and key-prefix selection are safe because `CanonicalKey` is a
 mandatory structural segment, including an empty segment for keyless types.
+
+### Reference Layer lineage interpretation
+
+SmartLink expansion returns physical occurrence facts. The [Holon Evolution
+resolver](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-design-spec.md) interprets exact
+Predecessor/Successor topology and native Delete evidence above storage; storage does not select
+LatestSettled or filter ordinary effective inverse memberships.
+
+Every semantic relationship occurrence has exact version endpoints. Standalone LineageReference
+performs explicit selection above storage; effective inverse navigation selects whole source
+lineages before testing exact materialized membership. Ownership key-discovery entries are
+separate root-targeted metadata and must not be counted as semantic inverse occurrences. Explicit historical and topology reads remain exact. Resolution
+preserves occurrence metadata and does not rewrite physical endpoints or introduce new SmartLink
+encodings.
+
+Commit establishes native lineage membership before successful publication. Ordinary topology
+traversal does not materialize each HolonNode solely to recheck it. Reads actually required for
+existence, ancestry, Delete evidence or projections still preserve errors. The derived
+registry's freshness/invalidation is coordinated above storage with existing relationship
+policies; it is not a persisted head index.
 
 ## 12. Version-Specific Identity
 

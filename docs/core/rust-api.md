@@ -614,12 +614,19 @@ order and duplicate policy come from the governing relationship descriptor.
 Reads are inherent methods on `HolonCollection`; the target API removes the
 `HolonCollectionApi` trait and the standalone Rust `TransientCollection` struct.
 A transient collection holon still uses `HolonCollection` for its members.
+Public Reference Layer relationship reads expose `HolonCollectionHandle` and
+its restricted read guard; direct collection storage remains internal. Public
+`RelationshipMap` lookup and iteration return those same handles, with no raw
+write-lock or `Deref` escape. Explicit snapshots are detached collection values.
+See the [restricted read contract](architecture/holons-shared-objects-layer-design-spec.md#restricted-reference-layer-collection-reads).
 
 ```rust, no_run
-let count = tasks.get_count();
-let first = tasks.get_by_index(0)?;
-let by_key = tasks.get_by_key(&MapString("task-42".into()))?;
-for holon_ref in &tasks {
+let tasks = parent_ref.related_holons(R::HasTask)?;
+let view = tasks.read()?;
+let count = view.get_count();
+let first = view.get_by_index(0)?;
+let by_key = view.get_by_key(&MapString("task-42".into()))?;
+for holon_ref in view.get_members() {
     println!("{:?}", holon_ref.key()?);
 }
 ```

@@ -1433,8 +1433,9 @@ A token change does not rewrite, alias, or reinterpret persisted enum values. St
 interpreted through the exact enum and variant versions their descriptors reference. Because
 `Variants` and value-type references are `Version`-bound, an existing enum version continues to
 admit exactly its original tokens; only an enum version that references the successor admits the
-new token. Non-retroactivity depends on those references remaining `Version`-bound; making them
-`Lineage`-bound would require a different mechanism.
+new token. Non-retroactivity depends on those references remaining
+`Version`-bound. Lineage selection is a separate explicit runtime operation;
+persisted targets remain Version-bound.
 
 Retaining acceptance of an older token or migrating affected values is an explicit schema-evolution
 responsibility. Creating a separate variant lineage is an option for an evolution that needs both
@@ -1500,8 +1501,10 @@ Endpoint compatibility does not select the contract against which `H` conforms.
 #### DS-OCC-003: Relationship collection policy
 
 When `IsOrdered` or `AllowsDuplicates` is true, every occurrence carries an
-`OccurrenceId`, unique within that collection and preserved while the occurrence
-survives. Paired inverse realization preserves shared identity under the
+`OccurrenceId` preserved while the occurrence survives. Its complete identity
+includes the exact source, relationship, and exact target; the ID alone is not
+required to be unique within a collection. Historical inverse entries with
+reused IDs and different exact version targets remain distinct. Paired inverse realization preserves shared identity under the
 [storage occurrence-identity contract](../guest/storage-layer-services/storage-layer-design-spec.md#6-occurrence-identity).
 Distinct occurrence IDs do not waive semantic target uniqueness when
 `AllowsDuplicates` is false.

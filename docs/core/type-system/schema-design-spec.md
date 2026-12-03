@@ -754,6 +754,10 @@ changes the derived key for subsequently created descriptor versions. Because
 key-stable internal refactor. An ordinary type with local name `Employee` whose
 immediate parent has local name `Person` composes `Employee.Person`.
 
+When an ExtendedTypeRule subject has no Extends parent, compose its local TypeName alone.
+The canonical root TypeDescriptor therefore composes TypeDescriptor. This does not waive
+structural conformance for another descriptor that requires an Extends parent.
+
 Specialized meta-types may override that baseline. For example,
 `MetaRelationshipType.MetaTypeDescriptor` selects the relationship key rule,
 and `MetaEnumVariantValueType.MetaValueType` selects the enum-variant key rule.
@@ -784,8 +788,13 @@ The current Key Rule Schema defines reusable strategies for:
 - extended-type descriptor keys;
 - described-type-qualified keys;
 - configured constraint-instance keys;
-- configured format keys; and
+- configured format keys;
+- configured relationship-pair keys; and
 - explicit keylessness.
+
+Every strategy type, including `RelationshipPairRule.KeyRuleType`, belongs to the Core Key Rule
+Schema. Configured instances belong to the schema that uses them; for example, the Theme schema
+declares `ThemeTokenAssignmentPairRule.RelationshipPairRule`.
 
 `KeyRuleType.HolonType` licenses the required `TypeName` instance property and
 selects `Canonical.DescribedTypeRule`. Unless a strategy type selects another
@@ -894,7 +903,9 @@ validation of authored declaration keys and the `instance_keyrule` shorthand.
   and apply the semantic-key contract to the rendered String.
 - **Source-scope binding.** Within a package and its dependency closure, binding an authored key
   selects exactly one version. Two versions of one lineage still violate this source-binding
-  requirement. Cross-schema qualification and key aliases require explicit schema policy.
+  requirement. Ordinary saved-key lookup selecting one applicable version does not prove this
+  package-source uniqueness; assess the authored package/dependency scope independently.
+  Cross-schema qualification and key aliases require explicit schema policy.
 
 #### Key-producing relationship inputs
 
@@ -918,9 +929,9 @@ The selected strategy triggers the publication rule by requiring a
 declaring-owner input. It identifies the authoritative definitional,
 Version-bound relationship that the owner authors to the subject. Shared
 preparation and validation use the strategy and relationship descriptor
-identities. A Lineage-bound relationship alone imposes no publication
-requirement. A Lineage-bound inverse identifies an owner lineage. The forward
-occurrence identifies the exact declaring version.
+identities. Binding is exact in both directions. The forward occurrence identifies the exact
+declaring version; native lineage metadata establishes logical-owner continuity. An ordinary
+selected inverse is not a substitute for authored publication-cohort evidence.
 
 A create or new immutable subject version requires an owner candidate in the
 same Commit whose final authored occurrence selects the exact subject candidate.
@@ -1093,8 +1104,9 @@ it neither configures a rule nor participates in its semantic identity, key deri
 constraint evaluation. A rule may be referenced or adopted by types in another schema, but that
 schema does not thereby co-own or re-home the rule. Moving `RuleOf` changes package provenance
 only and requires the ordinary dependency and reference updates. `RuleOf` is Version-bound;
-`Rules` is Lineage-bound, just as `ComponentOf` is Version-bound and `Components` is Lineage-bound.
-Inverse membership records a lineage, not a selected rule version or execution contract.
+`Rules`, `ComponentOf` and `Components` are also Version-bound. Inverses preserve exact historical
+source-version participation. A current roster or execution contract requires its explicit
+selection/composition context; raw evidence is not automatically advanced.
 
 `Constraints` is licensed once through `MetaTypeDescriptor`'s inherited
 `InstanceRelationships` contract. Its Core relationship pair is
@@ -1289,20 +1301,22 @@ Loader orchestration and TDL omission behavior belong to their delegated documen
 ## 14. Schemas and Dependencies
 
 A `Schema` holon identifies a logical collection of descriptor components.
-Every descriptor version belongs to exactly one Schema version through Version-bound
-`ComponentOf`; its inverse `Components` is Lineage-bound. Publishing another member version does
-not require another equivalent logical inverse membership in the same Schema. The physical inverse
-target is the member's lineage root, not a selected head or a command to validate every version.
+Every descriptor version belongs to exactly one Schema version through exact ComponentOf;
+Components is its exact inverse. RuleOf/Rules use the same exact pairing. Reusing a member version
+in its permitted owning-schema evolution context must satisfy the owning membership contract;
+no binding mode silently turns an exact owner into a lineage association.
 
-A Schema successor does not automatically inherit inverse `Components` or `Rules`: saved cloning
-copies declared relationships. Membership in the new Schema version must be explicitly established.
-If a component successor names Schema B while its predecessor names Schema A, those exact forward
-occurrences and both historical inverse lineage memberships remain. This does not mean every
-version belongs to both Schemas, and does not define either Schema's current-version roster.
+Publishing a member successor adds that version's actual inverse occurrence and preserves the
+predecessor's history. A Schema successor does not automatically inherit inverse membership:
+saved cloning copies declared relationships, so membership in the new exact Schema must be
+explicitly established. A member successor assigned to Schema B does not move its predecessor
+from Schema A. Exact Schema membership access retains the actual historical version references;
+it is not a LatestSettled projection.
 
-Schema evolution needs a separate design for composition, carrying members forward, membership
-removal/moves, and rule-version selection while preserving historical interpretation. Lineage
-membership alone supplies none of those selection policies.
+Schema evolution still owns composition, carrying members forward, membership removal/moves and
+rule-version selection. Ordinary effective inverse navigation can select a member lineage and
+filter exact participation, but does not define an adopted Schema roster. EU configuration,
+package provenance and Home Space stewardship remain distinct contracts.
 
 A Schema and every descriptor in its `Components` collection are stewarded in one MAP Space. This
 is the **Schema locality invariant**: the owning Space is the authoritative location for changing

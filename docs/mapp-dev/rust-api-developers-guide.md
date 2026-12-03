@@ -155,6 +155,11 @@ Relationship changes use the source's bound `WritableHolon` operations. These
 apply descriptor policy, lifecycle classification, and mutation intent together.
 Collection reads are inherent methods on `HolonCollection`; the target runtime
 API removes `HolonCollectionApi` and the standalone `TransientCollection` struct.
+Public relationship reads return a restricted `HolonCollectionHandle`; its
+`read()` guard exposes collection reads without a write lock or concrete-type
+`Deref`. All-related map lookup and iteration use the same handle. Internal
+storage remains shared `HolonCollection` values, and explicit snapshots are
+detached copies.
 
 ```rust
 parent_ref.add_related_holons(R::HasTask, vec![child_ref])?;
@@ -165,8 +170,8 @@ Ordered relationships additionally support single-occurrence insertion and
 movement with opaque occurrence handles and relative placement. The internal
 `OrderedCollection` adapter borrows the existing collection; callers continue
 receiving the common collection representation. The
-[shared collection contract](../core/architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation)
-and [ordered mutation contract](../core/architecture/holon-layered-representation-design-spec.md#ordered-relationship-mutation-on-writableholon)
+[shared collection contract](https://github.com/memetic-activation-platform/map-dev-docs/blob/codex/890-manually-ordered-relationships/docs/core/architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation)
+and [ordered mutation contract](https://github.com/memetic-activation-platform/map-dev-docs/blob/codex/890-manually-ordered-relationships/docs/core/architecture/holon-layered-representation-design-spec.md#ordered-relationship-mutation-on-writableholon)
 define the target design.
 
 #### 4. Access control and phase safety

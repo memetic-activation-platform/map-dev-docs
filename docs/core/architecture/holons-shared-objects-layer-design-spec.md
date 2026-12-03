@@ -326,6 +326,52 @@ the editing snapshot. Otherwise a no-op update or graph-only update could
 accidentally duplicate existing relationship writes or create a new version
 without an accepted version-producing trigger.
 
+### Canonical relationship mutation intent
+
+Each staged source owns one canonical pending-change structure keyed by
+relationship. An entry retains the saved semantic basis and the ordered log of
+accepted mutations for that relationship. This replaces independently maintained
+`touched_relationship_names` and target-set `PendingDelta` tracking. Touched
+names, net additions/removals, and assessment summaries are derived products,
+not separately updated sources of intent.
+
+The normalized internal vocabulary covers addition, exact member removal, and
+movement for ordered and unordered relationships. Addition records the target's
+saved or transaction-local identity, a fresh occurrence ID when required, and
+placement for ordered membership. Removal identifies the selected member;
+movement identifies an existing occurrence and its destination. Relative
+placements retain complete scoped anchor identities, not bare occurrence IDs,
+mutable indices, numeric positions, or caller-bound handle objects. The owning
+entry supplies the exact source and relationship; target identity plus the
+optional discriminator distinguishes the selected membership. Public bulk-add and explicit-insert semantics are resolved before
+accepted changes are recorded.
+
+Runtime vectors represent the current value; the log represents accepted intent.
+A successful mutation updates both consistently. Rejections and no-ops add no
+entry. Retain operation order; cancellation can eliminate final persistence
+differences without requiring intermediate writes. New occurrence IDs are
+assigned once and retained through transport, assessment, and retries.
+
+The saved basis captures membership and semantic relative order needed to
+validate replay. Prepared positions, physical link IDs, and exact storage
+operations are rebuildable products of Commit preparation. Retained execution
+progress identifies acknowledged effects of partially completed Commit work;
+it does not become a second source of mutation intent. The canonical pending
+entry remains available through `Committed`/`Incomplete` states until its
+required relationship work has completed under the resubmission contract.
+
+After a source-chain conflict, Commit refreshes the authoritative basis and
+prepared physical identities. Unexplained membership or relative-order changes
+in a touched collection produce an explicit conflict instead of silent rebasing.
+Numeric relabeling alone is not a semantic conflict. Recognized effects of the
+same partially completed Commit remain resumable using retained intent and
+execution progress; matching a target alone does not prove such an effect.
+
+New-source creation publishes the complete assembled collection value rather
+than reconstructing transient assembly history against a saved source. Ordinary
+collection hydration, copying, and initial staging do not themselves record
+accepted update intent. The scoped ordered adapter has no independent log.
+
 ## Relationship Collection Representation
 
 `HolonCollection` retains direct target references as its members. Runtime
@@ -343,8 +389,10 @@ pub struct HolonCollection {
 `occurrence_ids` is present when `IsOrdered` or `AllowsDuplicates` is true,
 and when paired inverse realization requires shared occurrence identity under
 the storage contract. When present, it has exactly the same length as `members`:
-`occurrence_ids[i]` identifies the occurrence targeting `members[i]`. IDs are
-distinct within the collection. For an empty identity-bearing collection the
+`occurrence_ids[i]` discriminates the occurrence targeting `members[i]` within
+its source/relationship scope. The discriminator alone need not be unique
+within the collection. Identity uses exact source + relationship + exact target + discriminator. In particular,
+historical inverse members with different exact version targets may reuse IDs. For an empty identity-bearing collection the
 vector is present and empty. An unordered, duplicate-free collection without
 a paired identity requirement has no occurrence-ID vector.
 
@@ -357,8 +405,10 @@ contract. An unordered collection's vector order has no semantic significance.
 Insertion, removal, movement, sorting during materialization, filtering during
 phase transfer, and cloning must transform both vectors together. Moving an
 occurrence retains its ID; genuinely adding an occurrence assigns a new ID.
-Cloning and phase transfer preserve IDs for surviving occurrences under the
-existing persistence contract. Commit retries reuse assigned IDs.
+Phase transfer and successor publication preserve discriminators for surviving
+occurrences. An independent source clone creates new memberships with fresh
+discriminators; the runtime must distinguish that operation from staging a
+successor or copying a view of the same collection. Commit retries reuse assigned IDs.
 
 `keyed_index` continues to index `members`; structural edits must update or
 rebuild it. It is not occurrence identity and cannot distinguish repeated
@@ -384,7 +434,8 @@ collection holon, a `TransientRelationshipMap`, and a `HolonCollection` with
 struct does not remove any of them.
 
 Existing target iteration, count, indexed lookup, and keyed lookup retain
-their common collection interface. Occurrence-aware reads supplement target
+their common collection behavior through the restricted public read surface
+below. Occurrence-aware reads supplement target
 reads rather than replacing `HolonReference` values with occurrence objects.
 Identity-aware construction and mutation distinguish newly added membership
 from preserved membership loaded from storage or transferred across phases.
@@ -399,6 +450,44 @@ changes use checked primitives. Positional mutations remain source-bound
 operations on `WritableHolon`, with descriptor interpretation, access checks,
 lifecycle classification, and accepted mutation intent owned by the source.
 
+### Restricted Reference Layer collection reads
+
+Public named relationship reads, including freshness-hint variants, return a
+`HolonCollectionHandle` with a private shared collection lock and collection
+scope. Cloning the handle shares its read capability. Its `read()` operation
+returns a restricted read guard exposing target iteration, count, indexed/keyed
+lookup, and occurrence-aware reads. Its explicit `snapshot()` operation copies
+membership, IDs, and required collection metadata into a detached value.
+Neither the handle nor guard exposes a write lock, raw-lock conversion, or
+`Deref` to `HolonCollection`. A copied target reference retains its ordinary
+target access semantics; the collection read capability grants no source
+membership mutation authority.
+
+`all_related_holons()` continues to return `RelationshipMap`. Public map lookup
+and iteration return the same restricted collection handles rather than raw
+`Arc<RwLock<HolonCollection>>` values. Iteration retains its owned sequence of
+name/handle pairs so consumers can sort entries without changing the map.
+Raw lookup through `ReadableRelationship`, staged/transient backing fields,
+constructors accepting raw shared locks, and other public map paths must not
+provide an alternate route to the source's mutable collections. Raw access and
+mutation helpers remain internal. Cross-crate wire binding and guest
+materialization use checked construction/export paths rather than public
+backing fields. Owned snapshots may be inspected or copied without conferring
+write access to the original source.
+
+The internal collection storage and lock topology remain unchanged. Transient
+and staged all-related reads preserve their detached-copy behavior; saved
+reads preserve existing cache sharing, freshness, and materialization policy.
+The map's names are those returned by that read; neither handles nor iteration
+promise automatic fresh retrieval or an atomic snapshot across all relationships.
+Existing absence/empty-collection distinctions remain intact.
+
+All structural source edits remain on bound `WritableHolon` operations, which
+perform access checks, apply descriptor policy, update runtime values, and
+record accepted intent. Removing the collection trait does not broaden these
+public mutation capabilities. `HolonCollectionReference` in QueryCore continues
+to identify a collection holon; it is distinct from this restricted read handle.
+
 ### Scoped OrderedCollection adapter
 
 Order-specific behavior is implemented by a scoped adapter over an existing
@@ -412,16 +501,16 @@ pub(crate) struct OrderedCollection<'a> {
 
 The adapter borrows the collection for the duration of a controlled operation;
 it owns no second collection, member vector, key index, or occurrence-ID vector.
-Relationship maps and query-facing references continue to use the existing
-`HolonCollection` and shared lock ownership. They do not replace their return
-types with an owning ordered wrapper.
+Relationship maps retain the existing `HolonCollection` and shared lock storage
+internally; public Reference Layer reads expose the restricted handles above.
+Query operand/result identities do not become owning ordered wrappers.
 
 The source mutation path acquires access to the collection, establishes the
 effective ordered declared-relationship policy, and validates occurrence-ID
 alignment before constructing the adapter. `CollectionState::Transient` alone
 does not establish orderedness or write authority. The adapter resolves
-occurrence IDs to indices, interprets placement, detects no-op moves, and
-applies insertions and moves while preserving member/ID alignment and the key
+complete scoped occurrence identities to indices, interprets placement, detects
+no-op moves, and applies insertions and moves while preserving member/ID alignment and the key
 index. It also supplies pure position-assignment and local-renormalization
 planning over a provided saved basis. It does not fetch SmartLinks or persist
 changes.
@@ -433,16 +522,18 @@ and their accepted intent must remain consistent on success and failure.
 
 ### Cloning, cache materialization, and wire projection
 
-Ordinary collection copies and source clone/version operations preserve the
-IDs of surviving occurrences under the persistence identity contract. A phase
-transfer that excludes members excludes their IDs at the same indices. It
+Ordinary collection copies, phase transfer, and successor publication preserve
+surviving discriminators within the appropriate exact-source scope. Independent
+source clones allocate fresh membership discriminators while preserving targets
+and order. A phase transfer that excludes members excludes their IDs at the same indices. It
 rebuilds key indices from actual retained member positions, including keyless
 members. Saved-cache sealing and reference materialization retain aligned
 occurrence IDs and semantic order rather than reconstructing targets alone.
 
 Collection wire projections include the optional occurrence-ID vector alongside
 state, target references, and key indices. Binding and rebinding validate
-length alignment, ID uniqueness, and key-index bounds; descriptor-aware
+length alignment, complete scoped occurrence identity, and key-index bounds;
+reused ID values with different exact targets are valid. Descriptor-aware
 conformance additionally checks when IDs are required. They preserve supplied
 IDs across transfer and resubmission rather than regenerate them. Runtime
 ordered adapters and bound opaque occurrence handles are not serialized as
@@ -491,8 +582,10 @@ collection. Runtime handle validity is distinct from persisted member identity.
 The aligned vectors preserve occurrence association across reads,
 transient/staged mutation, cloning, and Commit preparation. A target reference
 alone does not identify a duplicate occurrence or provide a positional mutation
-anchor. The handle resolves the collection-owned ID to its current vector
-index; the index itself is not stable identity.
+anchor. The handle resolves complete
+source/relationship/target/discriminator context to its current vector index; neither the ID alone nor the index is standalone
+identity. Historical inverse reads preserve exact target context even when
+ID values repeat.
 
 Bound occurrence handles remain runtime objects. Command and SDK exposure
 must follow the established bind-at-ingress and project-at-egress boundaries;

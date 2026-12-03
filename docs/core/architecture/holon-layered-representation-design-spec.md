@@ -78,6 +78,7 @@ Canonical examples:
 - `RelationshipMap`
 - `HolonCollection` with inherent collection methods
 - scoped `OrderedCollection` adapter for controlled ordered operations
+- source-owned canonical relationship mutation intent
 
 This layer owns:
 
@@ -106,6 +107,7 @@ Canonical examples:
 - `TransientReference`
 - `ReadableHolon`
 - `WritableHolon`
+- `HolonCollectionHandle` and its restricted collection read guard
 
 This layer owns:
 
@@ -121,6 +123,12 @@ This layer does not own:
 - type-specific core wrapper semantics beyond their reference dependency
 
 #### Ordered relationship mutation on WritableHolon
+
+Named relationship reads and public `RelationshipMap` lookup/iteration expose
+the [restricted collection read contract](holons-shared-objects-layer-design-spec.md#restricted-reference-layer-collection-reads).
+They do not grant write-lock access to shared collection storage. Accepted
+source changes use the [canonical mutation-intent contract](holons-shared-objects-layer-design-spec.md#canonical-relationship-mutation-intent),
+with touched names and net deltas derived from that single source of intent.
 
 The
 [concrete collection and scoped adapter contract](holons-shared-objects-layer-design-spec.md#concrete-collection-api)
