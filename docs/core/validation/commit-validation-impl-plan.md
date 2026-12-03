@@ -862,7 +862,7 @@ may start once the gates it depends on are closed.
 | 1. Semantic-name delivery | Closed. The TDL local name contract scopes the compiler, emitter, and anchor corrections. | VAL-C3c-2 implements |
 | 2. Key-policy placement | Closed for the canonical inventory and Core family selections in Schema Design §9.1–9.5. Per-population placement remains corpus alignment work. | VAL-C3d maps populations |
 | 3. Test boundaries and source binding | Test boundaries are closed: Sweettest bootstrap and `LoadHolons` diagnostics for assembly and Commit, focused Descriptor Runtime tests before enforcement. Source binding has a gap. No existing check establishes per-package source binding: `map-schema` verification deliberately resolves no references, and no component consumes the emitted `load_with` dependency lists. A dependency-based loader can host the check, but loading every dependency into one Space does not by itself prove that each authored reference binds to one version within its own package's dependency closure. The component that retains package provenance and performs the check is undecided. | Decide before VAL-C3d is specified |
-| 4. Declaring-owner preparation | Closed. VAL-C3c-2 prepares evidence from exact authored, Version-bound forward occurrences selected by strategy and relationship descriptor identities, and tests it through standalone composition and `assess_commit_candidates`. It does not traverse Lineage-bound inverses. | VAL-C3c-2 implements |
+| 4. Declaring-owner preparation | Closed. VAL-C3c-2 prepares evidence from exact authored, Version-bound forward occurrences selected by strategy and relationship descriptor identities, and tests it through standalone composition and `assess_commit_candidates`. Owner lineage is derived from exact authored occurrences in the complete live publication cohort, not from inverse traversal, independently of inverse binding. | VAL-C3c-2 implements |
 | 5. Execution map | Open for configured key-rule assessment and `DS-KEY-003`. The seeded inventory has no rule identity for assessing staged configured key-rule instances, and the `DS-KEY-003` route is unrecorded. VAL-C3c-2 configuration checks do not depend on either decision. | Decide before VAL-C3f is specified |
 | 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. C3c-2 temporarily preserves `HolonSpaceNameRule.FormatRule`; [map-holons #834](https://github.com/evomimic/map-holons/issues/834) implements the approved keyless, domain-property-free, non-versionable HolonSpace contract together with the required bootstrap and producer changes. The Space key policy is settled. | VAL-C3c-2 implements selection migration; #834 implements the Space transition |
 
@@ -1095,8 +1095,10 @@ instances, the selection migration, and the Core vocabulary that the strategies 
   template. Its selector occurrences, the Theme relationship bindings, and assignment-key
   alignment remain VAL-C3d work.
 - Prepare declaring-owner evidence from exact authored, Version-bound forward occurrences
-  identified by strategy and relationship descriptor identities. Do not traverse Lineage-bound
-  inverses such as `VariantOf` or `AssignedForTheme`. Establish the Theme case with a focused
+  identified by strategy and relationship descriptor identities in the complete live publication
+  cohort. Derive logical owner identity from that exact evidence; do not use VariantOf or
+  AssignedForTheme inverse traversal as a substitute, independently of inverse binding.
+  Establish the Theme case with a focused
   fixture whose declaring relationship is definitional, rather than through the current Theme
   TDL, where `HasThemeTokenAssignment` is not yet definitional.
 - Extend the existing `EffectiveHolonDescriptor::effective_key_rule` and `KeyRuleDescriptor`
@@ -1187,7 +1189,11 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
   schema and producer change with Agent Spaces before VAL-C3f enforcement.
 - Complete the `ThemeTokenAssignmentPairRule` configuration with `AssignedForTheme` in
   position 0 and `ForDesignToken` in position 1. Align authored assignment keys and references. Make the authored `HasThemeTokenAssignment` direction definitional and
-  retain Version binding. Make the inverse `AssignedForTheme` Lineage-bound with `ExactlyOne`.
+  retain Version binding. Make AssignedForTheme Version-bound with ExactlyOne assessed after
+  whole-lineage selection and exact participation filtering. Coordinate schema activation with
+  the [Holon Evolution exact-inverse implementation](https://github.com/memetic-activation-platform/map-dev-docs/blob/100-introduce-holon-evolution-design-specification/docs/core/architecture/holon-evolution-impl-plan.md);
+  changing the declaration alone does not supply the required runtime behavior. Keep C3c-2
+  read-only composition independent of this later activation.
   Keep `ForDesignToken` Version-bound so an assignment retains the exact token it was authored
   against. Verify a Theme successor can reuse an unchanged assignment version without changing
   that assignment's stored key or token reference.
