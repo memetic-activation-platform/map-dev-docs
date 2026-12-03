@@ -1,8 +1,8 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.5 — Reconciled design direction
+**Revision:** 0.6 — Immutable root affiliation and standalone lineage references
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
-**Scope:** Independent evolution of unaffiliated holons
+**Scope:** Independent evolution of unaffiliated holons; root affiliation and the EU-resolution boundary
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
 
 ## 1. Purpose and scope
@@ -64,11 +64,73 @@ with their own results.
 The navigation/runtime caller establishes the unaffiliated precondition in its applicable Space
 and access context. Unknown affiliation is not evidence of absence. An affiliated lineage uses
 its applicable EU configuration; unsupported configuration selection or unknown eligibility
-cannot silently fall back to independent resolution. The concrete affiliation representation
-remains with the coordinated-evolution design.
+cannot silently fall back to independent resolution. The immutable root affiliation contract below establishes this boundary; detailed EU configuration
+schemas remain with the coordinated-evolution design.
 
 An exact-version reference bypasses this service. A selected identity is pinned; refreshing a
 lineage does not retarget a previously returned exact reference.
+
+### 2.1 Standalone LineageReference
+
+A saved exact HolonReference can derive a standalone LineageReference from its record-derived
+root identity, retaining the Space/access context needed for lineage operations. A root-version
+HolonReference reads that exact root version; a LineageReference identifies the whole lineage.
+Deriving the latter does not retarget or mutate the former. Existing version metadata normally
+supplies the root directly, without walking all predecessors.
+
+LineageReference is not a HolonReference variant and implements neither ReadableHolon nor
+WritableHolon. Identity types and registry keys remain internal to the reference-facing API.
+It exposes lineage affiliation and explicit version selection, conceptually:
+
+```rust
+lineage_reference.affiliation() -> Result<EuAffiliation, ResolutionError>
+lineage_reference.resolve(utilization_context)
+    -> Result<Option<HolonReference>, ResolutionError>
+```
+
+These are conceptual contracts, not prescribed Rust signatures. EuAffiliation distinguishes
+confirmed Unaffiliated from Affiliated(EU LineageReference). Not-yet-determined affiliation is
+neither outcome; inability to establish it is an error, not permission to assume Unaffiliated.
+
+resolve first establishes affiliation through the authoritative root fact. Known unaffiliated
+lineages use LatestSettled. Affiliated lineages use the utilization context's adopted exact EU
+configuration and that configuration's selection for the lineage. An applicable configuration
+that excludes the lineage returns None. Missing required configuration, unknown eligibility and
+operational failures return errors. They never trigger a fallback to LatestSettled. The selected
+HolonReference is exact and pinned; later resolutions do not change its referent. EU configuration
+selection does not use the EU's independent LatestSettled version in place of explicit adoption.
+
+### 2.2 EU affiliation is fixed at the root's first Commit
+
+EU affiliation is one authoritative fact about a holon lineage, recorded only on its root version.
+The root's first successful publication establishes either an EU affiliation or explicit semantic
+unaffiliated status. An absent association in a complete, authoritative first-publication view
+means Unaffiliated; it is not an unfilled slot available for later assignment.
+
+That first Commit fixes both presence and absence for the lifetime of the lineage. Ordinary
+mutation and successor publication cannot add affiliation to an unaffiliated lineage, remove an
+established affiliation, or transfer it to another EU. A retained partial Commit cannot choose a
+different affiliation on resubmission after the root has been persisted; existing Commit retry
+semantics preserve the original root identity and affiliation fact. Root creation remains editable
+before first persistence. No later affiliation or transfer mechanism is defined here.
+
+The affiliation association, when present, is Version-bound to the EU's root version. That exact
+root identity denotes the owning EU lineage, not an adopted configuration. Obtaining the EU's
+LineageReference from the target makes that lineage meaning explicit without a Lineage-bound
+relationship. Detailed schema names and wire declarations remain coordinated-evolution design.
+
+Every successor derives affiliation through its LineageReference by reading the original root's
+fact. Successors do not copy, independently author or override affiliation. Successor construction
+must therefore retain root identity without treating the root-only affiliation association as
+ordinary version content to copy. This derivation follows evolutionary lineage identity, not
+Extends inheritance, current-version selection or ordinary effective inverse navigation.
+
+Validation preserves root-only authority and the fixed affiliation outcome, including absence,
+across all successor branches. One lineage cannot span EUs, and successors cannot change its
+unaffiliated status. Missing, unreadable or incomplete root evidence is an error rather than
+proof of Unaffiliated. Root retraction does not erase the root's historical identity or affiliation
+fact; successors continue to derive affiliation from that retained evidence. No root-only
+association may be interpreted using an ordinary selected-version read that hides the root.
 
 ## 3. Evidence and responsibility boundaries
 
@@ -137,17 +199,17 @@ cached identity is not authorization to retrieve its content. Registry lifetime,
 and concrete synchronization primitives are implementation integration decisions to verify
 against the current runtime.
 
-### 4.3 Future extension
+### 4.3 Affiliation retention and coordinated evolution
 
-A future entry may include the immutable affiliation of a lineage with an Evolutionary Unit
-(EU), formerly called a Module in the coordinated-evolution design. Affiliation identifies an EU
-lineage, not its currently adopted version. Known absence of affiliation is distinct from
-affiliation not yet determined.
+A future registry extension may retain the root-derived immutable affiliation specified in §2.2.
+It must distinguish confirmed Unaffiliated from affiliation not yet determined. Affiliated
+identifies an EU lineage, not its currently adopted version. Retention does not create a second
+authoritative affiliation fact or permit successor-specific affiliation.
 
 EU configuration selection is not a mutable LatestSettled pointer. A context that selects an
 exact EU version must honor that configuration, including absence of an affiliated lineage from
-it. The independent resolver must not override it. Context-specific configuration resolution,
-affiliation representation and their caching belong to coordinated evolution. An
+it. The independent resolver must not override it. Context-specific configuration resolution, detailed affiliation schema representation and
+cache integration belong to coordinated evolution. An
 independent-resolution entry cannot substitute for an EU-configured result.
 
 ## 5. Resolution protocol
@@ -475,5 +537,5 @@ adopted change.
 EU configuration selection, general asymmetric inverse participation, mutable non-definitional
 inverse behavior, and concrete registry placement/synchronization remain bounded integration
 work. The implementation plan records sequencing, acceptance evidence and code-audit gates.
-These boundaries do not introduce a new write protocol, affiliation schema or persisted topology
-model.
+These boundaries preserve the root affiliation invariant in §2.2 without selecting detailed EU
+schema declarations, a new write protocol or a persisted topology model.
