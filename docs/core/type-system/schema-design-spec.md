@@ -731,6 +731,10 @@ changes the derived key for subsequently created descriptor versions. Because
 key-stable internal refactor. An ordinary type with local name `Employee` whose
 immediate parent has local name `Person` composes `Employee.Person`.
 
+When an ExtendedTypeRule subject has no Extends parent, compose its local TypeName alone.
+The canonical root TypeDescriptor therefore composes TypeDescriptor. This does not waive
+structural conformance for another descriptor that requires an Extends parent.
+
 Specialized meta-types may override that baseline. For example,
 `MetaRelationshipType.MetaTypeDescriptor` selects the relationship key rule,
 and `MetaEnumVariantValueType.MetaValueType` selects the enum-variant key rule.
@@ -876,7 +880,9 @@ validation of authored declaration keys and the `instance_keyrule` shorthand.
   and apply the semantic-key contract to the rendered String.
 - **Source-scope binding.** Within a package and its dependency closure, binding an authored key
   selects exactly one version. Two versions of one lineage still violate this source-binding
-  requirement. Cross-schema qualification and key aliases require explicit schema policy.
+  requirement. Ordinary saved-key lookup selecting one applicable version does not prove this
+  package-source uniqueness; assess the authored package/dependency scope independently.
+  Cross-schema qualification and key aliases require explicit schema policy.
 
 #### Key-producing relationship inputs
 

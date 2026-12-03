@@ -56,3 +56,10 @@ owns shared client authentication, authorization, credentials and trusted enforc
 Its [implementation plan](security/map-client-security-impl-plan.md) separates the
 minimum initial local capability from later security work. Agent Spaces consumes
 these contracts while owning sovereign lifecycle behavior.
+
+## Holon Evolution
+
+The [Holon Evolution Design Specification](architecture/holon-evolution-design-spec.md) defines
+standalone lineage resolution, immutable EU affiliation, exact inverse participation and ordinary
+saved-key selection. Its [implementation plan](architecture/holon-evolution-impl-plan.md) records
+the coordinated runtime/schema/index changes and verification boundaries.

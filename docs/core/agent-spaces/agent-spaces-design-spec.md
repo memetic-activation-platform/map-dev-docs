@@ -89,7 +89,8 @@ The target repeat-import policy is identical-version identity reuse without dupl
 
 PersonAgent licenses optional `FirstName` and `MiddleName` string properties and required `LastName`. These name-property descriptors belong to the Agent Spaces extension and are not required on Agent or BioSocialAgent.
 
-PersonAgent instances select **`NoneRule.KeyRuleType`** and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: missing required LastName is invalid; absent optional names remain absent. No extra normalization or nonempty-string constraints are introduced.
+PersonAgent instances select **`Canonical.NoneRule`**, an instance of `NoneRule.KeyRuleType`,
+and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: missing required LastName is invalid; absent optional names remain absent. No extra normalization or nonempty-string constraints are introduced.
 
 Durable identity is the PersonAgent lineage, independent of names. Discovery of the sovereign principal uses the committed `IsInteriorOf` association and bound references/IDs, not name-key lookup. Keylessness does not replace the Home Space, sovereign-continuity, cardinality or authorization requirements.
 
@@ -123,7 +124,11 @@ Home Space correspondence is a semantic identity invariant, not permission to ch
 
 `IsDefinitional true` makes a change to the Agent's interior membership definitionally significant; it does not establish cardinality, prohibit replacement, or automatically rewrite referring holons when a target publishes a successor. All stored occurrences identify exact versions. Standalone LineageReference derives logical identity and selects content without changing those occurrences or establishing historical sovereignty.
 
-The earlier design allowed both endpoint holons to evolve through ordinary versioning. The stable-HolonSpace direction in §2.1.1 supersedes ordinary Space-successor creation; Agent successors still retain the same established Space association. Current binding/traversal declarations below remain subject to the explicit inbound-binding reconciliation, not an implicit corpus change. Declared membership must be preserved in ordinary Agent successors. Replacing a reference to a version with another reference to the same lineage must not be mistaken for a new sovereign membership. Inverse realization and traversal must agree with the declared association across endpoint versions; an empty inverse bucket on a successor cannot prove that the space is unclaimed. Selecting current endpoint content follows an explicit version-resolution policy, including its treatment of multiple heads, rather than silently treating a lineage root as the latest version.
+HolonSpace retains its sole saved identity; Agent successors preserve their established exact
+Space association. Each Agent version has its own inverse occurrence at that Space. Ordinary
+inverse navigation selects Agent content across its whole lineage and filters exact participation.
+Neither effective absence nor stale cached membership proves that the Space was never acquired.
+Agent lineage continuity and historical acquisition remain independent of content selection.
 
 Two historical invariants apply after completed acquisition:
 
