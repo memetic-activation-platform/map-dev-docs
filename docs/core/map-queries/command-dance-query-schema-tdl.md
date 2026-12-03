@@ -147,6 +147,13 @@ context, not saved query-definition state and not `ExecutionDomain`.
 `QueryExpression`. This is where runtime `Input`, runtime `Result`, and resolved
 runtime parameter bindings live.
 
+The [correlated query composition specification](correlated-query-composition-design-spec.md#data-model)
+adds planned Query types, `BindingRecord`, `BindingEntry`, `BindingSchema`, and
+`BindingVariable`, and a runtime `ResultBindingSchema` relationship on
+`QueryExpressionExecution`. Their exact declarations belong in
+`map-holons/schema-src/query/schema.tdl` when they are implemented; this
+companion does not yet declare them.
+
 ---
 
 ## Properties And Values
