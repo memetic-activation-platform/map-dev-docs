@@ -383,7 +383,8 @@ prospective staged validation retain their explicit references.
 OwnedBy identifies the enduring saved Home Space. Owns has a semantic exact inverse occurrence
 for each owned version. Its separate key-discovery entries remain root-targeted metadata with
 distinct index roles, including the initial-key entry; they do not count as members or create
-inverses. Historical keys and existing saved-key matching/uniqueness contracts remain intact.
+inverses. Historical keys and key reservations remain intact; ordinary saved-key matching uses
+the resolved selected version as specified in §5.7.
 EU affiliation is fixed only on the lineage root at first Commit, including unaffiliated status;
 successors derive it through LineageReference. EU configuration adoption is context-specific.
 
@@ -394,39 +395,31 @@ schema artifacts.
 
 ## 5.7 Saved-holon lookup
 
-Lineage ownership and version-bound navigation are distinct. `Owns` is the one
-logical lineage-ownership relationship: every physical `HolonSpace --Owns-->
-lineage root` SmartLink targets the true root and never a descendant version.
+Semantic ownership retains an exact Owns inverse for every version's OwnedBy occurrence. Key
+discovery is separate root-targeted index metadata. Every index entry, including the initial key,
+has an index occurrence role; it is not a semantic member or an additional inverse. Creation
+ensures the initial-key entry; a new key ensures an entry to the same true root; unchanged or
+previously indexed keys do not create duplicate equivalent entries. Keyless content still has
+semantic ownership without a key-index entry.
 
-Key discovery is persistence-index metadata over keyed `Owns` SmartLinks, not
-a third domain relationship. The initial ownership SmartLink is
-`Owns[key=initial_key] -> root`. When a successor establishes a new key,
-commit ensures one additional `Owns[key=new_key] -> root` index entry. It
-writes no index entry when the key is unchanged, retains historical entries,
-and does not duplicate an entry when a previously indexed key reappears. These
-index entries are distinguished from per-version semantic Owns, including the initial-key entry.
-They preserve key discovery to one lineage root without counting as members, altering topology
-or materializing an additional inverse.
+Ordinary saved-key lookup for K expands the historical key-to-root index in the designated Space,
+deduplicates lineage identities and resolves each through standalone LineageReference in the
+utilization context. Use LatestSettled only for confirmed unaffiliated lineages; affiliated
+lineages use the adopted EU configuration. Omit successful absence, then compare each selected
+version's actual stored Key with K. Keyless selected versions do not match. Neither cached root
+properties nor the index key supplies the selected version's key, and lookup never recomposes it.
 
-A saved-holon lookup for key `K` expands exact keyed `Owns` SmartLinks in the
-current HolonSpace and deduplicates them by lineage-root target. It traverses
-visible `Successor` links from each root to derive structural heads, excludes
-the heads with valid visible Holochain Delete actions, and retains only the
-remaining active heads whose actual `Key` equals `K`. No retained active head
-yields `HolonNotFound`; one yields a bound `SmartReference`; two or more yield
-`MultipleLineageHeads`. Historical indexed keys therefore do not by themselves
-remain currently resolvable after a later linear key change or branch closure.
+After matching, return HolonNotFound for zero results, a pinned exact SmartReference for one, or
+typed key-lookup ambiguity for multiple matching lineages and selected versions. Branching within
+one lineage is resolved before matching and is not itself lookup ambiguity. Required resolution
+or record-read failures remain errors, not absence or permission to ignore a candidate.
 
-For V1(K1) -> V2(K1) -> V3(K2) -> V4(K2), with V4 the sole active head, lookup(K1)
-returns HolonNotFound and lookup(K2) returns V4. Historical keys discover candidate lineages;
-they are not aliases. Key matching precedes lookup uniqueness, so differently keyed active heads
-can still yield one exact match. Ordinary LatestSettled navigation has a different result
-contract; its introduction does not change saved-key behavior.
-
-This is the existing saved-key contract, separately retained from LatestSettled navigation.
-Settlement-before-key-filtering is a proposal in the Holon Evolution specification and requires
-its own decision before changing lookup. Historical key reservations and actual-key matching
-remain in force.
+For A(alpha) branching to B(beta) and C(gamma), LatestSettled selects A: lookup(alpha) returns A,
+while beta/gamma return not found. Exact B/C access remains available. For V1(K1) -> V2(K1) ->
+V3(K2) -> V4(K2), lookup(K1) returns not found and lookup(K2) returns V4. Historical keys discover
+candidate lineages, never aliases. Historical key reservations remain intact even when no selected
+version currently has that key. The [Holon Evolution contract](holon-evolution-design-spec.md#73-saved-key-lookup-and-query-extent)
+owns resolution-before-key-matching and its shared freshness behavior.
 
 The guest traverses each indexed lineage root's successor graph depth-first. It keeps a
 completed `visited` set and an active-path set: a completed target is valid
@@ -1514,8 +1507,8 @@ lineage navigation, and effective Version-bound inverse filtering. Its [implemen
 plan](holon-evolution-impl-plan.md) owns delivery increments and verification.
 
 KEA and storage retain the established identity, metadata, ancestry, retraction, ownership and
-publication contracts. Merge content, coordinated EvolutionaryUnit configurations and saved-key
-selection changes retain their separate boundaries.
+publication contracts. Ordinary saved-key resolution follows Holon Evolution. Merge content and
+detailed coordinated EvolutionaryUnit configuration schemas retain their separate boundaries.
 
 ### KEA-02 — Knowledge Artifact Composition Design Specification
 

@@ -10,7 +10,7 @@
 | IE1 | Standalone LatestSettled resolver, root-only immutable affiliation and basic independent registry. Verify native evidence, error/absence distinction, first-publication affiliation including absence, invalidation and concurrent publication safety. |
 | IE2 | Standalone LineageReference over existing identity types and Space handles: derive from an exact reference, read authoritative root affiliation and explicitly resolve to an optional pinned exact reference. Preserve exact forward reads. No HolonReference variant or mandatory LineageCollection. |
 | IE3 | Retire Lineage binding in semantic persistence and integrate effective inverse projection: retain per-version exact pairs, resolve whole source lineages, intersect selected versions with occurrence evidence, then assess cardinality. Preserve raw history and Extends provenance. |
-| IE4 | Bulk/query and host/guest integration with existing membership-cache freshness. Separate per-version semantic Owns from all historical key-to-root index occurrences, including the initial key. Preserve current saved-key matching and uniqueness. |
+| IE4 | Bulk/query and host/guest integration with existing membership-cache freshness. Separate per-version semantic Owns from all historical key-to-root index occurrences, including the initial key. Apply selected-version saved-key matching; preserve historical key reservations. |
 | IE5 | Reconcile every canonical/generated/package declaration and affected consumer to exact relationships: Owns/OwnedBy, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile, Variants/VariantOf, Theme ownership, Schema membership and DAHN references. Activate schema and runtime changes together; preserve historical interpretation. |
 
 The earlier Issue 885 comparison notes in descriptor, storage, query and validation plans are
@@ -28,8 +28,8 @@ introducing a new storage model.
 
 The concrete registry lifetime, eviction policy, synchronization mechanism and freshness
 metadata representation are proposed integration choices, not settled architectural facts. The retirement baseline was inspected at map-holons `104ec3f`; verify it against the implementation
-checkout before coding. Saved-key selection-before-filter remains a separate
-review decision. Multi-predecessor write support, if incomplete in the implementation, is an
+checkout before coding. Resolution-before-key-matching is the approved ordinary saved-key
+lookup contract; the baseline still uses active-head filtering and requires a coordinated change. Multi-predecessor write support, if incomplete in the implementation, is an
 existing evolutionary write capability gap, not a reason to redesign the resolver or the general
 commit protocol here.
 
@@ -147,7 +147,7 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
    index occurrence role, including the initial-key entry; no index entry materializes an inverse.
    Enumeration/membership excludes index metadata. Key lookup selects index entries and deduplicates
    roots rather than assuming every Owns target is a root. Preserve retained historical keys,
-   existing active-head/actual-key matching and historical uniqueness. A keyless version still
+   historical uniqueness while changing ordinary matching to the resolved version's actual key. A keyless version still
    contributes ownership. Do not silently reinterpret old root-collapsed semantic links as complete
    per-version evidence. Define compatibility rejection or a separately approved conversion scope;
    no general migration framework or new storage encoding is required by this plan.
@@ -186,8 +186,8 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
   Cover settlement retreat, None, failure and multiple distinct lineages with maximum-one inverse.
 - Create B1(K1), publish B2(K1), then B3(K2): retain per-version semantic Owns and historical
   K1/K2-to-root index entries. Semantic enumeration excludes every index entry. Same-key versions
-  do not create duplicate logical members after selection. Old-key saved lookup keeps its current
-  actual-key behavior; historical uniqueness still observes retained associations.
+  do not create duplicate logical members after selection. Ordinary lookup matches only the resolved version's actual key; historical uniqueness still
+  observes retained associations even for a currently nonresolving key.
 - Create and update keyless owned content; self-own the staged bootstrap Space; verify exact
   OwnedBy/Owns, identity preservation and retained Incomplete resubmission through real guest reads.
 - Verify profile disappearance/replacement and prospective revival conflict using general
@@ -198,3 +198,48 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
   assigned to another Schema. Preserve raw Predecessor/Successor and authored staged references.
 - Preserve relationship freshness, pinned returned references and selected-version cache provenance.
   Record evidence and limitations without claiming completed benchmarks or code delivery.
+
+## Ordinary saved-key lookup: resolve before matching
+
+Implement the approved §7.3 policy in the existing saved-holon lookup service/Dance path, not
+inside the key composer. At the audited baseline, get_saved_holon_by_key_internal calls
+get_lineage_heads_by_key and chooses matching active heads. Replace that selection path with:
+historical index candidates -> deduplicated LineageReference -> resolve(context) -> selected
+record's actual Key -> matching-result uniqueness. Coordinate IE2/IE4 and the ownership-index
+consumer cutover; update host/guest and structured error transport together. An earlier IE1/IE2
+slice may keep old lookup until this adapter activates, but the target behavior is not deferred.
+
+- Reuse the exact-record key acquisition pattern supplied by PR #891's shared composer if landed;
+  do not call compose_key during lookup or use occurrence/root cached keys. This is lookup policy,
+  not another composition strategy, automatic rekeying or Commit key-enforcement activation.
+- Preserve staged/Nursery lookup, authored import keys, exact descriptor/source bindings and
+  historical reservations. This change applies to ordinary saved lookup, not explicit branch/history
+  exploration. Required failure of any candidate prevents a falsely successful unique result.
+- The schema/affiliation/registry acquisition path must terminate: read root affiliation and native
+  lineage evidence through exact primitives without recursively invoking ordinary saved-key lookup.
+  Preserve foundational Core role lookup and bootstrap; fail closed on unavailable evidence instead
+  of falling back to active-head filtering.
+- Reconcile the old MultipleLineageHeads/head_ids diagnostic contract with key-lookup ambiguity
+  across selected holons from distinct lineages. A selected settled ancestor need not be a head.
+  Preserve typed failures and all service, Dance, host/IPC and wire mappings; do not report ordinary
+  single-lineage branching as lookup ambiguity. Concrete Rust/wire naming belongs to implementation.
+
+Verification must cover:
+
+| Scenario | Ordinary lookup outcome |
+| --- | --- |
+| A(alpha) -> B(beta), A(alpha) -> C(gamma) | alpha returns A; beta/gamma not found |
+| Linear V1(K1) -> V2(K2) | K1 not found; K2 returns V2; historical K1 reservation remains |
+| One lineage, several same-key branches settling to a same-key ancestor | Return the settled ancestor, not an ambiguity error |
+| Duplicate index entries for one lineage | Resolve once; one result at most |
+| Two distinct lineages resolve to versions with requested K | Typed matching-result ambiguity, even when those versions are not heads |
+| One historical candidate selects a different key | Omit before result uniqueness |
+| Selected version keyless, retracted settlement or configuration excludes lineage | Nonmatch/None; do not use a historical key as an alias |
+| Applicable EU configuration selects a non-LatestSettled version | Match only that exact configured version's actual key |
+| Unknown affiliation, missing configuration, root/record/read failure | Error, even if another candidate matches |
+| Stale index/root smart key differs from selected record | Use selected record's key |
+| RequireFresh or invalidation during lookup | Honor the shared registry/collection contract; preserve pinned returned references |
+
+Explicitly request active-head/history operations in tests that intend branch exploration rather
+than retaining old ordinary lookup semantics. Record the source revision and actual end-to-end
+checks when implementation is delivered; this update claims no runtime behavior change.

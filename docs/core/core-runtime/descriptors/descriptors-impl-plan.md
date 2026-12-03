@@ -949,3 +949,12 @@ separate independent registry entries from EU-configured results.
 
 Verify exact Core reads during construction without recursive inverse selection, explicit
 historical inverse acquisition, selected-version cache provenance and operational failures.
+
+## Saved-key acquisition integration
+
+Ordinary saved-key lookup now resolves before actual-key matching. Keep compose_key read-only and
+separate: composition uses exact participants, while lookup chooses a lineage's applicable version
+first. Reuse PR #891's exact stored-key access pattern if available without adding a second composer.
+Audit Core foundational lookup and root affiliation reads for recursion before activating the new
+lookup adapter. Exact descriptor interpretation, raw structural reads and authored publication-cohort
+owner evidence remain pinned rather than being independently advanced.

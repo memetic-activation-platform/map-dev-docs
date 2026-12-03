@@ -1,6 +1,6 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.7 — Exact relationships and standalone lineage resolution
+**Revision:** 0.8 — Selected-version saved-key lookup
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
 **Scope:** Independent evolution of unaffiliated holons; root affiliation and the EU-resolution boundary
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
@@ -459,10 +459,8 @@ evidence completely represents the corresponding forward membership.
 Explicit historical retrieval and raw Predecessor/Successor topology traversal bypass effective
 inverse selection. Future Evolutionary Unit integration replaces independent LatestSettled
 selection with applicable configuration selection where required; the exact membership test is
-unchanged. The exact-bucket example above covers Version-bound declared/Version-bound inverse
-pairs with complete applicable inverse evidence. Other directional combinations require the
-anchoring and contribution rules below. Mutable non-definitional relationship handling remains
-separate design work.
+unchanged. Both directions preserve exact occurrence evidence. Mutable non-definitional
+relationships retain their ordinary exact-pair persistence and prospective validation contracts.
 
 #### Exact relationships, lineage references and ownership
 
@@ -487,8 +485,8 @@ across a holon's lineage, independently of binding or selection.
 Key-to-lineage-root discovery entries share the existing ownership indexing infrastructure but
 are metadata, not semantic inverse occurrences. Their role must distinguish them from ordinary
 Owns membership, including the initial-key entry. Index entries retain root targets and
-historical keys; they never create inverses or contribute cardinality. Saved-key matching and
-historical key uniqueness retain their existing KEA contracts. Publishing a successor does not
+historical keys; they never create inverses or contribute cardinality. Saved-key lookup follows
+§7.3 resolution-before-matching; historical key uniqueness retains its KEA contract. Publishing a successor does not
 rewrite earlier relationships or keys. Retraction or an empty effective Owns result does not
 remove historical index evidence.
 
@@ -506,12 +504,35 @@ operations independently of ordinary effective filtering.
 
 ### 7.3 Saved-key lookup and query extent
 
-Existing keyed Owns SmartLinks discover candidate lineage roots; historical index entries do not
-assert a current key. Proposed integration: deduplicate candidate roots, resolve each through
-LineageResolution, omit None, compare the actual selected version's Key to the requested key,
-then apply existing uniqueness requirements across candidates. This changes KEA v0's active-head
-key filtering and needs explicit approval before changing saved-key behavior. Exact references
-do not perform key rediscovery.
+Ordinary saved-key lookup MUST resolve candidate lineages before matching the requested key.
+The historical keyed Owns index discovers candidates; it neither asserts the current key nor
+selects a branch. The lookup protocol is:
+
+1. Retrieve key-to-root discovery entries for the requested canonical key, excluding semantic
+   Owns occurrences from index interpretation, and deduplicate Space-qualified lineage identities.
+2. Obtain a standalone LineageReference per candidate and resolve it in the utilization context
+   under the applicable freshness contract. Confirmed unaffiliated lineages use LatestSettled;
+   affiliated ones use the adopted EU configuration. Do not reduce traversal to matching-key
+   versions or choose a branch because its key matches.
+3. Omit successful None. For Some(exact reference), read that selected version's actual stored
+   Key. A keyless selected version or a different key is a nonmatch. Root/occurrence cache hints,
+   historical index keys and recomposition cannot substitute for the selected record's key.
+4. After matching, no selected holon yields HolonNotFound; exactly one yields its pinned exact
+   reference; multiple matching lineages yield typed key-lookup ambiguity carrying the matching
+   lineage and selected-version identities. A selected settled ancestor need not be a head.
+5. Propagate required affiliation, configuration, lineage, record and transport failures. An
+   unavailable candidate is not None or a key nonmatch, even if another candidate matches.
+
+For A(alpha) -> B(beta) and A(alpha) -> C(gamma), LatestSettled selects A. Ordinary lookup(alpha)
+returns A; lookup(beta) and lookup(gamma) return HolonNotFound. Exact B/C retrieval and explicit
+branch exploration remain available. Conversely, a linear change to a differently keyed selected
+successor leaves the historical key nonresolving: index entries are not aliases.
+
+Historical key reservations remain associated with their lineages regardless of current
+selection or lookup absence. Uniqueness enforcement uses retained key evidence under its owning
+contract; read-time result ambiguity is assessed only across matching selected holons. This
+contract intentionally supersedes active-head/key filtering for ordinary saved lookup. Exact
+references do not rediscover keys, and key composition remains a separate read-only operation.
 
 For untethered query Seed/extent, resolve owned candidate lineages to applicable exact versions.
 Within an operation, reuse a determination for repeated occurrences of the same lineage/context.
@@ -538,9 +559,9 @@ state and persistence outcomes.
 
 This design supersedes the earlier ordinary active-head-count selection alternatives,
 LineageReference-as-HolonReference-variant proposal, Lineage relationship binding, and prohibition
-on a shared derived lineage-resolution registry. Explicit active-head exploration and the existing saved-key lookup
-contract remain available. Saved-key settlement-before-filter is a separate proposal, not an
-adopted change.
+on a shared derived lineage-resolution registry. Explicit active-head exploration remains
+available. Ordinary saved-key lookup now resolves lineages before actual-key matching; historical
+key reservations and exact historical reads remain intact.
 
 EU configuration selection, concrete prospective/inverse integration and registry placement/synchronization remain bounded integration
 work. The implementation plan records sequencing, acceptance evidence and code-audit gates.
