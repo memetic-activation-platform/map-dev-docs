@@ -761,8 +761,13 @@ The current Key Rule Schema defines reusable strategies for:
 - extended-type descriptor keys;
 - described-type-qualified keys;
 - configured constraint-instance keys;
-- configured format keys; and
+- configured format keys;
+- configured relationship-pair keys; and
 - explicit keylessness.
+
+Every strategy type, including `RelationshipPairRule.KeyRuleType`, belongs to the Core Key Rule
+Schema. Configured instances belong to the schema that uses them; for example, the Theme schema
+declares `ThemeTokenAssignmentPairRule.RelationshipPairRule`.
 
 `KeyRuleType.HolonType` licenses the required `TypeName` instance property and
 selects `Canonical.DescribedTypeRule`. Unless a strategy type selects another
