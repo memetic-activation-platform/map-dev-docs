@@ -920,3 +920,32 @@ the displayed stages execute sequentially, their completed durations plus the
 reported window-open time imply approximately 172 seconds (2 minutes 52 seconds)
 overall. The user subsequently confirmed that `npm start` behavior was nominal.
 These observations provide a user-reported startup baseline.
+
+## Holon Evolution integration
+
+The shared [Holon Evolution Implementation
+Plan](../../architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
+
+Adopt the shared standalone lineage-resolution boundary for saved descriptor navigation.
+Preserve exact prepared definitions, Session/frozen-scope reuse, authored staged/transient
+inputs and semantic Extends inheritance. Coordinate membership-cache reuse with the derived
+resolution registry and RequireFresh; do not add a descriptor-specific resolver. Verify bounded
+foundational binding lookup does not recurse through the navigation under construction. Existing
+Issue 885 scope needs reconciliation with this design; this note does not update its GitHub body
+or claim delivery.
+## Exact foundational reads and standalone lineage resolution follow-up
+
+Retire the TargetBinding mode switch and recursive completed-binding acquisition. Keep exact
+relationship descriptor association, membership-cache policy and existing Core lookup precedence.
+Use canonical Core role identities; preserve staged-first/saved-only scope, saved fallback only
+on HolonNotFound, and error propagation. Ordinary consumers retain bound references rather than
+converting to saved IDs or matching lifecycle variants.
+
+Add the minimal standalone LineageReference operations over existing LineageId/LineageIdentity
+and Space handles. Derive root identity from an exact reference; affiliation reads the root-only
+fixed fact; resolve(context) returns an optional pinned exact reference. Do not add a
+HolonReference variant or a LineageCollection wrapper. Keep identity values inside the API and
+separate independent registry entries from EU-configured results.
+
+Verify exact Core reads during construction without recursive inverse selection, explicit
+historical inverse acquisition, selected-version cache provenance and operational failures.

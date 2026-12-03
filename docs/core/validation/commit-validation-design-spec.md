@@ -791,8 +791,8 @@ saved `Title v2` version.
 Definitional status and target binding govern separate decisions. Changing a non-definitional
 relationship's membership can instead be graph-only work against the existing source version.
 A Version-bound occurrence still names its specific target until explicitly changed; publishing
-the target's successor alone does not retarget it. A Lineage-bound occurrence targets the lineage
-root and does not imply selection of a staged successor. See
+the target's successor alone does not retarget it. All relationships are Version-bound; standalone
+LineageReference selection is explicit and never substitutes an unstated staged successor. See
 [target binding](../type-system/relationship-constraints-design-spec.md#target-binding).
 Descriptor traversal preserves the actual references for `DescribedBy`, `Extends`, ValueTypes,
 constraints, validation bindings, rule-family descriptors, and ownership as well.
@@ -848,8 +848,9 @@ publishing a new node. Candidate identity and affected persistence-bucket identi
 
 Where an applicable check requires a collection, prepare its saved occurrences plus actual staged
 additions, removals, supersessions, and required local inverse effects under the relationship
-persistence contract. Version-bound directions retain distinct version targets; Lineage-bound
-directions such as `Components` and `Rules` record one membership per lineage. Publishing a
+persistence contract. All directions retain distinct exact version targets, including Components
+and Rules. Ordinary effective counts follow lineage selection and exact membership filtering;
+structural/historical reads and candidate assessment retain their actual occurrences. Publishing a
 successor does not itself remove the predecessor's ownership occurrence or replace it in a
 Schema's `Components` or `Rules`.
 A new Schema version does not automatically inherit the predecessor's materialized inverse
@@ -880,8 +881,8 @@ Matching targets alone does not establish physical occurrence identity. Preserve
 repeated-occurrence evidence until supported set behavior or refusal is established; known set-style
 no-op/idempotent edits remain allowed. Full occurrence-aware editing follows the separately
 implemented [ordered/occurrence collection contract](../type-system/relationship-constraints-design-spec.md#collection-editing-boundary). Different saved source versions may still
-contribute to a common Lineage-bound inverse, so resulting inverse support and retained historical
-key evidence remain part of applicable shared assessment/persistence. The uniqueness invariant does
+retain distinct exact inverse occurrences; resulting effective inverse counts and retained
+historical key evidence remain part of applicable shared assessment/persistence. The uniqueness invariant does
 not grant safe deletion, eliminate current-Commit inverse effects or change retry semantics.
 
 #### Write-once ownership admission
@@ -953,8 +954,8 @@ that are interpreted.** Assessment recognizes Core roles on definitions reached 
 references, without resolving a catalog of Core definitions ahead of subject preparation.
 
 Version-bound relationships supply exact immutable definitions. A staged successor never
-substitutes for a saved predecessor. A Lineage-bound relationship identifies a logical definition;
-recognizing that lineage does not select a version to interpret. Existing references retain their
+substitutes for a saved predecessor. Lineage identity is derived from exact references; recognizing
+that identity does not select a version to interpret. Existing references retain their
 definitions. Explicitly referenced successors are assessed using their own content, under the
 supported implementation semantics. Versioning a Core definition alone is not a rejection reason.
 
@@ -1461,6 +1462,38 @@ buckets affected by the staged relationship deltas. A bucket is conceptually ide
 For `A —R→ B`, the affected buckets are `(A, R)` and, when `B` is Commit-local, `(B, R⁻¹)`.
 If `B` belongs to the committing Space but its bucket is owned by another cell, Commit rejects
 with `RelationshipCoordinationRequired` rather than treating the inverse as deferred.
+
+### 12.1.1 Resolution and prospective cardinality
+
+The [Holon Evolution design](../architecture/holon-evolution-design-spec.md) governs ordinary
+saved navigation of known-unaffiliated lineages. Saved cardinality consumes resolved exact
+membership: omit only successful absence and propagate errors. Effective Version-bound inverse
+results select the whole source lineage before filtering applicable materialized occurrences.
+Branching is settled to common ancestry, not counted as an unresolved reference.
+
+This saved-read contract does not replace the prospective Commit-local collection above. Retain
+bound staged/transient references, explicitly staged successors and required derived inverse
+effects. Do not resolve uncommitted candidates through a saved-only registry or add a staged
+overlay to saved navigation. Validate every applicable cardinality against the appropriate
+prospective/effective input, preserving binding, duplicates, occurrence provenance and semantic
+inheritance. Raw history remains available to assessment/persistence requiring historical facts.
+
+Commit accepts observations permitted by existing cache policy and does not add a separate
+active-target availability evaluator or force RequireFresh. A later retraction does not
+retroactively invalidate prior Commit results. Unknown affiliation or unsupported EU
+configuration selection cannot silently use independent resolution.
+
+Publication must establish that every authored Predecessor and required materialized Successor
+stays in the native lineage. The read resolver trusts this membership invariant, while actual
+required reads and malformed evidence retain their errors. Existing Complete/Rejected/Incomplete
+and retry boundaries remain unchanged.
+
+Cardinality refers to the number of holons after shared version selection has narrowed each
+lineage to zero or one selected version. Ordinary saved related-holon retrieval performs that
+resolution before returning its HolonCollection. Neither historical versions nor unresolved
+lineage entries inflate the count. Prospective assessment must account for a proposed publication
+that restores an earlier lineage while another applicable lineage occupies a maximum-one
+relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
 
 ### 12.2 Normalize declared relationship deltas
 
