@@ -77,7 +77,7 @@ whole type system or runtime.
 | Exact MAP schema declarations | `map-holons/schema-src/**/*.tdl` | Authoritative type, property, relationship, key-rule, and schema declarations |
 | TDL language | `type-system/tdl/tdl-spec.md` | Normative syntax, binding, omission, and translation behavior |
 | Schema authoring workflow | `type-system/guides/map-schema-authoring-guide.md` | Operational use of the current schema tooling |
-| Independent holon evolution | `architecture/holon-evolution-design-spec.md` | LatestSettled for unaffiliated lineages, resolution-registry coherence and scoped effective navigation; physical identity, semantic inheritance and Commit remain with their owners |
+| Independent holon evolution | `architecture/holon-evolution-design-spec.md` | Standalone lineage references, immutable root EU affiliation, LatestSettled, registry coherence, exact inverse projection and selected-version saved-key lookup; physical identity, semantic inheritance and Commit remain with their owners |
 | Holon evolution delivery | `architecture/holon-evolution-impl-plan.md` | Increment sequencing, interface audits, acceptance and delivery evidence; does not redefine the target design |
 | Core runtime | `core-runtime/core-holonic-runtime-design-spec.md` | Master runtime concepts, invariants, and boundaries |
 | Runtime shared types | `core-runtime/runtime-shared-types.md` | Shared Rust/runtime representations and contracts |

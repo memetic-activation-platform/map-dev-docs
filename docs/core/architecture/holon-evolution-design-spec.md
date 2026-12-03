@@ -20,7 +20,7 @@ Existing creation, update, deletion, relationship addition/removal, ancestry mai
 validation contracts remain in force. This specification describes their integration with
 resolution only where necessary.
 
-The resolver, navigation adapters and query consumers share this target design. Delivery
+The resolver, saved-key lookup, navigation adapters and query consumers share this target design. Delivery
 increments and implementation evidence belong to the linked implementation plan; the contracts
 here do not claim implemented behavior.
 
@@ -34,7 +34,9 @@ The service accepts the identity of a lineage established to be unaffiliated and
 exact version identity or a successful determination that no applicable version exists. It does
 not materialize a holon merely to select its version.
 
-Conceptual interface (Rust-like notation, not a prescribed crate or trait signature):
+Internal service interface (Rust-like notation, not a prescribed crate or trait signature).
+The reference-facing API encapsulates these identity values through standalone LineageReference
+(§2.1); callers do not need to manipulate bare IDs:
 
 ```rust
 resolve_latest_settled(
@@ -372,6 +374,14 @@ collection permitted by its membership policy can coexist; there is no Space-wid
 snapshot. The registry's per-lineage invalidation is distinct from Space Session retirement of
 prepared descriptor/Visualizer products. It does not retire, retarget or reconstruct those
 products, whose owners retain their existing lifecycle and adoption contracts.
+
+For example, an inverse collection cached as [A1] may remain reusable under its membership policy
+after a successor invalidates A's registry entry. A permitted cached read can still return A1;
+RequireFresh refreshes membership evidence and resolution before returning the applicable exact
+participating version or absence. This is an explicit freshness contract, not a coherent snapshot
+across separate lookup/navigation calls. A required refresh failure is an error rather than a
+fallback to stale cached membership. Historical sovereignty and prospective Commit assessment
+retain their separate authoritative inputs.
 
 ## 7. Navigation and consumer contracts
 

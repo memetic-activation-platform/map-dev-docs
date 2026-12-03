@@ -33,6 +33,14 @@ A Holon is MAP's general representational unit at any scale. A Holon does not im
 
 Core HolonSpace capabilities—query, validation, transactions, recognition, navigation, and references—MUST remain usable without an associated BioSocialAgent. A HolonSpace may be provisioned before sovereign acquisition; its identity MUST persist through acquisition and restart.
 
+HolonSpace is non-versionable, keyless and free of domain properties, including inherited
+properties. It retains one saved identity. Optional mutable Name/Description belong to a
+versionable SpaceProfile: fixed ExactlyOne ProfileOfSpace points to the saved Space; the exact
+HasSpaceProfile inverse is ZeroOrOne after ordinary lineage selection and participation filtering.
+General retraction, prospective cardinality and deletion rules govern absence/replacement;
+no profile-specific reservation or history cleanup is introduced. Presentation can derive a
+personal label without storing properties on the Space.
+
 ### 2.2 Agent and kinds of agency
 
 **An Agent is anything capable of sensing and responding to its environment.** Agency alone does not establish sovereignty, moral responsibility, or authority to undertake commitments. Agent is a first-class MAP semantic concept, but the complete taxonomy is not a prerequisite for initial delivery.
@@ -63,7 +71,8 @@ The target repeat-import policy is identical-version identity reuse without dupl
 
 PersonAgent licenses optional `FirstName` and `MiddleName` string properties and required `LastName`. These name-property descriptors belong to the Agent Spaces extension and are not required on Agent or BioSocialAgent.
 
-PersonAgent instances select **`NoneRule.KeyRuleType`** and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: missing required LastName is invalid; absent optional names remain absent. No extra normalization or nonempty-string constraints are introduced.
+PersonAgent instances select **`Canonical.NoneRule`**, an instance of `NoneRule.KeyRuleType`,
+and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: missing required LastName is invalid; absent optional names remain absent. No extra normalization or nonempty-string constraints are introduced.
 
 Durable identity is the PersonAgent lineage, independent of names. Discovery of the sovereign principal uses the committed `IsInteriorOf` association and bound references/IDs, not name-key lookup. Keylessness does not replace the Home Space, sovereign-continuity, cardinality or authorization requirements.
 
@@ -97,7 +106,11 @@ Home Space correspondence is a semantic identity invariant, not permission to ch
 
 `IsDefinitional true` makes a change to the Agent's interior membership definitionally significant; it does not establish cardinality, prohibit replacement, or automatically rewrite referring holons when a target publishes a successor. All stored occurrences identify exact versions. Standalone LineageReference derives logical identity and selects content without changing those occurrences or establishing historical sovereignty.
 
-Both endpoint holons may evolve through ordinary versioning without changing the sovereign endpoint-lineage pair. Declared membership must be preserved in ordinary Agent successors. Replacing a reference to a version with another reference to the same lineage must not be mistaken for a new sovereign membership. Inverse realization and traversal must agree with the declared association across endpoint versions; an empty inverse bucket on a successor cannot prove that the space is unclaimed. Selecting current endpoint content follows an explicit version-resolution policy, including its treatment of multiple heads, rather than silently treating a lineage root as the latest version.
+HolonSpace retains its sole saved identity; Agent successors preserve their established exact
+Space association. Each Agent version has its own inverse occurrence at that Space. Ordinary
+inverse navigation selects Agent content across its whole lineage and filters exact participation.
+Neither effective absence nor stale cached membership proves that the Space was never acquired.
+Agent lineage continuity and historical acquisition remain independent of content selection.
 
 Two historical invariants apply after completed acquisition:
 
@@ -186,7 +199,9 @@ Every operational HolonSpace requires access to a compatible authoritative CoreS
 
 **Initial single-space deployment:** provision one personal HolonSpace, bootstrap packaged CoreSchema locally and load Agent Spaces before constituting the PersonAgent and its sovereign interior. Locally created holons are homed in that space. Hosting CoreSchema does not require the personal space's display name or durable identity to be `MAP.CoreSchemaSpace`; its durable identity is independent of its Welcome-supplied or default display name. Existing code uses that bootstrap name/key; reconciling those assumptions belongs to AS2, preserving existing content and lineage rather than creating another space. Future local bootstrap versus authoritative remote CoreSchema sourcing is deployment configuration, not a Welcome question. Remote sourcing and a second DHT are outside AS1.
 
-Acquisition itself requires no change to HolonSpaceName, DisplayName, Description, Key or lineage identity. Initial provisioning properties remain independently meaningful. An Agent-derived display label may be computed in presentation without rewriting persistent properties. Making currently required properties optional or changing the space key rule requires a separate explicit schema decision; it is not implied by acquisition.
+Acquisition preserves the keyless, domain-property-free Space identity. Mutable descriptive
+state belongs to the optional versionable SpaceProfile. An Agent-derived label may be computed
+for presentation without rewriting persistent Space properties or publishing a Space successor.
 
 The existing CoreSchema bootstrap and readiness behavior MUST be preserved through the transition to sovereign acquisition. Concrete functions, repository touchpoints, and migration tasks belong in `agent-spaces-impl-plan.md`; this specification does not claim onboarding or acquisition is already implemented.
 
