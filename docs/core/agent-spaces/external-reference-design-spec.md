@@ -54,7 +54,7 @@ M1 and M3 are distinct because their TrustChannels differ; the local Space need 
 A cross-Space dereference uses the ordinary reference-layer semantics, with a TrustChannel-mediated remote retrieval when necessary:
 
 1. Resolve the external reference to the local Space Mirror and its associated TrustChannel.
-2. Determine the requested operation, target-binding semantics, and applicable reference-layer resolution policy.
+2. Determine the requested operation, exact-version addressing, and applicable explicit lineage-resolution policy.
 3. Prepare a **Dance Capsule** for the TrustChannel containing the requested operation and parameters, including the target opaque identifier **unchanged**.
 4. Dispatch through the TrustChannel. Its infrastructure establishes the appropriate communication and Agreement-governed access context; the Mirror does not embed a network endpoint or transport-specific routing logic.
 5. The receiving Space interprets the opaque identifier under that context. Initially it resolves the identifier as its own `LocalId`; future resolver methods remain its prerogative.
@@ -121,7 +121,7 @@ The first cross-Space external-reference slice should establish the smallest end
 2. Represent the binding as a local TrustChannel relationship plus an opaque target identifier.
 3. Resolve by preparing and dispatching a Dance Capsule through that TrustChannel, passing the identifier unchanged; initially use the remote holon's `LocalId` as the identifier.
 4. Receive the Agreement-authorized holon and cache it in the TrustChannel's `HolonsCache`.
-5. Expose the result through existing reference-layer `ReadableHolon` behavior, including `project_property_values`, and preserve standard version/lineage target-binding semantics.
+5. Expose the result through existing reference-layer `ReadableHolon` behavior, including `project_property_values`, and preserve exact Version-bound relationship semantics and explicit standalone LineageReference selection.
 6. Maintain any local inverse relationships without automatically propagating inverses across the Space boundary.
 7. Apply the TrustChannel's inbound recognition, authorization, and outbound disclosure checks using the Agreement's TypeDescriptors.
 
@@ -150,7 +150,7 @@ This is a **target scope**, not a representation that all supporting TrustChanne
 5. Mirrors are created only when persistent external relationships are established, not on transient discovery.
 6. The TrustChannel is a **local holonic resolution context**, not a network path stored in the Mirror.
 7. The opaque identifier is transmitted unchanged and interpreted only by the receiving Space; initially it is the receiving Space's `LocalId`.
-8. External and local references share target-binding, version-resolution, and `ReadableHolon` projection semantics.
+8. External and local references share exact-version addressing, standalone lineage-resolution, and `ReadableHolon` projection semantics.
 9. Fetched authorized holons are cached per TrustChannel in `HolonsCache`.
 10. Inverse relationship maintenance never implicitly crosses the Space boundary.
 11. Onward disclosure across chained Spaces is governed by all applicable Agreements; access to a reference does not itself grant remote access rights.
