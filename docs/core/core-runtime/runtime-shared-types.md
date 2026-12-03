@@ -191,8 +191,8 @@ retirement of descriptor products remains distinct.
 
 These contracts supersede earlier active-head-count ordinary selection, the
 LineageReference-as-HolonReference-variant proposal and the prohibition on a shared resolution
-registry. They do not change saved-key matching, exact physical endpoints, prospective validation or
-explicit historical access.
+registry. Saved-key matching follows selected-version resolution under Holon Evolution; exact
+physical endpoints, prospective validation and explicit historical access remain unchanged.
 
 ### Read-Side Semantic Accessors
 
@@ -280,16 +280,16 @@ Otherwise, prefer the broader `HolonReference`.
 
 ### Saved-holon lookup and errors
 
-`get_saved_holon_by_key(key)` is the public, host-callable saved-holon lookup
-operation. It returns the sole currently visible lineage head as a bound
-`SmartReference`. Its guest implementation may use internal keyed-`Owns` index
-lookup and successor-traversal helpers; those helpers are not
-separate public operations. A returned head's actual `Key` is equal to the
-requested key.
+`get_saved_holon_by_key(key)` returns the sole matching selected holon as a pinned exact
+SmartReference. Internally it discovers historical key-to-root candidates, deduplicates lineages,
+resolves each via standalone LineageReference and matches the selected version's actual stored
+key. None and actual-key mismatches omit candidates; errors propagate. Selected versions may be
+settled ancestors rather than heads. No root or occurrence-key cache hint replaces the exact
+record key. Keyless selection is a nonmatch, not an invented key.
 
-Saved-key lookup retains its existing active-head/actual-key contract.
-LatestSettled-before-key-filtering remains a separately reviewed proposal; introducing ordinary
-resolution does not change lookup errors or key reservations.
+Historical key reservations are independent of read-time selection. Exact references never
+rediscover their keys, and lookup never invokes key composition. The same utilization context
+and freshness requirements govern lookup, effective navigation and lineage resolution.
 
 The side-neutral `HolonServiceApi` exposes generic SmartLink expansion
 capabilities. Client-side implementations reach their guest counterparts
@@ -301,15 +301,16 @@ into transaction-level operations.
 outcomes remain distinct across service, dance, host/IPC, and loader
 serialization boundaries:
 
-- no matching visible head: `HolonError::HolonNotFound(key)`;
-- a valid lineage with more than one visible head:
-  `MultipleLineageHeads { key, lineage_roots, head_ids }`;
+- no matching selected version: `HolonError::HolonNotFound(key)`;
+- multiple matching selected holons from distinct lineages: typed key-lookup ambiguity carrying
+  the requested key, matching lineage identities and exact selected-version identities;
+- branching within one lineage: resolve first; it is not by itself an ambiguity result;
 - malformed or cyclic visible successor topology:
   `LineageIntegrityError { key, lineage_root, reason }`, where `reason` is
   `CycleDetected`, `InvalidSuccessorTarget { target }`, or
   `MalformedSuccessorLink { detail }`;
-`HolonErrorKind` contains corresponding kinds for the two structured
-errors. SmartLink, conductor, WASM, service, and wire failures propagate as
+The error hierarchy and its transport kinds must distinguish lookup ambiguity from lineage
+integrity failure without assuming selected versions are structural heads. SmartLink, conductor, WASM, service, and wire failures propagate as
 their existing `HolonError`; they must not be reclassified as lineage errors.
 The lineage and lookup semantics are defined by the
 [Knowledge Evolution Architecture](../architecture/knowledge-evolution-architecture.md).
