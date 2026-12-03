@@ -146,6 +146,54 @@ Use `HolonCollection` when a runtime shared type needs to carry a plural holon-b
 Variables, output binding names, and derivation structure should not be embedded in `HolonCollection`.
 Those belong to operation intent, `ExecutionPlan` holons, `InteractiveNavigationSession`, or result holons.
 
+### Binding-aware relationship reads
+
+All persisted relationship occurrences bind exact versions. Lineage binding is retired.
+The [Holon Evolution specification](../architecture/holon-evolution-design-spec.md) owns explicit
+selection and effective inverse projection; the heading remains a stable documentation anchor.
+
+A standalone LineageReference is derived from an exact reference using native root metadata and
+retains Space/access context. It is not a HolonReference variant, supports neither ReadableHolon
+nor WritableHolon, and exposes affiliation and explicit resolve(context). Internal identity
+newtypes and registry keys are not the caller-facing API. Known unaffiliated lineages use
+LatestSettled; affiliated ones use the adopted EU configuration. Affiliation is fixed on the
+root at first Commit, including absence, and successors derive it without copying the fact.
+
+Ordinary forward traversal returns the exact stored targets. Effective inverse retrieval keeps
+raw exact candidates internally, groups by derived lineage identity, resolves each whole lineage
+once, and retains only materialized occurrences of the selected version. None omits a lineage;
+errors propagate. The result is an ordinary exact HolonCollection. No new LineageCollection
+wrapper is required. Cardinality follows selection/filtering and counts holons, not versions;
+actual occurrence duplicates and ordering remain independently governed.
+
+Historical topology, exact Schema membership and prospective validation retain their exact
+references and evidence. Authored transient/staged collections are not projected through saved
+resolution. Existing contexts bind newly selected exact references; root/version cache hints
+must not be reused as selected-version content. Resolution never retargets an existing reference.
+A selected identity alone does not establish inverse participation, historical acquisition
+eligibility or authorization. Owns discovery-index entries are not relationship members.
+
+### Lineage Resolution Registry and cache authority
+
+The shared derived registry retains Some(exact identity) and None for successful independent
+determinations. It never stores failure as absence, a graph or a mutable target handle.
+Space/access context isolates entries; EU-configured results cannot share independent entries.
+Explicit ActiveHeads, StructuralHeads, Root and History exploration remain separate plural/exact
+operations.
+
+The Holon Evolution contract owns registry invalidation on publication/retraction, failed
+refresh and in-flight publication safety. Existing relationship-cache policy owns retained exact
+collection reuse: a permitted collection hit can remain valid after registry invalidation.
+Retrieval or explicit re-resolution obtains a compatible determination. RequireFresh bypasses
+both retained collection and retained determination and refreshes needed evidence. Returned
+references stay pinned; a new transaction does not by itself force refresh. Space Session
+retirement of descriptor products remains distinct.
+
+These contracts supersede earlier active-head-count ordinary selection, the
+LineageReference-as-HolonReference-variant proposal and the prohibition on a shared resolution
+registry. They do not change saved-key matching, exact physical endpoints, prospective validation or
+explicit historical access.
+
 ### Read-Side Semantic Accessors
 
 Some read-side callers have schema-backed expectations about collection shape and should be able to express those expectations directly rather than manually inspecting `members`.
@@ -238,6 +286,10 @@ operation. It returns the sole currently visible lineage head as a bound
 lookup and successor-traversal helpers; those helpers are not
 separate public operations. A returned head's actual `Key` is equal to the
 requested key.
+
+Saved-key lookup retains its existing active-head/actual-key contract.
+LatestSettled-before-key-filtering remains a separately reviewed proposal; introducing ordinary
+resolution does not change lookup errors or key reservations.
 
 The side-neutral `HolonServiceApi` exposes generic SmartLink expansion
 capabilities. Client-side implementations reach their guest counterparts

@@ -75,9 +75,24 @@ The declared occurrence is the authoritative authored fact. Its inverse occurren
 materialized traversal fact and is not authored independently.
 
 Materialization reverses stored declared occurrences, not virtual values produced by applying
-descriptor inheritance to the declared direction. An inverse traversal reads the resulting
-materialized inverse occurrences, subject only to the kernel-selected inheritance rule of the
-inverse relationship itself.
+descriptor inheritance to the declared direction. Raw inverse retrieval reads the resulting
+materialized inverse occurrences. Semantic inheritance follows the kernel-selected rule of the
+inverse relationship itself; ordinary evolutionary filtering follows the scoped projection below.
+
+### Materialization and effective inverse navigation
+
+The [Holon Evolution Design
+Specification](../architecture/holon-evolution-design-spec.md#72-version-bound-effective-inverse-navigation)
+adds a read projection over materialized inverse evidence for known-unaffiliated source
+lineages. It selects the applicable source version across the whole lineage, then filters exact
+inverse occurrences by that identity. It does not select only among related historical versions,
+author new inverse facts, delete history or retarget physical Version-bound links.
+
+Materialization, semantic Extends inheritance, exact occurrence pairing and prospective
+Commit-local assessment remain persistence responsibilities. Effective projection does not
+replace raw inputs needed to persist, validate or retry affected buckets. EU-affiliated selection
+uses the adopted configuration. Neither a root index entry nor a selected identity proves exact
+relationship participation.
 
 ## 4. Space-local core invariant
 
@@ -150,46 +165,49 @@ public persistence path.
 Failure to prepare or persist either required direction fails the relationship commitment. The
 runtime must not leave an apparently successful one-sided local relationship.
 
-Adding, removing, or replacing a declared occurrence applies the corresponding inverse effect as
-part of the same commitment, after each direction's target binding and duplicate policy are
-applied. Multiple version-specific forward occurrences can contribute to one Lineage-bound inverse
-membership; inverse maintenance must account for those contributions rather than assume a
-physical one-to-one pairing.
+Adding, removing or replacing a declared occurrence applies its paired exact inverse effect
+within the existing commitment boundary. Source versions retain distinct evidence. Where
+occurrences are independently duplicated, paired occurrence identity and remaining support for
+the same exact occurrence govern removal; historical versions are not collapsed into one inverse
+root link. Effective navigation may group them by lineage without changing persistence.
 
 ### 5.1 Target-binding materialization
 
-Commit prepares each directional occurrence using the effective
-`target_binding` of that direction's relationship descriptor. The
-[relationship constraints design](../type-system/relationship-constraints-design-spec.md)
-owns the meaning of the binding; commit owns applying it while preparing the
-physical occurrence.
+Both directions are Version-bound. Commit preserves the supplied exact target and reverses the
+resolved source/target pair for its inverse. It does not normalize semantic targets to lineage
+roots. Storage remains descriptor-agnostic. LineageReference is a runtime identity/selection
+abstraction, not a stored endpoint mode.
 
-- For `Version`, the prepared SmartLink targets the specified immutable holon
-  version.
-- For `Lineage`, the prepared SmartLink targets the target lineage root.
+OwnedBy targets the enduring saved Home Space. Each owned version contributes an exact Owns
+inverse. Historical semantic ownership evidence remains available; ordinary effective Owns
+selects whole source lineages and filters exact occurrences before counting members.
 
-A lineage-bound occurrence must not independently target a descendant version.
-`Owns` is the one logical lineage-ownership relationship and every physical
-`Owns` SmartLink targets the true lineage root. Its keyed SmartLinks also form
-the persistence index for key discovery:
+The ownership key-discovery index is separate from those semantic occurrences, even when it
+uses the existing Owns SmartLink namespace. Every index entry, including an initial-key entry,
+is distinguishable by its index occurrence role. It maps a historical canonical key to the true
+lineage root and creates no paired inverse. Semantic membership traversal excludes index entries;
+key-discovery traversal uses the index entries and deduplicates roots.
 
-- lineage creation writes the existing `Owns[key=initial_key] -> root` entry;
-- a successor retaining its predecessor key writes no index entry;
-- a successor establishing a new key ensures `Owns[key=new_key] -> root`;
-- returning to a previously indexed key does not create a duplicate equivalent
-  keyed entry.
+- Creation ensures the initial-key discovery entry when a semantic key exists.
+- A successor retaining its key needs no additional equivalent index entry.
+- A new key ensures a key-to-root entry; returning to a historical key reuses it.
+- Keyless versions retain exact ownership and require no semantic-key index entry.
 
-Earlier keyed `Owns` entries are retained. They record historical discovery
-keys, while lookup determines whether the requested key remains currently
-resolvable by examining the visible active lineage heads and requiring their
-actual Key to match the requested key. Historical entries are candidate-discovery
-metadata, not aliases that bypass current-key matching. A lineage rekeyed from
-K1 to K2 therefore remains indexed by both keys, but default lookup by K1 returns
-not found if none of its active heads has Key K1. These index entries do not
-create another logical ownership relationship, change the physical target, or
-materialize an additional inverse occurrence. Uniqueness checking uses the retained key-to-lineage
-associations directly, without selecting visible heads: a historical committed key remains
-associated with that lineage even when read-time lookup no longer resolves it to a current version.
+Earlier key entries remain retained. They discover candidate lineages, not aliases or additional
+logical members. Existing saved lookup checks visible active heads' actual keys before uniqueness
+of its result; historical key uniqueness separately uses retained key-to-lineage associations.
+Ordinary LatestSettled integration does not change that policy without explicit approval.
+Retraction, effective absence and permitted relationship cleanup do not erase discovery history.
+
+Home Space ownership is established once under the general
+[write-once membership contract](../type-system/relationship-constraints-design-spec.md#write-once-membership-and-fixed-home-space).
+Enforcement applies from the first persisted assignment, including successors; an immutable governing
+`DescribedBy` association prevents retyping around it. Removal or reassignment rejects before any
+Commit writes, so those forbidden operations never enter inverse deletion. Initial infrastructure
+creation and binding-equivalent no-ops remain valid. There is no legacy ownership compatibility or
+migration path and no supported ownership-transfer operation. Retained initial occurrence-free and
+later keyed entries remain protected; fresh environments do not eliminate historical key evidence.
+Other supported cleanup must also preserve that evidence.
 
 Home Space ownership is established once under the general
 [write-once membership contract](../type-system/relationship-constraints-design-spec.md#write-once-membership-and-fixed-home-space).
@@ -218,8 +236,8 @@ anchored at its saved source. A version-producing continuation publishes its exp
 outgoing relationships under its new version, preserving predecessor history. Ancestry recorded
 during staging is persisted only for a published successor, not added to a graph-only saved source.
 Independent clones are new lineages; continuations of different saved versions may coexist, including
-versions in one lineage. Their contributions can still support the same Lineage-bound inverse and
-must be accounted for according to the resulting local graph. The single-continuation rule does
+versions in one lineage. They retain distinct exact inverse occurrences; affected local counts
+apply whole-lineage selection and exact participation without collapsing stored evidence. The single-continuation rule does
 not remove that requirement or establish authority beyond the committing cell.
 
 Within the one continuation, removal/addition intent and retries retain the existing occurrence,
@@ -236,14 +254,13 @@ Delivery status and remaining exact-removal, inverse and retry work are recorded
 
 The supported ordinary removal/replacement boundary is local set-style membership: the effective
 authored relationship is unordered and disallows duplicate semantic targets, and the required local
-inverse effects use supported set-style membership. The target is compared under its directional
-binding; the implementation must still establish which physical links represent the intended
+inverse effects use supported set-style membership. The target is compared by exact identity; the implementation must still establish which physical links represent the intended
 membership and which inverse contributions remain. Set-style policy is not permission to erase
 historical keyed evidence or every physical record with an equal target.
 
-Removing a target from a supported set removes its one semantic membership. Multiple saved source
-versions may contribute to one Lineage-bound inverse; retain that inverse while any supported
-contributor remains. Preserve the existing one-continuation, exact physical effect and
+Removing a target from a supported set removes its exact semantic membership and paired inverse.
+Other source versions retain their own historical inverse evidence; no shared root link needs
+protection by scanning their contributions. Actual duplicate occurrences still require exact support. Preserve the existing one-continuation, exact physical effect and
 Complete/Rejected/Incomplete remediation/resubmission contracts.
 
 Manually ordered collection edits, duplicate/occurrence-specific removal, occurrence-property edits,
