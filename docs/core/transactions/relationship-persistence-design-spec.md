@@ -207,6 +207,51 @@ remain against the predecessor; neither candidate silently incorporates the othe
 Both processing orders must yield the same persistence result. Ancestry recorded during staging
 is persisted only for a published successor, not added to a graph-only saved source.
 
+### 5.3 Incremental ordered graph persistence
+
+For a non-definitional ordered relationship whose candidate remains graph-only,
+Commit prepares an occurrence-aware delta against the exact saved source rather
+than writing the complete runtime collection as newly numbered links. Its inputs
+are the final aligned member/occurrence-ID vectors, pending insertion/removal/move
+intent, and the authoritative saved basis associating each occurrence with its
+`SequencePosition` and physical `SmartLinkId`. The basis may be read during
+preparation; it does not require another parallel position vector in
+`HolonCollection` or occurrence metadata on target references.
+
+Retain existing positions wherever the mutation permits. Insertions into an
+available gap create only the new directional link; a move into an available
+gap replaces only the moved occurrence's directional link. Removal deletes the
+identified occurrence's link without renumbering surviving neighbors.
+Membership changes still require the applicable inverse maintenance under
+Section 5; these write descriptions concern the declared direction.
+
+When spacing is exhausted, prepare a locally expanding redistribution under the
+[relationship renormalization contract](../type-system/relationship-constraints-design-spec.md#local-renormalization).
+Selection searches increasing existing-neighbor counts and uses the contract's
+replacement-count, spacing, and leftmost tie-breaks. A whole-collection capacity
+failure produces `SequencePositionCapacityExceeded` during preparation before
+the affected candidate's relationship writes; it is not a persistence retry
+that may be solved by repeatedly using the same exhausted numeric interval.
+Compare the prepared final state with the saved basis. Preserve physical links
+whose identity and authoritative content remain unchanged; replace only links
+whose authoritative content changes, and insert or delete genuinely added or
+removed occurrences. Replacements preserve `OccurrenceId`, use exact physical
+deletion plus insertion, and acquire new `SmartLinkId` values. Cache differences
+alone do not require replacement. A change only to declared-side position
+labels does not by itself require replacing an unchanged inverse realization.
+
+This policy avoids unnecessary replacements; it does not claim a globally
+optimal relabeling algorithm. Candidate-local intermediate edits need not be
+persisted as separate SmartLink changes. The prospective-bucket validation,
+write-authority, partial-outcome, and conflict/retry contracts still apply.
+After a source-chain conflict, rebuild the prepared delta from a refreshed
+authoritative basis rather than retaining stale positions or physical link IDs.
+
+A version-producing candidate follows the existing new-source contract instead:
+it publishes outgoing relationships from the new source identity while retaining
+historical links on the predecessor. The graph-only write counts above are not
+a claim that a successor can reuse its predecessor's physical outgoing links.
+
 ## 6. Deferred cross-space inverse materialization
 
 When the source of a required inverse occurrence belongs to another MAP Space, that inverse is

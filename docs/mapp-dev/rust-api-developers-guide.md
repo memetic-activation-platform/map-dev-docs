@@ -151,21 +151,23 @@ if let Some(found) = tasks.get_by_key(&MapString("task-42".into())) {
 
 #### 3. Mutation (transient and staged only)
 
-Collections tied to writable holons can be updated via the `HolonCollectionApi` trait.  
-These operations automatically update both the in-memory collection and the relationship map on the parent holon.
+Relationship changes use the source's bound `WritableHolon` operations. These
+apply descriptor policy, lifecycle classification, and mutation intent together.
+Collection reads are inherent methods on `HolonCollection`; the target runtime
+API removes `HolonCollectionApi` and the standalone `TransientCollection` struct.
 
 ```rust
-// Add a new related holon
-tasks.add(context, HolonReference::Transient(new_task_ref))?;
-
-// Remove an existing related holon
-tasks.remove(context, HolonReference::Smart(old_task_ref))?;
+parent_ref.add_related_holons(R::HasTask, vec![child_ref])?;
+parent_ref.remove_related_holons(R::HasTask, vec![old_child_ref])?;
 ```
 
-Behind the scenes, this uses the same logic as calling:
-```rust
-parent_ref.add_related_holons(context, R::HasTask.as_relationship_name(), vec![child_ref])?;
-```
+Ordered relationships additionally support single-occurrence insertion and
+movement with opaque occurrence handles and relative placement. The internal
+`OrderedCollection` adapter borrows the existing collection; callers continue
+receiving the common collection representation. The
+[shared collection contract](../core/architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation)
+and [ordered mutation contract](../core/architecture/holon-layered-representation-design-spec.md#ordered-relationship-mutation-on-writableholon)
+define the target design.
 
 #### 4. Access control and phase safety
 

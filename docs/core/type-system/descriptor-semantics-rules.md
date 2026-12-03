@@ -718,6 +718,15 @@ validates presence and value type. Pairwise deletion execution, cascade cycles, 
 between `Block` and `Cascade` remain proposed rather than settled here; they are delegated to the
 [Relationship Constraints specification](relationship-constraints-design-spec.md).
 
+#### DS-REL-004: Inverse relationships are unordered
+
+Every effective inverse relationship descriptor must have `IsOrdered = false`.
+An inverse descriptor with `IsOrdered = true` is invalid, irrespective of its
+paired declared descriptor's orderedness. The
+[inverse orderedness contract](relationship-constraints-design-spec.md#inverse-orderedness)
+defines the distinction between derived inverse membership and explicit
+query or presentation sorting.
+
 ### 2.8 Key-Rule Integrity
 
 #### DS-KEY-001: Exactly one effective instance key rule
@@ -1490,6 +1499,13 @@ Endpoint compatibility does not select the contract against which `H` conforms.
 
 #### DS-OCC-003: Relationship collection policy
 
+When `IsOrdered` or `AllowsDuplicates` is true, every occurrence carries an
+`OccurrenceId`, unique within that collection and preserved while the occurrence
+survives. Paired inverse realization preserves shared identity under the
+[storage occurrence-identity contract](../guest/storage-layer-services/storage-layer-design-spec.md#6-occurrence-identity).
+Distinct occurrence IDs do not waive semantic target uniqueness when
+`AllowsDuplicates` is false.
+
 The final occurrence collection must satisfy the effective ordering and duplicate policy. Ordered
 relationships require authoritative ordering metadata. When duplicates are allowed, distinct
 occurrence identities must remain distinguishable.
@@ -1703,6 +1719,7 @@ as proposed where discussed; they are not deferred exceptions to existing rules.
 | `DS-REL-001` | Declared and inverse relationship pairing is bijective |
 | `DS-REL-002` | Inverse endpoints correspond to declared endpoints |
 | `DS-REL-003` | Both directions declare valid deletion semantics |
+| `DS-REL-004` | Inverse relationship descriptors require `IsOrdered = false` |
 | `DS-KEY-001` | Every holon type resolves exactly one instance key rule |
 | `DS-KEY-002` | The selected key-rule target is compatible and executable |
 | `DS-KEY-003` | The keyless root is explicit and key-rule inheritance is `Override` |

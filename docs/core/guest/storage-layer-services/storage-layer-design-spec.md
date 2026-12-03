@@ -100,7 +100,7 @@ identifies one exact persisted directional link. It is assigned by Holochain,
 returned after insertion and decoding, and is not encoded in the `LinkTag`.
 
 `OccurrenceId` is an opaque 128-bit value that identifies one semantic
-relationship occurrence when the relationship allows duplicate targets. Its
+relationship occurrence when `IsOrdered` or `AllowsDuplicates` is true. Its
 canonical representation is exactly 16 bytes.
 
 `SmartLinkId` and `OccurrenceId` are distinct:
@@ -407,11 +407,24 @@ by `SmartLinkId`. A malformed ID or persistence failure is an error.
 
 ### 5.4 No SmartLink replacement operation
 
-The initial storage contract has no in-place update or replacement operation.
-Ordinary semantic relationship changes produce a new source `HolonNode` version
-and new SmartLinks; links attached to the prior source version remain historical
-facts. Exact deletion remains available for declared deletion policy,
-correction, and recovery workflows.
+The storage contract has no in-place SmartLink update or dedicated replacement
+operation. Descriptor-aware coordination classifies relationship changes using
+`IsDefinitional` under the
+[shared objects lifecycle](../../architecture/holons-shared-objects-layer-design-spec.md#relationship-mutation).
+Definitional changes produce a new source `HolonNode` version and new
+SmartLinks; links attached to the prior source version remain historical facts.
+Non-definitional changes can remain graph-only against the existing saved
+source unless another mutation makes the candidate version-producing.
+
+Graph-only position changes cannot modify an existing tag. The prepared
+relationship persistence plan must compose exact deletion and insertion for
+each affected SmartLink, preserving semantic occurrence identity while
+creating a new physical `SmartLinkId`. Inserting changed authoritative
+properties against an existing live insertion identity returns `Conflict`;
+it is not replacement. Coordination owns sequencing, failure handling, and
+retry under the relationship persistence contract; storage does not resolve
+descriptors or infer mutation intent. Relabeling positions without changing
+relative order does not independently require a new source version.
 
 ### 5.5 Infrastructure link write contract
 
@@ -463,20 +476,30 @@ selection among multiple path links. The bootstrap *lookup* remains a separate
 retained persistence responsibility whose contract is undecided, and current
 newest-link-by-timestamp read behavior is incidental rather than specified.
 
-## 6. Duplicate Occurrences
+## 6. Occurrence Identity
 
-Occurrence identity is conditional on relationship duplicate policy:
+Occurrence identity is conditional on ordering and duplicate policy:
 
-- If `AllowsDuplicates` is false, `occurrence_id` must be absent. No occurrence
-  ID is assigned or tracked; set-style insertion equivalence applies.
-- If `AllowsDuplicates` is true, `occurrence_id` must be present and unique for
-  each newly added occurrence.
+- If `IsOrdered` or `AllowsDuplicates` is true, `occurrence_id` must be present
+  and unique for each newly added occurrence.
+- If both are false and no paired realization requires shared occurrence
+  identity, `occurrence_id` is absent and set-style insertion equivalence applies.
+- An inverse realization preserves the ID of its paired declared occurrence
+  even when its own descriptor is unordered and duplicate-free. This does not
+  change inverse ordering or duplicate policy. Where target binding aggregates
+  forward contributions into one logical inverse membership, the
+  [relationship persistence contract](../../transactions/relationship-persistence-design-spec.md#5-local-inverse-materialization)
+  governs contribution provenance; this rule does not require one physical
+  inverse link per forward contribution.
+
+Different IDs do not make duplicate targets valid when duplicates are
+disallowed. Descriptor-aware conformance enforces target uniqueness separately.
 
 Storage is descriptor-unaware and therefore does not decide which rule applies.
 The coordination layer's `add_related_holons()` behavior must resolve the
 descriptor and prepare the correct form before storage insertion.
 
-For duplicate-allowing relationships, coordination must:
+For relationships requiring occurrence identity, coordination must:
 
 - check and assign occurrence identity when an occurrence is first inserted
 - retain the ID while that occurrence survives transient, staged, committed,
@@ -487,18 +510,21 @@ For duplicate-allowing relationships, coordination must:
 - reuse the ID on commit retries rather than regenerating it
 - preserve occurrence-local properties with the occurrence
 
-A suitable reference-layer implementation may use a non-holon runtime value:
+The runtime uses the
+[shared-object collection representation](../../architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation):
+direct `HolonReference` members with aligned, conditional occurrence IDs on
+`HolonCollection`. Ordered vector position expresses runtime semantic order;
+saved positions and exact physical link IDs remain available through the
+authoritative persistence basis. Coordination preserves or prepares the
+required occurrence metadata when constructing `PreparedSmartLink`, without
+introducing occurrence holons or attaching membership provenance to target
+references. The scoped ordered adapter is not a storage-boundary type.
 
-```rust
-struct RelationshipOccurrence {
-    occurrence_id: Option<OccurrenceId>,
-    target: HolonReference,
-    relationship_property_values: PropertyMap,
-}
-```
-
-This runtime shape is not part of the storage API; it illustrates the
-information that must survive until `PreparedSmartLink` construction.
+Public mutation anchors are
+[opaque runtime occurrence handles](../../architecture/holons-shared-objects-layer-design-spec.md#relationship-occurrence-handles),
+not raw storage IDs. A handle is available for a member under either duplicate
+policy. It does not change the conditional `OccurrenceId` encoding above,
+and neither the handle nor its runtime binding is persisted in the tag.
 
 ## 7. SmartLink Tag Version 1
 
@@ -741,6 +767,15 @@ They are authoritative and must never fall through to the target holon.
 `SequencePosition` is the initial built-in example. The same target may have a
 different sequence position in another relationship or in another occurrence
 of a duplicate-allowing relationship.
+
+`SequencePosition` uses the existing `IntegerValue` scalar encoding. Its
+semantic value is restricted to the Core `SafeInteger.IntegerValueType`, with
+inclusive bounds `-9007199254740991..9007199254740991`. The
+[relationship ordering contract](../../type-system/relationship-constraints-design-spec.md#sequenceposition-values-and-assignment)
+owns these bounds and position assignment. The restriction requires no new
+scalar wire type and does not narrow the range of other `IntegerValue` values.
+Descriptor-aware coordination validates the ordering contract; storage remains
+descriptor-agnostic.
 
 ### 10.2 Cached target properties
 
@@ -1087,8 +1122,8 @@ hold:
    budget.
 9. Optional target properties are whole-value, best-effort cache entries.
 10. Typed property entries decode unambiguously and maps encode deterministically.
-11. A duplicate-allowing occurrence has a 16-byte `OccurrenceId`; a
-   non-duplicate relationship occurrence has none.
+11. An ordered or duplicate-allowing occurrence has a 16-byte `OccurrenceId`;
+    paired realizations preserve shared identity as specified in Section 6.
 12. Declared and inverse realizations of one occurrence share `OccurrenceId`
     but have distinct `SmartLinkId` values.
 13. Insertion is idempotent by semantic identity and authoritative content;

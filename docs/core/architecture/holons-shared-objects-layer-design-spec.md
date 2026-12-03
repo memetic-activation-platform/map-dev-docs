@@ -162,7 +162,21 @@ Property mutations are always version-producing for existing holons.
 ### Relationship Mutation
 
 A relationship mutation means any accepted operation that adds or removes a
-relationship occurrence on an existing staged holon.
+relationship occurrence, or changes the semantic order of an ordered
+relationship collection, on an existing staged holon. Positional insertion and
+movement are exposed through the
+[WritableHolon ordered mutation contract](holon-layered-representation-design-spec.md#ordered-relationship-mutation-on-writableholon).
+
+Changing numeric position labels without changing relative order is
+representation maintenance; it does not independently trigger a new source
+version. Such maintenance remains part of the relevant persistence work.
+
+A validated move whose placement is already satisfied, including placement
+before or after itself, introduces no relationship mutation. It preserves
+collection state and the existing staged action, requires no position
+relabeling or persistence work of its own, and does not undo earlier mutation
+intent. The Reference Layer defines the required validation before recognizing
+this no-op.
 
 Relationship mutations must be classified by the relationship descriptor's
 schema-backed `IsDefinitional` value:
@@ -181,6 +195,14 @@ Undeclared names preserve lifecycle and are rejected by Commit; other classifica
 are diagnosed and conservatively produce a new version to preserve version-bound state.
 This assembly exception does not authorize relationships or bypass Commit validation.
 Reattaching the same descriptor preserves the edge; changing `DescribedBy` is definitional.
+
+Governed ordered `add_related_holons` follows the Reference Layer's
+[bulk membership-add contract](holon-layered-representation-design-spec.md#ordered-bulk-membership-addition-on-writableholon).
+With duplicates disallowed, targets already present and repeated input targets
+do not themselves introduce mutation intent. A call that adds no occurrence
+preserves the source's existing staged action. A call with actual additions
+classifies those additions under `IsDefinitional` without moving existing
+members.
 
 For `ForCreate`, `IsDefinitional` does not decide whether a node is created. A
 new holon creates a new node by construction. Descriptor metadata may still
@@ -303,6 +325,180 @@ relationship mutations, not merely on every relationship collection present in
 the editing snapshot. Otherwise a no-op update or graph-only update could
 accidentally duplicate existing relationship writes or create a new version
 without an accepted version-producing trigger.
+
+## Relationship Collection Representation
+
+`HolonCollection` retains direct target references as its members. Runtime
+occurrence identity is collection-owned and stored in a parallel vector:
+
+```rust
+pub struct HolonCollection {
+    state: CollectionState,
+    members: Vec<HolonReference>,
+    occurrence_ids: Option<Vec<OccurrenceId>>,
+    keyed_index: BTreeMap<MapString, usize>,
+}
+```
+
+`occurrence_ids` is present when `IsOrdered` or `AllowsDuplicates` is true,
+and when paired inverse realization requires shared occurrence identity under
+the storage contract. When present, it has exactly the same length as `members`:
+`occurrence_ids[i]` identifies the occurrence targeting `members[i]`. IDs are
+distinct within the collection. For an empty identity-bearing collection the
+vector is present and empty. An unordered, duplicate-free collection without
+a paired identity requirement has no occurrence-ID vector.
+
+For an ordered relationship, the order of `members` is the runtime semantic
+sequence. Saved reads validate and sort authoritative `SequencePosition`
+metadata before populating both vectors in matching order. Persistence translates
+the runtime sequence back into valid positions under the relationship ordering
+contract. An unordered collection's vector order has no semantic significance.
+
+Insertion, removal, movement, sorting during materialization, filtering during
+phase transfer, and cloning must transform both vectors together. Moving an
+occurrence retains its ID; genuinely adding an occurrence assigns a new ID.
+Cloning and phase transfer preserve IDs for surviving occurrences under the
+existing persistence contract. Commit retries reuse assigned IDs.
+
+`keyed_index` continues to index `members`; structural edits must update or
+rebuild it. It is not occurrence identity and cannot distinguish repeated
+targets. A failed mutation must not leave the two vectors or key index
+misaligned. Target uniqueness is enforced independently of distinct IDs when
+duplicates are disallowed.
+
+This representation introduces neither occurrence holons nor membership
+metadata on `HolonReference`. A reference remains a reference to its target,
+and ordinary reference cloning does not copy collection provenance. Saved
+position values and exact physical link identities needed for incremental
+graph persistence belong to its persistence basis, not to the target reference.
+
+### Concrete collection API
+
+`HolonCollection` is the common runtime collection representation for
+relationship maps and inflated query collection views. Collection reads and
+invariant-preserving primitives are inherent methods on this concrete type.
+The standalone `TransientCollection` struct and `HolonCollectionApi` trait are
+removed from the target runtime API, including their exports. A transient
+collection holon, a `TransientRelationshipMap`, and a `HolonCollection` with
+`CollectionState::Transient` remain distinct concepts; removing the standalone
+struct does not remove any of them.
+
+Existing target iteration, count, indexed lookup, and keyed lookup retain
+their common collection interface. Occurrence-aware reads supplement target
+reads rather than replacing `HolonReference` values with occurrence objects.
+Identity-aware construction and mutation distinguish newly added membership
+from preserved membership loaded from storage or transferred across phases.
+Every construction, filtering, and reconstruction path must preserve or
+validate the parallel-vector invariant. A target-only primitive must not
+silently discard IDs or bypass required identity allocation.
+
+Raw mutable target iteration and unrestricted mutable access to the backing
+vector are not public mutation surfaces: replacing a target through those
+paths could invalidate occurrence association and key indices. All structural
+changes use checked primitives. Positional mutations remain source-bound
+operations on `WritableHolon`, with descriptor interpretation, access checks,
+lifecycle classification, and accepted mutation intent owned by the source.
+
+### Scoped OrderedCollection adapter
+
+Order-specific behavior is implemented by a scoped adapter over an existing
+`HolonCollection`:
+
+```rust
+pub(crate) struct OrderedCollection<'a> {
+    collection: &'a mut HolonCollection,
+}
+```
+
+The adapter borrows the collection for the duration of a controlled operation;
+it owns no second collection, member vector, key index, or occurrence-ID vector.
+Relationship maps and query-facing references continue to use the existing
+`HolonCollection` and shared lock ownership. They do not replace their return
+types with an owning ordered wrapper.
+
+The source mutation path acquires access to the collection, establishes the
+effective ordered declared-relationship policy, and validates occurrence-ID
+alignment before constructing the adapter. `CollectionState::Transient` alone
+does not establish orderedness or write authority. The adapter resolves
+occurrence IDs to indices, interprets placement, detects no-op moves, and
+applies insertions and moves while preserving member/ID alignment and the key
+index. It also supplies pure position-assignment and local-renormalization
+planning over a provided saved basis. It does not fetch SmartLinks or persist
+changes.
+
+The source records accepted changes through its canonical pending-change
+mechanism. The adapter does not introduce a second mutation log, classify
+`IsDefinitional`, or bypass the transaction lifecycle. Runtime value changes
+and their accepted intent must remain consistent on success and failure.
+
+### Cloning, cache materialization, and wire projection
+
+Ordinary collection copies and source clone/version operations preserve the
+IDs of surviving occurrences under the persistence identity contract. A phase
+transfer that excludes members excludes their IDs at the same indices. It
+rebuilds key indices from actual retained member positions, including keyless
+members. Saved-cache sealing and reference materialization retain aligned
+occurrence IDs and semantic order rather than reconstructing targets alone.
+
+Collection wire projections include the optional occurrence-ID vector alongside
+state, target references, and key indices. Binding and rebinding validate
+length alignment, ID uniqueness, and key-index bounds; descriptor-aware
+conformance additionally checks when IDs are required. They preserve supplied
+IDs across transfer and resubmission rather than regenerate them. Runtime
+ordered adapters and bound opaque occurrence handles are not serialized as
+collection data. SDK target iteration and target equality remain unchanged;
+occurrence-aware access is provided separately at the collection boundary.
+
+Query operators that create a new result collection create new membership,
+distinct from cloning an existing source collection. Their identity and order
+contract is defined by the
+[query collection materialization boundary](../map-queries/storage-grounded-query-architecture.md#query-collection-materialization-and-occurrence-identity).
+
+## Relationship Occurrence Handles
+
+Relationship-backed collections expose their members as occurrences through
+opaque Reference Layer occurrence handles. Each handle identifies one member
+within its source relationship collection and provides access to that member's
+target reference and authoritative occurrence metadata. It is not itself a
+holon, a physical SmartLink reference, or a numeric sequence position.
+
+Callers use the same handle model regardless of `AllowsDuplicates`. They do
+not construct target-based versus ID-based selectors or inspect duplicate
+policy to choose an insertion anchor or move subject. The runtime resolves
+the handle using the relationship's existing identity contract:
+
+- when `IsOrdered` or `AllowsDuplicates` is true, or paired realization
+  requires shared identity, the occurrence carries its `OccurrenceId` in the
+  parallel vector; all ordered insertion anchors and move subjects use this
+  identity regardless of duplicate policy;
+- otherwise, unordered duplicate-free membership uses descriptor-governed
+  semantic target identity, including target binding.
+
+The handle is scoped to the source relationship collection from which it was
+obtained. It grants no independent write authority; ordinary bound-reference
+access and lifecycle rules still apply. Resolution must reject an anchor or
+move subject that is absent, ambiguous, or belongs to another source
+collection. Failure must not silently become an append or select another
+occurrence with the same target.
+
+Moving or renormalizing a surviving occurrence preserves its handle identity
+within that bound collection. Neither a changed `SequencePosition` nor a new
+physical `SmartLinkId` creates a new semantic occurrence. Removing an
+occurrence invalidates its handle; a subsequent addition must not silently
+rebind that handle to the new occurrence, including in a duplicate-free
+collection. Runtime handle validity is distinct from persisted member identity.
+
+The aligned vectors preserve occurrence association across reads,
+transient/staged mutation, cloning, and Commit preparation. A target reference
+alone does not identify a duplicate occurrence or provide a positional mutation
+anchor. The handle resolves the collection-owned ID to its current vector
+index; the index itself is not stable identity.
+
+Bound occurrence handles remain runtime objects. Command and SDK exposure
+must follow the established bind-at-ingress and project-at-egress boundaries;
+bound runtime handles are not serialized directly into transport or persisted
+in SmartLinks. The underlying `OccurrenceId` is persisted according to the
+ordering, duplicate, and paired-realization rules above.
 
 ## Relationship Anchoring
 

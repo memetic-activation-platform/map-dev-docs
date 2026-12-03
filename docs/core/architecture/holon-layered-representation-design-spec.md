@@ -76,6 +76,8 @@ Canonical examples:
 - `Holon` enum with `Saved`, `Staged`, and `Transient` variants
 - `HolonRelationship`
 - `RelationshipMap`
+- `HolonCollection` with inherent collection methods
+- scoped `OrderedCollection` adapter for controlled ordered operations
 
 This layer owns:
 
@@ -117,6 +119,126 @@ This layer does not own:
 - persistence encoding details
 - the full in-memory object model
 - type-specific core wrapper semantics beyond their reference dependency
+
+#### Ordered relationship mutation on WritableHolon
+
+The
+[concrete collection and scoped adapter contract](holons-shared-objects-layer-design-spec.md#concrete-collection-api)
+keeps the common runtime representation as `HolonCollection`. `WritableHolon`
+delegates sequence mechanics to a borrowed `OrderedCollection` after source
+access and descriptor checks. Neither the removed `HolonCollectionApi` trait
+nor the removed standalone `TransientCollection` struct is a mutation surface.
+
+`WritableHolon` provides two single-occurrence positional operations. Their
+semantic signatures are shown below; concrete Rust signatures retain the
+Reference Layer's established relationship-name conversion and error conventions.
+
+```text
+insert_related_holon(relationship, target, placement) -> opaque occurrence handle
+move_related_occurrence(relationship, occurrence, placement) -> success
+```
+
+Both use the same placement alternatives:
+
+```text
+First
+Last
+Before(occurrence handle)
+After(occurrence handle)
+```
+
+These operations require a writable source and an effective ordered declared
+relationship descriptor. They follow the source's normal transient/staged
+lifecycle and access rules; they do not provide direct writes through saved
+references or independently authored inverse relationships. Callers express
+relative placement, not numeric `SequencePosition` values.
+
+Insertion accepts one target reference and, on successful addition, creates one
+new occurrence with a fresh `OccurrenceId`. It inserts the target and ID at the
+same index in the collection's parallel vectors and returns an opaque handle
+bound to that occurrence. A target reference does not carry or supply the
+occurrence identity. Duplicate-free collections continue to enforce target
+uniqueness independently of IDs.
+
+When `AllowsDuplicates = false`, insertion rejects a target already present
+in the source relationship collection, using descriptor-governed target
+equality and binding semantics. This includes a target already at the requested
+placement. Rejection leaves membership, order, occurrence IDs, key indices,
+and staged mutation intent unchanged; it neither returns the existing
+occurrence as a successful insertion nor moves it. Callers reposition an
+existing occurrence through `move_related_occurrence`.
+
+When `AllowsDuplicates = true`, insertion creates a new occurrence with a
+fresh ID even if an occurrence with the same target is already present.
+Explicit insertion creates membership; unlike bulk membership addition, it
+does not have idempotent ensure-membership semantics.
+
+Movement accepts an existing occurrence handle and relocates its target/ID pair
+together. It preserves occurrence identity and does not create a replacement
+membership. Destination neighbors are determined with the moving occurrence
+excluded. An occurrence's current vector index is not its handle identity.
+
+`Before` and `After` anchors, and a move's subject, must resolve within the
+specified source relationship collection. Invalid, missing, ambiguous, or
+foreign handles fail explicitly; they must not silently select a matching
+target or fall back to appending. Detailed self-anchor and no-op movement
+behavior follows the no-op rule below.
+
+After validating the source's writability, ordered declared relationship,
+subject handle, and any anchor handle, movement succeeds without mutation
+when the requested placement is already satisfied. This includes moving the
+first member to `First`, the last member to `Last`, a member immediately before
+or after its existing neighbor, and placement `Before` or `After` itself.
+Self-anchor detection occurs before excluding the subject from destination
+neighbor calculation. A no-op changes neither vector, occurrence IDs,
+`SequencePosition` labels, nor key indices; it requests no renormalization,
+introduces no staged mutation intent, and requires no SmartLink writes or new
+source version of its own. It does not undo mutation intent already established
+by other operations. Invalid or stale handles still fail, even when the
+requested placement might otherwise appear to be a no-op.
+
+The Reference Layer updates runtime semantic order and associated key indices;
+persistence translates that sequence into positions under the
+[relationship ordering contract](../type-system/relationship-constraints-design-spec.md#sequenceposition-values-and-assignment).
+Any required renormalization is a runtime/persistence responsibility rather
+than a caller-provided numeric edit. Relationship mutation classification uses
+descriptor-backed `IsDefinitional`, as defined by the
+[shared objects lifecycle](holons-shared-objects-layer-design-spec.md#relationship-mutation).
+
+#### Ordered bulk membership addition on WritableHolon
+
+For an ordered declared relationship, `add_related_holons(relationship, targets)`
+appends new occurrences in input order and retains its existing fluent return
+type. Callers needing the handle returned by one positional insertion use
+`insert_related_holon`.
+
+When `AllowsDuplicates = false`, this operation is an idempotent membership
+addition. Targets already present retain their positions and occurrence IDs.
+Repeated targets within the input contribute only their first occurrence;
+previously absent targets append in that first-occurrence input order. Target
+comparison uses the relationship's descriptor-governed equality and binding
+semantics, not display names, mutable keys, or occurrence IDs.
+
+For example, adding `[B, D, C, D]` to `[A, B]` produces `[A, B, D, C]`.
+Adding the same input again changes nothing. This operation does not move
+existing members to match their position in the input.
+
+When `AllowsDuplicates = true`, each input entry creates a distinct new
+occurrence, including repeated references to the same target. Repeating the
+explicit API call adds another batch. Commit resubmission instead preserves
+the IDs assigned to the existing pending occurrences under the persistence
+retry contract.
+
+Every genuinely new ordered occurrence receives a fresh `OccurrenceId`; the
+target and ID append together in the parallel vectors. Existing members retain
+their relative order and identity. An empty input, or a duplicate-free input
+containing no absent targets, is a no-op: it creates no occurrences, changes no
+positions, and introduces no lifecycle or persistence mutation intent.
+
+Actual additions follow normal descriptor-aware mutation classification and
+the existing lifecycle rules. The
+[shared objects contract](holons-shared-objects-layer-design-spec.md#relationship-mutation)
+retains the separate rules for ungoverned graph assembly.
 
 ### 4. Core Struct Layer
 
