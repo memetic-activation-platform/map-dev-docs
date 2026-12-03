@@ -13,7 +13,7 @@ The confirmed direction is one non-versionable saved HolonSpace identity. Branch
 - [Current lifecycle/removal #834](https://github.com/evomimic/map-holons/issues/834): now includes non-versionability, write-once ownership, stable governing DescribedBy, one exact-source continuation, removal hardening and Welcome adaptation. These are already tracked; do not create duplicate Holon Evolution issues for them.
 - [Security #872](https://github.com/evomimic/map-holons/issues/872): bounded admission, custody, principal binding, retirement and retained Open. Existing engineering restart is not its complete acceptance.
 - [#885 closure](https://github.com/evomimic/map-holons/issues/885#issuecomment-7285733467): closed as Not Planned. Standalone lineage handles, LatestSettled and a derived registry replace the candidate approach; lineage-aware navigation itself remains needed.
-- [DevDocs PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101), head `99b834a118755f544afaac2bdba299d5d0917ecb`: Holon Evolution design revision 0.4, an initial implementation plan, and related reconciliations. The PR is open. The branch-89 staged/working Holon Evolution revision 0.3 is an older copy, not an additional authority to publish.
+- [DevDocs PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101), head `de84b289295846a9a7037ebb1b13f776c898365a`: Holon Evolution design revision 0.4, an initial implementation plan, and related reconciliations. The PR is open. The branch-89 staged/working Holon Evolution revision 0.3 is an older copy, not an additional authority to publish.
 - Branch-89 unpublished Agent Spaces v0.14 and transaction/validation amendments are inspected local design inputs. The user's confirmation in this chat settles stable Space identity; it does not settle all descriptor naming, binding, key or schema-adoption questions.
 
 ## Disposition of branch 89 work
@@ -41,8 +41,8 @@ The shared #885 read-time membership invariant survives the issue's closure. Its
 | Decision | Current evidence | Required reconciliation |
 | --- | --- | --- |
 | Space identity | Confirmed non-versionable direction; current constitution stages a named Space successor and resource successors | #834 removes those successor writes and adapts Open to the adopted identity; #870 must stop requiring independent Space-successor evolution |
-| HasInterior binding | Approved Version-bound target is the enduring saved Space; IsInteriorOf remains Lineage-bound to the Agent | Retain these bindings and remove the stale #870 request for Lineage-bound HasInterior |
-| OwnedBy binding | Earlier code/design used Lineage; the approved general rule requires Version for non-versionable targets | Reconcile OwnedBy to Version with the stable-Space schema transition; ProfileOfSpace also uses Version. Implementation is not claimed |
+| Sovereign/profile bindings | All relationship directions are Version-bound | Integrate exact inverse evidence and standalone LineageReference selection/filtering; remove obsolete Lineage declarations |
+| Ownership | OwnedBy/Owns are Version-bound | Separate per-version semantic inverse membership from all root-targeted historical key-index entries |
 | Durable name versus presentation | Code updates Key/HolonSpaceName/DisplayName/Description by publishing a successor | Prefer deriving the personal presentation label from PersonAgent while preserving provisioned durable Space fields, if accepted. A new mutable Description holon is unnecessary unless an editable persisted description is required |
 | PersonAgent identity/key policy | Authoritative older DevDocs says NoneRule/keyless; current producer uses PersonAgentName.FormatRule | Choose and record policy explicitly. #883's renderer delivery does not decide Agent identity policy |
 | Foundation packaging | Agent Spaces is a separate schema depending only on Core, while the packaged bootstrap foundation includes it | Distinguish schema ownership/dependency from installation timing. Inclusion in the foundation alone does not make Agent Spaces part of the Core schema |
@@ -75,7 +75,7 @@ Target fresh environments for #834's new lifecycle policy. Preserve existing art
 4. Deliver #834 in bounded reviewed increments: source-candidate uniqueness; approved lifecycle policies plus Welcome/Open adaptation; removal/contributor/retry hardening. Preserve one issue/owner unless an explicit split is agreed. Atomic delivery of Space-policy activation and its producer adaptation avoids breaking constitution.
 5. In parallel, IE1a can implement/test the pure selection algorithm and guest evidence against the existing substrate. It does not need full AS2, multi-space, a merge UI or EU schemas. Audit existing ancestry guards instead of creating a new write protocol.
 6. IE1b supplies actual runtime retention and cross-boundary coherence. Resolve the owner and minimal service/Dance acquisition/invalidation before cached consumers depend on it. Defer only bulk/serialization optimizations, not correctness, to IE4.
-7. IE2 integrates standalone lineage handles, foundation binding metadata and raw/effective separation. IE3 applies supported inverse filtering; IE4 adopts selected results in queries and optimizes measured costs. Query forward work need not wait for all inverse profiles.
+7. IE2 integrates standalone lineage handles and raw/effective separation without binding-policy discovery. IE3 applies supported inverse filtering; IE4 adopts selected results in queries and optimizes measured costs. Query forward work need not wait for all inverse profiles.
 8. #870 integrates the bounded #834/validation and #872 handoffs with current valid choices and real-boundary acceptance. It need not wait for all Holon Evolution features. Its history-critical paths must be safe before any changed navigation is enabled for those paths.
 
 ```mermaid
@@ -111,3 +111,5 @@ IE1a is the nearest implementable slice after its bounded evidence/admission rev
 ## Review boundary
 
 No existing working file, GitHub issue, branch ref or PR has been changed. This package is uncommitted review material. Existing staged branch-89 work remains intact. Source-level grounding was performed; no code was changed and no runtime suite was rerun.
+
+The lineage-binding retirement scope and current implementation slices are recorded in the [Holon Evolution plan](../../../core/architecture/holon-evolution-impl-plan.md). Review the draft issues against those slices before publication; historical code baselines are evidence, not target declarations.

@@ -148,35 +148,30 @@ Those belong to operation intent, `ExecutionPlan` holons, `InteractiveNavigation
 
 ### Binding-aware relationship reads
 
-The [Holon Evolution Design Specification](../architecture/holon-evolution-design-spec.md) owns
-independent LatestSettled selection for known-unaffiliated saved lineages. A successful
-selection contributes an exact HolonReference; successful absence omits that occurrence; failure
-propagates. Branching is resolved to common settled ancestry, not carried as an unresolved
-HolonReference or treated as an ordinary multiple-head error.
+All persisted relationship occurrences bind exact versions. Lineage binding is retired.
+The [Holon Evolution specification](../architecture/holon-evolution-design-spec.md) owns explicit
+selection and effective inverse projection; the heading remains a stable documentation anchor.
 
-A standalone LineageReference identifies a lineage. A LineageCollection resolves its occurrences
-to an ordinary exact HolonCollection. Neither is a new HolonReference variant, and
-LineageReference implements neither ReadableHolon nor WritableHolon. Ordinary consumers continue
-to use bound exact references and the existing readable/writable traits after resolution.
+A standalone LineageReference is derived from an exact reference using native root metadata and
+retains Space/access context. It is not a HolonReference variant, supports neither ReadableHolon
+nor WritableHolon, and exposes affiliation and explicit resolve(context). Internal identity
+newtypes and registry keys are not the caller-facing API. Known unaffiliated lineages use
+LatestSettled; affiliated ones use the adopted EU configuration. Affiliation is fixed on the
+root at first Commit, including absence, and successors derive it without copying the fact.
 
-Forward Version-bound occurrences stay exact. Ordinary effective Version-bound inverse reads
-select across the entire source lineage, then retain only materialized occurrences matching that
-exact selection. Historical and raw Predecessor/Successor reads bypass effective filtering.
-Asymmetric inverse source anchoring and contribution/participation semantics require their
-owning relationship contracts; root resolution alone cannot establish current inverse
-membership.
+Ordinary forward traversal returns the exact stored targets. Effective inverse retrieval keeps
+raw exact candidates internally, groups by derived lineage identity, resolves each whole lineage
+once, and retains only materialized occurrences of the selected version. None omits a lineage;
+errors propagate. The result is an ordinary exact HolonCollection. No new LineageCollection
+wrapper is required. Cardinality follows selection/filtering and counts holons, not versions;
+actual occurrence duplicates and ordering remain independently governed.
 
-Authored transient/staged collections retain their bound references and explicitly staged
-successors. Commit's prospective candidate graph is not replaced by committed resolution, and
-ordinary saved navigation does not gain a staged overlay. Occurrence order, duplicates and
-provenance survive resolution; root smart properties cannot masquerade as selected-version
-content. Effective saved cardinality consumes successfully resolved membership, with all
-applicable constraints applied normally. Required errors cannot become omitted targets.
-
-Ordinary get_related_holons on a saved Lineage-bound relationship retrieves its LineageCollection,
-resolves it, and returns the resulting exact HolonCollection. Cardinality is evaluated afterward:
-it counts resolved holons, not versions. Successful absence contributes zero; historical evidence
-is not independently counted or reserved. Errors propagate instead of becoming absent members.
+Historical topology, exact Schema membership and prospective validation retain their exact
+references and evidence. Authored transient/staged collections are not projected through saved
+resolution. Existing contexts bind newly selected exact references; root/version cache hints
+must not be reused as selected-version content. Resolution never retargets an existing reference.
+A selected identity alone does not establish inverse participation, historical acquisition
+eligibility or authorization. Owns discovery-index entries are not relationship members.
 
 ### Lineage Resolution Registry and cache authority
 
@@ -196,7 +191,7 @@ retirement of descriptor products remains distinct.
 
 These contracts supersede earlier active-head-count ordinary selection, the
 LineageReference-as-HolonReference-variant proposal and the prohibition on a shared resolution
-registry. They do not change saved-key lookup, physical TargetBinding, prospective validation or
+registry. They do not change saved-key matching, exact physical endpoints, prospective validation or
 explicit historical access.
 
 ### Read-Side Semantic Accessors

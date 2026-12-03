@@ -1,4 +1,4 @@
-# Holon Evolution IE2 — Resolve saved lineage navigation into exact holon collections
+# Holon Evolution IE2 — Standalone lineage references and exact navigation
 
 > Review checkpoint: [confirmed decisions](../decisions.md) supersede older recommendations and open questions below. This remains an unpublished draft.
 
@@ -6,7 +6,7 @@
 
 ### 1. Summary (Required)
 
-Introduce standalone lineage handles and integrate LatestSettled into supported saved forward Lineage-bound navigation, returning ordinary exact HolonCollection results.
+Introduce standalone lineage handles and integrate LatestSettled into supported saved explicit lineage resolution and exact inverse navigation, returning ordinary exact HolonCollection results.
 
 ---
 
@@ -18,21 +18,21 @@ Introduce standalone lineage handles and integrate LatestSettled into supported 
 
 ### 3. Dependencies (Required)
 
-Depends on IE1a and IE1b for the claimed production scope. Establish explicit raw-history/topology access before changing ordinary retrieval. Audit foundation roles DescribedBy, Extends and InstanceRelationships for binding acquisition cycles. Coordinate AS2 readers before enabling changed inverse/navigation behavior: effective emptiness must never authorize acquisition.
+Depends on IE1a and IE1b for the claimed production scope. Establish explicit raw-history/topology access before changing ordinary retrieval. Preserve exact foundational reads for DescribedBy, Extends and InstanceRelationships without binding-mode acquisition. Coordinate AS2 readers before enabling changed inverse/navigation behavior: effective emptiness must never authorize acquisition.
 
 ---
 
 ### 4. Proposed Solution (Required)
 
-Use a standalone LineageReference/LineageCollection boundary that resolves to exact HolonReferences, implementing neither ReadableHolon nor WritableHolon on LineageReference. Successful absence omits an occurrence; required errors propagate. Preserve authoritative occurrence ordering, duplicate semantics, provenance and selected-version projections.
+Add standalone LineageReference over existing LineageId/LineageIdentity and Space handles. Derive it from an exact saved reference, distinguish root-version content from lineage identity, read affiliation only from the root and resolve explicitly to an optional pinned exact HolonReference. Root first publication fixes EU affiliation or Unaffiliated; successors derive without copying or overriding. EU-affiliated selection honors the context's adopted configuration; missing evidence is an error.
 
-Directional descriptor metadata supplies completed TargetBinding through bounded Core definition lookup where construction needs it. Preserve scope-aware staged-first lookup and errors; do not hard-code relationship names to binding values. Forward Version-bound references, explicit history/topology, authored staged/transient references and prospective validation remain exact under their existing contracts. Integrate existing membership-cache policy and RequireFresh with the shared registry.
+Keep ordinary forward relationships exact. Raw inverse retrieval retains version-specific occurrence evidence for IE3. No HolonReference variant, mandatory LineageCollection or recursive TargetBinding acquisition is introduced. Preserve canonical foundational identity lookup, staged-first/saved-only scope and cache policy.
 
 ---
 
 ### 5. Scope and Impact (Required)
 
-Shared Reference Layer, necessary guest/client boundary and descriptor binding acquisition. Exclude LineageReference-as-HolonReference, unresolved ordinary members, saved-key selection changes, general asymmetric inverse participation, and automatic EU fallback.
+Standalone reference operations and the raw/effective retrieval boundary. Keep saved-key matching, prospective Commit inputs and exact topology stable. Root affiliation is part of this integration; detailed EU schema/configuration implementation remains explicitly gated.
 
 ---
 
@@ -44,11 +44,11 @@ Cover physical root differing from settled version, branch retreat, successful a
 
 ### 7. Definition of Done (Required)
 
-- [ ] Saved forward Lineage-bound reads return selected exact versions or successful omission.
-- [ ] HolonReference retains its existing lifecycle abstraction.
-- [ ] Foundation binding acquisition terminates and preserves lookup scope.
-- [ ] Raw history/topology and authored staged references are preserved.
-- [ ] AS2 history/eligibility consumers are inventoried and protected before affected behavior is enabled.
+- [ ] Exact reference derives a standalone lineage reference without exposing bare IDs.
+- [ ] Root-only affiliation is immutable including absence, and successors derive it.
+- [ ] Resolve returns pinned exact reference, None or error using the applicable context.
+- [ ] Forward content access remains exact; no HolonReference variant or required collection wrapper.
+- [ ] Raw/effective retrieval and AS2 historical eligibility remain distinct.
 
 ---
 
@@ -63,13 +63,13 @@ Closed #885's reference variant and deferred ambiguity are superseded. Returning
 
 ### 9. Risks or Concerns
 
-Blocking enablement: foundational TargetBinding acquisition, raw/effective read separation and affected AS2 consumer audit. Lineage-bound inverse membership is not solved by resolving a root; keep its separate participation contract.
+Enablement depends on raw/effective separation, root authority and context isolation. Retire obsolete foundational binding-policy acquisition; preserve ordinary canonical lookup and error behavior. Coordinate schema/exact inverse and ownership-index cutover with IE3/IE5.
 
 ---
 
 ### 10. Additional Context
 
-Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
+Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
 
 Inspected map-holons main: `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`. Draft only; no GitHub issue has been created. The repository enhancement template supplies the section structure.
 

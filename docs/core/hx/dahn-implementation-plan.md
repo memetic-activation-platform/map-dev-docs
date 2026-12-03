@@ -561,7 +561,7 @@ Session UI and acceptance/back-out/durability remain separate follow-up work.
 ### Open design work and performance accounting
 
 The minimum PersonAgent access relationship names, directions, endpoints,
-cardinalities, and lineage binding are settled above, as are semantic defaults,
+cardinalities, and exact Version binding are settled above, as are semantic defaults,
 bounded activation/subject binding, and the consolidated result/validity contract.
 The fifth contract now resolves cross-cutting preference representation and bounded
 old-record conversion. Internal index keys and concrete projection encoding can be

@@ -63,13 +63,13 @@ Pushing root cached-property predicates below selection is unsound. Eagerly hydr
 
 ### 9. Risks or Concerns
 
-Non-blocking optimization choices: bulk sizes and projection payload. Blocking any saved-key change: adoption of settlement-before-filter. General asymmetric inverse membership remains outside this slice.
+Non-blocking optimization choices: bulk sizes and projection payload. Blocking any saved-key change: adoption of settlement-before-filter. Exact inverse integration must precede consumers that rely on per-version participation evidence.
 
 ---
 
 ### 10. Additional Context
 
-Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
+Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
 
 Inspected map-holons main: `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`. Draft only; no GitHub issue has been created. The repository enhancement template supplies the section structure.
 

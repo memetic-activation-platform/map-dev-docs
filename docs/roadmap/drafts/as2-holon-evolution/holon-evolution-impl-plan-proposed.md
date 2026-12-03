@@ -3,7 +3,7 @@
 > Review checkpoint: [confirmed decisions](decisions.md) supersede older recommendations and open questions below. This remains an unpublished draft.
 
 **Status:** Draft replacement for the plan in PR #101; not yet adopted. Source-grounded against map-holons main 104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3. No implementation delivery or new runtime verification is claimed.
-**Authority:** [Holon Evolution Design Specification](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-design-spec.md).
+**Authority:** [Holon Evolution Design Specification](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md).
 
 ## Delivery increments
 
@@ -11,10 +11,10 @@
 | --- | --- |
 | IE1a | Shared LatestSettled calculation and production guest evidence adapter. Reuse native identity/topology/Delete substrate. Audit existing single-source ancestry guards; do not introduce merge publication or a new transaction protocol. Establish supported independent-only admission. |
 | IE1b | Derived registry, actual Space/access-context ownership, minimal production acquisition/invalidation, freshness and concurrent refresh. Guest state is request-local: prove the retained runtime scope. |
-| IE2 | Saved forward Lineage-bound navigation through standalone LineageReference/LineageCollection into exact HolonCollection. Preserve authored staged/transient references. Integrate permitted membership-cache reuse and RequireFresh. Review saved-key selection separately before changing its contract. |
-| IE3 | Effective Version-bound inverse filtering over complete applicable materialized occurrence evidence. Preserve semantic Extends inheritance and provenance. Gate asymmetric binding cases on their anchoring/participation contracts; do not infer a Schema current roster. |
-| IE4 | Adopt selected exact members in query extent/expansion and add justified bulk/transport optimization. Minimum production registry acquisition/invalidation is IE1b, not deferred here. Forward queries depend on IE2; effective inverse queries additionally depend on IE3. |
-| IE5 | Review schema TargetBinding declarations against directional physical binding and effective navigation. Schema changes require owning-design agreement and regenerated TDL artifacts in map-holons. |
+| IE2 | Standalone LineageReference over existing identity types and Space handles: derive from an exact reference, read authoritative root affiliation and explicitly resolve to an optional pinned exact reference. Preserve exact forward reads. No HolonReference variant or mandatory LineageCollection. |
+| IE3 | Retire Lineage binding in semantic persistence and integrate effective inverse projection: retain per-version exact pairs, resolve whole source lineages, intersect selected versions with occurrence evidence, then assess cardinality. Preserve raw history and Extends provenance. |
+| IE4 | Bulk/query and host/guest integration with existing membership-cache freshness. Separate per-version semantic Owns from all historical key-to-root index occurrences, including the initial key. Preserve current saved-key matching and uniqueness. |
+| IE5 | Reconcile every canonical/generated/package declaration and affected consumer to exact relationships: Owns/OwnedBy, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile, Variants/VariantOf, Theme ownership, Schema membership and DAHN references. Activate schema and runtime changes together; preserve historical interpretation. |
 
 The earlier Issue 885 comparison notes in descriptor, storage, query and validation plans are
 superseded as design authority by this plan and its design spec. Existing issue bodies and
@@ -117,10 +117,10 @@ Use the reconciliation report's current-code inventory and the six linked issue 
 
 - [IE1a resolver/evidence](issues/ie1a-resolver-and-evidence.md) reuses that substrate and exercises DAG semantics through a provider. Production multi-parent authorship is a separate follow-up if required by a consumer.
 - [IE1b registry/coherence](issues/ie1b-registry-and-coherence.md) records an actual owner and minimum cross-boundary route before navigation relies on retention. Full serialized capture, delta transport and bulk tuning can remain IE4.
-- [IE2 forward navigation](issues/ie2-forward-navigation.md) includes the necessary foundation binding acquisition and raw/effective read distinction. Preserve #887 EHD acquisition and staged references.
-- [IE3 effective inverses](issues/ie3-effective-inverses.md) starts with complete supported Version/Version evidence. It does not turn collapsed Lineage-bound inverse history into a current Schema roster.
+- [IE2 forward navigation](issues/ie2-forward-navigation.md) adds standalone reference operations and raw/effective read distinction without recursive binding acquisition. Preserve #887 EHD acquisition and staged references.
+- [IE3 effective inverses](issues/ie3-effective-inverses.md) requires complete per-version exact inverse evidence and the ownership-index cutover. Ordinary projection does not create a current Schema roster.
 - [IE4 query adoption](issues/ie4-query-and-bulk-adoption.md) applies predicates to selected content. Saved-key LatestSettled integration remains blocked on its separate policy decision.
-- [IE5 binding reconciliation](issues/ie5-schema-binding-reconciliation.md) remains a blocked allocation draft until exact declaration changes are approved. Run prerequisite binding audits before the consuming increment, even if their issue grouping is labeled IE5.
+- [IE5 binding reconciliation](issues/ie5-schema-binding-reconciliation.md) implements the approved all-Version declaration change; final artifact inventory and activation remain grounding work. Run prerequisite binding audits before the consuming increment, even if their issue grouping is labeled IE5.
 
 ## AS2 and shared lifecycle dependencies
 
@@ -128,8 +128,10 @@ The confirmed target is one saved HolonSpace identity. Shared non-versionability
 
 AS2 historical eligibility is not ordinary LatestSettled content selection. Before enabling changed navigation for an AS2 reader, prove that filtered-empty/retracted/unselected membership cannot authorize reacquisition. Keep authoritative history and prospective validation separate. Stable-Space direct lookup may remove the need for the special Space successor walker; do not replace it with a generic settled selector solely to preserve an obsolete workflow.
 
-Resolve durable naming, inbound Space bindings and the governing descriptor's selected-version/adoption rules before activating non-versionability. The current DescribedBy Lineage binding makes a fixed physical association insufficient by itself to freeze policy across descriptor evolution. Existing keyless-versus-named PersonAgent policy needs its own explicit reconciliation.
+The approved Space is keyless, domain-property-free and non-versionable. All relationships are Version-bound; the exact governing descriptor is fixed across instance versions. Coordinate these shared policies and their producer/schema activation with #834/#870. PersonAgent keylessness remains the approved target; no new policy decision is introduced here.
 
 ## Delivery evidence
 
 Record source revision, actual interface decisions, owner/lifetime, runtime configuration and executed validation per issue. This proposal was grounded by source inspection only. It creates no GitHub issues and claims no new tests or implementation.
+
+The canonical [Holon Evolution implementation plan](../../../core/architecture/holon-evolution-impl-plan.md) owns the retirement slices, ownership-index distinction and verification matrix. This draft refines issue grouping without restoring binding modes or claiming runtime delivery.

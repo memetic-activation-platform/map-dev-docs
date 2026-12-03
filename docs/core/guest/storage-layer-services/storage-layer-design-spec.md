@@ -809,9 +809,10 @@ resolver](../../architecture/holon-evolution-design-spec.md) interprets exact
 Predecessor/Successor topology and native Delete evidence above storage; storage does not select
 LatestSettled or filter ordinary effective inverse memberships.
 
-Forward Lineage-bound saved navigation resolves known-unaffiliated roots to exact versions;
-effective Version-bound inverse navigation selects whole source lineages before testing exact
-materialized membership. Explicit historical and topology reads remain exact. Resolution
+Every semantic relationship occurrence has exact version endpoints. Standalone LineageReference
+performs explicit selection above storage; effective inverse navigation selects whole source
+lineages before testing exact materialized membership. Ownership key-discovery entries are
+separate root-targeted metadata and must not be counted as semantic inverse occurrences. Explicit historical and topology reads remain exact. Resolution
 preserves occurrence metadata and does not rewrite physical endpoints or introduce new SmartLink
 encodings.
 

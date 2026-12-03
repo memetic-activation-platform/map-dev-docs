@@ -6,27 +6,25 @@
 
 ### 1. Summary (Required)
 
-Implement the explicitly approved binding changes discovered by the stable-Space and evolution audits, with regenerated schema/bootstrap/package assets and consumer tests. This draft remains blocked until the exact declaration changes are selected.
+Implement the explicitly approved binding changes discovered by the stable-Space and evolution audits, with regenerated schema/bootstrap/package assets and consumer tests. The all-Version decision is settled; final runtime/schema inventory and coordinated activation remain implementation grounding work.
 
 ---
 
 ### 2. Problem Statement (Required)
 
-The earlier code baseline has Version-bound HasInterior and Lineage-bound IsInteriorOf, OwnedBy and Owns. The approved target-type rule requires Version binding for every relationship targeting a non-versionable type. Retain HasInterior Version binding, change OwnedBy to Version with stable-Space activation, and declare ProfileOfSpace Version-bound. IsInteriorOf, HasSpaceProfile and Owns retain their independently governed Lineage bindings to versionable target types. Remove the stale #870 request for Lineage-bound HasInterior; no implementation delivery is claimed.
+The target design retires Lineage binding for every relationship. Existing runtime code and canonical/generated schemas still contain root-normalized modes and consumers that assume Owns targets are roots. Changing declarations alone would break enumeration, key discovery and inverse interpretation.
 
 ---
 
 ### 3. Dependencies (Required)
 
-Use the settled non-versionable-target binding rule and exact-governor policy. Coordinate stable-Space activation and the approved keyless naming boundary with #834/#870 before finalizing the implementation declaration inventory. Coordinate schema work with IE2 foundation metadata. This is an allocation slot, not blanket permission to change TargetBinding everywhere.
+Coordinate IE2 standalone lineage operations, IE3 exact pair/projection work and IE4 ownership/query consumers with #834/#870 producer integration. The all-Version decision and exact-governor policy are settled; execution order and the complete generated-artifact inventory remain implementation grounding work.
 
 ---
 
 ### 4. Proposed Solution (Required)
 
-Inventory each declared/inverse direction and its physical source anchor, target identity, cardinality/history semantics and consumers. Record the selected delta in owning specs first. Implement only that list through schema-src and the existing generation toolchain; retain immutable historical facts and fail closed on incompatible retained state without a migration project.
-
-Keep Owns target lineage ownership and historical keyed entries distinct from inbound Space binding. Stable physical Space identity does not eliminate source-lineage selection for Agent content or historical sovereignty assessment.
+Reconcile Owns/OwnedBy, sovereign/profile pairs, enum ownership, Theme assignments, Schema Components/Rules and DAHN relationships to Version in both directions. Regenerate canonical/bootstrap/packaged assets; remove the Lineage enum alternative and binding-mode runtime branches. If TargetBinding metadata remains, permit only Version. Preserve exact structural reads, logical-owner invariants and historical keys. Activate exact semantic Owns and distinguish every key-to-root index entry before consumer cutover. No runtime delivery is claimed.
 
 ---
 
@@ -62,13 +60,13 @@ A universal Version or Lineage rewrite conflates identity, source anchoring and 
 
 ### 9. Risks or Concerns
 
-Blocking: exact binding list, descriptive-name policy and governing-descriptor adoption. This issue should remain a draft until those decisions are closed; some changes may belong directly in #834's producer adaptation rather than a separate code PR.
+The binding decision is closed. Remaining gates are coordinated schema/runtime activation, occurrence support, ownership-index roles and compatibility disposition. Reject unsupported retained root-collapsed evidence or define a separately approved conversion; no general migration framework is required.
 
 ---
 
 ### 10. Additional Context
 
-Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
+Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
 
 Inspected map-holons main: `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`. Draft only; no GitHub issue has been created. The repository enhancement template supplies the section structure.
 

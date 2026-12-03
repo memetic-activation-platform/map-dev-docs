@@ -18,21 +18,21 @@ Materialized inverses preserve historical source occurrences. Ordinary retrieval
 
 ### 3. Dependencies (Required)
 
-Depends on IE1a/IE1b and the raw/effective retrieval boundary established with IE2; the forward adapter need not otherwise be a semantic prerequisite. Audit AS2/descriptor/history consumers before enablement. Only enable directional combinations with complete anchor/provenance contracts; the Version/Version example is the initial bounded profile.
+Depends on IE1a/IE1b and IE2 standalone lineage operations plus the raw/effective boundary. Exact inverse persistence and the ownership-index distinction must be available before ordinary consumers rely on per-version evidence. Coordinate schema activation with IE5 and protect AS2 historical eligibility.
 
 ---
 
 ### 4. Proposed Solution (Required)
 
-Obtain actual materialized inverse candidates under existing kernel EffectiveValues inheritance, retaining each occurrence's origin. Group exact candidates by source lineage; resolve once per distinct compatible lineage/context; retain candidates equal to the selected exact identity. None omits; failure propagates. A selected version absent from the candidate set produces empty membership but leaves Some(selected) in the registry.
+Persist exact forward/inverse source-target pairs for each version and preserve actual occurrence identity. Remove generic Lineage normalization and shared-root inverse dedup/removal scans. Keep raw historical evidence.
 
-Preserve semantic Extends inheritance without manufacturing reverse inherited forward edges. Raw history and Predecessor/Successor bypass filtering. Do not extend this exact-identity intersection to collapsed Lineage-bound inverse evidence without the requisite contributor/participation contract.
+For ordinary inverse retrieval, group exact candidates by source lineage, derive standalone LineageReference, resolve once in context and retain actual occurrences matching the selected exact reference. None omits; errors propagate. A nonmatching selection does not overwrite Some(selected) with None. Preserve Extends provenance and prospective Commit assessment. Index entries do not become candidates.
 
 ---
 
 ### 5. Scope and Impact (Required)
 
-Read projection and its integration tests. Keep physical TargetBinding, Commit-local prospective inverse preparation, contribution cleanup, exact history and #834 removals separate. No Schema current roster, cross-Space inverse propagation or EU configuration implementation.
+Exact inverse persistence, ordinary effective projection and its integration tests. Coordinate per-version Owns and all root key-index roles, including the initial-key entry, with IE4/IE5. Keep existing saved-key matching, exact Schema/history reads, Commit retries and ordered-occurrence ownership boundaries; do not invent a current Schema roster.
 
 ---
 
@@ -47,7 +47,7 @@ Cover A1/A2 related but selected A3 unrelated; selection of A1/A2; retraction; r
 - [ ] Selection uses the entire source lineage, not the historical related subset.
 - [ ] Filtering preserves occurrence provenance and effective cardinality semantics.
 - [ ] A nonmatching selection does not overwrite the registry with None.
-- [ ] Unsupported asymmetric/mutable membership profiles remain explicit.
+- [ ] Every persisted direction is exact; actual duplicate/ordered occurrences retain their independent supported-operation gates.
 - [ ] History-based AS2 eligibility cannot interpret effective emptiness as never acquired.
 
 ---
@@ -69,7 +69,7 @@ Blocking enablement: authoritative descriptor direction, supported source anchor
 
 ### 10. Additional Context
 
-Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/99b834a118755f544afaac2bdba299d5d0917ecb/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
+Design authority: [Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-design-spec.md) and [published proposed implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/de84b289295846a9a7037ebb1b13f776c898365a/docs/core/architecture/holon-evolution-impl-plan.md). The [code-grounded plan proposal](../holon-evolution-impl-plan-proposed.md) refines their delivery sequence without claiming that this draft is already adopted.
 
 Inspected map-holons main: `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`. Draft only; no GitHub issue has been created. The repository enhancement template supplies the section structure.
 
