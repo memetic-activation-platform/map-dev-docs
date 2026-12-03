@@ -777,3 +777,12 @@ explicit plural history and operational failures. Preserve typed expression inpu
 staged references, occurrence semantics and permitted membership-cache reuse. RequireFresh
 refreshes both collection and resolution evidence; no Query-local resolver or new schema
 freshness parameter is implied. Saved-key selection requires its separate decision.
+## Exact relationships and explicit lineage selection
+
+Relationships persist Version-bound endpoints. Forward expansion preserves exact targets;
+ordinary effective inverse expansion resolves each whole lineage through standalone
+LineageReference and intersects exact occurrence evidence before predicates or cardinality.
+Owns-based extents exclude root-targeted key-index metadata from semantic membership and resolve
+owned lineages without using root smart properties as selected content. Historical/schema
+structural queries request exact evidence. No LineageReference HolonReference variant or
+mandatory LineageCollection wrapper is introduced.

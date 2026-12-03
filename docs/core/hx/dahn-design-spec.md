@@ -1517,22 +1517,22 @@ cross-cutting Value case, not a separate preference ontology.
 
 All following declared occurrences originate on VisualizerPreference. DAHN owns
 the paired descriptors and Commit maintains their inverse collections. Every
-inverse permits zero or more preferences and binds preference lineages.
+inverse permits zero or more effective preferences and stores exact preference-version evidence.
 
 | Declared relationship | Cardinality for an active personal preference | Derived inverse | Declared target binding |
 | --- | --- | --- | --- |
-| `PreferenceForAgent` → PersonAgent | Exactly one | `HasPersonalVisualizerPreference` | Lineage |
+| `PreferenceForAgent` → PersonAgent | Exactly one | `HasPersonalVisualizerPreference` | Version |
 | `PreferenceForSubjectType` → TypeDescriptor | Exactly one | `HasSubjectVisualizerPreference` | Version |
-| `PreferenceForSlot` → VisualizerSlot | Zero or one | `HasScopedVisualizerPreference` | Lineage |
+| `PreferenceForSlot` → VisualizerSlot | Zero or one | `HasScopedVisualizerPreference` | Version |
 | `PreferredVisualizer` → Visualizer | Exactly one | `ChosenByVisualizerPreference` | Version |
-| `PreferredUsage` → VisualizerUsage | Zero or one | `PreferredByVisualizerPreference` | Lineage |
+| `PreferredUsage` → VisualizerUsage | Zero or one | `PreferredByVisualizerPreference` | Version |
 
 Version-bound subject and Visualizer targets identify the schema/Visualizer
 definitions the choice governs; changed versions are not silently substituted.
-Lineage-bound Agent/Slot targets preserve personal identity and Slot scope across
-ordinary successors. An optional Usage follows its configuration lineage subject
-to current validation. Binding does not substitute for shared successor/inverse
-handling, authorization, or applicability checks.
+Agent/Slot/Usage scope comparisons derive lineage identity from their exact references. Content
+adoption is explicit through standalone LineageReference and the applicable context; stored
+references remain exact. Inverse preferences select whole source lineages before filtering exact
+participation. Authorization and applicability retain their independent contracts.
 
 A new-contract record with a deliberately absent Slot is cross-cutting across
 compatible Slots. A populated Slot makes the choice Slot-specific. Complete
@@ -4296,7 +4296,8 @@ required DesignToken set is a subset of the effective MDS's guaranteed set.
 A Theme realizes exactly one MDS through `ForMetaDesignSystem`. Its
 `HasThemeTokenAssignment` occurrences are definitional and Version-bound.
 Each selects an exact `ThemeTokenAssignment` version. The derived
-`AssignedForTheme` inverse is Lineage-bound with `ExactlyOne` cardinality.
+`AssignedForTheme` inverse is Version-bound with ExactlyOne assessed after applicable lineage
+selection and exact participation filtering. Raw evidence still identifies every exact owner version.
 `ForDesignToken` is Version-bound. The assignment's logical pair consists of
 the Theme and DesignToken lineages, and each pair admits at most one assignment
 lineage.

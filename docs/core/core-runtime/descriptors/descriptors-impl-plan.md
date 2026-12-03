@@ -933,33 +933,19 @@ resolution registry and RequireFresh; do not add a descriptor-specific resolver.
 foundational binding lookup does not recurse through the navigation under construction. Existing
 Issue 885 scope needs reconciliation with this design; this note does not update its GitHub body
 or claim delivery.
-## Foundational binding metadata follow-up — Holon Evolution IE2
+## Exact foundational reads and standalone lineage resolution follow-up
 
-Holon Evolution IE2 must extend
-PreparedRelationship and RelationshipPolicyBinding with completed TargetBinding,
-projected through the existing RelationshipDescriptor direct property accessor in
-both prepared-schema construction and guest association binding. Extend existing
-transport payloads; do not add a second host schema-discovery sequence or policy table.
+Retire the TargetBinding mode switch and recursive completed-binding acquisition. Keep exact
+relationship descriptor association, membership-cache policy and existing Core lookup precedence.
+Use canonical Core role identities; preserve staged-first/saved-only scope, saved fallback only
+on HolonNotFound, and error propagation. Ordinary consumers retain bound references rather than
+converting to saved IDs or matching lifecycle variants.
 
-Implement bounded foundational acquisition for DescribedBy, Extends, and
-InstanceRelationships using their canonical Core definition identities and existing
-scope-aware Core lookup. Consumers retain bound HolonReference values and access
-through ReadableHolon; lifecycle routing and staged-first precedence remain behind
-Reference Layer traits and lookup implementations. Saved fallback occurs only on
-HolonNotFound. Missing/malformed staged metadata and duplicate-key failures must
-not fall back to saved definitions. Do not resolve a staged reference by saved ID.
+Add the minimal standalone LineageReference operations over existing LineageId/LineageIdentity
+and Space handles. Derive root identity from an exact reference; affiliation reads the root-only
+fixed fact; resolve(context) returns an optional pinned exact reference. Do not add a
+HolonReference variant or a LineageCollection wrapper. Keep identity values inside the API and
+separate independent registry entries from EU-configured results.
 
-The current construction/association-suppression guard is not a TargetBinding
-source. Replace that gap with definition-derived foundational metadata; do not use
-construction depth to assume Version binding or disable ordinary declared policies.
-Preserve descriptor-independent saved-key fallback and lineage topology reads below
-binding discovery, and retain existing trait calls for other construction inputs.
-A blanket persisted-membership migration is not part of this design.
-
-Verify staged-only, saved-only, and split staged/saved descriptor graphs, including
-transient descriptors referencing staged definitions, staged shadowing of a saved
-Core definition, missing completed TargetBinding, duplicate candidates, and saved
-lookup/transport failures. Confirm construction terminates without repeated effective
-descriptor acquisition, preserves bound reference identity, and emits the same
-metadata through prepared and guest-bound routes. This is planned work, not a claim
-of completed implementation.
+Verify exact Core reads during construction without recursive inverse selection, explicit
+historical inverse acquisition, selected-version cache provenance and operational failures.

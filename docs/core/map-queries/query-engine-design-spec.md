@@ -231,8 +231,8 @@ HolonCollection members.
 
 Forward Version-bound navigation remains exact. Ordinary effective Version-bound inverse
 navigation selects across each entire source lineage before testing its materialized membership;
-raw historical/topology operations remain exact. Unsupported asymmetric inverse participation
-must not be guessed. Seed's Owns candidates follow the existing durable ownership contract and
+raw historical/topology operations remain exact. Membership requires a matching exact
+materialized occurrence, not merely a successful lineage selection. Seed's Owns candidates follow the existing durable ownership contract and
 resolve before predicates inspect selected-version properties. Schema Components/Rules do not
 thereby acquire an implicit current roster.
 

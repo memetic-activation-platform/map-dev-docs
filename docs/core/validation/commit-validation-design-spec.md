@@ -788,8 +788,8 @@ saved `Title v2` version.
 Definitional status and target binding govern separate decisions. Changing a non-definitional
 relationship's membership can instead be graph-only work against the existing source version.
 A Version-bound occurrence still names its specific target until explicitly changed; publishing
-the target's successor alone does not retarget it. A Lineage-bound occurrence targets the lineage
-root and does not imply selection of a staged successor. See
+the target's successor alone does not retarget it. All relationships are Version-bound; standalone
+LineageReference selection is explicit and never substitutes an unstated staged successor. See
 [target binding](../type-system/relationship-constraints-design-spec.md#target-binding).
 Descriptor traversal preserves the actual references for `DescribedBy`, `Extends`, ValueTypes,
 constraints, validation bindings, rule-family descriptors, and ownership as well.
@@ -838,8 +838,9 @@ publishing a new node. Candidate identity and affected persistence-bucket identi
 
 Where an applicable check requires a collection, prepare its saved occurrences plus actual staged
 additions, removals, supersessions, and required local inverse effects under the relationship
-persistence contract. Version-bound directions retain distinct version targets; Lineage-bound
-directions such as `Components` and `Rules` record one membership per lineage. Publishing a
+persistence contract. All directions retain distinct exact version targets, including Components
+and Rules. Ordinary effective counts follow lineage selection and exact membership filtering;
+structural/historical reads and candidate assessment retain their actual occurrences. Publishing a
 successor does not itself remove the predecessor's ownership occurrence or replace it in a
 Schema's `Components` or `Rules`.
 A new Schema version does not automatically inherit the predecessor's materialized inverse
@@ -919,8 +920,8 @@ that are interpreted.** Assessment recognizes Core roles on definitions reached 
 references, without resolving a catalog of Core definitions ahead of subject preparation.
 
 Version-bound relationships supply exact immutable definitions. A staged successor never
-substitutes for a saved predecessor. A Lineage-bound relationship identifies a logical definition;
-recognizing that lineage does not select a version to interpret. Existing references retain their
+substitutes for a saved predecessor. Lineage identity is derived from exact references; recognizing
+that identity does not select a version to interpret. Existing references retain their
 definitions. Explicitly referenced successors are assessed using their own content, under the
 supported implementation semantics. Versioning a Core definition alone is not a rejection reason.
 

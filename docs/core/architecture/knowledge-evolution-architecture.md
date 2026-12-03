@@ -373,12 +373,19 @@ absence; errors remain errors. Local evolutionary evidence invalidates its linea
 determination. Relationship-cache reuse and explicit freshness remain governed by the
 coordinated cache contract in that specification; exact references already returned stay pinned.
 
-Saved forward Lineage-bound navigation resolves through standalone
-LineageReference/LineageCollection into exact HolonCollection. Version-bound forward references
-stay exact. Ordinary effective Version-bound inverse navigation selects across each source
-lineage before filtering its materialized exact memberships. Historical and topology reads
-preserve raw exact evidence. Directional binding, semantic Extends inheritance, prospective
-staged validation and asymmetric inverse boundaries retain their owning contracts.
+Relationships persist exact version endpoints in both directions. Standalone LineageReference
+encapsulates derived lineage identity and explicit context-dependent selection; it is not a
+HolonReference variant or a relationship binding. Forward navigation remains exact. Effective
+inverse reads resolve each whole lineage before intersecting the selected exact version with
+materialized occurrence evidence and assessing cardinality. Historical/structural reads and
+prospective staged validation retain their explicit references.
+
+OwnedBy identifies the enduring saved Home Space. Owns has a semantic exact inverse occurrence
+for each owned version. Its separate key-discovery entries remain root-targeted metadata with
+distinct index roles, including the initial-key entry; they do not count as members or create
+inverses. Historical keys and existing saved-key matching/uniqueness contracts remain intact.
+EU affiliation is fixed only on the lineage root at first Commit, including unaffiliated status;
+successors derive it through LineageReference. EU configuration adoption is context-specific.
 
 EvolutionaryUnit (EU) replaces Module as the coordinated-evolution term. An affiliated holon
 follows its applicable EU configuration; unknown affiliation is not permission to use
@@ -397,8 +404,9 @@ a third domain relationship. The initial ownership SmartLink is
 commit ensures one additional `Owns[key=new_key] -> root` index entry. It
 writes no index entry when the key is unchanged, retains historical entries,
 and does not duplicate an entry when a previously indexed key reappears. These
-entries preserve one logical ownership relationship and one physical target;
-they do not alter lineage topology or materialize an additional inverse.
+index entries are distinguished from per-version semantic Owns, including the initial-key entry.
+They preserve key discovery to one lineage root without counting as members, altering topology
+or materializing an additional inverse.
 
 A saved-holon lookup for key `K` expands exact keyed `Owns` SmartLinks in the
 current HolonSpace and deduplicates them by lineage-root target. It traverses
