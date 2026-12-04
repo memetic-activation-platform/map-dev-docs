@@ -780,10 +780,10 @@ freshness parameter is implied. Ordinary saved-key lookup resolves lineages befo
 the selected record's actual key, under the Holon Evolution implementation plan.
 ## Exact relationships and explicit lineage selection
 
-Relationships persist Version-bound endpoints. Forward expansion preserves exact targets;
-ordinary effective inverse expansion resolves each whole lineage through standalone
-LineageReference and intersects exact occurrence evidence before predicates or cardinality.
-Owns-based extents exclude root-targeted key-index metadata from semantic membership and resolve
-owned lineages without using root smart properties as selected content. Historical/schema
+Version-bound forward expansion preserves exact targets. Version-bound inverse expansion resolves
+whole source lineages and intersects exact participation. Lineage-bound fixed inverses resolve
+distinct root memberships directly. Owns seeds deduplicate root membership, exclude additional
+historical key rows from logical counts and resolve before predicates/cardinality. Initial keyed
+membership also supplies discovery. Never use root properties as selected-version content. Historical/schema
 structural queries request exact evidence. No LineageReference HolonReference variant or
 mandatory LineageCollection wrapper is introduced.

@@ -139,6 +139,9 @@ struct SmartLink {
     smartlink_id: SmartLinkId,
     source_id: LocalId,
     target_id: HolonId,
+    target_lineage_root: LocalId, // Always available after decoding
+    direction: RelationshipDirection, // Declared | Inverse
+    target_binding: TargetBinding, // Version | Lineage
     relationship_name: RelationshipName,
     canonical_key: CanonicalKey,
     occurrence_id: Option<OccurrenceId>,
@@ -150,6 +153,22 @@ struct SmartLink {
 `relationship_property_values` and `target_property_values` must remain
 separate because they have different authority and fallback semantics.
 
+`target_lineage_root` is required immutable metadata about the exact target, not
+an optional cached domain property or a relationship binding mode. A root target
+names itself; a successor names its native record-derived root. The root is
+interpreted in the target's Space; lineages cannot span Spaces. The exact
+`target_id` remains the relationship endpoint. PVL establishes the root's
+correctness so readers can group inverse candidates without hydrating targets.
+
+Direction and target binding are authoritative occurrence metadata. Coordination
+derives both from the applicable relationship descriptor; saved navigation can
+consume the persisted values without first resolving that descriptor. A Version
+binding to a root means the exact root version, whereas a Lineage binding means
+the lineage represented by that root. Root equality alone cannot distinguish them.
+The wire format supports both bindings; which declarations use them is a separate
+relationship-design decision. Raw structural/history reads do not apply ordinary
+selection merely because these fields are available.
+
 ### 3.5 Prepared SmartLink
 
 The coordination layer supplies a fully prepared write request:
@@ -158,6 +177,9 @@ The coordination layer supplies a fully prepared write request:
 struct PreparedSmartLink {
     source_id: LocalId,
     target_id: HolonId,
+    target_lineage_root: LocalId, // Always available after decoding
+    direction: RelationshipDirection, // Declared | Inverse
+    target_binding: TargetBinding, // Version | Lineage
     relationship_name: RelationshipName,
     canonical_key: CanonicalKey,
     occurrence_id: Option<OccurrenceId>,
@@ -181,6 +203,9 @@ Before calling storage, coordination must:
 - validate source and target compatibility
 - enforce cardinality and duplicate policy
 - compute the canonical key, including an empty key for a keyless type
+- establish the exact target's `target_lineage_root` from authoritative version metadata
+- derive direction and target binding from the applicable exact relationship descriptor;
+  validate name, declared/inverse role, endpoint compatibility and inverse pairing
 - assign or preserve `OccurrenceId` as required
 - initialize every required authoritative relationship property
 - select and prioritize optional target-property cache candidates
@@ -371,11 +396,11 @@ The outcome rules are:
 
 - If no live SmartLink has the identity, storage inserts the prepared link and
   returns `Inserted` with its new `SmartLinkId`.
-- If identity, canonical key, and authoritative relationship properties match,
+- If identity, direction, target binding, target lineage root, canonical key, and authoritative relationship properties match,
   storage returns `AlreadyPresent` with the existing `SmartLinkId`.
 - Differences in optional cached target-property maps do not affect
   `AlreadyPresent`.
-- If identity matches but the canonical key or authoritative relationship
+- If identity matches but direction, target binding, target lineage root, canonical key or authoritative relationship
   properties differ, storage returns `Conflict` with the existing
   `SmartLinkId` and does not insert another link.
 - Storage must never create two live SmartLinks with the same insertion
@@ -533,11 +558,24 @@ The canonical byte order is:
 | `PayloadFlags` | 1 byte | Bit field defined below |
 | `OutboundProxyId` | 0 or 39 bytes | Present for an external target |
 | `OccurrenceId` | 0 or 16 bytes | Present when flagged |
+| `TargetLineageRoot` | 0 or 39 bytes | Present when bit 4 is set; otherwise the root is the link target |
 | property sections | variable | TLV sections defined below |
 
 The Holochain link target carries the target action hash. For an external
 target, the tag's fixed-width `OutboundProxyId` supplies its HolonSpace routing
 identity and the link target supplies its local action identity.
+
+Direction, binding and root presence share the existing one-byte `PayloadFlags`
+after the prefix. An explicit `TargetLineageRoot` follows routing/occurrence fields
+only when different from the link target. Decoding always supplies a root identity:
+when omitted, use the link target's local action ID in the same target Space.
+A root target, including every Lineage-bound target, therefore needs no additional
+root bytes. A Version-bound successor requires the explicit 39-byte root.
+
+The root is required information, not an optional target-cache candidate. Packing
+must not omit a distinct root. Redundant explicit roots equal to the target are
+noncanonical. A flagged but missing/truncated root is malformed. Prefix construction
+in §7.4 is unchanged.
 
 ### 7.3 Payload flags
 
@@ -547,9 +585,20 @@ identity and the link target supplies its local action identity.
 | ---: | --- |
 | 0 | External target; a 39-byte `OutboundProxyId` follows |
 | 1 | `OccurrenceId` is present |
-| 2-7 | Reserved; must be zero |
+| 2 | Direction: 0 Declared, 1 Inverse |
+| 3 | Target binding: 0 Version, 1 Lineage |
+| 4 | Explicit 39-byte target lineage root is present |
+| 5-7 | Reserved; must be zero |
 
 A decoder must reject a version 1 tag whose reserved flag bits are nonzero.
+PVL verifies the encoded or implied root against the exact local target's valid
+record and requires a Lineage-bound target to be its own root. Commit validation
+checks the actual links for descriptor agreement, including direction, binding,
+endpoint compatibility and paired inverse consistency. This validation is required
+independently of deriving fields during preparation. Descriptor-independent PVL
+does not resolve the descriptor graph; descriptor-aware peer validation is not part of the design.
+Thus structural validity is not proof that arbitrary peer-authored flags agree
+with a relationship declaration.
 
 ### 7.4 Prefixes
 
@@ -713,7 +762,7 @@ remain best-effort regardless of the configured budget.
 Storage packs fields in this priority order:
 
 1. Header, relationship name, canonical key, payload version, and flags.
-2. Required routing and occurrence identity.
+2. Required routing, occurrence identity and target lineage root metadata.
 3. Every supplied authoritative relationship property.
 4. Optional cached target properties.
 
@@ -841,6 +890,14 @@ integrity validation.
 The current pre-version-1 development format is excluded from the supported
 format lineage. There are no production deployments or persisted SmartLinks
 that require migration into version 1.
+
+Adding direction, binding and conditional target lineage metadata changes the existing byte grammar and
+Integrity acceptance rules. Prefix stability does not make that change backward
+compatible. Codec and Integrity activation must be coordinated under this
+section; older root-less tags must not be silently accepted as trusted evidence. The current
+development activation uses explicitly rebuilt Spaces rather than conversion or dual-format
+support. Historical reads preserve supported exact evidence within the new Space; this is not a
+promise to read pre-activation encodings. No automatic runtime store reset is implied.
 
 ### 13.1 Evolution categories
 

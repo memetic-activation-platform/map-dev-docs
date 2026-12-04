@@ -185,7 +185,13 @@ The [Lineage Resolution
 Registry](../architecture/holon-evolution-design-spec.md#4-lineage-resolution-registry) is
 derived Space/access-context state retaining selected exact identities or successful absence. It
 has evolutionary evidence invalidation and freshness checks; it is not a prepared descriptor
-product or a replacement for this Session's adopted-result contract.
+product or a replacement for this Session's adopted-result contract. The Space retains its
+transient registry holon in a separate dedicated long-lived transaction. Domain transaction
+completion and this Session's retirement do not dispose that owner. Existing multi-owner
+transport carries its transaction state alongside the executing transaction, preserving reference
+ownership and using existing return hydration. Existing Commit responses identify the affected
+lineages for targeted invalidation; unaffected entries remain. No whole-registry reset or
+registry-specific publication/retry protocol is introduced.
 
 Registry invalidation does not retarget existing exact references, retire an EHD or Visualizer
 result, or reset physical relationship membership. Session retirement alone does not force

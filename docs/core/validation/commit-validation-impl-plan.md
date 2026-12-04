@@ -2401,10 +2401,10 @@ evaluator or forced refresh. Audit write-path native lineage membership and topo
 before removing read-time membership revalidation. Existing Issue 885 comparison/adoption
 assumptions must be reconciled; this note does not modify the issue body or claim
 implementation.
-## Lineage-binding retirement handoff
+## Hybrid binding integration handoff
 
-The Holon Evolution implementation plan owns cross-layer removal of Lineage binding and exact
-inverse integration. Retain the C3c-2 read-only composer and C3d/C3e/C3f boundaries above. Exact
+The Holon Evolution implementation plan owns fixed Lineage-bound inverse resolution and exact
+mutable-inverse integration, compact tag metadata and descriptor-level actual-link validation. Retain the C3c-2 read-only composer and C3d/C3e/C3f boundaries above. Exact
 owner evidence remains publication-cohort data, independently of ordinary inverse selection.
 Relationship cardinality follows applicable selection/filtering; schema source-binding uniqueness
 still requires one exact version per authored reference in its dependency closure. Root-only EU

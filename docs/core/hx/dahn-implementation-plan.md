@@ -329,9 +329,9 @@ using `VisualizerSlotDefault.HolonType` and these approved relationship pairs:
 
 | Declared relationship | Derived inverse | Cardinality | Target binding |
 | --- | --- | --- | --- |
-| `DefaultForSlot` → VisualizerSlot | `HasDefaultDeclaration` | ExactlyOne / ZeroOrMore | Declared Lineage; inverse Lineage |
-| `RecommendsVisualizer` → Visualizer | `RecommendedBySlotDefault` | ExactlyOne / ZeroOrMore | Declared Version; inverse Lineage |
-| `DefaultForSubjectType` → TypeDescriptor | `HasConditionalSlotDefault` | ZeroOrOne / ZeroOrMore | Declared Version; inverse Lineage |
+| `DefaultForSlot` → VisualizerSlot | `HasDefaultDeclaration` | ExactlyOne / ZeroOrMore | Declared Version; inverse Version |
+| `RecommendsVisualizer` → Visualizer | `RecommendedBySlotDefault` | ExactlyOne / ZeroOrMore | Declared Version; inverse Version |
+| `DefaultForSubjectType` → TypeDescriptor | `HasConditionalSlotDefault` | ZeroOrOne / ZeroOrMore | Declared Version; inverse Version |
 
 Author each declared occurrence on the default record. No MatchDescriptor or
 condition language is required. Enforce one general default per Slot and one

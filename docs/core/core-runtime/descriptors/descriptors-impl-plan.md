@@ -935,8 +935,11 @@ Issue 885 scope needs reconciliation with this design; this note does not update
 or claim delivery.
 ## Exact foundational reads and standalone lineage resolution follow-up
 
-Retire the TargetBinding mode switch and recursive completed-binding acquisition. Keep exact
+Retain TargetBinding in descriptor preparation and Commit validation. Consume compact saved
+metadata for navigation dispatch instead of recursive completed-binding acquisition. Keep exact
 relationship descriptor association, membership-cache policy and existing Core lookup precedence.
+Verify both fixed Lineage-bound inverses and exact mutable inverses, plus unchanged local
+transient/staged collection reads without a new in-memory relationship representation.
 Use canonical Core role identities; preserve staged-first/saved-only scope, saved fallback only
 on HolonNotFound, and error propagation. Ordinary consumers retain bound references rather than
 converting to saved IDs or matching lifecycle variants.

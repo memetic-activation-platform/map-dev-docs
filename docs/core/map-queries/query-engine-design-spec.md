@@ -232,8 +232,10 @@ HolonCollection members.
 Forward Version-bound navigation remains exact. Ordinary effective Version-bound inverse
 navigation selects across each entire source lineage before testing its materialized membership;
 raw historical/topology operations remain exact. Membership requires a matching exact
-materialized occurrence, not merely a successful lineage selection. Seed's Owns candidates follow the existing durable ownership contract and
-resolve before predicates inspect selected-version properties. Schema Components/Rules do not
+materialized occurrence, not merely a successful lineage selection. Seed's Owns candidates are Lineage-bound memberships with fixed Home Space. Additional historical
+key rows do not add members; deduplicate roots and resolve before predicates inspect selected-version
+properties. The initial keyed membership also supports discovery. IsInteriorOf and HasSpaceProfile
+use the same generic fixed-association projection, with their own cardinality and history contracts. Schema Components/Rules do not
 thereby acquire an implicit current roster.
 
 Query consumers reuse compatible determinations within an operation/context through the shared

@@ -591,14 +591,29 @@ and Commit-established lineage membership. Support the shared resolver above des
 storage without persisting graph/settlement state or introducing a parallel storage primitive.
 Measure topology reads, Delete/detail reads and domain hydration separately; no metadata-only
 Delete API or performance improvement is claimed. Preserve partial-persistence/retry behavior
-and existing SmartLink formats.
+with coordinated required-metadata format activation.
 
-## Exact inverse and ownership-index integration
+## Hybrid inverse and ownership discovery integration
 
-All semantic SmartLinks preserve exact endpoints. Remove generic Lineage target normalization
-above storage; do not add a storage version selector or new link encoding. Coordinate with the
-Holon Evolution plan to separate all key-to-root ownership index occurrences, including the
-initial key, from per-version semantic Owns links. Verify raw historical reads, idempotent exact
-pairing/removal and keyless ownership before enabling ordinary effective projection. Storage
-still returns physical occurrence facts; LineageReference resolution and membership filtering
-remain above it. Preserve independent manually ordered/duplicate occurrence work.
+Preserve exact targets for Version-bound links and supplied root targets for Lineage-bound links.
+Coordination owns descriptor binding and normalization; storage owns encoding/idempotence without
+version selection. Reuse one root-bound Owns membership, initial keyed membership discovery and
+additional historical key rows with no inverse. Verify keyless membership, filtering/deduplication,
+fixed-association validation and retries. Do not introduce a separate ownership-index namespace or
+per-version Owns inventory. Preserve independent ordered/duplicate occurrence work.
+
+## Compact SmartLink navigation metadata
+
+The [Holon Evolution Implementation Plan](../../architecture/holon-evolution-impl-plan.md)
+owns the coordinated delivery and verification of required `target_lineage_root`
+metadata together with declared/inverse direction and target binding. Preserve existing
+relationship/key prefixes. Share PayloadFlags bits 2–4 for direction, binding and explicit
+root presence; omit the root hash exactly when it equals the target, and always populate
+the decoded root. Keep this metadata outside optional cache packing. Reuse Commit publication metadata, validate local target roots
+through one valid target-record dependency in PVL, and update authoritative replay
+comparisons for all three fields. Reuse existing Commit descriptor validation to enforce
+name/direction/binding and inverse agreement; descriptor-aware peer validation is not part of the design.
+PVL checks intrinsic flags/root consistency, including Lineage target=root and canonical
+conditional encoding, without descriptor lookup. Earlier dependency-free SmartLink create and unchanged-format statements
+describe the delivered baseline, not this pending extension. Lazy registry behavior
+is unchanged; persistence remains deferred.

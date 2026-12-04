@@ -370,21 +370,28 @@ Branching alone is not an ordinary ambiguity error and does not select a winning
 
 A shared derived Lineage Resolution Registry retains successful exact selections and successful
 absence; errors remain errors. Local evolutionary evidence invalidates its lineage
-determination. Relationship-cache reuse and explicit freshness remain governed by the
+determination, using existing Commit response evidence for targeted host invalidation even
+after partial persistence. The Space retains the transient registry holon in its own long-lived
+transaction, separate from domain and Session-registry transactions. Existing multi-owner
+transport returns updates to that owner across requests; domain completion does not dispose it.
+Unaffected entries remain reusable, and maintaining the registry does not publish to the DHT.
+Relationship-cache reuse and explicit freshness remain governed by the
 coordinated cache contract in that specification; exact references already returned stay pinned.
 
-Relationships persist exact version endpoints in both directions. Standalone LineageReference
-encapsulates derived lineage identity and explicit context-dependent selection; it is not a
-HolonReference variant or a relationship binding. Forward navigation remains exact. Effective
-inverse reads resolve each whole lineage before intersecting the selected exact version with
-materialized occurrence evidence and assessing cardinality. Historical/structural reads and
-prospective staged validation retain their explicit references.
+Relationships carry explicit direction and Version/Lineage target binding. Version-bound forward
+navigation remains exact; effective Version-bound inverses select whole source lineages and
+intersect exact participation. Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound inverses
+of required fixed associations to stable Spaces: resolve root memberships directly, relying on
+validated association invariance. VariantOf remains Version-bound. Historical/structural reads
+and prospective staged validation retain their explicit evidence. Standalone LineageReference
+encapsulates root identity and context; it is not a HolonReference variant.
 
-OwnedBy identifies the enduring saved Home Space. Owns has a semantic exact inverse occurrence
-for each owned version. Its separate key-discovery entries remain root-targeted metadata with
-distinct index roles, including the initial-key entry; they do not count as members or create
-inverses. Historical keys and key reservations remain intact; ordinary saved-key matching uses
-the resolved selected version as specified in §5.7.
+OwnedBy identifies the enduring saved Home Space; Owns retains one shared root membership per
+owned lineage, including keyless lineages. The initial keyed membership supports discovery;
+additional historical key rows target the same root without creating inverse or duplicate
+semantic membership. Ordinary membership filters additional rows; whole-Space/key discovery
+deduplicates roots. Current properties and keys come from selected versions, never arbitrary rows.
+
 EU affiliation is fixed only on the lineage root at first Commit, including unaffiliated status;
 successors derive it through LineageReference. EU configuration adoption is context-specific.
 
@@ -395,12 +402,11 @@ schema artifacts.
 
 ## 5.7 Saved-holon lookup
 
-Semantic ownership retains an exact Owns inverse for every version's OwnedBy occurrence. Key
-discovery is separate root-targeted index metadata. Every index entry, including the initial key,
-has an index occurrence role; it is not a semantic member or an additional inverse. Creation
-ensures the initial-key entry; a new key ensures an entry to the same true root; unchanged or
-previously indexed keys do not create duplicate equivalent entries. Keyless content still has
-semantic ownership without a key-index entry.
+Semantic ownership retains one Lineage-bound Owns membership per owned lineage. Initial keyed
+membership and additional historical key-to-root rows share discovery infrastructure. Additional
+rows are recognizable metadata, not semantic occurrences. Creation ensures membership even when
+keyless; new keys ensure discovery rows, while unchanged/previously indexed keys reuse them.
+Whole-Space discovery deduplicates roots and ordinary membership excludes additional key rows.
 
 Ordinary saved-key lookup for K expands the historical key-to-root index in the designated Space,
 deduplicates lineage identities and resolves each through standalone LineageReference in the

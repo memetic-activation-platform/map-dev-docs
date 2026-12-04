@@ -1,6 +1,6 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.8 — Selected-version saved-key lookup
+**Revision:** 0.9 — Hybrid binding and compact navigation metadata
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
 **Scope:** Independent evolution of unaffiliated holons; root affiliation and the EU-resolution boundary
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
@@ -114,7 +114,10 @@ mutation and successor publication cannot add affiliation to an unaffiliated lin
 established affiliation, or transfer it to another EU. A retained partial Commit cannot choose a
 different affiliation on resubmission after the root has been persisted; existing Commit retry
 semantics preserve the original root identity and affiliation fact. Root creation remains editable
-before first persistence. No later affiliation or transfer mechanism is defined here.
+before first persistence. No later affiliation or transfer mechanism is defined here. Combined with historical key
+reservation, this also means recreating the holon in a different affiliation cannot reclaim
+its old reserved key: that key remains associated with the original lineage. A different
+lineage with a different key is a different identity, not an affiliation transfer.
 
 The affiliation association, when present, is Version-bound to the EU's root version. That exact
 root identity denotes the owning EU lineage, not an adopted configuration. Obtaining the EU's
@@ -141,10 +144,17 @@ SmartLink Design Specification](../guest/storage-layer-services/storage-layer-de
 
 | Evidence | Use in resolution |
 | --- | --- |
-| Runtime VersionMetadata | Obtain effective lineage identity from an exact version when needed |
+| Runtime VersionMetadata (`version_id`, `lineage_id`) | Identify an exact version and its root from its native Holochain record |
 | Successor SmartLinks | Discover observed descendants and structural heads |
 | Predecessor SmartLinks | Discover immediate ancestry for common-ancestor reduction |
 | Native Holochain Delete actions | Determine retraction of exact versions |
+
+VersionMetadata is runtime metadata derived from the exact Holochain record: a Create
+identifies its own lineage root, while an Update supplies `lineage_id` through native
+`original_action_address`. This is not its immediate predecessor. Obtaining uncached
+record metadata requires a record acquisition, not a predecessor walk. Ordinary inverse
+grouping instead uses the validated root carried in the SmartLink and does not hydrate
+each candidate SavedHolon solely for that purpose.
 
 Predecessor is authoritative immediate ancestry; Successor is its existing materialized inverse.
 Both are traversed as exact-version topology, never through ordinary effective lineage
@@ -171,7 +181,7 @@ struct LineageResolutionEntry {
     // Existing freshness metadata, as applicable
 }
 
-// Conceptual map, scoped to the applicable runtime/Space context.
+// Logical lookup shape; backed by the registry holon in its Space-owned transaction.
 LineageResolutionRegistry = Map<LineageId, LineageResolutionEntry>
 ```
 
@@ -191,15 +201,32 @@ data. None does not encode a particular reason for absence.
 
 ### 4.2 Scope and lifecycle
 
-The proposed initial placement is the existing Space-scoped runtime context, shared by
-resolution consumers for that context. Reuse existing cache ownership and freshness mechanisms
-where possible. The registry is not durable. Host/guest transfer is a separate integration
-capability.
+The Space owns the Lineage Resolution Registry as a transient holon in its own
+dedicated long-lived transaction, distinct from both domain transactions and the
+Session registry's owning transaction. Registry references retain their owning
+resolution context. The owning transaction spans domain transaction boundaries:
+domain Commit, completion, disposal and replacement do not complete or discard it.
+Descriptor Session reset, adoption or retirement does not invalidate this registry.
+Space runtime teardown disposes its owner and references.
 
-The registry must not share determinations across incompatible Space or access contexts. A
-cached identity is not authorization to retrieve its content. Registry lifetime, eviction limits
-and concrete synchronization primitives are implementation integration decisions to verify
-against the current runtime.
+Entries remain lazily populated and disposable. Publication/retraction invalidates
+only affected lineages; recalculation occurs on demand under §6 freshness and
+concurrency rules. Unaffected entries remain reusable. Incompatible Space/access
+contexts do not share determinations; cached identity is not authorization.
+
+Host/guest sharing reuses existing multi-owner request transport, transaction-pool
+serialization, reference binding and response hydration. Resolution-consuming requests
+carry the registry owner's state alongside the executing domain/read transaction;
+the restored guest Space makes that registry available across the request. Registry
+holons stay in their own owner's pool, never copied into the domain transaction's
+Nursery or transient pool. Returned owner state updates the same long-lived host owner;
+new guest contexts do not imply a cold host registry. No separate registry snapshot
+protocol, registry-specific retry engine or new public transaction lifecycle is required.
+
+Registry updates are derived runtime state, not domain publications. Maintaining the
+registry does not Commit its owning transaction or persist it to the DHT. Local
+persistence remains a deferred optimization. Existing concurrency protection in §6.3
+also governs returned owner state; an obsolete return cannot restore invalid entries.
 
 ### 4.3 Affiliation retention and coordinated evolution
 
@@ -335,6 +362,16 @@ reports failure after partial persistence, use existing recovery/publication sem
 invalidate any lineage whose evidence may have changed. Do not assume every failed transaction
 leaves storage unchanged.
 
+Existing domain Commit responses supply the evidence for assessing impacted lineages.
+Guest publication paths invalidate affected entries while executing; host outcome handling
+uses those responses to invalidate the same affected entries in the Space-owned registry,
+including Incomplete outcomes and retained resubmission. LoadHolons' built-in Commit follows
+the same contract. Invalidation is targeted: no whole-registry reset and no new invalidation
+manifest is required. Staged edits alone are not evidence of saved-state change; ordinary
+non-evolutionary relationship mutations do not invalidate LatestSettled solely for that change.
+Returning registry-owner state must preserve these targeted effects rather than restore an
+older determination. Domain outcome and registry-owner lifetime remain independent.
+
 Prefer invalidation to eager recalculation. A newly committed version is not necessarily
 LatestSettled: other branches may already exist. Do not initialize an entry from a write alone
 unless the full resolution result is justified.
@@ -389,12 +426,12 @@ retain their separate authoritative inputs.
 
 A standalone LineageReference identifies a lineage and resolves explicitly to an optional exact
 HolonReference. Ordinary relationship APIs return an exact HolonCollection. LineageReference is not a HolonReference variant and implements neither
-ReadableHolon nor WritableHolon. All persisted occurrences bind exact versions. Ordinary forward traversal returns those exact
-references; an explicit lineage operation may select another version without changing the
-original reference or relationship. Version-bound inverse occurrences use §7.2. A LineageCollection
-is not required: inverse candidates are grouped internally by existing lineage identities, with
-a standalone LineageReference used once per distinct lineage. Preserve occurrence provenance,
-ordering and actual duplicate semantics.
+ReadableHolon nor WritableHolon. Persisted occurrences carry explicit direction and target
+binding. Version-bound forward traversal returns exact stored targets. Version-bound effective
+inverses use §7.2; the approved Lineage-bound fixed-association inverses resolve distinct root
+memberships as described below. Returned collections contain exact selected HolonReferences,
+not lineage-reference variants. No LineageCollection is required. Preserve genuine occurrence
+provenance, ordering and duplicate semantics independently of discovery-row duplication.
 
 This committed-state adapter applies to saved navigation. Authored transient and staged
 collections retain their explicit bound references, including explicitly selected staged
@@ -408,12 +445,13 @@ uses resolved membership, not unresolved roots or failed reads.
 
 #### Resolve before returning ordinary related holons
 
-Ordinary get_related_holons for a saved inverse retrieves raw exact occurrence evidence
-internally, derives Space-qualified lineage identities and resolves each distinct source lineage
-through standalone LineageReference. Resolve across the whole lineage, then intersect the selected
-exact reference with that inverse's materialized evidence. Return the resulting exact
-HolonCollection before assessing ordinary cardinality. None contributes zero; errors propagate.
-Actual occurrence multiplicity is separate from historical version multiplicity.
+Ordinary get_related_holons for a saved inverse uses the persisted direction and binding.
+Version-bound candidates are grouped by their validated root metadata, resolved across complete
+source lineages, and intersected with exact materialized participation. For a Lineage-bound
+fixed-association inverse, deduplicate logical root memberships and resolve each lineage; the
+validated cross-version association invariant establishes selected-version participation.
+Return an exact HolonCollection before ordinary cardinality. None contributes zero; errors
+propagate. Genuine occurrence multiplicity is separate from historical versions or key-index rows.
 
 Raw historical, structural and prospective Commit operations retain their exact evidence and
 authored candidates. An exact Schema-version membership read does not acquire a LatestSettled
@@ -430,20 +468,20 @@ cardinality counter. General deletion permission and explicit structural/history
 
 ### 7.2 Version-bound effective inverse navigation
 
-Version-bound inverse SmartLinks identify exact historical source versions. Their presence is
-evidence of relationship membership, not a determination of which source version currently
-represents its lineage. Unlike version-bound forward navigation, ordinary version-bound inverse
+Version-bound inverse SmartLinks identify exact historical declared-source versions
+(the targets of inverse occurrences). Their presence is membership evidence, not a
+determination of which declared-source version currently represents its lineage. Unlike version-bound forward navigation, ordinary version-bound inverse
 navigation requires version selection.
 
 An effective inverse must reflect the corresponding forward relationship in the applicable
-utilization context. Select the applicable version across the entire source lineage, then
+utilization context. Select the applicable version across the entire declared-source lineage, then
 intersect that selection with the populated inverse membership. Never calculate settlement over
 only the inverse candidates.
 
 **Protocol:**
 
-1. Obtain the materialized inverse occurrence candidates through the existing relationship retrieval and kernel EffectiveValues contracts. For a local value, retrieve the exact target version's bucket. Where semantic inheritance applies, preserve the kernel-selected rule across that inverse source's Extends ancestry and the provenance of each actual materialized occurrence. Evolutionary Predecessor ancestry is not Extends inheritance. Never reverse an inherited forward EffectiveValues result to invent inverse occurrences.
-2. Determine each candidate's lineage identity using existing version metadata and group candidates by lineage. Retain the exact version identifiers and associated occurrence information.
+1. Obtain the materialized inverse occurrence candidates through the existing relationship retrieval and kernel EffectiveValues contracts. For a local value, retrieve the inverse relationship's SmartLink bucket on the exact declared-target version. Its logical identity is (inverse source holon identity, inverse relationship descriptor identity); the inverse source is that exact declared target. Where semantic inheritance applies, preserve the kernel-selected rule across that inverse source's Extends ancestry and the provenance of each actual materialized occurrence. Evolutionary Predecessor ancestry is not Extends inheritance. Never reverse an inherited forward EffectiveValues result to invent inverse occurrences.
+2. Group candidates by the required, PVL-validated target_lineage_root carried in each SmartLink, qualified by the target's Space. Retain the exact version identifiers and associated occurrence information. Grouping does not hydrate each SavedHolon or walk ancestry; the link metadata records the same immutable root available from native VersionMetadata.
 3. Derive a standalone LineageReference from a candidate exact reference for each distinct lineage. Invoke resolve with the utilization context and applicable freshness once per lineage: LatestSettled when confirmed unaffiliated, adopted EU configuration when affiliated. Reuse compatible determinations within the operation.
 4. On `Ok(Some(selected_version))`, retain only inverse occurrences whose exact version identifier equals `selected_version`. If none match, omit that lineage. On `Ok(None)`, omit that lineage. On `Err`, propagate the failure rather than treating it as absent membership.
 5. Return an ordinary exact HolonCollection using the retained occurrences and existing collection ordering and duplicate semantics. Use the retained selected-version SmartLink projection where sufficient; materialize holons only as needed.
@@ -454,6 +492,17 @@ for (lineage_id, occurrences) in group_by_lineage(inverse_links):
     if selected is Some(version_id):
         retain occurrences where occurrence.version_id == version_id
 ```
+
+Required SmartLink root metadata is immutable identity evidence, not selected-version
+content, Lineage binding or a registry determination. Coordination reuses metadata
+returned by node publication when preparing exact forward/inverse links; PVL validates
+that the encoded root agrees with the exact target's valid record. The storage
+specification owns its compact post-prefix encoding: direction and binding share
+PayloadFlags with conditional root presence, while decoding always supplies root
+identity. Commit validates descriptor agreement; descriptor-aware peer validation
+is not part of the design. Saved navigation can consume those indicators without first acquiring
+a relationship descriptor; raw structural/history reads retain their own contracts. This avoids historical candidate
+hydration for grouping, but does not eliminate occurrence retrieval or cold resolution.
 
 The registry remains keyed by lineage identity, not relationship identity or candidate set. A
 successful selection that does not match any inverse occurrence remains a successful registry
@@ -472,33 +521,58 @@ selection with applicable configuration selection where required; the exact memb
 unchanged. Both directions preserve exact occurrence evidence. Mutable non-definitional
 relationships retain their ordinary exact-pair persistence and prospective validation contracts.
 
-#### Exact relationships, lineage references and ownership
+#### Hybrid binding for fixed associations
 
-Lineage binding is retired for every target type. HasInterior/IsInteriorOf,
-ProfileOfSpace/HasSpaceProfile and OwnedBy/Owns are Version-bound in both directions. A stable,
-non-versionable Space has one exact identity; Agent and SpaceProfile successors each retain
-their own materialized inverse occurrence at that Space. Their ordinary inverse reads follow
-the same select-then-intersect protocol. Domain invariants preserve the established Space;
-selection does not authorize moving a profile or Agent. Sovereign eligibility separately reads
-authoritative acquisition history, never treating an empty effective inverse as unclaimed.
+| Declared relationship | Target binding | Inverse relationship | Target binding |
+| --- | --- | --- | --- |
+| OwnedBy → stable Home Space | Version | Owns → owned lineage | Lineage |
+| HasInterior → stable interior Space | Version | IsInteriorOf → Agent lineage | Lineage |
+| ProfileOfSpace → stable Space | Version | HasSpaceProfile → profile lineage | Lineage |
+| Variants → exact variant | Version | VariantOf → exact enumeration versions | Version |
 
-Standalone LineageReference encapsulates derived lineage identity and access context. It is
-neither a persisted relationship binding nor a readable/writable holon variant. Resolving one
-returns a new pinned exact HolonReference, None or error. Exact root-version content and lineage
-selection remain distinct operations.
+A Lineage-bound inverse stores the declared source's root as its target. Its membership is
+shared by source versions; it does not preserve per-version inverse contributions. Exact
+historical declared associations remain available on those versions. A root-version reference
+and a lineage target remain distinct through explicit binding metadata.
 
-Owns is the exact inverse of each version's OwnedBy occurrence. The effective collection selects
-one applicable owned version per lineage, tests exact ownership evidence and then assesses
-cardinality. Raw Owns retains historical version-specific ownership. Home Space remains fixed
-across a holon's lineage, independently of binding or selection.
+For the three approved Lineage-bound inverses, the declared association is required and fixed
+across every valid source successor. Generic descriptor-level validation enforces cardinality
+and fixed membership; no navigation branch tests relationship names to infer continuity. Every
+valid selected source version necessarily participates, so resolution needs no additional
+forward participation read. Invalid removal or transfer is rejected before writes rather than
+triggering historical support scans. Retraction and resolution to None do not delete shared
+historical membership. No generic Lineage-bound mutable-inverse behavior is authorized by this
+rule: such membership would require separate participation evidence or verification. VariantOf
+remains Version-bound and follows select-then-intersect even when multiple versions share a root.
+Lineage binding is not used for non-versionable targets such as HolonSpace.
 
-Key-to-lineage-root discovery entries share the existing ownership indexing infrastructure but
-are metadata, not semantic inverse occurrences. Their role must distinguish them from ordinary
-Owns membership, including the initial-key entry. Index entries retain root targets and
-historical keys; they never create inverses or contribute cardinality. Saved-key lookup follows
-§7.3 resolution-before-matching; historical key uniqueness retains its KEA contract. Publishing a successor does not
-rewrite earlier relationships or keys. Retraction or an empty effective Owns result does not
-remove historical index evidence.
+Owns contains one logical membership per owned lineage, including keyless lineages. A keyed
+initial membership also supplies historical key discovery. Additional historical key-to-root
+rows use distinct index occurrence identities, create no paired inverse and do not add semantic
+members. Ordinary Owns filters those additional rows; whole-Space discovery may deduplicate all
+root targets. Unchanged and previously indexed keys reuse their existing association. Raw
+storage retains physical rows; ordinary navigation resolves distinct members before counting.
+This reuses ownership infrastructure without requiring a separately queryable index namespace.
+Neither discovery-row keys nor root smart properties establish selected-version content.
+
+Home Space remains fixed independently of selection. Historical sovereignty separately prevents
+reacquisition when IsInteriorOf resolves to no current Agent; absence is not unclaimed status.
+SpaceProfile reuses DisplayName.PropertyType and Description.PropertyType, both required string
+properties when a profile exists. Its instance key rule is Canonical.NoneRule: it has no Key
+and is discovered through HasSpaceProfile. DisplayName does not govern Agent-scoped We-Space
+membership keys or Agreement-established public names. The profile is optional; its absence does not make the Space
+invalid. Descriptive edits publish profile successors without changing Space identity. Requiredness
+is the existing shared PropertyType contract, not an override on the profile's property binding.
+
+HasSpaceProfile can retain several historical profile lineages, but successful resolution must
+produce at most one current profile. Ordinary retraction permits absence and later replacement;
+revival must satisfy prospective cardinality against any applicable replacement. No profile
+reservation flag, cleanup or special-purpose lifecycle logic is introduced.
+
+Standalone LineageReference retains its separate identity/selection API. Registry population
+remains lazy with existing invalidation/freshness rules. Immutable root affiliation, adopted EU
+configuration selection, exact returned references and existing Commit retry semantics are
+unchanged.
 
 Schema Components/Rules, enum VariantOf and Theme AssignedForTheme also retain exact inverse
 occurrences rather than shared root membership. Exact structural/package reads preserve the
@@ -518,8 +592,8 @@ Ordinary saved-key lookup MUST resolve candidate lineages before matching the re
 The historical keyed Owns index discovers candidates; it neither asserts the current key nor
 selects a branch. The lookup protocol is:
 
-1. Retrieve key-to-root discovery entries for the requested canonical key, excluding semantic
-   Owns occurrences from index interpretation, and deduplicate Space-qualified lineage identities.
+1. Retrieve root-targeted Owns rows for the requested canonical key, including the keyed initial
+   membership and additional historical discovery rows, and deduplicate Space-qualified lineage identities.
 2. Obtain a standalone LineageReference per candidate and resolve it in the utilization context
    under the applicable freshness contract. Confirmed unaffiliated lineages use LatestSettled;
    affiliated ones use the adopted EU configuration. Do not reduce traversal to matching-key
@@ -568,7 +642,7 @@ evidence and physical SmartLinks. Commit and validation continue to own prospect
 state and persistence outcomes.
 
 This design supersedes the earlier ordinary active-head-count selection alternatives,
-LineageReference-as-HolonReference-variant proposal, Lineage relationship binding, and prohibition
+LineageReference-as-HolonReference-variant proposal, blanket exact-Owns/Lineage-binding-retirement proposal, and prohibition
 on a shared derived lineage-resolution registry. Explicit active-head exploration remains
 available. Ordinary saved-key lookup now resolves lineages before actual-key matching; historical
 key reservations and exact historical reads remain intact.
