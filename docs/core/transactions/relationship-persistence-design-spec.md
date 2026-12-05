@@ -75,9 +75,24 @@ The declared occurrence is the authoritative authored fact. Its inverse occurren
 materialized traversal fact and is not authored independently.
 
 Materialization reverses stored declared occurrences, not virtual values produced by applying
-descriptor inheritance to the declared direction. An inverse traversal reads the resulting
-materialized inverse occurrences, subject only to the kernel-selected inheritance rule of the
-inverse relationship itself.
+descriptor inheritance to the declared direction. Raw inverse retrieval reads the resulting
+materialized inverse occurrences. Semantic inheritance follows the kernel-selected rule of the
+inverse relationship itself; ordinary evolutionary filtering follows the scoped projection below.
+
+### Materialization and effective inverse navigation
+
+The [Holon Evolution Design
+Specification](../architecture/holon-evolution-design-spec.md#72-version-bound-effective-inverse-navigation)
+adds a read projection over materialized inverse evidence for known-unaffiliated source
+lineages. It selects the applicable source version across the whole lineage, then filters exact
+inverse occurrences by that identity. It does not select only among related historical versions,
+author new inverse facts, delete history or retarget physical Version-bound links.
+
+Materialization, semantic Extends inheritance, exact occurrence pairing and prospective
+Commit-local assessment remain persistence responsibilities. Effective projection does not
+replace raw inputs needed to persist, validate or retry affected buckets. EU-affiliated selection
+uses the adopted configuration. Neither a root index entry nor a selected identity proves exact
+relationship participation.
 
 ## 4. Space-local core invariant
 
@@ -150,62 +165,72 @@ public persistence path.
 Failure to prepare or persist either required direction fails the relationship commitment. The
 runtime must not leave an apparently successful one-sided local relationship.
 
-Adding, removing, or replacing a declared occurrence applies the corresponding inverse effect as
-part of the same commitment, after each direction's target binding and duplicate policy are
-applied. Multiple version-specific forward occurrences can contribute to one Lineage-bound inverse
-membership; inverse maintenance must account for those contributions rather than assume a
-physical one-to-one pairing.
+Adding, removing or replacing a Version-bound declared occurrence applies its paired inverse
+effect under the inverse's binding within the existing commitment boundary. Mutable Version-bound
+inverses retain per-version evidence and paired occurrence identity. Fixed Lineage-bound inverses
+share root membership across source versions; invalid removal/transfer is rejected by descriptor-level
+validation before writes. Genuine duplicate occurrences remain distinct from historical key rows.
 
 ### 5.1 Target-binding materialization
 
-Commit prepares each directional occurrence using the effective
-`target_binding` of that direction's relationship descriptor. The
-[relationship constraints design](../type-system/relationship-constraints-design-spec.md)
-owns the meaning of the binding; commit owns applying it while preparing the
-physical occurrence.
+OwnedBy/Owns, HasInterior/IsInteriorOf and ProfileOfSpace/HasSpaceProfile use Version/Lineage.
+The declared occurrence preserves the exact stable Space; the inverse targets the declared
+source's root. Required association fixed across source versions justifies root-only effective
+projection without an additional selected-version forward check. Retraction does not delete
+shared historical membership. VariantOf and other mutable/structural inverses remain Version-bound:
+Commit preserves exact paired evidence for select-then-intersect navigation.
 
-- For `Version`, the prepared SmartLink targets the specified immutable holon
-  version.
-- For `Lineage`, the prepared SmartLink targets the target lineage root.
+For a Lineage-bound declared target, normalize the forward endpoint to its root before pairing.
+The inverse source anchor is that normalized persisted endpoint, not the originally supplied
+version. For Version binding it is the exact persisted target. This applies consistently to
+additions, removal planning, deduplication and retained retry. The inverse target is the declared
+source materialized under the inverse descriptor's own target binding. Thus Lineage-forward /
+Version-inverse stores exact declared-source evidence at one stable target-root bucket; it does
+not collapse those exact source versions into one membership.
 
-A lineage-bound occurrence must not independently target a descendant version.
-`Owns` is the one logical lineage-ownership relationship and every physical
-`Owns` SmartLink targets the true lineage root. Its keyed SmartLinks also form
-the persistence index for key discovery:
+Coordination derives direction, own binding and an inverse's paired forward binding from descriptors, reuses publication VersionMetadata,
+and prepares compact post-prefix metadata. Descriptor-level validation checks actual links against
+the contract; PVL checks intrinsic root/encoding facts. Storage performs no descriptor selection.
+Root normalization and idempotent shared membership remain necessary, but immutable association
+removal must not invoke a historical support scan as an alternative to rejecting the mutation.
 
-- lineage creation writes the existing `Owns[key=initial_key] -> root` entry;
-- a successor retaining its predecessor key writes no index entry;
-- a successor establishing a new key ensures `Owns[key=new_key] -> root`;
-- returning to a previously indexed key does not create a duplicate equivalent
-  keyed entry.
+Owns has one logical root membership per lineage, including keyless lineages. An initial keyed
+membership also supports key discovery. Additional historical keys use deterministic key-index
+occurrence identities in the same infrastructure, target the same root and create no paired inverse.
+Ordinary membership excludes those additional rows; whole-Space/key discovery deduplicates roots.
+Unchanged and previously indexed keys reuse existing entries. The optional Key on a row is discovery
+evidence, never a selected-version projection. This does not require a separate index namespace.
 
-Earlier keyed `Owns` entries are retained. They record historical discovery
-keys, while lookup determines whether the requested key remains currently
-resolvable by examining the visible lineage heads. These index entries do not
-create another logical ownership relationship, change the physical target, or
-materialize an additional inverse occurrence. Uniqueness checking uses the retained key-to-lineage
-associations directly, without selecting visible heads: a historical committed key remains
-associated with that lineage even when read-time lookup no longer resolves it to a current version.
+Retain historical rows and key reservations through retraction and effective absence. Ordinary
+saved lookup resolves candidate lineages before matching selected records' actual keys and assessing
+ambiguity. Fixed Home Space, historical sovereignty and prospective cardinality remain independent
+of cached selection, with existing Complete/Rejected/Incomplete retry semantics.
 
-### 5.2 Multiple candidates against a saved source
+<a id="52-multiple-candidates-against-a-saved-source"></a>
 
-Graph-only candidates contribute pending relationship deltas against the exact saved source.
-Compose disjoint changes only where existing occurrence identity, duplicate, ordering, and
-idempotence semantics define an unambiguous result; run applicable checks on the combined bucket.
-An addition and removal of the same occurrence conflict. Repeated operations follow existing
-idempotence rules, and matching targets alone do not prove occurrence identity. Unsupported
-combinations fail explicitly rather than allowing a candidate snapshot to overwrite another.
-They are reported as deterministic candidate findings that reject the Commit before writes; no
-separate staging-conflict error variant is introduced.
+### 5.2 One candidate against an exact saved source
 
-Delivery status and temporary enforcement limits are recorded in the
+The [transaction staging contract](transactions-design-spec.md#one-staged-candidate-per-exact-saved-source)
+permits at most one distinct staged update candidate per Space-qualified exact saved source
+within a transaction. Persistence must not compose separate graph-only snapshots against that
+source or accept a graph-only/successor sibling pair derived from it.
+
+Commit rejects a reconstructed workset violating this invariant before node or relationship
+writes, regardless of candidate order, netted/empty deltas or apparent compatibility. Preserve
+the existing candidate's edits on repeated staging. Retained Incomplete work follows the same
+rule without allocating replacement identities or losing outstanding inverse/removal intent.
+Findings use existing candidate-validation reporting; no separate staging-conflict mechanism
+is implied. Different exact sources and independent clone lineages remain eligible under their
+other constraints; shared inverse buckets still require combined prospective validation.
+
+A graph-only candidate applies its normalized deltas to its exact saved source. A
+version-producing candidate publishes its final outgoing declared collection from the new
+source ID, including copied relationships; it leaves predecessor relationships unchanged.
+Staging ancestry becomes a persisted Predecessor only for a published successor. The two
+outcomes are alternative dispositions of the same candidate, not coexisting sibling snapshots.
+
+Delivery status and temporary enforcement limits remain in the
 [Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
-
-A version-producing candidate publishes its own explicitly staged outgoing declared relationships
-from the new source ID, including unchanged cloned relationships. A graph-only sibling's edits
-remain against the predecessor; neither candidate silently incorporates the other's changes.
-Both processing orders must yield the same persistence result. Ancestry recorded during staging
-is persisted only for a published successor, not added to a graph-only saved source.
 
 ## 6. Deferred cross-space inverse materialization
 

@@ -146,6 +146,80 @@ Use `HolonCollection` when a runtime shared type needs to carry a plural holon-b
 Variables, output binding names, and derivation structure should not be embedded in `HolonCollection`.
 Those belong to operation intent, `ExecutionPlan` holons, `InteractiveNavigationSession`, or result holons.
 
+### Binding-aware relationship reads
+
+Persisted relationships carry explicit Version/Lineage target binding and declared/inverse direction.
+The [Holon Evolution specification](../architecture/holon-evolution-design-spec.md) owns explicit
+selection and effective inverse projection; the heading remains a stable documentation anchor.
+
+A standalone LineageReference is derived from an exact reference using native root metadata and
+retains Space/access context. It is not a HolonReference variant, supports neither ReadableHolon
+nor WritableHolon, and exposes affiliation, explicit resolve(context) and root-addressed
+inverse_related_holons(name, context). The latter uses the retained root as the retrieval anchor,
+not its selected version. It validates retrieved inverse direction and paired-forward Lineage
+metadata without first resolving a descriptor. Incompatible metadata is an error; successful
+empty evidence is not validation of the relationship declaration. Version-bound inverse candidates
+still undergo complete declared-source selection and exact participation filtering. Returned
+membership is an exact HolonCollection; ordinary exact-version reads do not switch anchors. Internal identity
+newtypes and registry keys are not the caller-facing API. Known unaffiliated lineages use
+LatestSettled; affiliated ones use the adopted EU configuration. Affiliation is fixed on the
+root at first Commit, including absence, and successors derive it without copying the fact.
+
+Version-bound forward traversal returns exact stored targets. Ordinary saved Lineage-bound
+forward traversal automatically resolves targets through the shared service, returning pinned exact
+references, omitting successful None and propagating errors. It does not rewrite stored binding,
+require explicit per-call resolve(), or retarget prior references. Effective Version-bound inverses
+group exact candidates by validated root metadata, resolve whole lineages and intersect selected
+exact participation. Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound fixed-association
+inverses: deduplicate logical root memberships and resolve directly, with required invariant
+association enforced through descriptor-level validation. VariantOf remains Version-bound.
+Both paths return ordinary exact HolonCollections before cardinality; None omits and errors
+propagate. Genuine duplicates/order remain separate from historical versions or index rows.
+
+Compact SmartLink metadata supplies saved direction/binding/root without mandatory descriptor
+acquisition during traversal. Descriptor-level validation checks link agreement; PVL checks
+intrinsic encoding/root facts. No descriptor-aware peer validation is introduced. Authored
+transient/staged reads continue returning local collections; mutation and Commit reuse existing
+descriptor acquisition. The approved hybrid requires no new in-memory relationship representation.
+
+Historical topology, exact Schema membership and prospective validation keep their own evidence.
+Existing contexts bind selected exact references; returned references never retarget. Root hints
+are not selected content. Historical sovereignty remains independent of effective absence.
+Owns initial keyed membership can supply discovery; additional key rows never add logical members.
+
+
+
+### Lineage Resolution Registry and cache authority
+
+The Space owns this registry separately from the Session registry of prepared descriptor
+products. Its transient registry holon lives in a dedicated long-lived transaction retained by
+the Space. References preserve that owning context. Existing multi-owner transport carries
+registry-owner pools alongside domain/read pools, and returns them to the same host owner;
+registry holons do not move into the executing transaction's pools. Domain transaction completion
+and descriptor Session retirement do not dispose it. Existing Commit responses drive targeted
+lineage invalidation, including Incomplete; unaffected entries survive. No registry Commit,
+whole-registry reset, new invalidation manifest or separate snapshot protocol is introduced.
+Local persistence remains deferred.
+
+The shared derived registry retains Some(exact identity) and None for successful independent
+determinations. It never stores failure as absence, a graph or a mutable target handle.
+Space/access context isolates entries; EU-configured results cannot share independent entries.
+Explicit ActiveHeads, StructuralHeads, Root and History exploration remain separate plural/exact
+operations.
+
+The Holon Evolution contract owns registry invalidation on publication/retraction, failed
+refresh and in-flight publication safety. Existing relationship-cache policy owns retained exact
+collection reuse: a permitted collection hit can remain valid after registry invalidation.
+Retrieval or explicit re-resolution obtains a compatible determination. RequireFresh bypasses
+both retained collection and retained determination and refreshes needed evidence. Returned
+references stay pinned; a new transaction does not by itself force refresh. Space Session
+retirement of descriptor products remains distinct.
+
+These contracts supersede earlier active-head-count ordinary selection, the
+LineageReference-as-HolonReference-variant proposal and the prohibition on a shared resolution
+registry. Saved-key matching follows selected-version resolution under Holon Evolution; exact
+physical endpoints, prospective validation and explicit historical access remain unchanged.
+
 ### Read-Side Semantic Accessors
 
 Some read-side callers have schema-backed expectations about collection shape and should be able to express those expectations directly rather than manually inspecting `members`.
@@ -232,12 +306,16 @@ Otherwise, prefer the broader `HolonReference`.
 
 ### Saved-holon lookup and errors
 
-`get_saved_holon_by_key(key)` is the public, host-callable saved-holon lookup
-operation. It returns the sole currently visible lineage head as a bound
-`SmartReference`. Its guest implementation may use internal keyed-`Owns` index
-lookup and successor-traversal helpers; those helpers are not
-separate public operations. A returned head's actual `Key` is equal to the
-requested key.
+`get_saved_holon_by_key(key)` returns the sole matching selected holon as a pinned exact
+SmartReference. Internally it discovers historical key-to-root candidates, deduplicates lineages,
+resolves each via standalone LineageReference and matches the selected version's actual stored
+key. None and actual-key mismatches omit candidates; errors propagate. Selected versions may be
+settled ancestors rather than heads. No root or occurrence-key cache hint replaces the exact
+record key. Keyless selection is a nonmatch, not an invented key.
+
+Historical key reservations are independent of read-time selection. Exact references never
+rediscover their keys, and lookup never invokes key composition. The same utilization context
+and freshness requirements govern lookup, effective navigation and lineage resolution.
 
 The side-neutral `HolonServiceApi` exposes generic SmartLink expansion
 capabilities. Client-side implementations reach their guest counterparts
@@ -249,15 +327,16 @@ into transaction-level operations.
 outcomes remain distinct across service, dance, host/IPC, and loader
 serialization boundaries:
 
-- no matching visible head: `HolonError::HolonNotFound(key)`;
-- a valid lineage with more than one visible head:
-  `MultipleLineageHeads { key, lineage_roots, head_ids }`;
+- no matching selected version: `HolonError::HolonNotFound(key)`;
+- multiple matching selected holons from distinct lineages: typed key-lookup ambiguity carrying
+  the requested key, matching lineage identities and exact selected-version identities;
+- branching within one lineage: resolve first; it is not by itself an ambiguity result;
 - malformed or cyclic visible successor topology:
   `LineageIntegrityError { key, lineage_root, reason }`, where `reason` is
   `CycleDetected`, `InvalidSuccessorTarget { target }`, or
   `MalformedSuccessorLink { detail }`;
-`HolonErrorKind` contains corresponding kinds for the two structured
-errors. SmartLink, conductor, WASM, service, and wire failures propagate as
+The error hierarchy and its transport kinds must distinguish lookup ambiguity from lineage
+integrity failure without assuming selected versions are structural heads. SmartLink, conductor, WASM, service, and wire failures propagate as
 their existing `HolonError`; they must not be reclassified as lineage errors.
 The lineage and lookup semantics are defined by the
 [Knowledge Evolution Architecture](../architecture/knowledge-evolution-architecture.md).

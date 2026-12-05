@@ -391,15 +391,12 @@ retain their original baselines and fixture intentions, including retained NoAct
 until a Complete retry verifies the composed result. This does not assert completion of every
 relationship during an Incomplete attempt.
 
-Inverse checks use the exact relationship descriptor's direction and TargetBinding. On shared
-external targets, check occurrences of the declared source only. A Lineage-bound inverse can
-have contributions from untouched versions, so automatic absence is not claimed there. For
-identities created by the fixture, inverse relationship names established by declared forward
-edges have completely known contributors. Retain exact source-version contributors across commits,
-then project/deduplicate their inverse identities according to binding. A successor starts empty
-for the incoming relationship names known on its source. This verifies the fixture's empty
-incoming memberships on new versions and preserves historical contributions when a later version
-changes owner, without discovering unrelated inverse definitions.
+Inverse checks use exact paired source/target versions and occurrence identities. On shared
+external targets, inspect only the fixture's known contributors. Retain exact historical inverse
+evidence across commits, then independently test whole-lineage selection and exact-membership
+intersection. A successor starts empty for the incoming relationship names known on its source.
+Verify that ownership index occurrences are excluded from semantic membership and that a missing
+selected occurrence never falls back to an older related version.
 
 Verification observers use RequireFresh through the reference layer and are archived without
 changing the active Commit/retry transaction. Repeated reads of a named collection share one

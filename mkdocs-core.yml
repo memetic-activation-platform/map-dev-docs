@@ -55,6 +55,8 @@ nav:
       - Internationalization Design Spec: architecture/i18n-design-spec.md
       - Tiered AI Trust Model in the MAP: architecture/ai-architecture/3-tiered-ai-assistant-model.md
       - Knowledge Evolution Architecture: architecture/knowledge-evolution-architecture.md
+      - Holon Evolution Design Specification: architecture/holon-evolution-design-spec.md
+      - Holon Evolution Implementation Plan: architecture/holon-evolution-impl-plan.md
 
   - Client Security:
       - Client Security Design Specification: security/map-client-security-design-spec.md
