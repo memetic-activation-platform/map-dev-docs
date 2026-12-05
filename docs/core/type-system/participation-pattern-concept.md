@@ -78,202 +78,131 @@ For example, being a husband is not necessarily an intrinsic characteristic of a
 
 A Person may play different roles in different Participations, and those roles may change independently of the Person's other characteristics.
 
-## 4. Proposed Core Schema Additions
+## 4. A Schema Template Pattern
 
-The Participation Pattern can be expressed through reusable core HolonTypes rather than merely documented as a schema-authoring convention.
+Participation, ParticipantRole, and Participant name conceptual roles in a reusable
+schema-authoring pattern. The initial proposal does not introduce mandatory Core
+Participation or ParticipantRole types. A pattern application emits concrete,
+domain-owned holon and relationship descriptors with explicit endpoint types.
+It does not require a new TDL template syntax or compiler feature: a documented
+recipe is sufficient initially, with generation tooling an optional convenience.
 
-### 4.1 Participation
+### 4.1 Context and contextual involvement
 
-`Participation` provides the common abstraction for holons representing shared participatory contexts.
+A context type such as Marriage and a role type such as SpousalRole are independent
+concrete definitions. They may extend appropriate existing semantic supertypes,
+but applying this pattern does not itself consume their Extends relationships.
+The participant, such as Person, also retains its existing hierarchy.
 
-Domain-specific HolonTypes can extend Participation to inherit its common structural and behavioral contract.
+Properties of the shared context belong on the context holon. Properties of one
+participant's involvement belong on its role holon. Neither belongs on a SmartLink.
+Domain schemas declare concrete endpoint restrictions directly; for example,
+SpousalRole.PlayedBy targets Person and TrackMembership.PlayedBy targets Song.
+Neither declaration refines an inherited generic PlayedBy member.
 
-Examples include:
+### 4.2 Reusable role designations
 
-- Marriage
-- Conversation
-- Employment
-- Membership
-- Transaction
-- Authorship
-- Meeting
-- CollaborativeProject
+A reusable RelationshipRole definition remains optional. A schema may use a role
+designation property or reference a domain-owned role-definition holon when its
+requirements justify independent identity. No common role-definition type is
+required merely to instantiate the pattern.
 
-Participation does not imply that the context is necessarily social, contractual, synchronous, or limited to human participants.
+### 4.3 Template parameters and relationship directions
 
-### 4.2 ParticipantRole
+A template identifies the context/source type, contextual-role/membership type,
+participant type, relationship names, directional policies, properties and
+applicable constraints. Each association has one declared direction and its
+materialized inverse; those directions are parameters with lifecycle consequences,
+not two independently writable associations.
 
-`ParticipantRole` represents the contextual involvement of a holon in a particular Participation.
+For the ordered-membership application, the declared directions are:
 
-It provides the structural connection between:
-
-- The Participation in which the role is played.
-- The holon playing that role.
-
-A ParticipantRole can carry properties and relationships that characterize that particular involvement.
-
-Examples include:
-
-- The date on which a participant joined.
-- The date on which a participant withdrew.
-- A participant-specific status.
-- Responsibilities.
-- Voting rights.
-- A contribution.
-- A participant-specific role designation.
-- Commitments made by that participant.
-
-ParticipantRole is not the participant itself, nor is it necessarily the definition of a reusable role category.
-
-### 4.3 RelationshipRole
-
-A further distinction can be made between a particular occurrence of a role and a reusable definition of that role.
-
-`RelationshipRole` is a candidate abstraction for defining reusable role categories.
-
-For example:
-
-- Husband
-- Wife
-- Spouse
-- Facilitator
-- Observer
-- Buyer
-- Seller
-
-A ParticipantRole could reference a RelationshipRole through a relationship such as `DefinesRole`.
-
-This would distinguish:
-
-- A reusable definition of what it means to play a role.
-- A particular holon's involvement in a particular Participation.
-
-However, introducing RelationshipRole as a separate core type is not essential to the minimal Participation Pattern.
-
-Its inclusion should be motivated by requirements for reusable, independently referenceable role definitions rather than by a desire to introduce another layer of abstraction.
-
-### 4.4 Core Relationship Structure
-
-The following represents the proposed logical relationship contract.
-
-| Declared Relationship | Source | Target | Inverse |
+| Declared relationship | Source | Target | Inverse |
 |---|---|---|---|
-| `InParticipation` | ParticipantRole | Participation | `HasParticipantRole` |
-| `PlayedBy` | ParticipantRole | Participating holon | `PlaysRole` |
-| `DefinesRole` (optional) | ParticipantRole | RelationshipRole | `RoleDefinedFor` |
+| TrackMemberships | Playlist | TrackMembership | MembershipInPlaylist |
+| PlayedBy | TrackMembership | Song | SongMemberships |
 
-The declared and inverse relationships represent two navigational directions of the same underlying association.
+Playlist is the existing source and supplies the context. No separate
+collection-context holon is required for this example. Each membership version
+selects exactly one exact Song version; source versions explicitly select exact
+membership versions. An unchanged membership can be selected by several versions
+of the same source. One logical source/relationship scope is therefore distinct
+from an exact inverse maximum of one, and requires its own consistency contract.
 
-They are not independently writable relationships.
+A separate context holon is justified only when the collection requires independent
+identity, sharing, properties or lifecycle. Introducing it is not necessary to
+avoid relationship metadata and does not by itself solve source versioning.
 
-Each ParticipantRole should be associated with exactly one Participation and exactly one participating holon.
+### 4.4 Why the initial pattern does not use inherited generic members
 
-A participating holon may play multiple roles within the same Participation, as well as roles within multiple Participations.
+DS-CONTRACT-001 deliberately defers narrowing inherited member endpoints and
+other member refinements; DS-CONTRACT-002 rejects a competing same-named member.
+A generic ParticipantRole.PlayedBy targeting Holon cannot currently be narrowed
+to Song by TrackMembership. The template avoids that dependency by declaring
+concrete contracts instead of inheriting and redeclaring broad members.
 
-Domain-specific constraints can further restrict these possibilities.
+The pattern's reuse is structural and operational, not proof of a common subtype.
+Runtime machinery discovers explicit descriptor bindings rather than inferring
+meaning from type names or requiring extends ParticipantRole.
 
-### 4.5 Avoiding a Mandatory Participant Inheritance Hierarchy
+## 5. Reusing Runtime Machinery Declaratively
 
-One possible design would introduce an abstract `RolePlayingHolonType` and require every participating HolonType to extend it.
+A template application emits three connected products:
 
-However, MAP supports single inheritance.
+- Concrete authoritative types, relationship pairs and properties.
+- A ComputedRelationshipType and an ordinary query exposing the public view.
+- Ordinary Command affordance binding instances selecting shared mutation
+  Commands, plus a static OrderedMembershipBinding identifying the backing structure.
 
-Requiring a HolonType to extend RolePlayingHolonType merely to participate in a Participation would consume its one available Extends relationship.
+For ordered membership, the binding references the logical computed relationship,
+backing membership relationship, participant relationship and position property.
+Endpoint types are derived from those concrete descriptors. Logical duplicate,
+ordering and definitional policies are read from the logical contract; the backing
+collection may independently be an unordered set of distinct membership holons.
+Consistency checks must reconcile these contracts without duplicating policy data.
 
-For example, Person might already extend BioSocialAgent, and Organization might already extend CollectiveAgent.
+Computed reads need not interpret OrderedMembershipBinding. Their ordinary query
+names the actual relationships and position property. The binding configures
+shared mutation Commands; it does not imply an inverse query or a special
+ordered-membership projection operator.
 
-Neither should have to abandon its natural semantic inheritance hierarchy to participate in a Conversation, Agreement, or Transaction.
+The independent [Command Affordance Bindings capability](command-affordance-bindings-concept.md)
+owns configured discovery and delegation. Participation consumes it rather than
+introducing a new domain Command type for every configured use. Its reusable
+OrderedMembershipAffordance type adds a typed UsesMembershipBinding relationship;
+Playlist supplies ordinary instances for AddTracks, InsertTrack, MoveTrack and
+RemoveTrack. Each instance selects a shared Command, fixed membership configuration,
+source type and contextual name. Domain-specific native code is not required.
 
-Participation is a capability that cuts across type hierarchies rather than a natural classification hierarchy of its own.
+The general capability has no Participation or Query dependency. The ordered
+adapter depends on both capabilities. The existing CommandAffordedBy/AffordsCommand
+pair remains the direct Command-descriptor path. Configured bindings use their
+own AffordedOn/AffordsConfiguredCommand pair; ordinary binding holons are not
+inserted into the existing Command-descriptor collection. Discovery, effective
+inheritance and invocation changes are specified by the separate concept.
 
-The preferred direction is therefore:
+### 5.1 Domain-specific role types
 
-- Do not require participants to extend a dedicated RolePlayingHolonType.
-- Allow the core `PlayedBy` relationship to target the most general applicable holon category.
-- Apply domain-specific constraints to determine which HolonTypes are eligible to play particular roles.
+Create a concrete role type when contextual involvement has its own structure,
+validation or affordances. Reuse a compatible domain-owned role type where the
+same concrete contract suffices. There is no requirement for a generic concrete
+Core ParticipantRole or a specialized subtype for every application.
 
-The exact mechanism for expressing and enforcing these target constraints remains a schema design decision.
+### 5.2 Role designations and types
 
-## 5. Extending the Participation Pattern
+A role designation answers what role a participant plays in this context. A role
+type specifies structural and behavioral requirements. Husband and Wife can be
+instance designations of SpousalRole without becoming separate HolonTypes.
 
-Domain-specific schemas can specialize Participation and ParticipantRole through MAP's existing Extends mechanism.
+### 5.3 Version-bound ordered membership
 
-Conceptually:
-
-    Participation
-        |
-        +-- Marriage
-        +-- Conversation
-        +-- Employment
-        +-- Membership
-        +-- Transaction
-
-    ParticipantRole
-        |
-        +-- SpousalRole
-        +-- ConversationParticipantRole
-        +-- EmploymentRole
-        +-- MembershipRole
-        +-- TransactionParticipantRole
-
-These are two independent inheritance hierarchies.
-
-Extending Participation does not automatically require extending ParticipantRole.
-
-### 5.1 When ParticipantRole Should Be Extended
-
-A domain-specific ParticipantRole subtype is useful when the participant's involvement introduces:
-
-- Additional properties.
-- Additional relationships.
-- Specialized validation rules.
-- Restrictions on eligible participant types.
-- Specialized affordances.
-- Distinct semantic behavior.
-- A reusable classification that other schemas may reference.
-
-For example, an EmploymentRole might introduce compensation, working hours, responsibilities, and employment status.
-
-### 5.2 When ParticipantRole Need Not Be Extended
-
-A generic ParticipantRole may be sufficient when:
-
-- The participant's involvement has no additional structural requirements.
-- Role distinctions can be expressed through properties or references to reusable role definitions.
-- The participation context itself carries all required information.
-- Introducing a subtype would add terminology without adding meaningful semantics.
-
-For example, a simple Conversation might require only a set of participants, with no additional information about their involvement.
-
-Supporting this option requires ParticipantRole itself to be concrete and instantiable.
-
-If ParticipantRole is instead defined as abstract, every Participation must use some concrete subtype of ParticipantRole.
-
-The recommendation is to keep ParticipantRole concrete unless a compelling semantic reason emerges for making it abstract.
-
-Participation itself could reasonably be abstract, since actual participatory contexts generally have more specific domain semantics.
-
-### 5.3 Role Designations vs. Role Types
-
-Not every named role warrants its own HolonType.
-
-For example, Husband and Wife might be represented as role designations associated with instances of SpousalRole rather than as separate HolonTypes extending SpousalRole.
-
-A role designation answers:
-
-> What role does this participant play in this particular context?
-
-A specialized ParticipantRole HolonType answers:
-
-> What structural and behavioral contract applies to this kind of participation?
-
-These are different questions.
-
-Creating a separate HolonType for every role designation risks unnecessary proliferation of types.
-
-A useful heuristic is:
-
-**Introduce a new type when there is a meaningful type-level semantic distinction, not merely a different instance-level designation.**
+A definitional reorder creates a source successor and successors only for changed
+membership holons. Unchanged membership versions are reusable. Each source version
+retains exact outgoing selections; projection must not resolve a membership
+independently to its latest successor and thereby change historical source order.
+Non-definitional edits and numeric-only relabeling still require controlled
+mutation semantics; moving a property onto a holon does not automatically establish
+those lifecycle distinctions. This document does not claim they are implemented.
 
 ## 6. Example: Marriage
 
@@ -288,11 +217,11 @@ Consider the following scenario:
 
 The Marriage Schema introduces:
 
-| HolonType | Extends | Purpose |
+| HolonType | Pattern role | Purpose |
 |---|---|---|
-| `Marriage` | `Participation` | Represents a particular marriage |
-| `SpousalRole` | `ParticipantRole` | Represents a person's involvement in a particular marriage |
-| `Person` | Its existing semantic supertype | Represents a person independently of marital involvement |
+| `Marriage` | Context | Represents a particular marriage |
+| `SpousalRole` | Contextual involvement | Represents a person's involvement in a particular marriage |
+| `Person` | Participant; existing semantic hierarchy | Represents a person independently of marital involvement |
 
 Person does not need to change its inheritance hierarchy.
 
@@ -310,11 +239,8 @@ SpousalRole may introduce:
 - Participant-specific commitments
 - Other characteristics of that person's involvement in the marriage
 
-Conceptually:
-
-    Marriage --Extends--> Participation
-
-    SpousalRole --Extends--> ParticipantRole
+The template assigns Marriage the context role and SpousalRole the contextual
+involvement role. These assignments are authoring roles, not Extends edges.
 
 ### 6.2 Instance Structure
 
@@ -384,23 +310,22 @@ The marriage continues to be historically identifiable even after the participan
 
 ## 7. Example: Conversation
 
-Conversation illustrates both the generality of the Participation Pattern and the optional nature of ParticipantRole specialization.
+Conversation illustrates reuse of the template with a concrete contextual-role contract.
 
 ### 7.1 Minimal Conversation Model
 
-A minimal Conversation Schema might introduce only:
+A minimal Conversation Schema defines a Conversation context and uses a
+compatible concrete role contract.
 
-    Conversation --Extends--> Participation
-
-Instances of the generic ParticipantRole connect participating holons to a Conversation.
+Instances of a concrete ConversationRole connect eligible participating holons to a Conversation. PlayedBy declares the intended participant endpoint type directly.
 
     (Conversation)
         |
-        +-- HasParticipantRole --> (ParticipantRole) --PlayedBy--> (Sam)
+        +-- HasParticipantRole --> (ConversationRole) --PlayedBy--> (Sam)
         |
-        +-- HasParticipantRole --> (ParticipantRole) --PlayedBy--> (Mary)
+        +-- HasParticipantRole --> (ConversationRole) --PlayedBy--> (Mary)
         |
-        +-- HasParticipantRole --> (ParticipantRole) --PlayedBy--> (John)
+        +-- HasParticipantRole --> (ConversationRole) --PlayedBy--> (John)
 
 Conversation may introduce properties such as:
 
@@ -409,13 +334,13 @@ Conversation may introduce properties such as:
 - EndedAt
 - ConversationStatus
 
-There is no inherent requirement to introduce ConversationParticipantRole.
+A schema can reuse an existing compatible concrete role type; it need not generate a new type solely for a different role designation.
 
 ### 7.2 Specialized Conversation Model
 
 If the schema needs to capture additional information about each participant's involvement, it can introduce:
 
-    ConversationParticipantRole --Extends--> ParticipantRole
+    ConversationParticipantRole: a concrete contextual-involvement type
 
 Possible additional properties and relationships include:
 
@@ -458,7 +383,7 @@ Speaking may be better represented by an Utterance's relationship to the partici
 
 By contrast, a Facilitator role might have sufficiently distinct responsibilities and affordances to justify explicit modeling.
 
-The Participation Pattern does not prescribe that every domain role must become a specialized ParticipantRole HolonType.
+The Participation Pattern does not prescribe that every role designation must become a separate concrete contextual-role type.
 
 ## 8. Heuristics for Identifying Participation Opportunities
 
@@ -532,7 +457,7 @@ The guiding principle is to introduce only the structure necessary to preserve t
 
 - Do not introduce a relationship holon when a simple relationship is sufficient.
 - Do not introduce ParticipantRole holons when direct relationships to participants are sufficient.
-- Do not introduce specialized ParticipantRole types when generic ParticipantRole instances are sufficient.
+- Reuse a compatible concrete role type when a new type would add no useful distinction.
 - Do not introduce separate role definition holons when a simple role designation is sufficient.
 
 At the same time, do not collapse meaningful distinctions merely to reduce the number of holons or simplify navigation.
@@ -645,6 +570,20 @@ The distinction concerns how the relationship collection is established and main
 
 ComputedRelationshipType is proposed as a sibling of DeclaredRelationshipType and InverseRelationshipType because its operational semantics are distinct from both.
 
+The metatype hierarchy mirrors those sibling branches:
+
+    MetaRelationshipType
+        +-- MetaDeclaredRelationshipType  adds HasInverse
+        +-- MetaInverseRelationshipType
+        +-- MetaComputedRelationshipType  adds ComputedBy
+
+MetaComputedRelationshipType extends MetaRelationshipType, not
+MetaDeclaredRelationshipType. It never acquires that sibling's HasInverse member;
+no inherited member is removed, shadowed or overridden. The common inherited
+contract remains additive. Whether a computation has a separately defined reverse
+or symmetry contract is independent of materialized declared/inverse pairing.
+
+
 It does not represent a special kind of persisted declared relationship.
 
 ## 12. ComputedRelationshipType Descriptor Structure
@@ -673,7 +612,7 @@ The query definition is itself a referenceable, introspectable holon.
 
 This preserves MAP's descriptor-driven architecture and avoids embedding executable domain-specific logic in visualizers or navigation clients.
 
-The exact target type of ComputedBy should be aligned with the MAP Query Schema.
+The proposed examples target Query.HolonType. The integration schema may depend on Core and Query; Core must not acquire a dependency on Query, which already depends on Core.
 
 ### 12.2 Query Binding Contract
 
@@ -697,7 +636,42 @@ For the Participation Pattern, these may include:
 - The source ParticipantRole.
 - The target ParticipantRole.
 
-Context bindings are optional extensions to the basic target collection contract.
+Context bindings are optional for target-only navigation and required when a
+caller needs supporting occurrence identity. They are correlated per result
+occurrence, not a global variable map or independently aligned result collections.
+Reusable definitions declare named context slots; bound references belong only to
+invocation/execution state and must not be written onto those definitions.
+
+### 12.3 Ordinary query operators with supporting context
+
+Use ordinary Expand, OrderBy and other general operators. An expansion propagates
+its input occurrence's context to each emitted target occurrence; optional input
+and output bindings capture the corresponding holons. OrderBy, Filter, Skip and
+Limit transform occurrences together with their context. No implicit Distinct
+may merge different supporting memberships merely because targets are equal.
+An explicit Distinct requires an explicit support-retention/aggregation contract;
+the ordered-membership query does not use it.
+
+The proposed example metadata adds optional BindInputContext and BindOutputContext
+to the common QueryExpression contract and ResultContextBindings to Query. These
+are proposed general Query-schema amendments, not inherited-member refinements or
+implemented query features. The exact runtime carrier and wire projection remain
+to be specified without replacing the existing collection algebra by a universal
+row-stream engine.
+
+For Playlist.Tracks the definition is:
+
+    singleton source input, bind input as source
+      -> Expand TrackMemberships, bind output as membership
+      -> OrderBy SequencePosition ascending
+      -> Expand PlayedBy, bind output as target
+      -> return target occurrences with source and membership context
+
+The final expansion preserves the membership order and multiplicity; each membership
+has exactly one player. Two equal Song targets may therefore retain different
+membership bindings. Reads follow exact selected versions, including historical
+membership versions. No ordered-membership-specific projection operator is needed.
+
 
 ## 13. Example: MarriedTo
 
@@ -991,7 +965,7 @@ Conceptually:
             SourceRole: SpousalRole 5
             TargetRole: SpousalRole 6
 
-The exact runtime representation of this distinction remains to be designed.
+The per-occurrence correlation contract is required; its concrete runtime and transport representation remains to be designed.
 
 ## 18. Generalization Beyond Participation
 
@@ -1068,42 +1042,42 @@ These computations may require additional query capabilities or specialized oper
 
 The proposed abstraction is not limited to the query capabilities available in the initial implementation.
 
-## 19. Proposed TDL Extension
+## 19. TDL Template Examples
 
-The following illustrates a possible future TDL syntax for ComputedRelationshipType definitions.
+The proposal uses ordinary holon, instance, property and relationship declaration
+syntax. It does not require a computed relationship keyword or a TDL template
+language. The new descriptor classifications, supporting-context semantics and
+configured affordance dispatch are proposed runtime/schema capabilities, even though the
+examples parse and lower using the current compiler.
 
-This is conceptual syntax, not a claim of compliance with the currently implemented TDL grammar.
+The ordered-membership example is split into:
 
-    computed relationship MarriedTo
-        source Person
-        target Person
-        symmetric
-        computed_by CurrentSpouses.Query
-        {
-            display_name: "Married To"
-            description: "Identifies the current spouses of a person."
-        }
+- [Core scalar addition fragment](examples/ordered-membership/core-additions.tdl):
+  SafeInteger; no Participation or ParticipantRole base types.
+- [General Query context amendment](examples/ordered-membership/query-context-proposal.tdl):
+  context-slot definitions and revised Query/QueryExpression base contracts.
+- [Reusable binding and Command proposal](examples/ordered-membership/runtime-binding-proposal.tdl):
+  sibling computed metatype/family, ComputedBy, OrderedMembershipBinding and shared
+  mutation Command types; general affordance discovery/delegation is owned separately.
+- [Concrete Playlist template expansion](examples/ordered-membership/playlist-binding-proposal.tdl):
+  Song-targeted PlayedBy, computed Tracks, Expand -> OrderBy -> Expand and named
+  supporting context. It declares no domain-specific Command types.
+- [General Command affordance contract](examples/command-affordance-bindings/command-affordances.tdl):
+  the reusable capability owned by the [Command Affordance Bindings concept](command-affordance-bindings-concept.md).
+- [Ordered-membership affordance adapter](examples/ordered-membership/configured-affordances/ordered-membership-affordances.tdl)
+  and [Playlist offering instances](examples/ordered-membership/configured-affordances/playlist-affordances.tdl):
+  typed configuration and four ordinary bindings to shared mutation Commands.
 
-    computed relationship FormerlyMarriedTo
-        source Person
-        target Person
-        symmetric
-        computed_by FormerSpouses.Query
-        {
-            display_name: "Formerly Married To"
-            description: "Identifies the former spouses of a person."
-        }
+The Query context file replaces the corresponding base declarations as a proposed
+schema amendment; do not load it alongside unchanged duplicate Query definitions.
+The example schema keys identify draft fragments, not published new schema versions.
+Compiler success verifies parsing/lowering only. Complete descriptor conformance,
+context transport, computed discovery, Command payloads, binding consistency and
+lifecycle execution are not claimed.
 
-The TDL compiler would establish the applicable relationship descriptor classification, endpoint types, metadata, and ComputedBy relationship.
-
-The query definitions would be authored through the appropriate MAP query-definition mechanism.
-
-This preserves the separation between:
-
-- Defining a relationship's semantic identity.
-- Defining how that relationship is computed.
-
-The exact grammar should be developed in conjunction with the current MAP Core Schema, Query Schema, and TDL compiler.
+Tracks is not added to InstanceRelationships, whose existing endpoint is declared
+relationship descriptors. Computed discovery must include the proposed sibling
+family through its source contract without weakening that existing member rule.
 
 ## 20. Implications for Generic Visualizers
 
@@ -1222,13 +1196,13 @@ Changes must be made through the underlying authoritative holons and their affor
 
 ### 22.2 Dynamic Evaluation
 
-The initial implementation should evaluate Computed Relationships dynamically.
+The initial implementation should evaluate Computed Relationships dynamically without a persisted duplicate edge cache.
 
 This avoids introducing:
 
 - Synchronization obligations.
 - Persisted duplicate associations.
-- Cache invalidation complexity.
+- Invalidation of a separate persisted computed-edge cache.
 - Additional consistency requirements.
 
 A Computed Relationship reflects the graph state visible to the computation when evaluated.
@@ -1261,82 +1235,60 @@ An incomplete or unauthorized traversal must not automatically be interpreted as
 
 The distinction between an empty result and an incomplete evaluation may be important.
 
-## 23. Open Design Decisions
+## 23. Remaining Specification Work
 
-The following decisions require further specification before incorporating the Participation Pattern and Computed Relationships into the MAP Core Schema.
+The template direction, sibling descriptor/metatype hierarchy and use of ordinary
+query operators with per-occurrence context are the selected direction of this
+concept proposal. Generic Core Participation inheritance and member narrowing are
+not prerequisites. The following work makes the alternative precise; it is not a
+claim that the existing SmartLink-based ordering design has been superseded.
 
-### 23.1 Participation Pattern
+### 23.1 Template and shared mutation contract
 
-| Decision | Considerations |
-|---|---|
-| Core placement | Whether Participation belongs in the Core Schema or initially in a reusable extension schema |
-| Abstractness | Whether Participation should be abstract and ParticipantRole concrete |
-| Role definitions | Whether RelationshipRole warrants inclusion in the initial design |
-| Participant eligibility | How to constrain eligible participant HolonTypes without consuming their Extends relationships |
-| Role specialization | How Participation subtypes constrain the applicable ParticipantRole types |
-| Relationship specialization | How inherited relationships and domain-specific endpoint restrictions interact |
-| Cardinality | How domain-specific participation and role cardinalities are expressed |
-| Key rules | How Participation and ParticipantRole identities are established |
-| Lifecycle | Which deletion, termination, and contextual dependency semantics belong in the core pattern |
+Specify membership-binding consistency and the shared handlers' operation payloads.
+Consume configured discovery, effective inheritance and invocation from the
+[Command Affordance Bindings concept](command-affordance-bindings-concept.md);
+do not duplicate those general contracts in the Participation pattern. Preserve source/relationship-scoped occurrence handles, exact
+membership continuity, independent clone identity and declared/inverse pairing.
+Define definitional, graph-only and numeric-maintenance execution without
+retargeting historical source selections. Position uniqueness, local normalization,
+capacity failure, partial persistence/retries and deletion require corresponding
+backing-holon contracts and measured write costs. Concrete endpoint constraints
+are authored directly rather than deferred inherited-member refinement.
 
-### 23.2 Computed Relationships
+### 23.2 Computed navigation and query context
 
-| Decision | Considerations |
-|---|---|
-| Descriptor hierarchy | Confirm ComputedRelationshipType as a direct subtype of RelationshipType |
-| Query definition type | Identify the appropriate target of ComputedBy in the MAP Query Schema |
-| Binding contract | Formalize source, target, and optional context bindings |
-| Inverse semantics | Determine whether inverse computations are explicit or automatically generated |
-| Symmetry | Determine whether symmetric computed relationships require separate inverse descriptors |
-| Multiplicity | Distinguish unique targets from multiple supporting occurrences |
-| Ordering | Determine how computed relationship collections establish ordering |
-| Cardinality | Distinguish enforceable constraints from descriptive expectations |
-| Context representation | Determine how supporting bindings are exposed through navigation APIs |
-| Composition | Define how computed relationships participate in larger queries |
-| Recursion | Prevent or explicitly govern cyclic computation dependencies |
-| Authorization | Preserve authorization and data-exfiltration protections throughout evaluation |
-| Incomplete evaluation | Distinguish empty results from unavailable or incomplete information |
-| Performance | Establish evaluation limits and query optimization strategies |
-| Materialization | Determine whether and how computed collections may be cached |
-| TDL | Define syntax and compilation semantics for computed relationship descriptors |
-| Discovery | Determine the precise semantics and source type of ExpressesRelationship |
+Specify correlated context lifetime, nested query scope, transport, optional
+bindings and explicit Distinct support handling. Integrate the sibling descriptor
+family into discovery and validation, keeping exact historical/prospective access
+and authorization/error distinctions. Reverse computation, symmetry, recursion,
+cardinality evaluation and caching need their own contracts; they must not be
+inferred from stored declared/inverse pairing. ExpressesRelationship remains
+optional discovery metadata, not an evaluation requirement.
 
 ## 24. Recommended Incremental Adoption
 
-The Participation Pattern and Computed Relationships need not be implemented simultaneously.
+### Phase 1 — Establish concrete template applications
 
-### Phase 1 — Establish the Participation Pattern
+- Author concrete Marriage/SpousalRole and Playlist/TrackMembership examples.
+- Declare endpoint types directly without inherited member narrowing.
+- Establish parameterized authoring recipes and explicit runtime bindings; no
+  mandatory template compiler or generic Participation type hierarchy.
 
-- Define the minimal Participation and ParticipantRole abstractions.
-- Establish their common relationship contract.
-- Avoid mandatory participant inheritance requirements.
-- Demonstrate domain specialization using Marriage and Conversation.
-- Validate the distinction between simple relationships, relationship holons, and Participation.
+### Phase 2 — General computed navigation and supporting context
 
-### Phase 2 — Introduce ComputedRelationshipType
+- Introduce sibling computed descriptor and metatype branches and ComputedBy.
+- Define the per-invocation source/target/support contract and general operator
+  context propagation before claiming occurrence-aware navigation.
+- Demonstrate Expand -> OrderBy -> Expand for Tracks, a Marriage computation,
+  and a non-Participation example such as GrandparentOf.
 
-- Extend the relationship descriptor hierarchy.
-- Establish ComputedBy.
-- Define the source and target binding contract.
-- Support dynamically evaluated, read-only relationship collections.
-- Demonstrate MarriedTo and FormerlyMarriedTo.
-- Demonstrate at least one Computed Relationship that does not involve Participation, such as GrandparentOf.
+### Phase 3 — Shared mutation and integration
 
-### Phase 3 — Integrate Descriptor-Driven Navigation
-
-- Advertise Computed Relationships through EffectiveHolonDescriptor introspection.
-- Integrate computed navigation into the MAP Query Engine.
-- Make Computed Relationships available to generic visualizers.
-- Expose them through applicable MCP navigation capabilities.
-- Support composition with ordinary relationship navigation.
-
-### Phase 4 — Expose Supporting Context
-
-- Formalize optional contextual bindings.
-- Preserve multiple supporting occurrences.
-- Enable visualizers to inspect supporting holons.
-- Explore integration with embedding and relationship affinity.
-- Introduce caching or materialization only where justified by measured performance requirements.
+- Supply ordinary configured affordance instances selecting shared ordered-membership Commands through the independent binding capability.
+- Demonstrate historical reads and the required lifecycle/retry distinctions.
+- Integrate descriptor discovery, query composition, SDK/MCP and visualizers.
+- Add caching or materialization only when measured requirements justify it.
 
 ## 25. Architectural Significance
 
@@ -1380,23 +1332,23 @@ The key insights are:
 
 2. The Participation Pattern extends this idea by distinguishing a shared participatory context from each participant's contextual involvement.
 
-3. Participation and ParticipantRole can provide reusable core abstractions that domain schemas specialize through Extends.
+3. Participation and ParticipantRole are template roles; concrete schemas declare explicit types and endpoints without mandatory generic supertypes.
 
-4. Extending Participation does not inherently require extending ParticipantRole.
+4. Structural template reuse and shared runtime bindings do not require inherited-member refinement.
 
 5. Participation should not impose a mandatory inheritance hierarchy on participating holons.
 
 6. Role designations should not automatically become specialized HolonTypes.
 
-7. Not every relationship holon requires the full Participation Pattern.
+7. Not every relationship holon requires the full Participation Pattern or a separate collection-context holon.
 
 8. Rich semantic representation and simplified navigation are separate concerns.
 
-9. ComputedRelationshipType provides a general descriptor-driven mechanism for exposing computed associations as navigable relationships.
+9. ComputedRelationshipType and its metatype are sibling branches; additive inheritance does not erase a declared sibling's members.
 
 10. Computed Relationships are useful both within and beyond the Participation Pattern.
 
-11. A Computed Relationship can preserve access to the supporting holons without storing properties or relationships on an edge.
+11. Ordinary query operators preserve correlated supporting holons per result occurrence; no ordered-membership-specific projection operator is required.
 
 12. Generic visualizers and AI agents can exploit these abstractions without possessing domain-specific knowledge of the underlying graph structures.
 
@@ -1406,20 +1358,17 @@ The resulting architectural principle is:
 
 ## 27. Design Status
 
-This document consolidates the architectural insights developed through the design discussion. It is not yet a normative schema specification.
+This is a concept proposal, not a normative schema specification or an implemented
+runtime feature. The current direction is a template pattern with concrete domain
+contracts, sibling computed descriptor/metatype families, ordinary query operators
+with supporting context and configured offerings of shared Commands through the independent Command Affordance Bindings capability.
 
-Several recommendations refine earlier exploratory proposals:
+Generic Core Participation/ParticipantRole types and inherited endpoint narrowing
+are not dependencies. The older generic-type and special-projection examples are
+superseded by the linked template examples. Supporting context is required for
+occurrence-aware editing, not postponed as merely a visualizer enhancement.
 
-- RolePlayingHolonType is not recommended as a mandatory participant supertype because of MAP's single-inheritance constraint.
-- ParticipantRole specialization is optional, provided the core type is concrete.
-- RelationshipRole is retained as a candidate abstraction rather than a mandatory component.
-- Speaker and Listener are not assumed to require distinct HolonTypes.
-- The distinction between ordinary relationship holons and the full Participation Pattern is made explicit.
-- ComputedRelationshipType replaces the initially proposed DerivedRelationshipType terminology to avoid confusion with DerivedFrom.
-- ExpressesRelationship is treated as a candidate discovery mechanism rather than an execution requirement.
-
-The descriptor relationship names, abstractness decisions, query bindings, key rules, and proposed TDL extensions require reconciliation with the current MAP Core Schema and Query Schema before implementation.
-
-The OpenCypher examples illustrate the intended semantics. They are not assertions that all required query capabilities are currently implemented.
-
-No changes to the existing Core Schema, TDL files, or runtime implementation are implied by this document.
+The examples compile to loader JSON using existing TDL syntax. That does not prove
+complete descriptor conformance, supported computed execution, context transport
+or mutation behavior. No map-holons runtime, normative ordering specification,
+implementation issue, or production Core/Query schema is changed by this document.

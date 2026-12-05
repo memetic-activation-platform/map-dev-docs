@@ -1,0 +1,146 @@
+schema "MAP Query Schema-v0.0.6" {
+  depends_on "MAP Core Schema-v0.0.12"
+  header {
+    description: "Non-normative amendment fragment. Replaces Query and QueryExpression declarations in the Query corpus; do not load duplicate unchanged declarations. Adds general optional context capture to ordinary operators, not pattern-specific operators. ContextSlot is static definition state; invocation values remain execution state. Compilation is not semantic or runtime verification. Published schema revisioning remains separate."
+  }
+}
+
+holon Query.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  relationships {
+    InstanceProperties -> [QueryName.PropertyType, QueryDescription.PropertyType]
+    InstanceRelationships -> [
+      (Query.HolonType)-[RootExpression]->(QueryExpression.HolonType),
+      (Query.HolonType)-[ResultContextBindings]->(ContextSlot.HolonType)
+    ]
+  }
+}
+
+abstract holon QueryExpression.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  relationships {
+    InstanceRelationships -> [
+      (QueryExpression.HolonType)-[ExpressionParameters]->(QueryParameterDeclaration.HolonType),
+      (QueryExpression.HolonType)-[Next]->(QueryExpression.HolonType),
+      (QueryExpression.HolonType)-[BindInputContext]->(ContextSlot.HolonType),
+      (QueryExpression.HolonType)-[BindOutputContext]->(ContextSlot.HolonType)
+    ]
+  }
+}
+
+holon ContextSlot.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  header {
+    description: "A named static slot scoped to one reusable query definition. Concrete references are bound per execution and per result occurrence, never stored here."
+    display_name: "Context Slot"
+    display_plural: "Context Slots"
+    plural: "ContextSlots"
+  }
+  relationships {
+    InstanceProperties -> ContextName.PropertyType
+  }
+}
+
+property ContextName.PropertyType {
+  type MetaPropertyType.MetaTypeDescriptor
+  extends PropertyType.TypeDescriptor
+  value MapStringValueType.StringValueType
+  IsValueRequired true
+}
+
+relationship (Query.HolonType)-[ResultContextBindings]->(ContextSlot.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source Query.HolonType
+  target ContextSlot.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+    HasInverse -> (ContextSlot.HolonType)-[ReturnedAsQueryContext]->(Query.HolonType)
+  }
+}
+
+inverse relationship (ContextSlot.HolonType)-[ReturnedAsQueryContext]->(Query.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source ContextSlot.HolonType
+  target Query.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (QueryExpression.HolonType)-[BindInputContext]->(ContextSlot.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source QueryExpression.HolonType
+  target ContextSlot.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  relationships {
+    Constraints -> ZeroOrOne.CardinalityConstraint
+    HasInverse -> (ContextSlot.HolonType)-[BoundFromInput]->(QueryExpression.HolonType)
+  }
+}
+
+inverse relationship (ContextSlot.HolonType)-[BoundFromInput]->(QueryExpression.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source ContextSlot.HolonType
+  target QueryExpression.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (QueryExpression.HolonType)-[BindOutputContext]->(ContextSlot.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source QueryExpression.HolonType
+  target ContextSlot.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  relationships {
+    Constraints -> ZeroOrOne.CardinalityConstraint
+    HasInverse -> (ContextSlot.HolonType)-[BoundFromOutput]->(QueryExpression.HolonType)
+  }
+}
+
+inverse relationship (ContextSlot.HolonType)-[BoundFromOutput]->(QueryExpression.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source ContextSlot.HolonType
+  target QueryExpression.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+

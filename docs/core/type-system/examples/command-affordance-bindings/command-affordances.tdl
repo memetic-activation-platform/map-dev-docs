@@ -1,0 +1,125 @@
+schema "MAP Configured Command Affordances Proposal-v0.1.0" {
+  depends_on "MAP Core Schema-v0.0.12"
+  depends_on "MAP Commands Schema-v0.1.4"
+  header {
+    description: "Reusable capability proposed in docs/core/type-system/command-affordance-bindings-concept.md. Configured affordances are ordinary holon instances, not Command types. No Participation, Query or ordered-membership dependency. Discovery and invocation require shared runtime additions; compilation only verifies syntax and lowering."
+    display_name: "Configured Command Affordances Proposal"
+    display_plural: "Configured Command Affordances Proposals"
+    plural: "ConfiguredCommandAffordancesProposals"
+  }
+}
+
+abstract holon CommandAffordanceBinding.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  header {
+    description: "A configured application of an existing Command type on instances of a source type. Exact binding identity distinguishes uses of the same Command."
+    display_name: "Command Affordance Binding"
+    display_plural: "Command Affordance Bindings"
+    plural: "CommandAffordanceBindings"
+  }
+  relationships {
+    InstanceProperties -> [AffordanceName.PropertyType, DisplayName.PropertyType]
+    InstanceRelationships -> [(CommandAffordanceBinding.HolonType)-[InvokesCommand]->(CommandType.HolonType), (CommandAffordanceBinding.HolonType)-[AffordedOn]->(HolonType.TypeDescriptor)]
+  }
+}
+
+property AffordanceName.PropertyType {
+  type MetaPropertyType.MetaTypeDescriptor
+  extends PropertyType.TypeDescriptor
+  value MapStringValueType.StringValueType
+  IsValueRequired true
+  header {
+    description: "A selector scoped to the effective affording source-type contract, not a native dispatch key or globally unique name."
+    display_name: "Affordance Name"
+    display_plural: "Affordance Names"
+    plural: "AffordanceNames"
+  }
+}
+
+relationship (CommandAffordanceBinding.HolonType)-[InvokesCommand]->(CommandType.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source CommandAffordanceBinding.HolonType
+  target CommandType.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed configured-affordance metadata. Block deletion is provisional."
+    display_name: "InvokesCommand"
+    display_plural: "InvokesCommands"
+    plural: "InvokesCommands"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (CommandType.HolonType)-[InvokedByAffordance]->(CommandAffordanceBinding.HolonType)
+  }
+}
+
+inverse relationship (CommandType.HolonType)-[InvokedByAffordance]->(CommandAffordanceBinding.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source CommandType.HolonType
+  target CommandAffordanceBinding.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived inverse of InvokesCommand."
+    display_name: "InvokedByAffordance"
+    display_plural: "InvokedByAffordances"
+    plural: "InvokedByAffordances"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (CommandAffordanceBinding.HolonType)-[AffordedOn]->(HolonType.TypeDescriptor) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source CommandAffordanceBinding.HolonType
+  target HolonType.TypeDescriptor
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed configured-affordance metadata. Block deletion is provisional."
+    display_name: "AffordedOn"
+    display_plural: "AffordedOns"
+    plural: "AffordedOns"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (HolonType.TypeDescriptor)-[AffordsConfiguredCommand]->(CommandAffordanceBinding.HolonType)
+  }
+}
+
+inverse relationship (HolonType.TypeDescriptor)-[AffordsConfiguredCommand]->(CommandAffordanceBinding.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source HolonType.TypeDescriptor
+  target CommandAffordanceBinding.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived inverse of AffordedOn."
+    display_name: "AffordsConfiguredCommand"
+    display_plural: "AffordsConfiguredCommands"
+    plural: "AffordsConfiguredCommands"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
