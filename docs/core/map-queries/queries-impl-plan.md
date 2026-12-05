@@ -340,6 +340,22 @@ Resolve property-name selections at execution time through shared descriptor
 facilities, following the query-wide name-selection policy. Treat `Project` as explicit
 materialization, not as a replacement for `HolonCollection` navigation.
 
+The bounded Reference Layer helper `ReadableHolon::project_property_values` is
+available; [map-holons #881](https://github.com/evomimic/map-holons/issues/881)
+is closed as completed. Reuse it for selected-property materialization at the
+explicit projection boundary, normally the final query step, or for DAHN forms
+that need most or all properties of a referenced holon. Preserve `HolonReference`
+operands through evaluation and read properties normally for predicates and
+ordering; do not copy source property maps into intermediate query state.
+
+The helper returns selected present values as a `PropertyMap`, omits absent
+properties and propagates ordinary property-read errors. It neither creates an
+output holon nor implements `Project` or correlated composition. QRY4c still owns
+output construction, type/descriptor and missing-value validation; omission by
+the helper does not override that contract. Projection output holons remain
+accessed through references in the existing collection-based result contract.
+No bulk-read, snapshot-atomicity or fewer-read guarantee is implied.
+
 ### Delivery-boundary adjustment — 2026-09-27
 
 The initial proposal to combine QRY3 binding with QRY4a is superseded:
