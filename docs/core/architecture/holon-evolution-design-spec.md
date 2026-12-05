@@ -82,12 +82,14 @@ supplies the root directly, without walking all predecessors.
 
 LineageReference is not a HolonReference variant and implements neither ReadableHolon nor
 WritableHolon. Identity types and registry keys remain internal to the reference-facing API.
-It exposes lineage affiliation and explicit version selection, conceptually:
+It exposes lineage affiliation, explicit version selection and root-addressed inverse discovery, conceptually:
 
 ```rust
 lineage_reference.affiliation() -> Result<EuAffiliation, ResolutionError>
 lineage_reference.resolve(utilization_context)
     -> Result<Option<HolonReference>, ResolutionError>
+lineage_reference.inverse_related_holons(inverse_name, utilization_context)
+    -> Result<HolonCollection, ResolutionError>
 ```
 
 These are conceptual contracts, not prescribed Rust signatures. EuAffiliation distinguishes
@@ -101,6 +103,39 @@ that excludes the lineage returns None. Missing required configuration, unknown 
 operational failures return errors. They never trigger a fallback to LatestSettled. The selected
 HolonReference is exact and pinned; later resolutions do not change its referent. EU configuration
 selection does not use the EU's independent LatestSettled version in place of explicit adoption.
+
+### 2.1.1 Explicit root-addressed inverse discovery
+
+inverse_related_holons is a standalone lineage operation, not ReadableHolon content access.
+It retrieves the named inverse bucket at this LineageReference's root in its Space/access
+context. It does not resolve the anchor lineage to choose another source version and does not
+aggregate buckets across its versions. Ordinary reads on an exact HolonReference do not silently
+switch to this operation. Discovery grants no authorization or proof of current principal validity.
+
+Each returned physical candidate must be marked Inverse with paired_forward_target_binding
+Lineage. A contradictory direction or paired Version indication is an operation error, not a
+candidate silently skipped or permission to treat a root-version bucket as lineage-complete.
+Descriptor-level validation establishes the indicators' agreement; runtime need not resolve a
+descriptor before reading the bucket. A successfully empty bucket returns an empty collection,
+not proof that the requested name is declared/valid for the type. Storage/read/decoding failures
+remain errors. Root identity/existence comes from the existing lineage-reference contract.
+
+For Version-bound inverse targets, group exact declared-source candidates by their validated
+lineage roots, resolve each complete lineage under the utilization context, and retain only
+materialized occurrences whose exact target is selected. For an approved fixed-association
+Lineage-bound inverse, resolve its logical root memberships under its existing participation
+invariant. No additional Lineage-bound mutable-inverse shortcut is introduced. Omit successful
+None, propagate errors and assess cardinality after returning exact selected membership. Preserve
+actual occurrence ordering/provenance and duplicate policy; no new LineageCollection is required.
+
+For the DAHN pair PreferenceForAgent (declared Lineage) / HasPersonalVisualizerPreference
+(inverse Version), authoring P1 against Agent A2 in lineage rooted at A1 persists P1 → A1 and
+inverse A1 → P1. P2's retained association adds A1 → P2. Discovery from the Agent's LineageReference
+reads A1's bucket and selects/intersects preference versions, independently of which Agent version
+is current. If selected P3 has no occurrence there, that preference lineage contributes nothing.
+Compare the returned record's Agent association through lineage identity, independently of access
+checks. The [DAHN binding contract](../hx/dahn-design-spec.md#dahn-target-binding-contract)
+owns the accepted declaration allocation; implementation activation remains coordinated.
 
 ### 2.2 EU affiliation is fixed at the root's first Commit
 
@@ -427,7 +462,12 @@ retain their separate authoritative inputs.
 A standalone LineageReference identifies a lineage and resolves explicitly to an optional exact
 HolonReference. Ordinary relationship APIs return an exact HolonCollection. LineageReference is not a HolonReference variant and implements neither
 ReadableHolon nor WritableHolon. Persisted occurrences carry explicit direction and target
-binding. Version-bound forward traversal returns exact stored targets. Version-bound effective
+binding. Version-bound forward traversal returns exact stored targets. Ordinary saved
+Lineage-bound forward traversal resolves each target lineage automatically under the utilization
+context, omits successful None and propagates errors, then returns selected pinned exact targets.
+The persisted binding/root association does not change; explicit resolve() is not required at
+every traversal call site. Existing cache freshness, actual duplicate semantics and authored
+transient/staged behavior remain unchanged. Root properties never substitute for selected content. Version-bound effective
 inverses use §7.2; the approved Lineage-bound fixed-association inverses resolve distinct root
 memberships as described below. Returned collections contain exact selected HolonReferences,
 not lineage-reference variants. No LineageCollection is required. Preserve genuine occurrence
@@ -498,7 +538,7 @@ content, Lineage binding or a registry determination. Coordination reuses metada
 returned by node publication when preparing exact forward/inverse links; PVL validates
 that the encoded root agrees with the exact target's valid record. The storage
 specification owns its compact post-prefix encoding: direction and binding share
-PayloadFlags with conditional root presence, while decoding always supplies root
+PayloadFlags with conditional root presence and inverse paired-forward binding, while decoding always supplies root
 identity. Commit validates descriptor agreement; descriptor-aware peer validation
 is not part of the design. Saved navigation can consume those indicators without first acquiring
 a relationship descriptor; raw structural/history reads retain their own contracts. This avoids historical candidate
@@ -623,6 +663,20 @@ Within an operation, reuse a determination for repeated occurrences of the same 
 Do not use root smart properties to filter selected versions. Query integration may extend the
 registry with selected-version projection metadata and host/guest transfer. Predicate pushdown,
 transport size, delta merging and freshness coordination belong to the query integration plan.
+
+#### DAHN established experiences retain their application contract
+
+Lineage resolution selects applicable exact content for a read; it does not retarget an
+already returned reference or authorize application to an open experience. DAHN occurrences
+retain established Visualizer/configuration bindings through ordinary rerenders. Usage successor
+publication and registry/prepared-result invalidation do not silently remount or replace a valid
+mounted experience. Background save completion must not overwrite newer foreground Usage state.
+
+The [existing DAHN open-view application contract](../hx/dahn-design-spec.md#session-choice-and-application-to-open-views)
+owns explicit application, readiness, contracted-state preservation and publication atomicity.
+This specification introduces no alternative application/adoption policy. Experience Upgrade
+Session acceptance versus durable-save completion remains separately owned by that workflow,
+not a prerequisite for independent lineage resolution.
 
 ### 7.4 Explicit evolutionary exploration
 

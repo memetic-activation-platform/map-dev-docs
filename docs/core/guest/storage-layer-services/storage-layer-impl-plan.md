@@ -607,12 +607,13 @@ per-version Owns inventory. Preserve independent ordered/duplicate occurrence wo
 The [Holon Evolution Implementation Plan](../../architecture/holon-evolution-impl-plan.md)
 owns the coordinated delivery and verification of required `target_lineage_root`
 metadata together with declared/inverse direction and target binding. Preserve existing
-relationship/key prefixes. Share PayloadFlags bits 2–4 for direction, binding and explicit
-root presence; omit the root hash exactly when it equals the target, and always populate
+relationship/key prefixes. Share PayloadFlags bits 2–4 for direction, own binding and explicit
+root presence, plus bit 5 for the inverse's paired forward binding (0 Version / 1 Lineage);
+require declared bit 5 zero and reserve bits 6–7; omit the root hash exactly when it equals the target, and always populate
 the decoded root. Keep this metadata outside optional cache packing. Reuse Commit publication metadata, validate local target roots
 through one valid target-record dependency in PVL, and update authoritative replay
-comparisons for all three fields. Reuse existing Commit descriptor validation to enforce
-name/direction/binding and inverse agreement; descriptor-aware peer validation is not part of the design.
+comparisons for direction, own binding, inverse paired-forward binding and decoded root. Reuse existing Commit descriptor validation to enforce
+name/direction/own-binding/paired-forward-binding and inverse agreement; descriptor-aware peer validation is not part of the design.
 PVL checks intrinsic flags/root consistency, including Lineage target=root and canonical
 conditional encoding, without descriptor lookup. Earlier dependency-free SmartLink create and unchanged-format statements
 describe the delivered baseline, not this pending extension. Lazy registry behavior

@@ -90,7 +90,11 @@ retirement, transfer, custom profile lifecycle or descriptor-aware peer validati
 
 TargetBinding distinguishes Version (exact target version) from Lineage (root identifying
 continuing lineage). Source actions remain exact. Compact SmartLink metadata records direction,
-binding and target root after the prefix; descriptor-level validation checks actual link agreement.
+binding, inverse paired-forward binding and target root after the prefix; descriptor-level validation checks actual link agreement.
+For a Lineage-bound declared target, the paired inverse is anchored at the normalized root.
+An explicit LineageReference inverse discovery operation uses that anchor and validates Inverse /
+paired-forward Lineage metadata before projection; Version-bound inverse targets retain exact
+participation evidence. This does not authorize arbitrary root-only mutable-inverse projection.
 PVL validates intrinsic root/encoding facts without descriptor graph interpretation.
 
 OwnedBy, HasInterior and ProfileOfSpace are Version-bound to the stable non-versionable Space.
@@ -165,7 +169,9 @@ A relationship descriptor is valid only when:
 - every present `Maximum` is non-negative and not less than that constraint's `Minimum`;
 - its inverse linkage is bijective and its effective endpoint type declarations
   mirror the paired direction as defined above; and
-- its completed target binding, where represented, is Version; and
+- its completed target binding is one supported value, Version or Lineage; non-versionable
+  target types use Version, while supported Lineage targets use the shared resolution and
+  normalized inverse-addressing contract; and
 - every required semantic property is explicit after completion.
 
 Inheritance follows the general effective-value rules. No relationship-specific

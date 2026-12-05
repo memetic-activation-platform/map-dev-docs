@@ -154,12 +154,21 @@ selection and effective inverse projection; the heading remains a stable documen
 
 A standalone LineageReference is derived from an exact reference using native root metadata and
 retains Space/access context. It is not a HolonReference variant, supports neither ReadableHolon
-nor WritableHolon, and exposes affiliation and explicit resolve(context). Internal identity
+nor WritableHolon, and exposes affiliation, explicit resolve(context) and root-addressed
+inverse_related_holons(name, context). The latter uses the retained root as the retrieval anchor,
+not its selected version. It validates retrieved inverse direction and paired-forward Lineage
+metadata without first resolving a descriptor. Incompatible metadata is an error; successful
+empty evidence is not validation of the relationship declaration. Version-bound inverse candidates
+still undergo complete declared-source selection and exact participation filtering. Returned
+membership is an exact HolonCollection; ordinary exact-version reads do not switch anchors. Internal identity
 newtypes and registry keys are not the caller-facing API. Known unaffiliated lineages use
 LatestSettled; affiliated ones use the adopted EU configuration. Affiliation is fixed on the
 root at first Commit, including absence, and successors derive it without copying the fact.
 
-Version-bound forward traversal returns exact stored targets. Effective Version-bound inverses
+Version-bound forward traversal returns exact stored targets. Ordinary saved Lineage-bound
+forward traversal automatically resolves targets through the shared service, returning pinned exact
+references, omitting successful None and propagating errors. It does not rewrite stored binding,
+require explicit per-call resolve(), or retarget prior references. Effective Version-bound inverses
 group exact candidates by validated root metadata, resolve whole lineages and intersect selected
 exact participation. Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound fixed-association
 inverses: deduplicate logical root memberships and resolve directly, with required invariant

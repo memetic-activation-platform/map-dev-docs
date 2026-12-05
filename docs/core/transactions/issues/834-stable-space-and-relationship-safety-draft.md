@@ -61,7 +61,10 @@ using historical support scans to permit it. Mutable Version-bound inverse histo
 - Build on #829 and PR #880. #834 owns bounded staging/removal/retry safety and generic lifecycle
   enforcement; it need not wait for the complete resolver/navigation implementation.
 - #897 must be reconciled separately to hybrid writes, compact SmartLink metadata and coordinated
-  artifacts. It must not implement a second ownership-index redesign. #898 owns effective navigation
+  artifacts, including the accepted DAHN binding table and normalized root discovery. #834 does
+  not own DAHN binding conversion; it uses suitable fixtures and preserves supported current
+  semantics or explicitly rejects unsupported mutations. It must not await #897 for that bounded
+  safety delivery. #897 must not implement a second ownership-index redesign. #898 owns effective navigation
   and integrated activation. This draft does not update either issue or assume its current body conforms.
 - Shared prospective inverse-cardinality delivery remains required before claiming full profile
   replacement/revival correctness. Schema delivery and basic persistence tests do not establish it.
@@ -119,8 +122,12 @@ using historical support scans to permit it. Mutable Version-bound inverse histo
 - Support local unordered, duplicate-disallowing removals/replacements when exact occurrence identity,
   authority and paired inverse effects are established. Preserve set-style no-ops. Reject unsupported
   ordered, occurrence-specific or ambiguous removals before persistence; retain required discriminators.
-- Mutable Version-bound inverses, including the existing DAHN preference cases, remove only the exact
-  paired effects. Preserve predecessor history and unrelated pairs. Ordinary effective selection does
+- Mutable Version-bound inverses remove only their exact paired effects. Use the existing
+  ReferencesProperty/ReferencedByBook Version-bound fixture for independent safety/retry evidence.
+  DAHN's accepted inverse declaration conversion belongs to #897; do not assume that current
+  DAHN pairs already have those bindings or change them here for test convenience. Preserve supported
+  current DAHN behavior and reject unsupported/ambiguous mutation before writes rather than claim
+  delivery of the future declaration baseline. Preserve predecessor history and unrelated pairs. Ordinary effective selection does
   not govern physical deletion.
 - Retain one root-bound Owns membership per lineage, including keyless content. The initial keyed
   membership also supports discovery. Additional historical key rows keep deterministic index occurrence
@@ -158,7 +165,9 @@ Use rebuilt development/test Spaces; no conversion of existing stores or automat
   is valid. Verify Canonical.NoneRule and absent Key. Reject a profile missing DisplayName or Description. Create a complete profile and publish
   a descriptive successor without changing Space ID or association;
   verify one shared inverse root membership and refusal of profile reassignment. Check generated artifacts.
-- Removal/retry: preserve replacement, last-member and DAHN behavior. Assert exact durable links,
+- Removal/retry: preserve replacement/last-member behavior under the tested descriptors, with
+  existing DAHN behavior preserved or unsafe operations explicitly gated until coordinated activation.
+  Assert exact durable links,
   unsupported-operation rejection, initial and additional key-row protection, and real guest Incomplete
   recovery after forward deletion. Measure supported removal cost and no-removal overhead separately.
 - Integration handoff: #870 proves constitution/Open/restart and presentation. #898/shared prospective
@@ -196,6 +205,8 @@ Use rebuilt development/test Spaces; no conversion of existing stores or automat
 A separate minimal SpaceProfile issue would separate the replacement location for descriptions from
 Space non-versionability. Keep that small Core foundation in #834; separate UI and resolver delivery.
 Per-version Owns plus a separate index cutover is superseded by the approved hybrid.
+DAHN bindings follow their accepted domain contract; no declaration conversion is justified solely
+by making this issue's removal tests simpler.
 
 ### 9. Risks or Concerns
 

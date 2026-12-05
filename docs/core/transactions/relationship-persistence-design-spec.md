@@ -180,7 +180,15 @@ projection without an additional selected-version forward check. Retraction does
 shared historical membership. VariantOf and other mutable/structural inverses remain Version-bound:
 Commit preserves exact paired evidence for select-then-intersect navigation.
 
-Coordination derives direction and binding from descriptors, reuses publication VersionMetadata,
+For a Lineage-bound declared target, normalize the forward endpoint to its root before pairing.
+The inverse source anchor is that normalized persisted endpoint, not the originally supplied
+version. For Version binding it is the exact persisted target. This applies consistently to
+additions, removal planning, deduplication and retained retry. The inverse target is the declared
+source materialized under the inverse descriptor's own target binding. Thus Lineage-forward /
+Version-inverse stores exact declared-source evidence at one stable target-root bucket; it does
+not collapse those exact source versions into one membership.
+
+Coordination derives direction, own binding and an inverse's paired forward binding from descriptors, reuses publication VersionMetadata,
 and prepares compact post-prefix metadata. Descriptor-level validation checks actual links against
 the contract; PVL checks intrinsic root/encoding facts. Storage performs no descriptor selection.
 Root normalization and idempotent shared membership remain necessary, but immutable association

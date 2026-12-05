@@ -142,6 +142,7 @@ struct SmartLink {
     target_lineage_root: LocalId, // Always available after decoding
     direction: RelationshipDirection, // Declared | Inverse
     target_binding: TargetBinding, // Version | Lineage
+    paired_forward_target_binding: Option<TargetBinding>, // Some for inverse, None for declared
     relationship_name: RelationshipName,
     canonical_key: CanonicalKey,
     occurrence_id: Option<OccurrenceId>,
@@ -169,6 +170,13 @@ The wire format supports both bindings; which declarations use them is a separat
 relationship-design decision. Raw structural/history reads do not apply ordinary
 selection merely because these fields are available.
 
+Every inverse also supplies paired_forward_target_binding, including explicit Version when
+bit 5 is clear. It records the paired declared descriptor's target binding, not this inverse's
+target binding. Declared links have None and canonical bit 5 zero. Coordination supplies and
+descriptor-level validation checks the field. It is authoritative for replay/conflict comparison,
+not optional cached target content. It lets explicit LineageReference discovery validate root-
+addressing eligibility from retrieved inverse evidence without a descriptor lookup.
+
 ### 3.5 Prepared SmartLink
 
 The coordination layer supplies a fully prepared write request:
@@ -180,6 +188,7 @@ struct PreparedSmartLink {
     target_lineage_root: LocalId, // Always available after decoding
     direction: RelationshipDirection, // Declared | Inverse
     target_binding: TargetBinding, // Version | Lineage
+    paired_forward_target_binding: Option<TargetBinding>, // Some for inverse, None for declared
     relationship_name: RelationshipName,
     canonical_key: CanonicalKey,
     occurrence_id: Option<OccurrenceId>,
@@ -204,7 +213,7 @@ Before calling storage, coordination must:
 - enforce cardinality and duplicate policy
 - compute the canonical key, including an empty key for a keyless type
 - establish the exact target's `target_lineage_root` from authoritative version metadata
-- derive direction and target binding from the applicable exact relationship descriptor;
+- derive direction, own target binding and an inverse's paired forward target binding from the applicable exact descriptors;
   validate name, declared/inverse role, endpoint compatibility and inverse pairing
 - assign or preserve `OccurrenceId` as required
 - initialize every required authoritative relationship property
@@ -396,11 +405,11 @@ The outcome rules are:
 
 - If no live SmartLink has the identity, storage inserts the prepared link and
   returns `Inserted` with its new `SmartLinkId`.
-- If identity, direction, target binding, target lineage root, canonical key, and authoritative relationship properties match,
+- If identity, direction, target binding, paired forward target binding, target lineage root, canonical key, and authoritative relationship properties match,
   storage returns `AlreadyPresent` with the existing `SmartLinkId`.
 - Differences in optional cached target-property maps do not affect
   `AlreadyPresent`.
-- If identity matches but direction, target binding, target lineage root, canonical key or authoritative relationship
+- If identity matches but direction, target binding, paired forward target binding, target lineage root, canonical key or authoritative relationship
   properties differ, storage returns `Conflict` with the existing
   `SmartLinkId` and does not insert another link.
 - Storage must never create two live SmartLinks with the same insertion
@@ -588,9 +597,15 @@ in §7.4 is unchanged.
 | 2 | Direction: 0 Declared, 1 Inverse |
 | 3 | Target binding: 0 Version, 1 Lineage |
 | 4 | Explicit 39-byte target lineage root is present |
-| 5-7 | Reserved; must be zero |
+| 5 | For an inverse, paired declared target binding: 0 Version, 1 Lineage; declared links must encode 0 |
+| 6-7 | Reserved; must be zero |
 
-A decoder must reject a version 1 tag whose reserved flag bits are nonzero.
+A decoder must reject a version 1 tag whose reserved flag bits are nonzero or whose
+declared direction has bit 5 set (noncanonical use). Bit 5 adds no payload bytes and
+does not alter routing/occurrence/root ordering or any prefix. For inverse links,
+paired-forward Lineage with this link's Version binding is valid: the source anchor
+is the declared target's root, while the target is an exact declared-source version.
+The target itself need not be a root merely because paired-forward binding is Lineage.
 PVL verifies the encoded or implied root against the exact local target's valid
 record and requires a Lineage-bound target to be its own root. Commit validation
 checks the actual links for descriptor agreement, including direction, binding,

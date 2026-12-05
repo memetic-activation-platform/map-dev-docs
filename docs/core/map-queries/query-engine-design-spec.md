@@ -229,6 +229,11 @@ versions contribute members, successful absence omits them, and errors fail the 
 query neither picks an active branch nor carries unresolved lineage references as ordinary
 HolonCollection members.
 
+Explicit LineageReference root-addressed inverse discovery retrieves one normalized target-root
+bucket. It checks inverse direction/paired-forward Lineage metadata from SmartLinks, then applies
+the inverse target's existing selection/participation contract. It does not broaden an ordinary
+exact-version query to all versions or infer descriptor validity from empty evidence.
+
 Forward Version-bound navigation remains exact. Ordinary effective Version-bound inverse
 navigation selects across each entire source lineage before testing its materialized membership;
 raw historical/topology operations remain exact. Membership requires a matching exact

@@ -668,9 +668,13 @@ Violations:
 
 ### 8.3.1 Required target lineage root
 
-Every decoded SmartLink supplies `target_lineage_root`, direction and target binding.
+Every decoded SmartLink supplies `target_lineage_root`, direction, own target binding and, for an inverse, paired forward target binding.
 The storage specification encodes the indicators in one post-prefix flags byte and
 includes a root hash only when distinct from the target; omission means target=self-root.
+Bit 5 is the inverse's paired declared target binding; declared links require canonical zero.
+Bits 6–7 remain reserved. Structural validation rejects noncanonical use without resolving descriptors.
+Paired-forward Lineage does not require this inverse's exact target to be a root: its own binding
+and target record govern that existing check. No new PVL source-record dependency is added.
 PVL validates canonical conditional encoding, reserved bits, native ActionHash shape
 and agreement with the exact target's lineage. For local targets, the Integrity
 adapter obtains one `must_get_valid_record(target)` dependency and establishes that
@@ -691,7 +695,7 @@ External routing does not authorize substituting local-Space metadata for a remo
 target's root.
 
 Commit's existing descriptor-aware validation/preparation establishes agreement of
-name, direction, binding, endpoint compatibility and the paired inverse with the
+name, direction, own binding, inverse paired-forward binding, endpoint compatibility and the paired inverse with the
 applicable relationship descriptors. These fields are derived, not accepted as
 unchecked caller assertions. Descriptor-level validation checks actual link metadata against
 these contracts, including supplied persisted links within its assessment scope; construction

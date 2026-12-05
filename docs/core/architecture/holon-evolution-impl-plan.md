@@ -3,19 +3,19 @@
 **Status:** Planned; no implementation or verification delivery is claimed.
 **Authority:** [Holon Evolution Design Specification](holon-evolution-design-spec.md).
 
-## Checkpoint review boundary
+## DAHN reconciliation status
 
-DAHN Visualizer selection continuity still requires domain analysis before assigning its
-relationship declaration changes to #834 or #897. Do not treat earlier blanket Version-binding
-reconciliation as a completed review of Agent, preference, Slot, Visualizer and Usage evolution.
-The #834 issue draft remains unpublished; its final declaration/activation boundary is pending
-that analysis. This checkpoint does not authorize schema activation or PR merge.
+The [DAHN binding table](../hx/dahn-design-spec.md#dahn-target-binding-contract), root-addressed
+inverse discovery, automatic saved Lineage-forward traversal, successful-None defaults and existing
+open-experience behavior are accepted. Reconcile implementation against those contracts rather than
+reopening their allocation. #834 remains an unpublished safety/lifecycle/profile draft; #897 owns
+DAHN declaration/materialization changes and #898/DAHN consumers own integrated navigation activation.
+This plan does not claim implementation delivery or authorize PR merge.
 
 ## Approved hybrid binding
 
 Retain TargetBinding and use Version/Lineage for OwnedBy/Owns, HasInterior/IsInteriorOf and
-ProfileOfSpace/HasSpaceProfile. Keep Variants/VariantOf Version/Version and preserve the other
-exact mutable/structural declarations. Compact LinkTag direction/binding/root metadata supplies
+ProfileOfSpace/HasSpaceProfile. Keep Variants/VariantOf Version/Version and preserve exact mutable/structural inverse evidence under the accepted DAHN table. Compact LinkTag direction/binding/root metadata supplies
 saved navigation policy; transient/staged reads preserve local authored collections. Descriptor-level
 validation enforces actual link agreement and fixed-association eligibility. No descriptor-aware
 peer validation or new in-memory relationship representation is introduced.
@@ -178,7 +178,8 @@ references, and relationship-cache refresh coordination.
 - Extend PreparedSmartLink, codec input/output, decoded SmartLink and any reference/transport
   handoff with direction, target binding and decoded `target_lineage_root`. Preserve relationship/key
   prefix bytes. Reuse PayloadFlags bits 2 (0 Declared / 1 Inverse), 3 (0 Version / 1 Lineage)
-  and 4 (explicit root present); retain bits 0–1 and reserve bits 5–7. Encode the 39-byte
+  and 4 (explicit root present); bit 5 records the paired forward target binding on inverse links
+  (0 Version / 1 Lineage), and must be 0 on declared links. Retain bits 0–1 and reserve bits 6–7. Encode the 39-byte
   root after routing/occurrence fields only when distinct from the target. Omitted root means
   the target itself; decoding always supplies the root. Never omit a distinct root for budget reasons.
 - Coordinate codec, storage and PVL activation under storage format-evolution rules. The current
@@ -199,7 +200,7 @@ references, and relationship-cache refresh coordination.
   descriptors within assessment scope, rather than testing only writer field derivation. Cover
   wrong name, direction, binding, endpoint compatibility and inverse agreement with negative
   validation cases. Descriptor-aware peer validation is not part of the design; PVL performs no descriptor lookup.
-- Compare direction, binding and root as authoritative metadata in standalone and Commit-cached AlreadyPresent /
+- Compare direction, own binding, inverse paired-forward binding and root as authoritative metadata in standalone and Commit-cached AlreadyPresent /
   Conflict checks. Preserve exact occurrence identity; different roots do not create new identities.
 - Verify prefix filtering, compact flags, canonical omitted/explicit roots, mandatory packing/overflow,
   declared/inverse combinations, Version/Lineage bindings, descriptor mismatches, roots and successors, incorrect roots,
@@ -222,6 +223,29 @@ If prospective selection chooses E3 while V1's inverse participants are E1/E2, s
 intersect gives zero; reject before publication. Retain historical E1/E2 evidence. Verify this
 through general prospective inverse-cardinality assessment, not special enum logic or a saved-only
 registry lookup. This is planned enforcement, not a claim that current Commit already rejects it.
+
+### Root-addressed inverse discovery integration (IE2–IE5)
+
+- Add the standalone conceptual LineageReference.inverse_related_holons operation without
+  implementing ReadableHolon, extending HolonReference variants or adding an in-memory collection type.
+- Address the root bucket directly; do not first select the anchor lineage or scan all version buckets.
+  Reject retrieved non-inverse / paired-forward Version evidence; an empty bucket returns no candidates
+  without certifying descriptor/name validity. Preserve required read failures and authorization boundaries.
+- Normalize a Lineage-bound forward target once and use that same root as inverse source for creation,
+  removal and retry. Current Commit instead uses the supplied pre-normalized target as inverse source;
+  change the coordinated writer/removal paths, not only declarations. Keep inverse targets exact under
+  Version binding, including their root metadata for grouping.
+- Reuse whole-declared-source-lineage selection and exact intersection for Version inverse targets;
+  keep fixed Lineage inverse participation distinct. Transport the new optional paired-forward field
+  through PreparedSmartLink, codec/decode, storage, navigation and boundary types. Include it in standalone
+  and cached conflict/idempotence checks and actual-link descriptor validation. No new PVL dependency.
+- Verify P1 authored with A1 versus A2 in the same Agent lineage produces the same A-root anchor;
+  inverse P targets remain exact. Cover P2 selected, selected P3 absent from evidence, branches, None,
+  errors, mixed invalid metadata, empty bucket, declared bit-5 misuse, prefix stability and retry.
+  Check an inverse with paired-forward Lineage / own Version and non-root exact target is valid.
+- DAHN must adopt the operation and lineage identity comparisons under its accepted binding table;
+  exact ordinary Agent reads must not be globally root-normalized. This is #897/#898 integration scope,
+  not a requirement to change DAHN declarations just to complete #834 removal fixtures.
 
 ## Additional integration verification
 
@@ -378,3 +402,34 @@ Verification must cover:
 Explicitly request active-head/history operations in tests that intend branch exploration rather
 than retaining old ordinary lookup semantics. Record the source revision and actual end-to-end
 checks when implementation is delivered; this update claims no runtime behavior change.
+
+## DAHN successful absence consumer clarification
+
+DAHN ordinary rendering treats successful PreferredUsage resolution to None like an absent
+association: use the chosen Visualizer's effective default configuration without Usage creation,
+association rewrite, unavailable-configuration diagnostic or extra fallback approval. This uses
+the existing successful-None contract and relationship-cache states. A returned Usage is validated
+before use; incompatibility and operational failures retain their diagnostics/errors. The
+[DAHN design](../hx/dahn-design-spec.md#general-visualizerpreference) and
+[plan](../hx/dahn-implementation-plan.md#preferredusage-successful-none-fallback) own the consumer
+behavior and verification. No new resolution outcome, cache state or authored-association probe
+is required. DAHN binding and application contracts are settled; coordinated implementation stays separate.
+
+## Preserve DAHN open-experience behavior
+
+No new Usage-adoption decision is required for PR #101. Verify existing DAHN contracts:
+ordinary rerenders reuse established bindings; Usage succession, registry invalidation and
+prepared-result invalidation do not silently remount a valid experience; background save
+completion does not replace newer foreground state. Explicit application to open views retains
+its existing readiness, all-target publication and contracted-state preservation requirements.
+Treat these as integration conformance tests, not a new adoption protocol. The Experience
+Upgrade Session acceptance/durability question stays with DAHN and is not an IE activation gate.
+
+## DAHN implementation verification handoff
+
+Use the [DAHN implementation checks](../hx/dahn-implementation-plan.md#implementation-checks-and-cost-evidence)
+for root normalization across write/remove/retry, continuing identity versus exact adoption,
+bulk population/prepared-result reuse, graph-only invalidation, shared resolver consolidation,
+configuration compatibility and no-remount behavior. Measure registry transport and cold/warm
+selection costs separately. These yellow flags are integration/performance evidence obligations,
+not reasons to reopen accepted semantics or introduce a second resolver/cache protocol.

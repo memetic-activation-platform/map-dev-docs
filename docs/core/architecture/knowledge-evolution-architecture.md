@@ -379,7 +379,10 @@ Relationship-cache reuse and explicit freshness remain governed by the
 coordinated cache contract in that specification; exact references already returned stay pinned.
 
 Relationships carry explicit direction and Version/Lineage target binding. Version-bound forward
-navigation remains exact; effective Version-bound inverses select whole source lineages and
+navigation remains exact; ordinary saved Lineage-bound forward traversal automatically resolves
+applicable target versions without rewriting relationships or retargeting prior references.
+Explicit LineageReference root-addressed inverse discovery reads the normalized target-root
+bucket and retains exact declared-source participation for Version-bound inverses. Effective Version-bound inverses select whole source lineages and
 intersect exact participation. Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound inverses
 of required fixed associations to stable Spaces: resolve root memberships directly, relying on
 validated association invariance. VariantOf remains Version-bound. Historical/structural reads

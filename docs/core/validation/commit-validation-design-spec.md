@@ -1680,14 +1680,18 @@ The implementation and its tests must demonstrate at least:
 Relationship validation and Commit preparation derive each directional SmartLink's declared/inverse
 role and target binding from the applicable exact relationship descriptor. Descriptor-level
 validation MUST validate the links themselves, not merely the intended values used to construct
-them: check the actual link name, direction, target binding, endpoint compatibility and paired
+them: check the actual link name, direction, target binding, inverse paired-forward target binding, endpoint compatibility and paired
 inverse agreement against that contract. Validate supplied persisted-link metadata as well as
 proposed link evidence when it is part of the assessment; correctly populated writer output is
 not a substitute for this check. Mismatches fail descriptor-level validation. Callers cannot
 override these facts through tag flags. This does not require descriptor lookup on every ordinary
 saved traversal or an unbounded scan of unrelated persisted links.
 The compact representation is owned by the [storage specification](../guest/storage-layer-services/storage-layer-design-spec.md):
-direction, binding and conditional root presence share the post-prefix flags byte. Commit reuses
+direction, own binding, conditional root presence and inverse paired-forward binding share
+the post-prefix flags byte. Bit 5 records the declared descriptor's binding on inverse links;
+declared links canonically clear it. Validate inverse placement at the normalized forward target
+(exact target for Version, root for Lineage), not the originally supplied pre-normalized version.
+No additional source-record lookup is implied for descriptor-independent PVL by this obligation. Commit reuses
 publication VersionMetadata and existing saved metadata to establish the decoded target root.
 
 PVL independently verifies intrinsic encoding and local target-root consistency, including that a
