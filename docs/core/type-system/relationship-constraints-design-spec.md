@@ -32,6 +32,7 @@ Each direction defines:
 - `AllowsDuplicates`;
 - `IsOrdered`;
 - `IsDefinitional`;
+- declared-membership lifecycle policy `MembershipFixedAtFirstCommit`;
 - directional `DeletionSemantic`.
 
 These concepts do not all have the same ontological character. Cardinality is a
@@ -41,22 +42,73 @@ occurrence shape; definitional and deletion semantics govern relationship
 behavior. Their common definition site does not turn them into interchangeable
 constraint objects.
 
+## Fixed membership at first Commit
+
+`MembershipFixedAtFirstCommit` is a Boolean policy licensed by the declared-relationship
+meta-contract. Its PropertyType has DefaultValue false; ordinary completion establishes each
+local value before validation. The effective policy is:
+
+    EffectiveMembershipFixedAtFirstCommit(R)
+        = OR of completed local MembershipFixedAtFirstCommit values
+          on R and its declared-relationship descriptor specialization ancestors
+
+A specialized relationship may tighten false to true, but an ancestor's true cannot be relaxed
+by false or omission on a descendant. Extends here means descriptor specialization, not the
+Predecessor/Successor evolution of domain holons. This is a named policy calculation over local
+values; the kernel's general Local property rule is unchanged. Missing, malformed or unreadable
+required evidence is an error, not permission to assume false. Default completion of an omitted
+local value is distinct from an inability to establish the policy.
+
+When effective true, the source lineage's first successful publication fixes that declared
+membership, including an empty collection. Subsequent graph-only updates and successors on any
+branch must preserve it. Initial construction may edit membership before publication; retained
+Incomplete work cannot replace already published membership on retry. Reject prohibited removal,
+addition or reassignment before writes, using authoritative saved-source evidence and existing
+target-binding/occurrence semantics. Reaffirming identical membership is a no-op. Descriptive
+source-property changes remain possible when otherwise allowed.
+
+Cardinality and fixed membership are independent. ExactlyOne requires an initial target; an
+optional empty relationship becomes fixed empty. Effective false imposes no lock from this policy,
+but does not waive cardinality, authority, definitional, deletion or other constraints. IsDefinitional
+alone does not fix membership across successors, and publishing a successor does not bypass a lock.
+
+Apply this policy to OwnedBy, ProfileOfSpace and HasInterior under their owning schema contracts.
+Their required Version-bound associations retain the same exact stable Space across valid source
+versions. Lineage-bound Owns, HasSpaceProfile and IsInteriorOf share inverse root membership; their
+incoming growth from other permitted source lineages is not an independently authored fixed
+collection. Profile retraction may produce effective absence without changing its fixed association;
+a replacement profile is a new lineage subject to prospective cardinality. Historical sovereignty
+separately prevents a new Agent lineage from acquiring a previously acquired Space.
+
+Descriptor-level validation enforces this generic rule at staging/Commit boundaries, including
+reconstructed inputs; enforcement must not be relationship-name-specific. The transaction contract's
+[governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
+prevents selecting a weaker contract to evade it. Fixed membership does not introduce lineage
+retirement, transfer, custom profile lifecycle or descriptor-aware peer validation.
+
 ## Target binding
 
-Every persisted relationship occurrence is Version-bound. It names exact source and target
-versions; a target successor never retargets that occurrence. Lineage binding is retired.
-`TargetBinding`, where represented in completed schema metadata, permits only `Version`; it is
-not a runtime version-selection policy. Invalid/retired declarations fail conformance rather
-than silently being interpreted as exact relationships.
+TargetBinding distinguishes Version (exact target version) from Lineage (root identifying
+continuing lineage). Source actions remain exact. Compact SmartLink metadata records direction,
+binding, inverse paired-forward binding and target root after the prefix; descriptor-level validation checks actual link agreement.
+For a Lineage-bound declared target, the paired inverse is anchored at the normalized root.
+An explicit LineageReference inverse discovery operation uses that anchor and validates Inverse /
+paired-forward Lineage metadata before projection; Version-bound inverse targets retain exact
+participation evidence. This does not authorize arbitrary root-only mutable-inverse projection.
+PVL validates intrinsic root/encoding facts without descriptor graph interpretation.
 
-Lineage identity is derived from existing version metadata and encapsulated by standalone
-LineageReference. It is not a HolonReference variant and supports no ordinary content access or
-mutation. Explicit resolution returns an optional exact HolonReference under the utilization
-context. Neither resolution nor grouping rewrites persisted endpoints.
+OwnedBy, HasInterior and ProfileOfSpace are Version-bound to the stable non-versionable Space.
+Their inverses Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound. Each declared association
+is required and fixed across all valid source versions; generic cardinality/fixed-membership
+validation establishes selected-version participation. Resolve distinct inverse root memberships
+before cardinality; None is absence and errors propagate. Non-versionable targets use Version
+binding. Mutable inverse membership must retain exact participation evidence; Lineage binding
+alone is not proof that the selected source still participates.
 
-`OwnedBy` targets the sole saved HolonSpace identity. Every owned version has its own exact
-`Owns` inverse occurrence. Ordinary effective Owns selects each owned lineage before filtering
-exact membership; historical key-to-root index entries remain separate discovery metadata.
+Standalone LineageReference encapsulates root identity and context without becoming a
+HolonReference variant. Resolution returns optional pinned exact references, not modified links.
+Owns additional historical key rows are discovery metadata, not duplicate logical memberships;
+the initial membership may also supply its initial key discovery.
 
 `Variants` and `VariantOf` are both Version-bound. Enum versions may reuse an unchanged exact
 variant version; each authored occurrence has its own exact inverse evidence. The invariant
@@ -69,48 +121,9 @@ remain fixed when an enum successor reuses a variant; a new variant version is o
 [declaring-owner evidence](schema-design-spec.md#declaring-owner-evidence).
 
 The [persistence specification](../transactions/relationship-persistence-design-spec.md)
-owns exact pairing and separate ownership index maintenance. Storage stays descriptor-agnostic.
+owns binding-aware pairing and shared ownership/key-discovery maintenance. Storage stays descriptor-agnostic.
 Endpoint type declaration denotes SourceType/TargetType structural members, not a Constraint
 holon. CardinalityConstraint remains the first-class collection constraint.
-
-<a id="write-once-membership-and-fixed-home-space"></a>
-
-## Fixed membership and versioning policies
-
-`MembershipFixedAtFirstCommit.PropertyType` is licensed through
-`MetaDeclaredRelationshipType.MetaRelationshipType.InstanceProperties`, defaults to false,
-and fixes the declared membership at first publication, including empty membership where
-cardinality permits it. An empty committed membership cannot receive a later one-time
-assignment. Construction before publication remains editable; binding-equivalent changes
-remain no-ops. This policy is descriptor-driven and applies across source versions.
-
-Initial uses are `OwnedBy` with Version binding, `DescribedBy` with Version binding,
-and the proposed `SpaceProfile.ProfileOfSpace` with Version binding. Every new holon
-establishes its required Home Space, including bootstrap self-ownership. Independent clones
-start new lineages and receive their destination Space through normal creation. Updates
-preserve the established owner even if another Space is current; current context must not
-replace saved ownership.
-
-Every version of one holon lineage retains the same exact governing TypeDescriptor version.
-Commit compares against the authoritative saved predecessor; a proposed replacement descriptor
-cannot license its own adoption. Ordinary adoption of a newer version in the same descriptor
-lineage is also refused. Initial descriptor attachment and valid initial-creation retries remain
-supported. Governing-schema migration requires a separate design.
-
-`InstanceVersioningAllowed.PropertyType` is licensed through
-`MetaHolonType.MetaTypeDescriptor.InstanceProperties` and defaults to true. Its effective
-permission is the logical AND across the describing type's Extends lineage, following
-InstanceDeletionAllowed. A denial cannot be widened by a descendant. HolonSpace declares false.
-Initial creation, no-op Commit, permitted graph-only edits and incoming inverse maintenance
-remain valid. A property or definitional change requiring a successor is refused for a
-non-versionable type. Other non-versionable types may have immutable creation-time properties
-or keys; HolonSpace's keyless/property-free model is its own effective descriptor contract.
-
-Shared mutation and defensive Commit assessment enforce these policies before writes,
-including reconstructed inputs. They cannot be bypassed by retyping or successor publication.
-Endpoint retraction/deletion remains governed by its separate contract. Historical initial
-occurrence-free and later keyed Owns entries for contained holons remain retained. No ownership
-transfer, legacy grandfathering or migration path is introduced.
 
 ## Directionality
 
@@ -156,7 +169,9 @@ A relationship descriptor is valid only when:
 - every present `Maximum` is non-negative and not less than that constraint's `Minimum`;
 - its inverse linkage is bijective and its effective endpoint type declarations
   mirror the paired direction as defined above; and
-- its completed target binding, where represented, is Version; and
+- its completed target binding is one supported value, Version or Lineage; non-versionable
+  target types use Version, while supported Lineage targets use the shared resolution and
+  normalized inverse-addressing contract; and
 - every required semantic property is explicit after completion.
 
 Inheritance follows the general effective-value rules. No relationship-specific
@@ -204,28 +219,27 @@ one effective declared relationship descriptor under `DS-BIND-002` and
   each occurrence; incidental storage or insertion order is not semantic
   order.
 
-### Collection editing boundary
+### Removal identity and ambiguous requests
 
-The general occurrence conformance rules above retain their target meaning for ordered and
-duplicate-allowing collections. They do not establish that every editing operation is available.
-The currently supported ordinary removal/replacement profile is local set-style membership:
-unordered, duplicate-disallowing authored collections and supported set-style local inverse effects.
-Physical occurrence identity, exact endpoints, retained evidence and paired inverse effects must
-still establish the exact effect. An unordered declaration alone does not make ambiguous stored
-occurrences safe to remove.
+An accepted removal identifies semantic occurrences under the effective target
+binding, duplicate and ordering policies. Matching a displayed target or a currently
+selected runtime version is not by itself proof of the physical occurrence to
+delete. Version targets use exact anchors; Lineage targets use normalized roots.
+Required inverse effects follow the paired direction's own binding and the
+existing fixed-association/support contract.
 
-Until the shared manually ordered/occurrence collection semantics are implemented, operations
-requiring order changes, duplicate-specific selection, occurrence-property editing or other
-undelivered occurrence semantics must be refused before persistence. Do not infer support from
-storage-level occurrence IDs or incidental collection order. An explicit remove-all-occurrences
-contract is not inferred from a target-only request.
+Set-style idempotence remains valid where identity and the resulting effect are
+unambiguous. A target-only request does not imply removal of every duplicate,
+selection of an arbitrary occurrence or permission to treat semantic order as
+incidental. Repeated physical links or conservative multiplicity warnings must
+remain visible until the permitted effect or an explicit refusal is established.
+If identity, write authority or required inverse effects cannot be established,
+reject before persistence rather than guess.
 
-The future contract must distinguish occurrence identity from position and define ordering metadata,
-remove/move/replace effects, duplicate policy, inverse contributions, transport and retry behavior.
-This capability precedes enabling full occurrence-aware removal. It is separate from DeletionSemantic
-(endpoint deletion), type versionability and relationship-level write-once policy. Supported set-style
-removal correctness and idempotent/no-op behavior do not depend on delivering that entire future
-capability; unsupported forms remain unavailable rather than acquiring guessed semantics.
+Occurrence removal is distinct from endpoint deletion and cannot bypass fixed
+membership, governing-descriptor continuity or retained historical key claims.
+Delivery limits of particular mutation operations belong in implementation plans;
+storage support for occurrence IDs alone does not establish editing support.
 
 ### Effective navigation and cardinality
 

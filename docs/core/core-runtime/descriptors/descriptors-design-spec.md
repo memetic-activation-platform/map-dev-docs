@@ -859,9 +859,11 @@ host transport time and observed benchmark results.
 #### Foundational exact relationship acquisition
 
 Relationship preparation retains the exact descriptor association and existing membership
-retention policy. All occurrences bind exact versions; ordinary reads do not acquire TargetBinding
-to choose a mode. Retiring Lineage binding removes that recursive policy-discovery dependency,
-not the need for canonical role recognition or correct lookup precedence.
+retention policy. Saved SmartLinks carry direction/binding/root metadata so effective navigation
+can choose fixed Lineage-root resolution or Version-bound inverse select-then-intersect without
+recursively acquiring the descriptor it is constructing. Commit descriptor-level validation checks
+actual link agreement. Transient/staged named reads retain authored maps; mutation/Commit reuse
+prepared or assembly-time declarations. Preserve canonical role recognition and lookup precedence.
 
 Foundation roles such as DescribedBy, Extends and InstanceRelationships use recognized canonical
 Core definition identities and existing bound-reference acquisition. A same-named channel does

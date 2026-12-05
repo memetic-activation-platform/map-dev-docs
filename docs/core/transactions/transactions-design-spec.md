@@ -149,6 +149,21 @@ A restricted cache-read frame:
 
 This permits reuse of the normal host/guest dance path without exposing or modifying arbitrary in-flight public transaction state.
 
+### Space-owned lineage registry transaction
+
+The Space separately retains a dedicated long-lived transaction owning the transient
+Lineage Registry holon. This is distinct from public domain transactions, private cache-read
+frames and the Session's descriptor-registry transaction. References preserve their owning
+resolution context. Existing multi-owner serialization/binding transports its state alongside
+an executing domain/read transaction and hydrates returned state into the same owner without
+mixing pools. Domain completion, archival and descriptor Session reset do not end its lifetime;
+Space runtime teardown does. Registry maintenance does not invoke Commit or publish this state.
+
+Domain Commit responses already supply evidence for targeted invalidation of impacted lineages,
+including partial persistence/Incomplete. Unaffected entries survive. Lazy resolution, freshness
+and guarded concurrent updates follow the [Holon Evolution contract](../architecture/holon-evolution-design-spec.md).
+No additional public lifecycle, invalidation manifest or whole-registry reset is introduced.
+
 ### 5.1 Agent-session derived-state ownership
 
 A Session is one agent's runtime context within a HolonSpace and spans public
@@ -276,37 +291,62 @@ when omitted. Constructors leave key composition to producers. An unchanged set
 of identifying inputs can yield the source key, whose existing lineage claim
 prevents a new clone lineage from claiming it. Use the
 [explicit producer composition contract](../type-system/schema-design-spec.md#96-key-composition-and-identity-contract).
-Every staged candidate retains its own temporary ID. Pool insertion rejects repeated IDs without
-overwriting entries; key-index collision handling must not hide distinct candidates from enumeration.
+#### One staged candidate per exact saved source
 
-**One continuation per exact saved source.** Within a transaction, at most one distinct staged
-continuation may originate from any exact saved holon version. The source identity includes its
-Space scope; neither a shared key nor a common lineage root defines the uniqueness boundary.
-This applies regardless of whether the continuation ultimately produces no action, graph-only work
-or a new version. Multiple edits belong on the same staged continuation. Reusing that same handle
-is not a second continuation; staging must not silently replace, overwrite or merge it with another.
-Repeated staging of the same exact source returns its existing editable continuation, preserving all edits. It never creates a second candidate. If that candidate has already persisted during an Incomplete attempt, continue through the existing resubmission contract rather than expose a new editable candidate.
+Within one transaction, there is at most one distinct staged update candidate for each
+Space-qualified exact saved source version. Repeated stage_new_version requests preserve the
+existing work and reuse that candidate, or return an explicit outcome exposing it for recovery;
+they do not allocate a competing editable snapshot. The rule applies whether edits eventually
+produce NoAction, a graph-only update or a new saved successor. A candidate may change its
+prospective disposition as it is edited without becoming a second candidate.
 
-The invariant also applies to reconstructed/projected transaction state. Before any persistence,
-Commit must reject a workset containing distinct continuations of the same exact saved source,
-including a net-empty candidate or graph-only/version-producing pair. Do not compose their deltas
-or resolve the conflict by candidate order. Retrying the same retained continuation after Incomplete
-is permitted and does not create a second continuation; its source and pending relationship intent
-remain preserved. A no-op or completed continuation does not permit a second distinct continuation
-of that same source within the same transaction. Replacing or releasing a registered continuation
-would require a separately defined transaction-lifecycle operation; abandonment alone is not an
-implicit exemption from this rule.
+Commit independently enforces this invariant before any persistence, including reconstructed
+worksets and work retained after Incomplete. Two distinct candidates derived from the same
+exact saved source reject even if their deltas are empty, disjoint or apparently compatible.
+Repeating the same candidate reference is not evidence of two distinct candidates. Distinct
+candidates retain distinct temporary identities; pool/key-index behavior must not hide them.
 
-Independent clones establish new lineages and are not continuations for this rule. Saved read
-references, immutable descriptor products and repeated uses of one staged handle do not count as
-additional staged continuations. Continuations from different exact saved versions remain distinct
-and may share a lineage; applicable validation and inverse-support accounting still apply.
-Publishing a successor does not redirect saved references. The rule does not prohibit branching in
-separate transactions or supply cross-transaction conflict/commitment guarantees. Relationship
-persistence follows [its single-continuation contract](relationship-persistence-design-spec.md#52-single-continuation-of-an-exact-saved-source).
+A NoAction, completed or abandoned candidate does not implicitly release its
+exact-source registration for another distinct candidate in the same transaction.
+If an attempt has already persisted work, use the retained resubmission contract
+rather than expose another editable snapshot. Releasing or replacing a registered
+candidate requires a separately defined lifecycle operation; abandonment alone
+does not authorize it. This preserves existing work without requiring staging to
+make an immutable completed/abandoned candidate editable again.
 
-This rule supersedes the earlier permission for same-source staged siblings; code that still admits
-those combinations is implementation awaiting reconciliation, not the intended transaction contract.
+This is not a lineage-wide singleton or a distributed branch-prevention rule. Different
+transactions may stage the same saved version independently; one transaction may stage
+different exact versions of the same lineage where otherwise valid. Independent clones may
+start new lineages. Publishing a successor never redirects saved references. Compatible
+relationship effects from different permitted sources still undergo affected-bucket validation;
+they do not authorize multiple candidates from one exact saved source.
+
+The [persistence contract](relationship-persistence-design-spec.md#52-one-candidate-against-an-exact-saved-source)
+and [Commit validation](../validation/commit-validation-design-spec.md#candidate-conflicts-and-preparation-failures)
+consume this staging invariant rather than defining a multi-snapshot composition algorithm.
+
+### Governing-descriptor continuity
+
+A lineage's first saved publication fixes the exact governing DescribedBy target. Every update
+candidate derived from a saved version must retain that exact descriptor version, including
+NoAction, graph-only and successor-producing dispositions. A newer descriptor version in the
+same descriptor lineage is not the same governing target. Independent clones that establish a
+new lineage select their own valid initial governor; this is not a retype of the original lineage.
+
+Validate continuity against authoritative saved-source/predecessor evidence, not merely the
+candidate's proposed governor, so retyping cannot disable lifecycle or membership restrictions.
+Do not silently adopt a newer descriptor or treat retyping as a permitted graph-only operation.
+Initial creation may attach/change its governor before first publication under normal validation;
+a retained partial-Commit retry must preserve a governor already established in saved state.
+No descriptor migration/retyping mechanism is defined by this contract. Required read failure
+propagates rather than authorizing a weaker policy.
+
+InstanceVersioningAllowed and MembershipFixedAtFirstCommit are defined by their owning
+[descriptor semantics](../type-system/descriptor-semantics-rules.md#instance-versioning-policy) and
+[relationship constraints](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit).
+Staging supplies early refusal without losing existing edits; Commit revalidates transported and
+reconstructed candidates before any node/link write. Domain Commit completion and inverse
+materialization do not independently relax these lifecycle invariants.
 
 ## 9. Relationship-read policy
 

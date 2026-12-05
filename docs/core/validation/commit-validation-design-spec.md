@@ -361,11 +361,11 @@ HolonType acquisition uses the shared runtime's
 Prepare requiredness defaults once per governing meta-type and native value kind once per selected
 ValueType. Reuse one structural diagnosis per exact definition for kind, role, and contract
 interpretation; universal contracts retain the exact governing meta-type's member identities.
-Continuation uniqueness preparation uses exact Space-scoped saved source identities before
-relationship assessment; duplicate-source candidates reject without inspecting their target deltas
-or hydrating saved relationship populations. Existing graph-only overlap preparation is a delivered
-implementation artifact pending reconciliation to that invariant, not a source of permission for
-same-source siblings. Schema dependency
+Candidate-uniqueness preparation uses exact Space-qualified saved source identities
+before relationship assessment. Reject distinct duplicate-source candidates without
+using their deltas to license coexistence or hydrating unrelated endpoint graphs.
+Retain target-binding and bounded occurrence evidence only where an applicable
+relationship check needs it. Schema dependency
 cycle assessment declares `DependsOn` demand; discovery does not independently justify it.
 Constraint declaration assessment consumes prepared contributions, retains configuration and
 provenance for findings, and preserves inherited obligations. DS-KEY-006 service evidence remains
@@ -791,8 +791,9 @@ saved `Title v2` version.
 Definitional status and target binding govern separate decisions. Changing a non-definitional
 relationship's membership can instead be graph-only work against the existing source version.
 A Version-bound occurrence still names its specific target until explicitly changed; publishing
-the target's successor alone does not retarget it. All relationships are Version-bound; standalone
-LineageReference selection is explicit and never substitutes an unstated staged successor. See
+the target's successor alone does not retarget it. The approved fixed-association inverses
+Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound; declared Space associations and
+VariantOf remain Version-bound. LineageReference never substitutes an unstated staged successor. See
 [target binding](../type-system/relationship-constraints-design-spec.md#target-binding).
 Descriptor traversal preserves the actual references for `DescribedBy`, `Extends`, ValueTypes,
 constraints, validation bindings, rule-family descriptors, and ownership as well.
@@ -819,15 +820,13 @@ consistent with `versioned_source_id`. The latter records the saved baseline, no
 lineage root, and does not confer identity equivalence. Recording ancestry does not itself force
 publication or add a new predecessor edge to a graph-only saved source.
 
-Repeated candidate IDs are rejected without overwriting pool entries. The
-[transaction staging invariant](../transactions/transactions-design-spec.md#81-candidate-ancestry-and-lifecycle)
-also permits at most one distinct staged continuation per exact Space-scoped saved source version
-in a transaction, across all no-op, graph-only and version-producing dispositions. Multiple edits
-reuse that continuation; independent clones and continuations of different saved versions are not
-duplicate continuations. Key/lineage equality alone does not establish a duplicate. Supporting saved
-reads and immutable descriptor products do not consume continuation slots. Defensive validation
-rejects reconstructed duplicate-source worksets before writes rather than merging, discarding or
-reordering candidates; rejection must preserve the original retained work and diagnostic identities.
+Repeated candidate IDs reject without overwriting pool entries. Distinct candidates
+remain enumerable for diagnostics, but two derived from the same Space-qualified
+exact saved source violate the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source),
+regardless of NoAction, graph-only or successor-producing disposition. Preserve the
+original retained work; do not merge or hide its peer. Independent clones and
+candidates from different exact saved versions remain distinct, even within one
+lineage. Saved reads and immutable descriptor products do not consume staging slots.
 
 A prerequisite exists only where an identified check consumes an input from an actual definition.
 An unrelated finding on that definition does not create one. An invalid staged successor does not
@@ -848,11 +847,12 @@ publishing a new node. Candidate identity and affected persistence-bucket identi
 
 Where an applicable check requires a collection, prepare its saved occurrences plus actual staged
 additions, removals, supersessions, and required local inverse effects under the relationship
-persistence contract. All directions retain distinct exact version targets, including Components
-and Rules. Ordinary effective counts follow lineage selection and exact membership filtering;
-structural/historical reads and candidate assessment retain their actual occurrences. Publishing a
-successor does not itself remove the predecessor's ownership occurrence or replace it in a
-Schema's `Components` or `Rules`.
+persistence contract. Preserve binding-governed identity: mutable/structural Version-bound
+inverses retain exact evidence, including Components and Rules; approved fixed Lineage-bound
+inverses retain supported shared root membership. Ordinary effective counts follow the applicable
+hybrid projection; structural/historical reads and candidate assessment retain their actual
+occurrences. Publishing a successor neither deletes historical ownership/key evidence nor
+implicitly replaces exact Schema membership.
 A new Schema version does not automatically inherit the predecessor's materialized inverse
 memberships; membership follows the authored occurrences and the directional binding contract.
 Identify affected directional collections from actual relationship changes. Prepare or assess an
@@ -865,37 +865,30 @@ binding anchors an occurrence to a lineage; it does not imply selection of an un
 Pending collection preparation does not rewrite stored references or stage additional definitions.
 Each assessment attempt prepares fresh inputs before evaluation and permits no intervening mutation.
 
-Multiple distinct staged continuations of one exact saved source are invalid before persistence,
-even when edits are disjoint or one candidate's edits cancel to an empty net delta. A graph-only
-continuation and a version-producing continuation of that same source are not a supported pair.
-There is no same-source sibling-composition requirement. Preserve each rejected candidate's
-identity for diagnostics; do not overwrite its peer or reinterpret immutable definition identity
-as shared mutation ownership.
+Distinct candidates derived from one exact saved source reject before persistence,
+even if their edits are disjoint or cancel to empty deltas. A graph-only candidate
+and a version-producing candidate from that source are not a supported sibling
+pair. Multiple edits and retained retries use the one registered candidate; do not
+compose competing snapshots or choose an effect by processing order.
 
-Within a single continuation, prepare actual pending operations under the supported set-style
-removal contract and existing idempotence rules. The ordinary profile is local unordered,
-duplicate-disallowing authored membership with supported set-style inverse effects. Detect and
-refuse unsupported manually ordered or occurrence-specific edits, as well as ambiguous physical
-removal, before any writes; do not implement their full semantics in this validation increment.
-Matching targets alone does not establish physical occurrence identity. Preserve conservative
-repeated-occurrence evidence until supported set behavior or refusal is established; known set-style
-no-op/idempotent edits remain allowed. Full occurrence-aware editing follows the separately
-implemented [ordered/occurrence collection contract](../type-system/relationship-constraints-design-spec.md#collection-editing-boundary). Different saved source versions may still
-retain distinct exact inverse occurrences; resulting effective inverse counts and retained
-historical key evidence remain part of applicable shared assessment/persistence. The uniqueness invariant does
-not grant safe deletion, eliminate current-Commit inverse effects or change retry semantics.
+Within that candidate, prepare actual accepted removals under effective binding,
+duplicate, ordering and idempotence semantics. Retain multiplicity evidence until
+identity, authority and paired effects are established or the operation rejects.
+A target-only request is not implicit permission for arbitrary occurrence editing.
+Different permitted saved sources still require combined affected-bucket assessment
+and binding-aware inverse support. Source uniqueness alone neither establishes safe
+physical deletion nor removes any required current-Commit inverse effect.
 
-#### Write-once ownership admission
+#### Fixed-membership and governing-contract admission
 
-Apply the general [write-once membership contract](../type-system/relationship-constraints-design-spec.md#write-once-membership-and-fixed-home-space)
-from the first persisted Home Space assignment. Initial infrastructure creation is permitted;
-committed removal/reassignment rejects before any Commit writes, for both graph-only and
-version-producing continuations. Binding-equivalent no-ops remain valid. The immutable governing
-`DescribedBy` association and preserved lineage policy prevent a successor or retyping from
-weakening the rule. Mutation-time enforcement is backed by defensive assessment of reconstructed
-worksets. No legacy ownership compatibility, backfill or migration is supported. This admission
-boundary prevents forbidden ownership edits from initiating inverse cleanup; it does not relax
-retention of initial occurrence-free or later historical keyed entries in other supported paths.
+Apply the authoritative [fixed-membership policy](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
+against saved-source evidence before writes, including reconstructed worksets.
+Forbidden ownership removal/reassignment cannot enter cleanup; a proposed retype
+cannot weaken the policy authorizing its own admission. Preserve initial creation,
+binding-equivalent no-ops and retained retry. Other supported paths must still
+retain initial Owns/key discovery and historical reservations. Delivery of
+particular removal forms remains an implementation-plan concern.
 
 #### Key composition evidence
 
@@ -930,13 +923,38 @@ selection is not a uniqueness predicate. Multiple heads of one lineage are not a
 Neither Space enumeration nor validation of supporting holons is required. The result is limited
 to locally visible evidence, not globally serialized uniqueness.
 
+#### Lifecycle policy assessment
+
+Before persistence, validate [instance versioning permission](../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
+[fixed declared membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
+and [exact governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity).
+Prepare authoritative saved-source and descriptor-ancestry evidence through the existing shared
+assessment path. Versioning uses restrictive AND with local default true; fixed membership uses
+restrictive OR with local default false. Neither changes the kernel's Local rule. Defaults do
+not conceal missing/unreadable evidence. A candidate's proposed weaker governor cannot select
+the policy used to assess its own continuity. Reconstructed inputs and retained Incomplete work
+receive the same checks; permitted no-op, graph-only and first-create paths retain their semantics.
+
+Violations are blocking descriptor-level candidate findings, not new PVL rules or a
+relationship-name-specific validator. Shared Lineage-bound fixed inverses rely on this enforcement,
+not on historical support scans to permit forbidden membership changes.
+
 #### Candidate conflicts and preparation failures
 
-Common ancestry alone does not make version-producing candidates conflicting replacements.
-Multiple successors do not make exact saved content contested. Retained conflict checks must
-identify incompatible operations or an independently specified invariant, such as conflicting
-changes to an affected relationship bucket. Findings remain deterministic and associated with the
-relevant candidates or aggregate; ancestry grouping is used only for an identified consumer.
+Commit enforces the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source)
+independently of caller construction. Group update candidates by Space-qualified exact saved
+source identity, not by key or common lineage root. Distinct candidates from the same exact
+source within this transaction produce blocking candidate findings before any node/link write.
+Reject even apparently compatible/disjoint edits, empty deltas, NoAction candidates and mixed
+graph-only/successor dispositions; retained Incomplete or reconstructed inputs do not bypass it.
+Repeated appearances of the same candidate identity do not create a second distinct candidate.
+
+Common ancestry alone does not make candidates from different exact saved sources conflicting
+replacements. Different transactions may independently stage the same source; this local check
+neither prevents cross-transaction branches nor reconciles them. Other constraints, including
+prospective affected-bucket conflicts, continue to apply to otherwise permitted candidates.
+Findings remain deterministic and identify the involved candidates; no multi-snapshot composition
+or independent staging-conflict protocol is introduced.
 
 A required input that cannot be read remains an operational assessment failure, preserving prior
 outcomes. Missing semantic prerequisites encountered through bound references produce the
@@ -944,8 +962,9 @@ applicable blocking findings. Assessment performs no independent Core-anchor dis
 assessment-wide missing-anchor or same-key-anchor-ambiguity error. Independent lookup APIs retain
 their own specified behavior; this does not authorize choosing arbitrary content for them.
 Split bootstrap uses saved references and explicitly staged definitions without source/successor
-identity equivalence. No replacement-content contention outcome is required merely because a
-saved source has staged successors.
+identity equivalence. The source/successor distinction remains exact: the single staged candidate is not an implicit
+replacement for reads of its saved source. This does not permit duplicate candidates from that
+same source within one transaction.
 
 ### Core role recognition
 
@@ -1470,6 +1489,12 @@ saved navigation of known-unaffiliated lineages. Saved cardinality consumes reso
 membership: omit only successful absence and propagate errors. Effective Version-bound inverse
 results select the whole source lineage before filtering applicable materialized occurrences.
 Branching is settled to common ancestry, not counted as an unresolved reference.
+For approved Lineage-bound fixed inverses, resolve distinct root memberships directly; required
+cross-version fixed association establishes participation. Enforce that association through generic
+descriptor-level validation before publication. Reject removal/transfer; do not use historical
+support scans to permit it. Shared inverse history remains after retraction. Additional Owns key
+rows never increase cardinality. Profile replacement/revival uses prospective resolved counts;
+sovereign effective absence never authorizes reacquisition.
 
 This saved-read contract does not replace the prospective Commit-local collection above. Retain
 bound staged/transient references, explicitly staged successors and required derived inverse
@@ -1494,6 +1519,16 @@ resolution before returning its HolonCollection. Neither historical versions nor
 lineage entries inflate the count. Prospective assessment must account for a proposed publication
 that restores an earlier lineage while another applicable lineage occupies a maximum-one
 relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
+
+#### Omitted successor membership and inverse minima
+
+For declared Variants and inverse VariantOf, staging E3 from E2 initially copies its V1 target.
+Removing V1 explicitly leaves V1 in the affected inverse assessment even though E3's final
+collection omits it. If prospective selection chooses E3 and V1's exact inverse evidence contains
+only E1/E2, its effective VariantOf is empty. ExactlyOne rejects that proposed publication before
+writes. Scheduling must preserve removed predecessor targets; no physical E3 inverse addition
+is necessary to identify that obligation. Historical inverse evidence remains intact. This is
+the same general prospective mechanism used for inverse maxima, with no enum-specific evaluator.
 
 ### 12.2 Normalize declared relationship deltas
 
@@ -1644,9 +1679,10 @@ The implementation and its tests must demonstrate at least:
 - a candidate whose assessment is blocked only by a cause reported on another definition receives
   its own explaining finding and is not marked `Validated`;
 - a failed required read aborts the assessment and preserves prior outcomes;
-- exact saved references and staged ancestry preserve identity; a second distinct continuation of
-  one exact saved source rejects before writes even with net-empty or disjoint edits, while independent
-  clones, different-source continuations and same-continuation retries retain their own contracts;
+- exact saved references and staged ancestry retain identity; duplicate exact-source
+  candidates reject before writes in either order, including disjoint/net-empty edits,
+  while different-source candidates, independent clones and retained retries preserve
+  their permitted effects and required inverse-support assessment;
 - an inherited active binding is discovered through ordinary effective relationships;
 - an unbound seeded rule is not discovered;
 - an active mandatory binding with an unregistered or unimplemented key produces
@@ -1666,3 +1702,29 @@ The implementation and its tests must demonstrate at least:
 - response fixtures distinguish rejection from operational failure, derive the violation count
   from the report, prove that a rejected holon's identity-only findings arrive with the returned
   staged pool, and prove that abandonment remains visible only through staged state.
+
+## Persisted SmartLink navigation metadata
+
+Relationship validation and Commit preparation derive each directional SmartLink's declared/inverse
+role and target binding from the applicable exact relationship descriptor. Descriptor-level
+validation MUST validate the links themselves, not merely the intended values used to construct
+them: check the actual link name, direction, target binding, inverse paired-forward target binding, endpoint compatibility and paired
+inverse agreement against that contract. Validate supplied persisted-link metadata as well as
+proposed link evidence when it is part of the assessment; correctly populated writer output is
+not a substitute for this check. Mismatches fail descriptor-level validation. Callers cannot
+override these facts through tag flags. This does not require descriptor lookup on every ordinary
+saved traversal or an unbounded scan of unrelated persisted links.
+The compact representation is owned by the [storage specification](../guest/storage-layer-services/storage-layer-design-spec.md):
+direction, own binding, conditional root presence and inverse paired-forward binding share
+the post-prefix flags byte. Bit 5 records the declared descriptor's binding on inverse links;
+declared links canonically clear it. Validate inverse placement at the normalized forward target
+(exact target for Version, root for Lineage), not the originally supplied pre-normalized version.
+No additional source-record lookup is implied for descriptor-independent PVL by this obligation. Commit reuses
+publication VersionMetadata and existing saved metadata to establish the decoded target root.
+
+PVL independently verifies intrinsic encoding and local target-root consistency, including that a
+Lineage-bound target is a root. Descriptor-level validation enforces link agreement through the existing
+validation/Commit boundary; descriptor-aware peer validation is not part of the design. PVL structural
+acceptance alone does not certify arbitrary peer-authored metadata against the descriptor graph.
+Transient/staged navigation continues to expose authored collections; this encoding does not add
+committed resolution or require a new in-memory relationship representation for those collections.

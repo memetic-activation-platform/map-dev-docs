@@ -34,9 +34,16 @@ A Holon is MAP's general representational unit at any scale. A Holon does not im
 Core HolonSpace capabilities—query, validation, transactions, recognition, navigation, and references—MUST remain usable without an associated BioSocialAgent. A HolonSpace may be provisioned before sovereign acquisition; its identity MUST persist through acquisition and restart.
 
 HolonSpace is non-versionable, keyless and free of domain properties, including inherited
-properties. It retains one saved identity. Optional mutable Name/Description belong to a
-versionable SpaceProfile: fixed ExactlyOne ProfileOfSpace points to the saved Space; the exact
-HasSpaceProfile inverse is ZeroOrOne after ordinary lineage selection and participation filtering.
+properties. It retains one saved identity. Descriptive content belongs to an optional
+versionable SpaceProfile, reusing Core DisplayName.PropertyType and Description.PropertyType.
+Both values are required whenever a profile exists; the profile itself may be absent. Their
+string values are ordinary versioned content, not the Space's identity. The existing shared
+PropertyTypes retain their requiredness; no per-use override or new Name PropertyType is introduced.
+SpaceProfile instances select Canonical.NoneRule and carry no Key. Discover them through
+HasSpaceProfile. DisplayName is descriptive content; this does not define BioSocialAgent-scoped
+We-Space membership keys or an Agreement's shared public name, whose naming contract is separate.
+Its fixed ExactlyOne ProfileOfSpace points to the saved Space; the Lineage-bound
+HasSpaceProfile inverse is ZeroOrOne after resolving distinct profile lineages.
 General retraction, prospective cardinality and deletion rules govern absence/replacement;
 no profile-specific reservation or history cleanup is introduced. Presentation can derive a
 personal label without storing properties on the Space.
@@ -86,7 +93,7 @@ The constitutive association is conceptually:
 
 **BioSocialAgent — HasInterior → HolonSpace** (inverse: **IsInteriorOf**).
 
-**Approved relationship direction and definitional status:** `HasInterior` is the declared, definitional relationship from BioSocialAgent to HolonSpace. `IsInteriorOf` is its derived, non-definitional inverse from HolonSpace to BioSocialAgent. The constitutive definition belongs to the BioSocialAgent; a HolonSpace exists independently before acquisition. **Target bindings:** HasInterior and IsInteriorOf are Version-bound. The declared occurrence names the saved Space; every Agent version has its own exact inverse evidence. Ordinary IsInteriorOf resolves Agent lineages and filters exact participation before cardinality. Core OwnedBy/Owns likewise retain exact evidence and a separate root key index. **Approved collection policy:** both `HasInterior` and `IsInteriorOf` use `IsOrdered false` and `AllowsDuplicates false`. Neither singleton association has meaningful ordering, and duplicate occurrences are disallowed. **Approved deletion policy:** `HasInterior` uses `DeletionSemantic Block`; `IsInteriorOf` uses `DeletionSemantic Allow`. These relationship policies do not replace other applicable deletion constraints or decide explicit association removal, transfer, or decommissioning. **Approved membership cache policy under the current schema:** `IsInteriorOf` uses `MembershipCacheMaxAgeMillis 86400000` (24 hours), reflecting the expected stability of sovereign membership. Definitional `HasInterior` omits MembershipCacheMaxAgeMillis: its membership is immutable for a given source version. Operations requiring fresh inverse membership use the existing fresh-read mechanism; authorization and Commit validation must establish authoritative validity rather than relying on potentially stale membership.
+**Approved relationship direction and definitional status:** `HasInterior` is the declared, definitional relationship from BioSocialAgent to HolonSpace. `IsInteriorOf` is its derived, non-definitional inverse from HolonSpace to BioSocialAgent. The constitutive definition belongs to the BioSocialAgent; a HolonSpace exists independently before acquisition. **Target bindings:** HasInterior is Version-bound to the saved Space; IsInteriorOf is Lineage-bound to the Agent root. The required association is fixed across every valid Agent successor, so one shared root membership resolves directly before cardinality. Core OwnedBy/Owns likewise use Version/Lineage, with additional historical key rows excluded from logical membership. **Approved collection policy:** both `HasInterior` and `IsInteriorOf` use `IsOrdered false` and `AllowsDuplicates false`. Neither singleton association has meaningful ordering, and duplicate occurrences are disallowed. **Approved deletion policy:** `HasInterior` uses `DeletionSemantic Block`; `IsInteriorOf` uses `DeletionSemantic Allow`. These relationship policies do not replace other applicable deletion constraints or decide explicit association removal, transfer, or decommissioning. **Approved membership cache policy under the current schema:** `IsInteriorOf` uses `MembershipCacheMaxAgeMillis 86400000` (24 hours), reflecting the expected stability of sovereign membership. Definitional `HasInterior` omits MembershipCacheMaxAgeMillis: its membership is immutable for a given source version. Operations requiring fresh inverse membership use the existing fresh-read mechanism; authorization and Commit validation must establish authoritative validity rather than relying on potentially stale membership.
 
 **Related cache-policy proposal (separate from D1):** replace per-relationship millisecond values with a declarative caching-class enum, with runtime-configurable durations for its variants. The enum, configuration scope and migration contract require separate design; this proposal does not change the current schema contract or introduce expiry for definitional membership. **Approved enforcement and initial mutation restrictions:** cardinality, endpoint compatibility and Home Space correspondence MUST be expressed declaratively and enforced through the existing descriptor-aware validation and Commit machinery. Validation MUST include affected endpoints and inverse occurrences so a mutation cannot leave either endpoint invalid. AS2 MUST establish enforcement rejecting removal or replacement of an established sovereign association before constitution/acquisition is enabled. Authorized succession and decommissioning remain D13. Home Space correspondence enforcement and the general mechanism prohibiting cross-version sovereign replacement are deferred to AS2; their target invariants remain unchanged. AS1 uses conforming schema fixtures and MUST NOT claim those fixtures prove either enforcement. Shared relationship conformance follows Capability 4; unavailable enforcement is recorded as a delivery dependency, not an alternative ontology or an AgentSpace-specific validation bypass.
 
@@ -104,11 +111,11 @@ Home Space correspondence is a semantic identity invariant, not permission to ch
 
 ### 2.3.1 Endpoint evolution and historical sovereign continuity
 
-`IsDefinitional true` makes a change to the Agent's interior membership definitionally significant; it does not establish cardinality, prohibit replacement, or automatically rewrite referring holons when a target publishes a successor. All stored occurrences identify exact versions. Standalone LineageReference derives logical identity and selects content without changing those occurrences or establishing historical sovereignty.
+`IsDefinitional true` makes a change to the Agent's interior membership definitionally significant; it does not establish cardinality, prohibit replacement, or automatically rewrite referring holons when a target publishes a successor. Declared HasInterior identifies the exact stable Space; its Lineage-bound inverse identifies the continuing Agent lineage. Standalone LineageReference selects content without rewriting either relationship or establishing historical sovereignty.
 
 HolonSpace retains its sole saved identity; Agent successors preserve their established exact
-Space association. Each Agent version has its own inverse occurrence at that Space. Ordinary
-inverse navigation selects Agent content across its whole lineage and filters exact participation.
+Space association. Their shared IsInteriorOf root membership remains at that Space. Ordinary
+inverse navigation resolves the Agent lineage, whose required association is invariant.
 Neither effective absence nor stale cached membership proves that the Space was never acquired.
 Agent lineage continuity and historical acquisition remain independent of content selection.
 
@@ -429,7 +436,7 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 
 ### Initial schema and sovereign acquisition
 
-- **D1 — Sovereign relationship semantics and shared enforcement.** §2.3 settles endpoints, Version/Version binding, definitional status, cardinalities and historical continuity. Agent Spaces owns those declarations. Shared relationship/reference/validation/persistence owners resolve source-version and inverse traversal, authoritative history, current-version/branch resolution and reusable historical enforcement. Home Space correspondence and both continuity invariants remain prerequisites, not an AS2-local validator. Pairwise deletion execution remains separately owned.
+- **D1 — Sovereign relationship semantics and shared enforcement.** §2.3 settles endpoints, Version/Lineage binding, definitional status, cardinalities and historical continuity. Agent Spaces owns those declarations. Shared relationship/reference/validation/persistence owners resolve source-version and inverse traversal, authoritative history, current-version/branch resolution and reusable historical enforcement. Home Space correspondence and both continuity invariants remain prerequisites, not an AS2-local validator. Pairwise deletion execution remains separately owned.
 - **D2 — Initial constitution authority: architecturally resolved.** Local Sovereign Constitution (§6.4) is the intended production model. Remaining local authorization and assurance decisions belong to Client Security §8. Commitment/conflict/recovery mechanisms belong to shared transactions/persistence. Agent Spaces defines constitution eligibility, required effects and completion semantics and consumes these contracts.
 - **D3 — Sovereign execution integration.** Client Security owns trusted principal/author/executor/delegation resolution. Agent Spaces integrates that authority with acquired sovereignty and runtime readiness; it does not design a general authorization engine.
 - **D4 — Lifecycle evidence and recovery.** The completed-constitution predicate is resolved as committed IsInteriorOf, with no completion artifact or Recognized stage. Existing Complete/Rejected/Incomplete Commit semantics, including partial-persistence remediation and resubmission, are accepted; an all-or-nothing rollback correction is not a prerequisite. Existing-state lookup, competing attempts and retry identity remain shared mechanism gates; Agent Spaces owns their lifecycle outcomes. Provisioning/schema-loading completion and supported Open/Upgrade recovery still require bounded evidence contracts, not a global schema-readiness marker. Current restart authorization belongs to Client Security. No persistent Active state or reacquisition is introduced.
@@ -475,13 +482,14 @@ Conformance requires evidence that the stated invariants hold, including persist
 
 - Keyless PersonAgent decision, 2026-11-16: select NoneRule for the current milestone; retain required/optional names and lineage-based sovereign identity, removing key-composer and Apple signing from the isolated creation implementation path. Production authorization assurance remains independently required.
 
-## Exact inverse resolution and sovereignty
+## Hybrid inverse resolution and sovereignty
 
-HasInterior and ProfileOfSpace target the stable saved Space. Each Agent/profile version has its
-own exact inverse occurrence. Retrieve raw inverse candidates, derive standalone LineageReference
-per source lineage, resolve using the utilization context, and intersect the exact selected
-reference with materialized evidence. Return the exact collection before cardinality. None is
-absence; errors are not absence. No special profile reservation or cleanup is introduced.
-Retained sovereign acquisition evidence independently prevents reacquisition after effective
-absence. Commit validates prospective publication and affected inverse counts rather than
-projecting staged construction through the saved resolver.
+HasInterior and ProfileOfSpace are Version-bound to the stable Space. IsInteriorOf and
+HasSpaceProfile are Lineage-bound to their Agent/profile roots. Required fixed association across
+valid successors establishes participation; ordinary navigation resolves distinct memberships and
+returns exact selected references before cardinality. None is absence; errors are not absence.
+Several historical profile roots may remain, but at most one may resolve to an applicable profile.
+Prospective revival/replacement uses general cardinality, without special reservation or cleanup.
+Retained sovereign acquisition independently prevents reacquisition after effective absence.
+Commit assesses staged intent and affected inverse buckets through existing mechanisms; no
+relationship-name-specific navigation or new retry protocol is introduced.
