@@ -8,7 +8,7 @@
 The [DAHN binding table](../hx/dahn-design-spec.md#dahn-target-binding-contract), root-addressed
 inverse discovery, automatic saved Lineage-forward traversal, successful-None defaults and existing
 open-experience behavior are accepted. Reconcile implementation against those contracts rather than
-reopening their allocation. #834 remains an unpublished safety/lifecycle/profile draft; #897 owns
+reopening their allocation. #834 supplies the safety/lifecycle/profile foundation; #897 owns
 DAHN declaration/materialization changes and #898/DAHN consumers own integrated navigation activation.
 This plan does not claim implementation delivery or authorize PR merge.
 
@@ -45,8 +45,8 @@ implementation status are not changed by this documentation commit.
 Keep minimal SpaceProfile in #834 rather than a separate issue: it completes the stable-Space
 foundation without adding a custom profile service. Provisioning remains valid without a profile.
 Coordinate activation with #870 so consumer naming cannot attempt a forbidden Space successor.
-The [revised #834 draft](../transactions/issues/834-stable-space-and-relationship-safety-draft.md)
-is local review material only; it has not been published. Reuse required DisplayName.PropertyType and Description.PropertyType on an optional profile;
+The [revised #834 issue body](../transactions/issues/834-stable-space-and-relationship-safety-draft.md)
+records the agreed implementation boundary; publishing it does not merge PR #101 or activate runtime changes. Reuse required DisplayName.PropertyType and Description.PropertyType on an optional profile;
 no new Name descriptor or requiredness override. SpaceProfile selects Canonical.NoneRule and
 has no Key. Verify keyless creation and descriptive succession. Agent-scoped membership naming
 and Agreement public names remain separate design work, not an additional #834 deliverable.

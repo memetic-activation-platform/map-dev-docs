@@ -1,11 +1,12 @@
-# Draft revision of #834 — Stable Space, minimal SpaceProfile and relationship removal safety
+# Issue #834 — Stable Space, minimal SpaceProfile and relationship removal safety
 
-**Status:** Local review draft; not published to GitHub. Replaces the proposed body of
-[map-holons #834](https://github.com/evomimic/map-holons/issues/834) only after approval.
-**Design basis:** the uncommitted hybrid reconciliation on DevDocs PR #101's branch,
-`100-introduce-holon-evolution-design-specification`; PR #101 remains unmerged.
+**Status:** Approved implementation-issue body for [map-holons #834](https://github.com/evomimic/map-holons/issues/834).
+**Design basis:** the pushed reconciliation at DevDocs commit
+[`a0a9947`](https://github.com/memetic-activation-platform/map-dev-docs/commit/a0a99476bbca49b944cf87938f9d7937f03b8bb8),
+proposed by [PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101).
+**PR #101 remains unmerged pending review; issue publication does not merge or activate it.**
 **Code audit:** read-only `map-holons` commit `c10342ee081448e960acebb350230069a49defdf`.
-Recheck the implementation branch before coding; this draft does not claim implementation delivery.
+Recheck the implementation branch before coding; this revision does not claim implementation delivery.
 
 ### 1. Summary (Required)
 
@@ -47,16 +48,15 @@ using historical support scans to permit it. Mutable Version-bound inverse histo
 
 ### 3. Dependencies (Required)
 
-- Authority: [Holon Evolution spec](../../architecture/holon-evolution-design-spec.md) and
-  [plan](../../architecture/holon-evolution-impl-plan.md), [relationship constraints](../../type-system/relationship-constraints-design-spec.md),
-  [relationship persistence](../relationship-persistence-design-spec.md),
-  [transactions](../transactions-design-spec.md), and [Commit validation](../../validation/commit-validation-design-spec.md).
-  These local relative links identify the review sources; replace with published, pinned GitHub
-  links before publishing the issue. Do not cite ed7c8f4 as containing the newly agreed hybrid.
-- The authoritative policies are [instance versioning](../../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
-  [fixed membership](../../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
-  [governing descriptor continuity](../transactions-design-spec.md#governing-descriptor-continuity),
-  and [one-candidate staging](../transactions-design-spec.md#one-staged-candidate-per-exact-saved-source).
+- Authority: [Holon Evolution spec](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/architecture/holon-evolution-design-spec.md) and
+  [plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/architecture/holon-evolution-impl-plan.md), [relationship constraints](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/type-system/relationship-constraints-design-spec.md),
+  [relationship persistence](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/transactions/relationship-persistence-design-spec.md),
+  [transactions](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/transactions/transactions-design-spec.md), and [Commit validation](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/validation/commit-validation-design-spec.md).
+  Authority links are pinned to the pushed a0a9947 reconciliation, not the superseded ed7c8f4 proposal.
+- The authoritative policies are [instance versioning](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/type-system/descriptor-semantics-rules.md#instance-versioning-policy),
+  [fixed membership](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
+  [governing descriptor continuity](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/transactions/transactions-design-spec.md#governing-descriptor-continuity),
+  and [one-candidate staging](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source).
   Implement these existing contracts; the issue is not their sole specification.
 - Build on #829 and PR #880. #834 owns bounded staging/removal/retry safety and generic lifecycle
   enforcement; it need not wait for the complete resolver/navigation implementation.
@@ -65,9 +65,12 @@ using historical support scans to permit it. Mutable Version-bound inverse histo
   not own DAHN binding conversion; it uses suitable fixtures and preserves supported current
   semantics or explicitly rejects unsupported mutations. It must not await #897 for that bounded
   safety delivery. #897 must not implement a second ownership-index redesign. #898 owns effective navigation
-  and integrated activation. This draft does not update either issue or assume its current body conforms.
+  and integrated activation. This revision does not update either issue or assume its current body conforms.
 - Shared prospective inverse-cardinality delivery remains required before claiming full profile
   replacement/revival correctness. Schema delivery and basic persistence tests do not establish it.
+  Do not enable production profile creation/replacement flows as conforming until shared effective
+  selection and prospective inverse cardinality are available. Coordinate that enablement with
+  #870/#898; it does not move the resolver or general cardinality implementation into #834.
 - #870 owns Welcome/constitution/Open integration with the adopted stable Space and optional profile.
   Coordinate activation so the old Space-successor workflow cannot run against non-versionable Spaces.
 
@@ -159,6 +162,11 @@ Use rebuilt development/test Spaces; no conversion of existing stores or automat
   evidence. Cover fixed absence, required creation membership, removal/transfer refusal,
   exact governor preservation, reconstruction bypass attempts and non-versionability with permitted
   graph-only changes. Test a different current Space without changing established ownership.
+- Initial-publication retry: exercise Incomplete after the source node is published but before
+  its required fixed-membership links finish. Resubmit the same retained transaction/candidate to
+  finish the original association without new node identity or duplicate membership. Reject attempts
+  to change that fixed association (or its already established governor) on retry before further
+  writes. Incomplete physical link materialization must not be mistaken for an unfixed empty slot.
 - Staging: repeated requests preserve edits; duplicate reconstructed candidates reject in either order,
   including empty deltas and graph-only/successor combinations. Different exact sources remain allowed.
 - Core/profile: bootstrap a keyless self-owned Space with no domain properties; optional profile absence
@@ -192,8 +200,11 @@ Use rebuilt development/test Spaces; no conversion of existing stores or automat
 - [ ] Generated imports, bootstrap manifest and packaged resources agree with canonical declarations.
 - [ ] Supported mutable removals preserve exact history and ownership rows; unsupported cases reject before writes.
 - [ ] Guest Incomplete/resubmission evidence proves cleanup and replacement idempotence through retained transport state.
+- [ ] Initial node publication followed by Incomplete fixed-link persistence resumes the original
+      association with stable identity, while changed-association retry is rejected before further writes.
 - [ ] No-removal overhead and multi-version removal cost are measured; focused schema/unit/guest checks pass.
-- [ ] #870 has a concrete stable-Space/profile contract and shared activation gaps are documented without claiming delivery.
+- [ ] #870 has a concrete stable-Space/profile contract. Production profile creation/replacement
+      is gated on shared effective selection/prospective cardinality; #834 schema fixtures do not waive that gate.
 
 ---
 
@@ -234,7 +245,7 @@ Grounding surfaces at the audit commit:
 - `host/crates/map_commands_runtime/src/personal_constitution.rs` and
   `shared_crates/holons_core/src/agent_spaces.rs`: current named-Space-successor consumer assumptions (#870).
 
-Before publishing, replace local source links with the reviewed PR #101 commit and update stale related
-issue bodies separately. This draft neither publishes an issue change nor authorizes a PR merge.
+Related #870/#897/#898 issue bodies require their separately scoped reconciliation. This issue's
+publication does not update those issues or authorize PR #101 merge or runtime activation.
 
 </details>
