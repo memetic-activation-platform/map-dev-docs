@@ -3,7 +3,7 @@ schema "MAP Ordered Membership Affordances Proposal-v0.1.0" {
   depends_on "MAP Configured Command Affordances Proposal-v0.1.0"
   depends_on "MAP Ordered Membership Proposal-v0.1.0"
   header {
-    description: "Consumes the reusable Command Affordance Bindings capability (docs/core/type-system/command-affordance-bindings-concept.md). Reusable pattern-specific binding type. Adds a typed fixed configuration without refining any inherited member or introducing per-domain Command types."
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Consumes the reusable Command Affordance Bindings capability (docs/core/type-system/command-affordance-bindings-concept.md). Reusable pattern-specific binding type. Adds a typed fixed configuration without refining any inherited member or introducing per-domain Command types."
     display_name: "Ordered Membership Affordances Proposal"
     display_plural: "Ordered Membership Affordances Proposals"
     plural: "OrderedMembershipAffordancesProposals"

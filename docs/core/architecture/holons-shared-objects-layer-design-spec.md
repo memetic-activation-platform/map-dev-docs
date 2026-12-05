@@ -374,6 +374,13 @@ accepted update intent. The scoped ordered adapter has no independent log.
 
 ## Relationship Collection Representation
 
+Core collection occurrences are represented by direct SmartLinks and aligned
+runtime occurrence IDs, not intermediate membership holons. Computed projections,
+per-result supporting-context bindings and configured Command affordances are
+future domain-modeling capabilities rather than requirements of this collection
+representation. Their future result carriers do not replace the common
+relationship/query collection contract defined here.
+
 `HolonCollection` retains direct target references as its members. Runtime
 occurrence identity is collection-owned and stored in a parallel vector:
 

@@ -480,6 +480,14 @@ newest-link-by-timestamp read behavior is incidental rather than specified.
 
 ## 6. Occurrence Identity
 
+Direct SmartLinks are the core representation for ordered and duplicate-allowing
+relationship occurrences. Their OccurrenceId field and, for ordered occurrences,
+authoritative SequencePosition metadata provide the bounded system-defined
+identity/order exception to the general rule that associative domain facts live
+on holons. Core persistence does not introduce an intermediate membership holon
+for either capability. Target-property caches remain derived caches, not another
+authoritative source of occurrence order or identity.
+
 Occurrence identity is conditional on ordering and duplicate policy:
 
 - If `IsOrdered` or `AllowsDuplicates` is true, `occurrence_id` must be present.

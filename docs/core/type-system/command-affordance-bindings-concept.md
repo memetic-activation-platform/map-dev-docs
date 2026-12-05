@@ -3,6 +3,13 @@
 Status: concept proposal. The declarations and runtime contracts below are not
 implemented features or amendments to the normative Commands schema.
 
+This is an independently reusable future capability. The chosen core
+[SmartLink occurrence design](relationship-constraints-design-spec.md#core-occurrence-representation)
+does not depend on configured affordance discovery or invocation. The
+[Participation Pattern](participation-pattern-concept.md) may consume this
+capability for future domain-modeling ergonomics; it is not a prerequisite for
+the RC1–RC3 collection implementation.
+
 ## 1. Purpose
 
 A Command type defines an operation and its payload contract. A Command affordance
@@ -146,8 +153,8 @@ or operation may still justify a distinct Command type.
 
 ## 7. Example: ordered membership
 
-The [Participation Pattern](participation-pattern-concept.md) consumes this
-capability. Its reusable OrderedMembershipAffordance binding type adds exactly
+The future [Participation Pattern](participation-pattern-concept.md) can consume
+this capability. Its illustrative OrderedMembershipAffordance binding type adds exactly
 one UsesMembershipBinding relationship to OrderedMembershipBinding. That
 configuration identifies a logical collection and its concrete backing channels.
 
@@ -180,6 +187,8 @@ configuration vocabulary. Domain schemas supply instances of those adapters.
 - [Playlist offering instances](examples/ordered-membership/configured-affordances/playlist-affordances.tdl)
 
 The examples use current TDL syntax to describe proposed schema contracts.
+They are future-capability examples, not replacements for core SmartLink-based
+ordering, duplicates or the existing Command mutation surface.
 Compiler success establishes parsing and lowering only; it does not demonstrate
 effective discovery, valid complete schema closure, payload validation or runtime
 dispatch. Draft schema keys are not a claim of published schema revisions.

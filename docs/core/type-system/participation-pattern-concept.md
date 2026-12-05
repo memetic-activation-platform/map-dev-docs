@@ -1,5 +1,12 @@
 # The MAP Participation Pattern and Computed Relationships
 
+Status: future domain-modeling concept. SmartLinks are the chosen core design for
+ordered relationships and duplicate-allowing collections under the
+[relationship constraints specification](relationship-constraints-design-spec.md#core-occurrence-representation).
+This document retains the evaluated membership-holon alternative and its
+ergonomics for future domain use; it does not replace that core design or block
+the [RC1–RC3 implementation plan](../architecture/relationship-collections-impl-plan.md#chosen-core-design-and-future-domain-modeling).
+
 ## 1. Overview
 
 MAP's foundational graph model distinguishes between two fundamental constructs:
@@ -7,7 +14,12 @@ MAP's foundational graph model distinguishes between two fundamental constructs:
 - **Holons** — independently identifiable entities that can have properties, relationships, and affordances.
 - **Relationships** — typed, directional connections between holons.
 
-Relationships do not themselves have properties or participate in other relationships. When richer semantics are required, those semantics are expressed through holons.
+Associative domain properties and relationships belong on holons. MAP makes a
+deliberate bounded exception for system-defined occurrence identity and ordering
+on SmartLinks: OccurrenceId supports ordered or duplicate-allowing collections,
+and SequencePosition supports order. This does not authorize general
+application-authored properties or relationships on relationships. When richer
+domain semantics are required, those semantics are expressed through holons.
 
 This distinction preserves ontological minimalism, but it raises two important design questions:
 
@@ -17,6 +29,11 @@ This distinction preserves ontological minimalism, but it raises two important d
 The **Participation Pattern** addresses the first question. **Computed Relationships** address the second.
 
 These are complementary but independently useful capabilities.
+
+They can improve the ergonomics of intersection-holon models through typed
+authoring templates, transparent computed navigation, supporting context and
+reusable operations. Intersection holons remain representable without this future
+machinery; its value is making such models consistently discoverable and usable.
 
 # Part I — The Participation Pattern
 
@@ -203,6 +220,84 @@ independently to its latest successor and thereby change historical source order
 Non-definitional edits and numeric-only relabeling still require controlled
 mutation semantics; moving a property onto a holon does not automatically establish
 those lifecycle distinctions. This document does not claim they are implemented.
+
+### 5.4 On-demand renormalization for membership holons
+
+This policy applies to the future membership-holon application explored here. It
+does not impose a new maintenance restriction on the chosen SmartLink core design.
+
+Renormalization is prepared only as part of an accepted insertion or semantic move
+whose destination cannot receive a valid position. The pending occurrence
+participates in the final redistribution. Deletion does not compact survivors;
+an already-satisfied move or idempotent addition does not relabel memberships.
+A saved collection with small gaps remains unchanged until an edit needs space.
+
+For a definitional collection, the requested semantic edit already requires a
+source successor. That successor selects new versions of existing membership
+holons only where their positions change, together with any new membership and
+unchanged exact membership versions. The predecessor source retains its original
+selections and order. Redistributing positions is part of this one prepared edit;
+it does not create another source successor or intermediate membership versions
+merely to represent successive planning steps.
+
+For a non-definitional collection, changed memberships likewise receive successor
+versions, but their exact selections are replaced through graph-only updates to
+the existing source. Numeric properties on saved membership holons are not mutated
+in place. Unchanged positions preserve their exact membership selections.
+
+Standalone renormalization of a saved definitional collection is not an operation
+of this design. Selecting a membership successor changes an exact relationship
+target; ordinary IsDefinitional semantics would therefore require a source
+successor even when the projected participants and order remain equal. The design
+does not introduce an internal maintenance bypass or a representation-equivalence
+exemption to that rule. Purely numeric maintenance is accommodated inside an
+already-required semantic edit, not by modifying a historical source's selections.
+
+The proposed gap-based assignment, local neighborhood search, stride and
+SafeInteger capacity rules remain applicable to the position property. Only
+actual final position changes create membership successors. Capacity failure
+must be identified during preparation before affected writes, under the existing
+Commit outcome and retry contracts. These rules do not claim that the backing
+holon implementation has been delivered.
+
+### 5.5 Evaluated costs and intended use
+
+SmartLinks are preferred for core ordering and duplicates because membership
+holons add persistence and runtime work. The alternative remains useful when the
+association or a participant's involvement has genuine domain properties,
+relationships, identity, lifecycle or affordances.
+
+| Concern | Chosen SmartLink core representation | Future membership-holon application |
+| --- | --- | --- |
+| Occurrence identity | Scoped OccurrenceId on the link | Supporting holon identity, with scoped version continuity; no additional OccurrenceId property is inherently required |
+| Ordering | Authoritative position on the link | Ordinary position property on the membership |
+| Duplicate targets | Distinct scoped occurrences | Distinct membership holons selecting the same participant |
+| Initial structure | One declared pair per occurrence | A membership record and two relationship pairs per occurrence, plus normal typing/ownership |
+| Graph-only position change | Replace the changed forward link; retain an unchanged inverse | Publish a membership successor, replace its source-selection pair and publish its supporting target/ancestry relationships |
+| Definitional edit | Publish a source successor and its outgoing links | Also publish successors of changed memberships; reuse unchanged versions |
+| Cold navigation | One source bucket carries target references and position metadata | Read source memberships, obtain positions and follow each participant relationship |
+| Runtime occurrence context | Conditional aligned occurrence IDs | Per-result supporting membership and source context in projected views |
+| Query work | Direct collection materialization and ordering | Ordinary query stages with context propagation and intermediate results |
+
+For n memberships, the unbatched cold membership-holon path can require one
+source bucket, up to n membership-record reads and n participant relationship
+buckets. Target-property caches can avoid record reads for positions, but do not
+automatically supply relationship targets. These are logical read requirements,
+not fixed network-call counts or measured latency multipliers. Song/domain target
+records can remain unhydrated in both designs until their content is needed.
+
+Exact membership versions can share cached content across source versions.
+However, warm backing caches do not automatically eliminate query execution,
+sorting or supporting-context allocation. The current Query engine materializes
+expression results; it does not promise a fused streaming pipeline. A future
+computed-result cache needs explicit scope, freshness and dependency contracts.
+Query context must remain correlated per occurrence through cloning, sorting,
+filtering and wire projection, including repeated equal targets.
+
+These structural costs explain the core representation choice. No benchmark or
+implemented performance improvement is claimed. Participation is a future
+ergonomic capability for richer domain models, not the compulsory encoding of
+every ordered or duplicate-allowing relationship.
 
 ## 6. Example: Marriage
 
@@ -1238,10 +1333,10 @@ The distinction between an empty result and an incomplete evaluation may be impo
 ## 23. Remaining Specification Work
 
 The template direction, sibling descriptor/metatype hierarchy and use of ordinary
-query operators with per-occurrence context are the selected direction of this
-concept proposal. Generic Core Participation inheritance and member narrowing are
-not prerequisites. The following work makes the alternative precise; it is not a
-claim that the existing SmartLink-based ordering design has been superseded.
+query operators with per-occurrence context describe the future domain-modeling
+capability. Generic Core Participation inheritance and member narrowing are not
+prerequisites for that capability. SmartLinks remain the chosen core ordering and
+duplicate representation; none of the future work below is an RC1–RC3 dependency.
 
 ### 23.1 Template and shared mutation contract
 
@@ -1250,10 +1345,12 @@ Consume configured discovery, effective inheritance and invocation from the
 [Command Affordance Bindings concept](command-affordance-bindings-concept.md);
 do not duplicate those general contracts in the Participation pattern. Preserve source/relationship-scoped occurrence handles, exact
 membership continuity, independent clone identity and declared/inverse pairing.
-Define definitional, graph-only and numeric-maintenance execution without
-retargeting historical source selections. Position uniqueness, local normalization,
-capacity failure, partial persistence/retries and deletion require corresponding
-backing-holon contracts and measured write costs. Concrete endpoint constraints
+Implement the definitional and graph-only execution contracts without retargeting
+historical source selections. Section 5.4 settles on-demand renormalization within
+accepted semantic edits and excludes standalone maintenance of saved definitional
+collections. Position uniqueness, exact redistribution and capacity diagnostics,
+partial persistence/retries and deletion still need corresponding backing-holon
+execution and measured write costs. Concrete endpoint constraints
 are authored directly rather than deferred inherited-member refinement.
 
 ### 23.2 Computed navigation and query context
@@ -1358,8 +1455,10 @@ The resulting architectural principle is:
 
 ## 27. Design Status
 
-This is a concept proposal, not a normative schema specification or an implemented
-runtime feature. The current direction is a template pattern with concrete domain
+This is a future domain-modeling concept, not the chosen core occurrence
+representation, a normative schema specification or an implemented runtime
+feature. SmartLink occurrence identity and ordering are the core choice. The
+future capability is a template pattern with concrete domain
 contracts, sibling computed descriptor/metatype families, ordinary query operators
 with supporting context and configured offerings of shared Commands through the independent Command Affordance Bindings capability.
 

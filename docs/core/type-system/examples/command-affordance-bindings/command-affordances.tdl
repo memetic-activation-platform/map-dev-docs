@@ -2,7 +2,7 @@ schema "MAP Configured Command Affordances Proposal-v0.1.0" {
   depends_on "MAP Core Schema-v0.0.12"
   depends_on "MAP Commands Schema-v0.1.4"
   header {
-    description: "Reusable capability proposed in docs/core/type-system/command-affordance-bindings-concept.md. Configured affordances are ordinary holon instances, not Command types. No Participation, Query or ordered-membership dependency. Discovery and invocation require shared runtime additions; compilation only verifies syntax and lowering."
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Reusable capability proposed in docs/core/type-system/command-affordance-bindings-concept.md. Configured affordances are ordinary holon instances, not Command types. No Participation, Query or ordered-membership dependency. Discovery and invocation require shared runtime additions; compilation only verifies syntax and lowering."
     display_name: "Configured Command Affordances Proposal"
     display_plural: "Configured Command Affordances Proposals"
     plural: "ConfiguredCommandAffordancesProposals"

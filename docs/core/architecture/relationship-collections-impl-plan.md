@@ -26,6 +26,37 @@ Sources:
 - [SmartLink storage](../guest/storage-layer-services/storage-layer-design-spec.md)
 - [Query collection identity](../map-queries/storage-grounded-query-architecture.md#query-collection-materialization-and-occurrence-identity)
 
+## Chosen core design and future domain modeling
+
+SmartLinks are the chosen core representation for both ordered relationships and
+duplicate-allowing collections. Keep scoped OccurrenceId on SmartLinks when
+IsOrdered or AllowsDuplicates is true, SequencePosition for ordered occurrences,
+direct target references and the conditional aligned occurrence_ids vector on
+HolonCollection. The RC1–RC3 delivery baseline below remains in force.
+
+The membership-holon alternative was evaluated for persistence, reads, collection
+representation, caches and query execution. It requires additional holon records,
+exact relationship pairs and maintenance; cold reads additionally traverse
+membership records/relationships, and projected occurrence editing needs general
+supporting-context machinery. SmartLinks avoid imposing those costs and new
+capabilities on core ordering and duplicate support. Their occurrence metadata is
+a deliberate bounded architectural exception, not a general edge-property model.
+
+Retain the [Participation Pattern concept](../type-system/participation-pattern-concept.md)
+as a future domain-modeling capability. It adds templates, computed navigation,
+supporting holon context and reusable operations to intersection-holon models
+whose domain semantics justify their cost. Its independently reusable
+[Command Affordance Bindings concept](../type-system/command-affordance-bindings-concept.md)
+also remains future work. Their TDL files are non-normative exploratory examples.
+
+Neither capability is a dependency or additional acceptance gate for RC1, RC2 or
+RC3. Generic Participation types, membership-holon storage, general computed
+relationship descriptors, correlated query context and configured affordance
+invocation are outside these units. RC1 can proceed on the existing shared-object
+and read-boundary contract; RC2/RC3 retain the already recorded #834 and Holon
+Evolution dependencies. That workstream's effective inverse adapter is not
+replaced by the future general ComputedRelationshipType proposal.
+
 ## Settled design baseline
 
 - Keep `HolonCollection` with direct target references, conditional aligned

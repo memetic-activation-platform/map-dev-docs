@@ -230,6 +230,11 @@ is persisted only for a published successor, not added to a graph-only saved sou
 
 ### 5.3 Incremental ordered graph persistence
 
+Core occurrence ordering is persisted on direct SmartLinks. Replacing position
+metadata does not create a membership or target holon successor. Numeric relabeling
+alone is representation maintenance, not an independent source-version trigger;
+semantic relationship changes continue to follow descriptor-backed IsDefinitional.
+
 For a non-definitional ordered relationship whose candidate remains graph-only,
 Commit prepares an occurrence-aware delta against the exact saved source rather
 than writing the complete runtime collection as newly numbered links. Its inputs

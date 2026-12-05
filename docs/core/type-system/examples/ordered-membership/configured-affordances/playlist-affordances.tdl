@@ -5,7 +5,7 @@ schema "Playlist Configured Affordances Proposal-v0.1.0" {
   depends_on "MAP Ordered Membership Proposal-v0.1.0"
   depends_on "Playlist Membership Proposal-v0.1.0"
   header {
-    description: "Consumes Command Affordance Bindings as a reusable capability. Four ordinary offering instances delegate to shared Commands; there are no Playlist-specific Command types. The companion schema owns the backing graph and computed Tracks query."
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Consumes Command Affordance Bindings as a reusable capability. Four ordinary offering instances delegate to shared Commands; there are no Playlist-specific Command types. The companion schema owns the backing graph and computed Tracks query."
     display_name: "Playlist Configured Affordances Proposal"
     display_plural: "Playlist Configured Affordances Proposals"
     plural: "PlaylistConfiguredAffordancesProposals"

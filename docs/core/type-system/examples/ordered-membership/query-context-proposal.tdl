@@ -1,7 +1,7 @@
 schema "MAP Query Schema-v0.0.6" {
   depends_on "MAP Core Schema-v0.0.12"
   header {
-    description: "Non-normative amendment fragment. Replaces Query and QueryExpression declarations in the Query corpus; do not load duplicate unchanged declarations. Adds general optional context capture to ordinary operators, not pattern-specific operators. ContextSlot is static definition state; invocation values remain execution state. Compilation is not semantic or runtime verification. Published schema revisioning remains separate."
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Non-normative amendment fragment. Replaces Query and QueryExpression declarations in the Query corpus; do not load duplicate unchanged declarations. Adds general optional context capture to ordinary operators, not pattern-specific operators. ContextSlot is static definition state; invocation values remain execution state. Compilation is not semantic or runtime verification. Published schema revisioning remains separate."
   }
 }
 

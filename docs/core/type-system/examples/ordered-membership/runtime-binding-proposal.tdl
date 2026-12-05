@@ -3,7 +3,7 @@ schema "MAP Ordered Membership Proposal-v0.1.0" {
   depends_on "MAP Query Schema-v0.0.6"
   depends_on "MAP Commands Schema-v0.1.4"
   header {
-    description: "Non-normative template-pattern runtime proposal. All new types, metadata relations, computed descriptor support, general query context propagation require implementation. Configured invocation is owned by the independent Command Affordance Bindings concept and its adapter examples. Compiling to JSON does not establish semantic or runtime support. Core has no dependency on this extension. Block deletion is provisional. SafeInteger is the separately specified proposed Core value type."
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Non-normative template-pattern runtime proposal. All new types, metadata relations, computed descriptor support, general query context propagation require implementation. Configured invocation is owned by the independent Command Affordance Bindings concept and its adapter examples. Compiling to JSON does not establish semantic or runtime support. Core has no dependency on this extension. Block deletion is provisional. SafeInteger is the separately specified proposed Core value type."
   }
 }
 

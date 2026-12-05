@@ -188,6 +188,23 @@ one effective declared relationship descriptor under `DS-BIND-002` and
   each occurrence; incidental storage or insertion order is not semantic
   order.
 
+### Core occurrence representation
+
+Core ordered and duplicate-allowing relationships use direct SmartLinks between
+their source and target holons. OccurrenceId supplies scoped occurrence identity
+when IsOrdered or AllowsDuplicates is true; SequencePosition supplies authoritative
+order metadata when IsOrdered is true. An unordered duplicate-allowing collection
+needs identity but no position. Paired inverse realizations retain identity under
+the persistence contract without becoming ordered.
+
+This is a bounded architectural exception permitting system-defined occurrence
+identity and ordering metadata on relationships. It does not establish a general
+application-authored relationship property or relationship-on-relationship model.
+Richer associative domain facts belong on ordinary holons. The future
+[Participation Pattern](participation-pattern-concept.md) can provide reusable
+domain modeling around those holons, but it is not the representation required
+for core ordering or duplicate support.
+
 ### SequencePosition values and assignment
 
 `SequencePosition` is authoritative metadata on an ordered relationship
