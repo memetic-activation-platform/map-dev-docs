@@ -102,17 +102,20 @@ returned after insertion and decoding, and is not encoded in the `LinkTag`.
 `OccurrenceId` is an opaque 128-bit occurrence discriminator used when
 `IsOrdered` or `AllowsDuplicates` is true. Its canonical representation is
 exactly 16 bytes. It is never a standalone identifier: complete directional
-occurrence identity is exact source + relationship + exact target + optional
-OccurrenceId, as defined by the insertion identity in Section 5.2.
+occurrence identity is exact source + relationship + binding-governed target
+anchor + optional OccurrenceId, as defined by the insertion identity in Section
+5.2. Version targets are exact; Lineage targets are normalized roots. Required
+navigation metadata must agree under the ordinary insertion compatibility rules.
 
 `SmartLinkId` and `OccurrenceId` are distinct:
 
 - `OccurrenceId` discriminates occurrences within their full endpoint/relationship scope.
 - `SmartLinkId` is physical storage-action identity.
-- A declared link and its inverse share an `OccurrenceId` but have different
-  `SmartLinkId` values.
-- Re-realizing an unchanged occurrence from a new source-holon version retains
-  the `OccurrenceId` but creates new directional SmartLinks.
+- Paired occurrence-bearing realizations preserve `OccurrenceId` while their
+  directional `SmartLinkId` values differ.
+- Re-realizing an unchanged occurrence from a source successor retains its
+  discriminator. Version-bound inverses retain exact evidence; approved fixed
+  Lineage-bound inverses may reuse supported shared root membership.
 
 ### 3.2 Relationship name
 
@@ -141,6 +144,10 @@ struct SmartLink {
     smartlink_id: SmartLinkId,
     source_id: LocalId,
     target_id: HolonId,
+    target_lineage_root: LocalId, // Always available after decoding
+    direction: RelationshipDirection, // Declared | Inverse
+    target_binding: TargetBinding, // Version | Lineage
+    paired_forward_target_binding: Option<TargetBinding>, // Some for inverse, None for declared
     relationship_name: RelationshipName,
     canonical_key: CanonicalKey,
     occurrence_id: Option<OccurrenceId>,
@@ -152,6 +159,29 @@ struct SmartLink {
 `relationship_property_values` and `target_property_values` must remain
 separate because they have different authority and fallback semantics.
 
+`target_lineage_root` is required immutable metadata about the exact target, not
+an optional cached domain property or a relationship binding mode. A root target
+names itself; a successor names its native record-derived root. The root is
+interpreted in the target's Space; lineages cannot span Spaces. The exact
+`target_id` remains the relationship endpoint. PVL establishes the root's
+correctness so readers can group inverse candidates without hydrating targets.
+
+Direction and target binding are authoritative occurrence metadata. Coordination
+derives both from the applicable relationship descriptor; saved navigation can
+consume the persisted values without first resolving that descriptor. A Version
+binding to a root means the exact root version, whereas a Lineage binding means
+the lineage represented by that root. Root equality alone cannot distinguish them.
+The wire format supports both bindings; which declarations use them is a separate
+relationship-design decision. Raw structural/history reads do not apply ordinary
+selection merely because these fields are available.
+
+Every inverse also supplies paired_forward_target_binding, including explicit Version when
+bit 5 is clear. It records the paired declared descriptor's target binding, not this inverse's
+target binding. Declared links have None and canonical bit 5 zero. Coordination supplies and
+descriptor-level validation checks the field. It is authoritative for replay/conflict comparison,
+not optional cached target content. It lets explicit LineageReference discovery validate root-
+addressing eligibility from retrieved inverse evidence without a descriptor lookup.
+
 ### 3.5 Prepared SmartLink
 
 The coordination layer supplies a fully prepared write request:
@@ -160,6 +190,10 @@ The coordination layer supplies a fully prepared write request:
 struct PreparedSmartLink {
     source_id: LocalId,
     target_id: HolonId,
+    target_lineage_root: LocalId, // Always available after decoding
+    direction: RelationshipDirection, // Declared | Inverse
+    target_binding: TargetBinding, // Version | Lineage
+    paired_forward_target_binding: Option<TargetBinding>, // Some for inverse, None for declared
     relationship_name: RelationshipName,
     canonical_key: CanonicalKey,
     occurrence_id: Option<OccurrenceId>,
@@ -183,6 +217,9 @@ Before calling storage, coordination must:
 - validate source and target compatibility
 - enforce cardinality and duplicate policy
 - compute the canonical key, including an empty key for a keyless type
+- establish the exact target's `target_lineage_root` from authoritative version metadata
+- derive direction, own target binding and an inverse's paired forward target binding from the applicable exact descriptors;
+  validate name, declared/inverse role, endpoint compatibility and inverse pairing
 - assign or preserve `OccurrenceId` as required
 - initialize every required authoritative relationship property
 - select and prioritize optional target-property cache candidates
@@ -373,11 +410,11 @@ The outcome rules are:
 
 - If no live SmartLink has the identity, storage inserts the prepared link and
   returns `Inserted` with its new `SmartLinkId`.
-- If identity, canonical key, and authoritative relationship properties match,
+- If identity, direction, target binding, paired forward target binding, target lineage root, canonical key, and authoritative relationship properties match,
   storage returns `AlreadyPresent` with the existing `SmartLinkId`.
 - Differences in optional cached target-property maps do not affect
   `AlreadyPresent`.
-- If identity matches but the canonical key or authoritative relationship
+- If identity matches but direction, target binding, paired forward target binding, target lineage root, canonical key or authoritative relationship
   properties differ, storage returns `Conflict` with the existing
   `SmartLinkId` and does not insert another link.
 - Storage must never create two live SmartLinks with the same insertion
@@ -497,11 +534,11 @@ Occurrence identity is conditional on ordering and duplicate policy:
   identity, `occurrence_id` is absent and set-style insertion equivalence applies.
 - An inverse realization preserves the ID of its paired declared occurrence
   even when its own descriptor is unordered and duplicate-free. This does not
-  change inverse ordering or duplicate policy. Both directions retain exact
-  Version-bound endpoints under the
-  [relationship persistence contract](../../transactions/relationship-persistence-design-spec.md#5-local-inverse-materialization).
-  Historical source versions have separate reversed inverse occurrences; lineage
-  selection/filtering is above persistence, not a stored inverse aggregation.
+  change inverse ordering or duplicate policy. Materialization and shared support
+  follow the [hybrid relationship persistence contract](../../transactions/relationship-persistence-design-spec.md#5-local-inverse-materialization).
+  Version-bound inverses retain exact source-version participation. Approved fixed
+  Lineage-bound inverses retain supported shared root membership; they are not
+  generalized to mutable associations without explicit continuity evidence.
 
 Different IDs do not make duplicate targets valid when duplicates are
 disallowed. Descriptor-aware conformance enforces target uniqueness separately.
@@ -523,13 +560,15 @@ For relationships requiring occurrence identity, coordination must:
 - reuse the ID on commit retries rather than regenerating it
 - preserve occurrence-local properties with the occurrence
 
-Historical inverse evidence may contain the same discriminator paired with
+Version-bound historical inverse evidence may contain the same discriminator paired with
 several different exact target versions. These are distinct complete occurrence
 identities, not an ID collision. For example, `A1 -> B1 [x]` and a successor's
 `A2 -> B1 [x]` have inverse evidence `B1 -> A1 [x]` and `B1 -> A2 [x]`.
 Ordinary effective inverse navigation selects across A's whole lineage and
 intersects the selected exact version with this evidence; historical reads may
-retain both. No extra identity field or aggregate inverse payload is required.
+retain both. Approved fixed Lineage-bound inverses instead apply the existing
+shared-root support contract. No standalone-ID namespace or extra aggregate
+identity payload is required by either case.
 
 The runtime uses the
 [shared-object collection representation](../../architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation):
@@ -580,11 +619,24 @@ The canonical byte order is:
 | `PayloadFlags` | 1 byte | Bit field defined below |
 | `OutboundProxyId` | 0 or 39 bytes | Present for an external target |
 | `OccurrenceId` | 0 or 16 bytes | Present when flagged |
+| `TargetLineageRoot` | 0 or 39 bytes | Present when bit 4 is set; otherwise the root is the link target |
 | property sections | variable | TLV sections defined below |
 
 The Holochain link target carries the target action hash. For an external
 target, the tag's fixed-width `OutboundProxyId` supplies its HolonSpace routing
 identity and the link target supplies its local action identity.
+
+Direction, binding and root presence share the existing one-byte `PayloadFlags`
+after the prefix. An explicit `TargetLineageRoot` follows routing/occurrence fields
+only when different from the link target. Decoding always supplies a root identity:
+when omitted, use the link target's local action ID in the same target Space.
+A root target, including every Lineage-bound target, therefore needs no additional
+root bytes. A Version-bound successor requires the explicit 39-byte root.
+
+The root is required information, not an optional target-cache candidate. Packing
+must not omit a distinct root. Redundant explicit roots equal to the target are
+noncanonical. A flagged but missing/truncated root is malformed. Prefix construction
+in §7.4 is unchanged.
 
 ### 7.3 Payload flags
 
@@ -594,9 +646,26 @@ identity and the link target supplies its local action identity.
 | ---: | --- |
 | 0 | External target; a 39-byte `OutboundProxyId` follows |
 | 1 | `OccurrenceId` is present |
-| 2-7 | Reserved; must be zero |
+| 2 | Direction: 0 Declared, 1 Inverse |
+| 3 | Target binding: 0 Version, 1 Lineage |
+| 4 | Explicit 39-byte target lineage root is present |
+| 5 | For an inverse, paired declared target binding: 0 Version, 1 Lineage; declared links must encode 0 |
+| 6-7 | Reserved; must be zero |
 
-A decoder must reject a version 1 tag whose reserved flag bits are nonzero.
+A decoder must reject a version 1 tag whose reserved flag bits are nonzero or whose
+declared direction has bit 5 set (noncanonical use). Bit 5 adds no payload bytes and
+does not alter routing/occurrence/root ordering or any prefix. For inverse links,
+paired-forward Lineage with this link's Version binding is valid: the source anchor
+is the declared target's root, while the target is an exact declared-source version.
+The target itself need not be a root merely because paired-forward binding is Lineage.
+PVL verifies the encoded or implied root against the exact local target's valid
+record and requires a Lineage-bound target to be its own root. Commit validation
+checks the actual links for descriptor agreement, including direction, binding,
+endpoint compatibility and paired inverse consistency. This validation is required
+independently of deriving fields during preparation. Descriptor-independent PVL
+does not resolve the descriptor graph; descriptor-aware peer validation is not part of the design.
+Thus structural validity is not proof that arbitrary peer-authored flags agree
+with a relationship declaration.
 
 ### 7.4 Prefixes
 
@@ -760,7 +829,7 @@ remain best-effort regardless of the configured budget.
 Storage packs fields in this priority order:
 
 1. Header, relationship name, canonical key, payload version, and flags.
-2. Required routing and occurrence identity.
+2. Required routing, occurrence identity and target lineage root metadata.
 3. Every supplied authoritative relationship property.
 4. Optional cached target properties.
 
@@ -861,16 +930,21 @@ mandatory structural segment, including an empty segment for keyless types.
 ### Reference Layer lineage interpretation
 
 SmartLink expansion returns physical occurrence facts. The [Holon Evolution
-resolver](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-design-spec.md) interprets exact
+resolver](../../architecture/holon-evolution-design-spec.md) interprets exact
 Predecessor/Successor topology and native Delete evidence above storage; storage does not select
 LatestSettled or filter ordinary effective inverse memberships.
 
-Every semantic relationship occurrence has exact version endpoints. Standalone LineageReference
-performs explicit selection above storage; effective inverse navigation selects whole source
-lineages before testing exact materialized membership. Ownership key-discovery entries are
-separate root-targeted metadata and must not be counted as semantic inverse occurrences. Explicit historical and topology reads remain exact. Resolution
-preserves occurrence metadata and does not rewrite physical endpoints or introduce new SmartLink
-encodings.
+Semantic occurrences retain exact source anchors and binding-governed target
+anchors: exact versions for Version binding, normalized roots for Lineage binding.
+Required compact metadata makes this policy available above storage. Saved
+Lineage-forward traversal resolves automatically; explicit root-addressed inverse
+discovery validates paired-forward binding. Version-bound inverse projection
+selects whole source lineages before testing exact participation; approved fixed
+Lineage-bound inverses resolve shared root membership. Owns retains its initial
+keyed membership while additional historical key rows remain discovery metadata,
+not duplicate logical members. Explicit history and topology reads preserve their
+facts. Resolution does not rewrite endpoints or occurrence identity; it consumes
+the coordinated compact format rather than introducing another encoding.
 
 Commit establishes native lineage membership before successful publication. Ordinary topology
 traversal does not materialize each HolonNode solely to recheck it. Reads actually required for
@@ -897,6 +971,14 @@ integrity validation.
 The current pre-version-1 development format is excluded from the supported
 format lineage. There are no production deployments or persisted SmartLinks
 that require migration into version 1.
+
+Adding direction, binding and conditional target lineage metadata changes the existing byte grammar and
+Integrity acceptance rules. Prefix stability does not make that change backward
+compatible. Codec and Integrity activation must be coordinated under this
+section; older root-less tags must not be silently accepted as trusted evidence. The current
+development activation uses explicitly rebuilt Spaces rather than conversion or dual-format
+support. Historical reads preserve supported exact evidence within the new Space; this is not a
+promise to read pre-activation encodings. No automatic runtime store reset is implied.
 
 ### 13.1 Evolution categories
 

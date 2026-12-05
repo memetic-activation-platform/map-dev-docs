@@ -342,9 +342,11 @@ placement for ordered membership. Removal identifies the selected member;
 movement identifies an existing occurrence and its destination. Relative
 placements retain complete scoped anchor identities, not bare occurrence IDs,
 mutable indices, numeric positions, or caller-bound handle objects. The owning
-entry supplies the exact source and relationship; target identity plus the
-optional discriminator distinguishes the selected membership. Public bulk-add and explicit-insert semantics are resolved before
-accepted changes are recorded.
+entry supplies the exact source and relationship; binding-governed target identity
+plus the optional discriminator distinguishes the selected membership. Retain
+an authored Lineage root independently of its selected runtime target version.
+Public bulk-add and explicit-insert semantics are resolved before accepted changes
+are recorded.
 
 Runtime vectors represent the current value; the log represents accepted intent.
 A successful mutation updates both consistently. Rejections and no-ops add no
@@ -398,8 +400,10 @@ and when paired inverse realization requires shared occurrence identity under
 the storage contract. When present, it has exactly the same length as `members`:
 `occurrence_ids[i]` discriminates the occurrence targeting `members[i]` within
 its source/relationship scope. The discriminator alone need not be unique
-within the collection. Identity uses exact source + relationship + exact target + discriminator. In particular,
-historical inverse members with different exact version targets may reuse IDs. For an empty identity-bearing collection the
+within the collection. Identity uses exact source + relationship + binding-governed
+target anchor + discriminator. The target anchor is an exact version for Version
+binding or a normalized root for Lineage binding. Historical exact inverse members
+with different exact version targets may reuse IDs. For an empty identity-bearing collection the
 vector is present and empty. An unordered, duplicate-free collection without
 a paired identity requirement has no occurrence-ID vector.
 
@@ -539,8 +543,8 @@ occurrence IDs and semantic order rather than reconstructing targets alone.
 
 Collection wire projections include the optional occurrence-ID vector alongside
 state, target references, and key indices. Binding and rebinding validate
-length alignment, complete scoped occurrence identity, and key-index bounds;
-reused ID values with different exact targets are valid. Descriptor-aware
+length alignment, complete binding-governed scoped occurrence identity, and key-index bounds;
+reused ID values with different target anchors are valid. Descriptor-aware
 conformance additionally checks when IDs are required. They preserve supplied
 IDs across transfer and resubmission rather than regenerate them. Runtime
 ordered adapters and bound opaque occurrence handles are not serialized as
@@ -590,9 +594,13 @@ The aligned vectors preserve occurrence association across reads,
 transient/staged mutation, cloning, and Commit preparation. A target reference
 alone does not identify a duplicate occurrence or provide a positional mutation
 anchor. The handle resolves complete
-source/relationship/target/discriminator context to its current vector index; neither the ID alone nor the index is standalone
-identity. Historical inverse reads preserve exact target context even when
-ID values repeat.
+source/relationship/binding/target-anchor/discriminator context to its current
+vector index; neither the ID alone nor the index is standalone identity. Lineage
+selection may return a newer applicable exact target without changing the stored
+root anchor or semantic occurrence. Handles and retained operation anchors must
+preserve that authored identity rather than substitute the selected version for
+the stored root. Historical Version-bound inverses retain exact target context;
+approved fixed Lineage-bound inverses retain their shared-root semantics.
 
 Bound occurrence handles remain runtime objects. Command and SDK exposure
 must follow the established bind-at-ingress and project-at-egress boundaries;

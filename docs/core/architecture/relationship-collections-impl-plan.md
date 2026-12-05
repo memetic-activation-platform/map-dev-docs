@@ -11,10 +11,16 @@ Tracker: [map-holons #890](https://github.com/evomimic/map-holons/issues/890).
 Companion branch: `codex/890-manually-ordered-relationships`.
 
 Binding baseline: [PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101),
-branch `100-introduce-holon-evolution-design-specification` at `ed7c8f4`.
-This collection branch adopts its proposed exact-Version relationship contracts
-in the affected specifications; PR #101 remains a separate, unmerged review.
-No claim is made that its runtime cutover has already shipped.
+branch `100-introduce-holon-evolution-design-specification` at `a0a9947`
+(Holon Evolution revision 0.9). This branch is reconciled with the settled hybrid
+Version/Lineage contracts and compact navigation metadata. The Version-only
+exploration is superseded. PR #101 remains a separate, unmerged review with its
+explicit merge hold intact; no runtime cutover is claimed.
+
+The collection design PR is stacked on #101's branch for a focused review diff.
+Merge #101 only after its existing hold is released, then retarget the collection
+PR to main. Do not merge the collection PR into the held #101 branch or publish
+that baseline indirectly through a main-targeted collection merge.
 
 Sources:
 
@@ -62,19 +68,23 @@ replaced by the future general ComputedRelationshipType proposal.
 - Keep `HolonCollection` with direct target references, conditional aligned
   occurrence IDs, lifecycle state, and key index. IDs are required when
   `IsOrdered || AllowsDuplicates`; paired realizations preserve identity under
-  the persistence contract. Full directional identity is exact source +
-  relationship + exact target + optional OccurrenceId; IDs are never standalone.
-  Historical inverse entries can reuse IDs with different exact target versions.
+  the persistence contract. Full directional identity uses the exact source,
+  relationship, binding-governed target anchor and optional OccurrenceId; IDs are
+  never standalone. Version targets are exact; Lineage targets are normalized
+  roots. Historical exact inverse entries may reuse IDs in different scopes.
   Validate complete identity, not uniqueness of the ID vector alone. Distinct
   IDs do not waive target uniqueness.
 - Preserve surviving discriminators through phase transfer, moves, relabeling,
   retries, and successor publication. Independent source clones and new query
   outputs create fresh membership discriminators. No global ID namespace,
   additional identity field, or aggregate inverse payload is required.
-- Both relationship directions are Version-bound and retain exact reversed
-  pairs. Effective inverse reads select across each whole lineage, then filter
-  actual exact-version participation before cardinality. Historical evidence
-  is never collapsed into a stored lineage-root inverse.
+- TargetBinding is hybrid. Mutable/structural Version-bound inverses retain
+  exact participation and select-then-intersect before cardinality. Approved fixed
+  Lineage-bound Owns/IsInteriorOf/HasSpaceProfile retain shared root membership;
+  required fixed associations establish continuity. Lineage-forward reads resolve
+  automatically. Compact direction, own binding, inverse paired-forward binding
+  and decoded target_lineage_root accompany occurrence metadata. Resolution does
+  not rewrite stored occurrence identity or previously returned exact references.
 - Remove unused `TransientCollection` and `HolonCollectionApi`. A scoped
   `OrderedCollection` adapter borrows the existing collection. Membership
   provenance stays off `HolonReference`.
@@ -132,7 +142,7 @@ this dependency explicitly; do not silently proceed around it.
 
 RC3 consumes the external Holon Evolution delivery issues below, grounded at
 map-holons `c10342ee` against the pinned
-[Holon Evolution implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-impl-plan.md).
+[Holon Evolution implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/architecture/holon-evolution-impl-plan.md).
 They make its existing increments actionable; they are not additional collection
 units. RC1 has no Holon Evolution prerequisite. RC2 requires RC1 and #834, without
 absorbing the resolver or cutover work.
@@ -142,8 +152,8 @@ absorbing the resolver or cutover work.
 | Delivery owner | Existing increment coverage | Prerequisites | Handoff |
 | --- | --- | --- | --- |
 | [#896 — Resolution foundation and standalone LineageReference](https://github.com/evomimic/map-holons/issues/896) | IE1/IE2 | Existing native evidence and runtime context | Authoritative root affiliation, LatestSettled, standalone resolution and registry freshness/error contracts; no ordinary navigation activation |
-| [#897 — Exact relationship and ownership-index cutover preparation](https://github.com/evomimic/map-holons/issues/897) | IE3/IE5 exact writes; IE3/IE4/IE5 index separation and artifacts | #834 and #896 | Activation-ready exact persistence, protected semantic/index distinction and matching schema/runtime/package artifacts; no separate mixed-state publication |
-| [#898 — Effective navigation and coordinated activation](https://github.com/evomimic/map-holons/issues/898) | IE3 inverse adapter; IE4/IE5 consumers and activation | #896 and #897 | Whole-lineage selection then exact participation, ordinary saved-key/query consumers, cache/error integration and verified coordinated activation |
+| [#897 — Hybrid relationship and compact-metadata cutover preparation](https://github.com/evomimic/map-holons/issues/897) | IE3/IE5 binding-aware writes, compact fields and declarations; IE4/IE5 ownership discovery | #834 and #896 | Approved Version/Lineage materialization, fixed-association enforcement, shared Owns/key-discovery behavior and matching schema/runtime/package artifacts; no separate mixed-state publication |
+| [#898 — Hybrid navigation and coordinated activation](https://github.com/evomimic/map-holons/issues/898) | IE2/IE3 forward/inverse adapters; IE4/IE5 consumers and activation | #896 and #897 | Saved Lineage-forward resolution, validated root-addressed inverse discovery, fixed-root projection and exact select-then-intersect, saved-key/query integration and coordinated activation |
 
 The native issue graph adds **#834 + #896 → #897 → #898** and
 **#894 + #897 + #898 → #895**; #898 also directly depends on #896.
@@ -151,13 +161,14 @@ None of these external issues depends on RC3. If RC1 has landed, the navigation
 integration uses its restricted read handles and aligned IDs; otherwise it
 preserves the existing boundary without creating a second collection API.
 
-#834 is reconciled with exact Version-bound pairs. It supplies bounded lifecycle,
-supported removal and retained-retry safety before cutover preparation. It does
-not depend on #897/#898 or take over their general schema/index/navigation
-migration. Its old shared Lineage-bound inverse tests are historical evidence,
-not acceptance requirements for the new model. #897 owns removing those physical
-assumptions; #898 owns end-to-end activation evidence. Existing #834 naming and
-policy questions stay in that issue and do not become new RC1 design gates.
+#834 supplies lifecycle, supported removal and retained-retry safety under the
+hybrid baseline. Preserve shared-root support for approved fixed Lineage-bound
+inverses and exact-pair effects where the inverse is Version-bound; do not revive
+the blanket Version-only rewrite. #101's local #834 draft and lifecycle contracts
+own the proposed issue reconciliation, including stable Space/minimal SpaceProfile;
+this collection work does not publish that draft or absorb its UI/security scope.
+#897 owns coordinated binding/metadata/schema preparation and #898 owns integrated
+activation. Existing #834 work does not become a new RC1 prerequisite.
 
 Before RC3 is enabled or reported complete, #898 must record:
 
@@ -166,16 +177,19 @@ Before RC3 is enabled or reported complete, #898 must record:
 - Matching runtime, canonical/generated schema, bootstrap and package revisions
   from #897, activated together with the navigation consumers. Preparation may
   land incrementally; intermediate artifacts must not expose a mixed contract.
-- Guest evidence of per-version exact inverse pairs, protected historical key
-  indexes including the initial entry, select-then-intersect cardinality,
+- Guest evidence of binding-aware forward/inverse effects, exact mutable/structural
+  participation, shared fixed-root inverse support, keyless Owns membership and
+  historical key discovery. Preserve the initial keyed membership and exclude
+  additional key rows from logical membership. Verify hybrid projection/cardinality,
   selected-version saved-key matching and Complete/Rejected/Incomplete safety.
 - Freshness/error checks across collection and resolution caches, pinned exact
   references, and preservation of raw history, exact Schema reads and prospective
   Commit inputs.
 - Fresh-development deployment or explicit refusal of incompatible retained
-  data. Legacy root-collapsed links must not be silently treated as complete
-  per-version evidence; retained-data conversion requires separately approved
-  scope. No general migration framework is introduced here.
+  data. Do not infer new required direction/binding/root metadata from an
+  incompatible old tag or treat a shared fixed-root inverse as per-version exact
+  evidence. Retained-data conversion requires separately approved scope; no
+  general migration framework is introduced here.
 
 These are delivery prerequisites and observable activation evidence for the
 already adopted design, not additional collection architecture decisions.
@@ -206,10 +220,11 @@ The impact assessment identified obligations to implement and verify:
 - Keep edits source-bound and preserve existing local/effective inheritance
   rules. A derived view does not authorize mutating an ancestor. Do not introduce
   new inherited-edit or automatic materialization behavior.
-- Preserve exact Version-bound forward/inverse pairs and historical evidence.
-  Reused discriminators across scopes are valid; the alleged standalone-ID
-  collision/aggregate-inverse identity gap is removed. Ordinary inverse
-  selection/filtering is a separate navigation concern under Holon Evolution.
+- Preserve binding-governed pairing, historical exact evidence and approved
+  fixed-root shared support. Reused discriminators across scopes are valid; no
+  standalone-ID uniqueness or extra aggregate identity payload is required.
+  Runtime lineage selection does not change a stored occurrence anchor. Hybrid
+  navigation and fixed-association validation remain Holon Evolution contracts.
 - Implement and test deterministic exact redistribution within the settled
   neighborhood, stride, bounds, tie-break, and capacity-failure contracts.
 - Activate the feature through existing bootstrap/loader and development-data
@@ -271,6 +286,9 @@ wire reconstruction rebuild targets/keys without an occurrence vector.
   reads preserve scoped identity and sequence. Independent source clones get
   fresh membership IDs. Reused ID values with different exact targets pass;
   malformed alignment/full identity/key indices fail.
+- A new applicable version selected for a stored Lineage target preserves that
+  occurrence's root anchor and discriminator; it is not a membership removal/add.
+  Handles, snapshots, wire transfer and canonical intent retain the authored scope.
 - Query Seed/Expand, Filter, OrderBy, Distinct, Skip, and Limit retain their
   existing target/reference, multiplicity, ordering, and ElementType contracts.
 - Preserve detached local all-related copies, saved sharing, and freshness.
@@ -313,7 +331,7 @@ Tests cover every placement, duplicate policy, source/relationship/stale handle,
 self/already-positioned no-op, multiple edits and cancellation, supported removal,
 atomic runtime invariants, lifecycle classification, wire round trips, and
 retained partial work. Preserve #834's safety baseline and existing inheritance
-and exact-pair scoped-identity rules. Production position persistence and saved manual-order
+and hybrid binding/scoped-identity rules. Production position persistence and saved manual-order
 completion remain RC3; intermediate support must be stated honestly.
 
 ## RC3 — Position persistence and renormalization
@@ -325,7 +343,9 @@ Issue: [#895](https://github.com/evomimic/map-holons/issues/895).
 - Declare SafeInteger/range constraint and the approved SequencePosition schema
   contract in canonical `schema-src/`; regenerate imports/resources.
 - Reuse existing SmartLink ID and relationship-property fields and integer
-  codec. Storage remains descriptor-agnostic, unordered, and unhydrated.
+  codec, preserving #897's required direction, binding, paired-forward binding and
+  decoded target-root metadata through replacement/retry. Storage remains
+  descriptor-agnostic, unordered, and unhydrated.
 - Guest Commit prepares and validates position/identity metadata from the
   canonical intent and authoritative saved basis; saved materialization retains
   IDs and reconstructs semantic vector order. No metadata on target references.
@@ -333,8 +353,9 @@ Issue: [#895](https://github.com/evomimic/map-holons/issues/895).
   exact redistribution, whole-range capacity rejection, and minimal graph-only
   link replacement. Deletion does not compact survivors; no-op moves write nothing.
 - Preserve occurrence IDs, historical predecessor links, required metadata,
-  exact reversed paired effects and historical evidence, and unchanged inverse
-  realizations. Reused IDs do not identify the same complete historical pair.
+  binding-governed paired effects, exact historical evidence where required,
+  shared fixed-root support and unchanged inverse realizations. Reused IDs alone
+  do not identify the same complete occurrence.
   A definitional reorder publishes a successor; graph-only edits retain source
   identity. Relabeling alone does not independently publish a successor.
 - Refresh physical plans after conflicts and resume recognized own partial
@@ -346,7 +367,8 @@ Issue: [#895](https://github.com/evomimic/map-holons/issues/895).
 ### Grounding and validation
 
 `core_types/src/smartlink/{types,codec}.rs` already handles occurrence IDs and
-authoritative relationship maps. Guest reference materialization currently
+authoritative relationship maps. #897 extends those existing types/codecs with
+required compact navigation fields before RC3 consumes them. Guest reference materialization currently
 mints target references; Commit still has prepared paths with empty occurrence
 property maps. Extend these consumers rather than duplicate storage infrastructure.
 
@@ -355,7 +377,8 @@ negative/near-bound positions, exact midpoint arithmetic, every window/tie-break
 capacity failure before affected writes using synthetic inputs, measured
 physical-link replacements, definitional/graph-only/no-op behavior, exact inverse
 pairing and historical ID reuse, Incomplete/retry, malformed metadata, loader order, and SDK reads.
-Verify exact inverse pairing, scoped identity, and coordinated activation. No Sequence-column UI, storage-native sort,
+Verify hybrid inverse maintenance, scoped identity, compact metadata agreement
+and coordinated activation. No Sequence-column UI, storage-native sort,
 fractional/lexicographic rank type, general property bag, or CRDT work.
 
 ## Verification and delivery reporting

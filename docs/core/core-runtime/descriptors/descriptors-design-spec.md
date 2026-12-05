@@ -854,6 +854,52 @@ conformance of the result is assessed at its validation boundary. Result endpoin
 Guest-local construction below 200 ms remains a design target, distinct from
 host transport time and observed benchmark results.
 
+<a id="foundational-targetbinding-acquisition"></a>
+
+#### Foundational exact relationship acquisition
+
+Relationship preparation retains the exact descriptor association and existing membership
+retention policy. Saved SmartLinks carry direction/binding/root metadata so effective navigation
+can choose fixed Lineage-root resolution or Version-bound inverse select-then-intersect without
+recursively acquiring the descriptor it is constructing. Commit descriptor-level validation checks
+actual link agreement. Transient/staged named reads retain authored maps; mutation/Commit reuse
+prepared or assembly-time declarations. Preserve canonical role recognition and lookup precedence.
+
+Foundation roles such as DescribedBy, Extends and InstanceRelationships use recognized canonical
+Core definition identities and existing bound-reference acquisition. A same-named channel does
+not acquire Core authority. Staged-first lookup falls back to saved definitions only on
+HolonNotFound; incomplete staged definitions and operational failures remain errors. Consumers
+use normal ReadableHolon access, without variant matching, manufactured contexts or compulsory
+saved-ID conversion. Saved-only lookup keeps its real saved scope.
+
+Saved Core fallback and LineageReference use exact storage/root metadata and explicit topology
+primitives; they do not recursively invoke effective inverse navigation to discover themselves.
+Descriptor construction reads exact declared contracts. Raw inverse/history acquisition remains
+available when a structural definition requires historical facts rather than a selected roster.
+
+#### Binding-aware resolution and prepared snapshots
+
+Saved lineage navigation follows [Holon
+Evolution](../../architecture/holon-evolution-design-spec.md) and [Runtime Shared
+Types](../runtime-shared-types.md#binding-aware-relationship-reads): standalone lineage handles
+resolve to exact ordinary references, with successful absence omitted and errors propagated.
+Effective Version-bound inverse navigation filters materialized historical source versions after
+whole-lineage selection. Exact descriptor endpoints and semantic Extends inheritance remain
+authoritative; topology and explicitly historical acquisition preserve exact evidence.
+
+Prepared descriptor products retain their exact selected definition identities and established
+Session/frozen-scope lifetime. Resolution-registry invalidation neither retargets those
+references nor independently invalidates/reconstructs an EHD. Authored staged/transient
+definitions and prospective validation continue through their existing bound references.
+
+The relationship's final membership cache policy governs reuse of exact collections. A permitted
+hit may survive lineage-registry invalidation. Retrieval/explicit re-resolution consults the
+registry under compatible freshness; RequireFresh refreshes both where selection is required.
+The registry has evolutionary invalidation; the membership cache gains no second lifetime or
+new-transaction refresh override. Foundational binding acquisition must terminate through
+existing bounded Core lookup and exact topology/storage primitives, without recursing through
+the navigation being prepared.
+
 ### 14.7 Participation in the space Session
 
 The [space Session specification](../space-session-design-spec.md) owns Session

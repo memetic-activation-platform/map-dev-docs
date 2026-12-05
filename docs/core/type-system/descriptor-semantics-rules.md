@@ -782,6 +782,41 @@ Every holon-type descriptor must have one completed Boolean
 `InstanceDeletionAllowed` value. A deletion request must reject an instance
 whose effective deletion policy is false or cannot be evaluated.
 
+#### Instance versioning policy
+
+`InstanceVersioningAllowed` is a required Boolean policy on holon-type descriptors through
+MetaHolonType.MetaTypeDescriptor. Its PropertyType declares DefaultValue true; ordinary default
+completion supplies each local value before validation. It governs publication of successors of
+instances, not evolution of the type-descriptor holon itself.
+
+For a holon-type descriptor T:
+
+    EffectiveInstanceVersioningAllowed(T)
+        = AND of completed local InstanceVersioningAllowed values
+          on T and every holon-type descriptor in its Extends ancestry
+
+An ancestor's false cannot be relaxed by a descendant's true. This named lifecycle calculation,
+like effective deletion permission, does not change the kernel's Local rule for properties.
+Missing, malformed or unreadable required policy evidence fails closed; it is not an implicit true.
+
+When false, publishing a successor of an existing instance is prohibited. Valid first creation,
+NoAction, allowed graph-only changes against the existing exact version and incoming derived
+memberships remain possible under their other constraints. Stage construction must not bypass
+this policy; Commit rechecks reconstructed/transported work before any persistence. HolonSpace
+sets false and remains keyless and domain-property-free under its separate instance contract.
+This policy alone neither prohibits deletion nor authorizes otherwise invalid graph-only edits.
+
+#### DS-LIFECYCLE-002: Instance versioning policy
+
+Every holon-type descriptor has one completed local Boolean InstanceVersioningAllowed value.
+A successor-producing operation rejects when the restrictive effective policy is false or
+cannot be evaluated. No-op and graph-only disposition do not create a successor to circumvent
+this rule. Exact governing-descriptor continuity prevents retyping to a more permissive contract.
+
+Fixed relationship membership uses the independently specified restrictive OR policy in the
+[relationship constraints specification](relationship-constraints-design-spec.md#fixed-membership-at-first-commit).
+It likewise leaves the kernel's Local rule unchanged.
+
 ### 2.10 Enum-Descriptor Integrity
 
 #### DS-ENUM-001: Unique, concrete enum members
@@ -1433,9 +1468,8 @@ A token change does not rewrite, alias, or reinterpret persisted enum values. St
 interpreted through the exact enum and variant versions their descriptors reference. Because
 `Variants` and value-type references are `Version`-bound, an existing enum version continues to
 admit exactly its original tokens; only an enum version that references the successor admits the
-new token. Non-retroactivity depends on those references remaining
-`Version`-bound. Lineage selection is a separate explicit runtime operation;
-persisted targets remain Version-bound.
+new token. Non-retroactivity depends on those references remaining `Version`-bound;
+making them `Lineage`-bound would require a different mechanism.
 
 Retaining acceptance of an older token or migrating affected values is an explicit schema-evolution
 responsibility. Creating a separate variant lineage is an option for an evolution that needs both
@@ -1502,7 +1536,8 @@ Endpoint compatibility does not select the contract against which `H` conforms.
 
 When `IsOrdered` or `AllowsDuplicates` is true, every occurrence carries an
 `OccurrenceId` preserved while the occurrence survives. Its complete identity
-includes the exact source, relationship, and exact target; the ID alone is not
+includes the exact source, relationship and binding-governed target anchor
+(exact for Version, normalized root for Lineage); the ID alone is not
 required to be unique within a collection. Historical inverse entries with
 reused IDs and different exact version targets remain distinct. Paired inverse realization preserves shared identity under the
 [storage occurrence-identity contract](../guest/storage-layer-services/storage-layer-design-spec.md#6-occurrence-identity).
@@ -1727,6 +1762,7 @@ as proposed where discussed; they are not deferred exceptions to existing rules.
 | `DS-KEY-002` | The selected key-rule target is compatible and executable |
 | `DS-KEY-003` | The keyless root is explicit and key-rule inheritance is `Override` |
 | `DS-LIFECYCLE-001` | Instance deletion honors the restrictive effective deletion policy |
+| `DS-LIFECYCLE-002` | Successor publication honors the restrictive effective instance-versioning policy |
 | `DS-CONSTRAINT-001` | A subtype must not relax an inherited applicable constraint |
 | `DS-CONSTRAINT-002` | Every constraint attachment is applicable to the constrained descriptor through its `Extends` lineage |
 | `DS-CONSTRAINT-003` | Every constraint configuration conforms to its constraint type and family invariants |

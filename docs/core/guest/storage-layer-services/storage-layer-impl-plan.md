@@ -590,28 +590,44 @@ responsibilities implemented by SL2.
 ## Holon Evolution evidence integration
 
 The shared [Holon Evolution Implementation
-Plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/ed7c8f442d0a9ec13a188f4fc6c548d9a5a03786/docs/core/architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
+Plan](../../architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
 
 Audit exact SmartLink traversal, root existence, native Delete evidence, required-read failures
 and Commit-established lineage membership. Support the shared resolver above descriptor-agnostic
 storage without persisting graph/settlement state or introducing a parallel storage primitive.
 Measure topology reads, Delete/detail reads and domain hydration separately; no metadata-only
 Delete API or performance improvement is claimed. Preserve partial-persistence/retry behavior
-and existing SmartLink formats.
+with coordinated required-metadata format activation.
 
-## Exact inverse and ownership-index integration
+## Hybrid inverse and ownership discovery integration
 
-All semantic SmartLinks preserve exact endpoints. Remove generic Lineage target normalization
-above storage; do not add a storage version selector or new link encoding. Coordinate with the
-Holon Evolution plan to separate all key-to-root ownership index occurrences, including the
-initial key, from per-version semantic Owns links. Verify raw historical reads, idempotent exact
-pairing/removal and keyless ownership before enabling ordinary effective projection. Storage
-still returns physical occurrence facts; LineageReference resolution and membership filtering
-remain above it. Preserve independent manually ordered/duplicate occurrence work.
+Preserve exact targets for Version-bound links and supplied root targets for Lineage-bound links.
+Coordination owns descriptor binding and normalization; storage owns encoding/idempotence without
+version selection. Reuse one root-bound Owns membership, initial keyed membership discovery and
+additional historical key rows with no inverse. Verify keyless membership, filtering/deduplication,
+fixed-association validation and retries. Do not introduce a separate ownership-index namespace or
+per-version Owns inventory. Preserve independent ordered/duplicate occurrence work.
+
+## Compact SmartLink navigation metadata
+
+The [Holon Evolution Implementation Plan](../../architecture/holon-evolution-impl-plan.md)
+owns the coordinated delivery and verification of required `target_lineage_root`
+metadata together with declared/inverse direction and target binding. Preserve existing
+relationship/key prefixes. Share PayloadFlags bits 2–4 for direction, own binding and explicit
+root presence, plus bit 5 for the inverse's paired forward binding (0 Version / 1 Lineage);
+require declared bit 5 zero and reserve bits 6–7; omit the root hash exactly when it equals the target, and always populate
+the decoded root. Keep this metadata outside optional cache packing. Reuse Commit publication metadata, validate local target roots
+through one valid target-record dependency in PVL, and update authoritative replay
+comparisons for direction, own binding, inverse paired-forward binding and decoded root. Reuse existing Commit descriptor validation to enforce
+name/direction/own-binding/paired-forward-binding and inverse agreement; descriptor-aware peer validation is not part of the design.
+PVL checks intrinsic flags/root consistency, including Lineage target=root and canonical
+conditional encoding, without descriptor lookup. Earlier dependency-free SmartLink create and unchanged-format statements
+describe the delivered baseline, not this pending extension. Lazy registry behavior
+is unchanged; persistence remains deferred.
 
 Concrete delivery owners are [#896](https://github.com/evomimic/map-holons/issues/896)
 for the resolution foundation, [#897](https://github.com/evomimic/map-holons/issues/897)
-for activation-ready exact persistence/index/schema changes, and
+for activation-ready hybrid persistence/navigation-metadata/schema changes, and
 [#898](https://github.com/evomimic/map-holons/issues/898) for navigation and coordinated
 activation. #897 depends on #834 and #896; #898 depends on #896 and #897.
 Relationship Collections RC3 #895 consumes #897/#898's verified handoff, while

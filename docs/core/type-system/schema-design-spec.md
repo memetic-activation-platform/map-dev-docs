@@ -342,6 +342,7 @@ for human-readable labels.
 A holon-type descriptor may define:
 
 - an `InstanceKeyRule` for its described instances;
+- InstanceDeletionAllowed and InstanceVersioningAllowed policies for its instances;
 - `InstanceProperties`;
 - `InstanceRelationships`.
 
@@ -356,6 +357,11 @@ Transient loader assembly may temporarily contain incomplete or unresolved state
 state does not change saved-state conformance requirements.
 
 The [explicit keylessness contract](#92-explicit-keylessness) applies to holon types.
+The [descriptor semantic lifecycle rules](descriptor-semantics-rules.md#29-instance-deletion-policy)
+own deletion and versioning permission: both default true locally and use restrictive AND
+across type ancestry. This is policy aggregation, not a change to Local member inheritance.
+HolonSpace denies versioning; creating its descriptor or editing permitted graph-only instance
+relationships is not successor publication of a Space instance.
 
 ### 8.3 Property descriptors
 
@@ -429,7 +435,13 @@ Every concrete relationship descriptor defines a direction with:
 - ordering policy;
 - duplicate policy;
 - definitional status;
+- MembershipFixedAtFirstCommit on declared relationships;
 - directional deletion semantics.
+
+The [fixed-membership policy](relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+defaults false locally and uses restrictive OR across relationship-descriptor specialization.
+An ancestor's lock cannot be relaxed by a child. It governs membership across source versions,
+independently of cardinality and whether an edit would otherwise create a successor.
 
 For a declared relationship, `IsDefinitional` means that changing its authored
 occurrences requires a new immutable version of the source holon. Target versions
