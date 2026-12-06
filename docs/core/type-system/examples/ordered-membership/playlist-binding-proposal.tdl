@@ -1,3 +1,6 @@
+// Retained exploratory context-overlay sketch, not the accepted Query contract.
+// Reconcile with explicit Bind/ExtendBindings before implementation or publication.
+// See participation-pattern-concept.md section 12.3.
 schema "Playlist Membership Proposal-v0.1.0" {
   depends_on "MAP Core Schema-v0.0.12"
   depends_on "MAP Ordered Membership Proposal-v0.1.0"

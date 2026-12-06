@@ -128,7 +128,7 @@ replaced by the future general ComputedRelationshipType proposal.
 
 | Unit | Issue | Dependencies | Status |
 | --- | --- | --- | --- |
-| RC1 — Collection representation and access boundary | [#893](https://github.com/evomimic/map-holons/issues/893) | Existing shared-object/cache/query/wire substrate | Defined; not started |
+| RC1 — Collection representation and access boundary | [#893](https://github.com/evomimic/map-holons/issues/893) | Existing shared-object/cache/query/wire substrate | Delivered by [PR #899](https://github.com/evomimic/map-holons/pull/899), merge `d75e5f6` |
 | RC2 — Occurrence-aware mutation and intent | [#894](https://github.com/evomimic/map-holons/issues/894) | RC1 and #834 | Defined; dependency-ordered |
 | RC3 — Position persistence and renormalization | [#895](https://github.com/evomimic/map-holons/issues/895) | RC2; transitively RC1 and #834; Holon Evolution #897 and #898 | Defined; dependency-ordered |
 
@@ -157,16 +157,26 @@ absorbing the resolver or cutover work.
 
 The native issue graph adds **#834 + #896 → #897 → #898** and
 **#894 + #897 + #898 → #895**; #898 also directly depends on #896.
-None of these external issues depends on RC3. If RC1 has landed, the navigation
-integration uses its restricted read handles and aligned IDs; otherwise it
-preserves the existing boundary without creating a second collection API.
+None of these external issues depends on RC3. RC1 is now delivered; navigation
+integration consumes its restricted read handles and aligned IDs rather than
+creating a second collection API.
+
+Correlated-query C1 [#889](https://github.com/evomimic/map-holons/issues/889)
+consumes the delivered RC1 boundary for transient ordered binding assembly,
+occurrence identity and restricted reads. Its accepted design is published through
+[DevDocs #102](https://github.com/memetic-activation-platform/map-dev-docs/pull/102).
+C1 does not require RC2 positional editing, RC3 persisted ordering or publication
+of the broader Holon Evolution design. This consumer does not change RC2/RC3's
+existing dependencies or release #101's review hold.
 
 #834 supplies lifecycle, supported removal and retained-retry safety under the
 hybrid baseline. Preserve shared-root support for approved fixed Lineage-bound
 inverses and exact-pair effects where the inverse is Version-bound; do not revive
-the blanket Version-only rewrite. #101's local #834 draft and lifecycle contracts
-own the proposed issue reconciliation, including stable Space/minimal SpaceProfile;
-this collection work does not publish that draft or absorb its UI/security scope.
+the blanket Version-only rewrite. The revised [#834 issue body](https://github.com/evomimic/map-holons/issues/834)
+is published, covering stable Space/minimal SpaceProfile and the shared safety
+handoff under the reviewed lifecycle contracts. Publication records scope, not
+runtime delivery or approval to merge #101. This collection work does not absorb
+#834's UI/security boundaries or its separate implementation obligations.
 #897 owns coordinated binding/metadata/schema preparation and #898 owns integrated
 activation. Existing #834 work does not become a new RC1 prerequisite.
 
@@ -247,6 +257,34 @@ intermediate units must not claim complete manual-order persistence.
 
 Issue: [#893](https://github.com/evomimic/map-holons/issues/893).
 
+### Delivery checkpoint
+
+Merged through [map-holons PR #899](https://github.com/evomimic/map-holons/pull/899)
+as `d75e5f6c83420d4668261a62eade1602e1e32996`. The delivered API includes checked
+conditional occurrence-ID vectors, restricted named/all-related reads, detached
+snapshots, identity-preserving phase/cache/wire paths, independent-source clone
+identity and fresh query-result membership. The scope below remains the delivery
+contract; its original grounding describes the pre-RC1 baseline.
+
+Intermediate limits and evidence:
+
+- IDs are carried in runtime and occurrence-aware transport data. SmartLink
+  occurrence-ID writes and SequencePosition persistence remain RC3; do not infer
+  saved manual-order support from this merge.
+- Positional operations, opaque mutation anchors, the scoped ordered adapter and
+  canonical intent remain RC2. Hybrid activation retains #897/#898's dependencies.
+- Bootstrap assembly remains descriptor-independent. Governed staged additions
+  and validated Commit preparation initialize required IDs idempotently.
+- The legacy target-only NodeCollection all-related response refuses
+  identity-bearing collections instead of dropping their IDs. Occurrence-aware
+  collection/relationship-set transfer preserves supplied IDs; do not describe
+  the legacy refusal as successful transport or introduce a second carrier.
+- PR #899 reports passing core/boundary/validation/host/hApp/SDK tests, host and
+  WASM/UI checks, formatting and release build/pack. The bounded canonical-loader
+  integration compiled but failed during conductor peer-store setup before
+  application behavior was reached. That runtime integration remains unverified;
+  the documentation checkpoint does not claim a new runtime test run.
+
 ### Scope
 
 - Remove standalone `TransientCollection`, the collection trait, and their
@@ -268,14 +306,18 @@ Issue: [#893](https://github.com/evomimic/map-holons/issues/893).
 
 ### Grounded implementation areas
 
-Baseline: map-holons `104ec3f9`; DevDocs `d44e2e2` plus this amendment.
-Inspect `shared_crates/holons_core/src/core_shared_objects/` collection,
+Original pre-RC1 grounding: map-holons `104ec3f9`; DevDocs `d44e2e2` plus this
+amendment. The following observations are historical; the delivery checkpoint
+above supersedes their implementation status. Inspected areas:
+
+`shared_crates/holons_core/src/core_shared_objects/` collection,
 relationship maps, cache, and phase-copy code; `reference_layer/` read traits
 and variants; `query_layer/query_core.rs`; `holons_boundary` collection/map wire
 adapters; host Commands consumers and SDK `collection.ts`/wire guards.
-`TransientCollection` has no active repository users beyond exports. The
-current public read path returns raw collection locks; cache sealing and
-wire reconstruction rebuild targets/keys without an occurrence vector.
+At that baseline, `TransientCollection` had no active repository users beyond
+exports; public reads exposed raw collection locks and cache/wire reconstruction
+rebuilt targets/keys without an occurrence vector. RC1 replaced those paths as
+recorded above.
 
 ### Validation and completion
 

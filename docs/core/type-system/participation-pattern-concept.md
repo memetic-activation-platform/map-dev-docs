@@ -737,36 +737,47 @@ occurrence, not a global variable map or independently aligned result collection
 Reusable definitions declare named context slots; bound references belong only to
 invocation/execution state and must not be written onto those definitions.
 
-### 12.3 Ordinary query operators with supporting context
+### 12.3 Correlation and the computed-result boundary
 
-Use ordinary Expand, OrderBy and other general operators. An expansion propagates
-its input occurrence's context to each emitted target occurrence; optional input
-and output bindings capture the corresponding holons. OrderBy, Filter, Skip and
-Limit transform occurrences together with their context. No implicit Distinct
-may merge different supporting memberships merely because targets are equal.
-An explicit Distinct requires an explicit support-retention/aggregation contract;
-the ordered-membership query does not use it.
+The accepted [correlated query composition design](https://github.com/memetic-activation-platform/map-dev-docs/blob/7f1663c10cd8863bec2c0cf08762b0acd1993249/docs/core/map-queries/correlated-query-composition-design-spec.md)
+is the starting point for retaining supporting holons. It uses fixed
+BindingRecord/BindingEntry types and an execution-local binding schema.
+Bind introduces the first variable; ExtendBindings explicitly adds associations.
+Ordinary Expand does not acquire implicit context propagation. Bound references
+retain the original holons and their resolution context rather than replacing
+them with transient copies. The accepted design does not add transient inverse
+population or a parallel result-context collection.
 
-The proposed example metadata adds optional BindInputContext and BindOutputContext
-to the common QueryExpression contract and ResultContextBindings to Query. These
-are proposed general Query-schema amendments, not inherited-member refinements or
-implemented query features. The exact runtime carrier and wire projection remain
-to be specified without replacing the existing collection algebra by a universal
-row-stream engine.
+For Playlist.Tracks, a conceptual correlation chain is:
 
-For Playlist.Tracks the definition is:
+    Playlist-typed singleton source operand
+      -> Bind(source)
+      -> ExtendBindings(source, TrackMemberships, membership)
+      -> OrderBy (membership, SequencePosition) ascending
+      -> ExtendBindings(membership, PlayedBy, target)
+      -> binding records containing source, membership and target
 
-    singleton source input, bind input as source
-      -> Expand TrackMemberships, bind output as membership
-      -> OrderBy SequencePosition ascending
-      -> Expand PlayedBy, bind output as target
-      -> return target occurrences with source and membership context
+The order is retained through the final expansion because each membership selects
+exactly one player. Two equal Song targets may retain different membership
+bindings and distinct record identities. Ordinary Distinct compares record
+identity; DistinctBindings explicitly compares complete assignments. Neither
+should be silently replaced by target-only deduplication.
 
-The final expansion preserves the membership order and multiplicity; each membership
-has exactly one player. Two equal Song targets may therefore retain different
-membership bindings. Reads follow exact selected versions, including historical
-membership versions. No ordered-membership-specific projection operator is needed.
+This supplies inspectable correlated records; it does not itself supply a
+Song-typed computed relationship result with attached editing support. That
+computed-result/navigation adapter, its target/support association, transport,
+authorization and lifetime extensions still need a general contract. Ordinary
+Project creates new output holons under its separately owned output contract;
+it must not be assumed to preserve original Song identity or attach supporting
+context to a Song reference. No pattern-specific projection operator or second
+correlation mechanism is adopted here.
 
+The retained exploratory TDL uses BindInputContext, BindOutputContext and
+ResultContextBindings from an earlier context-overlay sketch. These names are
+not accepted amendments to Query or QueryExpression and do not describe the
+accepted Bind/ExtendBindings model. The fragments remain historical design
+material to reconcile before any computed-navigation implementation or schema
+publication; compiling them proves syntax/lowering only.
 
 ## 13. Example: MarriedTo
 
@@ -1149,22 +1160,26 @@ The ordered-membership example is split into:
 
 - [Core scalar addition fragment](examples/ordered-membership/core-additions.tdl):
   SafeInteger; no Participation or ParticipantRole base types.
-- [General Query context amendment](examples/ordered-membership/query-context-proposal.tdl):
-  context-slot definitions and revised Query/QueryExpression base contracts.
+- [Retained Query context alternative](examples/ordered-membership/query-context-proposal.tdl):
+  an exploratory context-slot/overlay sketch, not an accepted amendment to the
+  Query contract. Section 12.3 delegates correlation to the accepted binding model.
 - [Reusable binding and Command proposal](examples/ordered-membership/runtime-binding-proposal.tdl):
   sibling computed metatype/family, ComputedBy, OrderedMembershipBinding and shared
   mutation Command types; general affordance discovery/delegation is owned separately.
 - [Concrete Playlist template expansion](examples/ordered-membership/playlist-binding-proposal.tdl):
-  Song-targeted PlayedBy, computed Tracks, Expand -> OrderBy -> Expand and named
-  supporting context. It declares no domain-specific Command types.
+  Song-targeted PlayedBy and computed Tracks, with the earlier exploratory
+  Expand/context-capture sketch retained as historical material. It declares no
+  domain-specific Command types and must be reconciled with Section 12.3 before
+  implementation.
 - [General Command affordance contract](examples/command-affordance-bindings/command-affordances.tdl):
   the reusable capability owned by the [Command Affordance Bindings concept](command-affordance-bindings-concept.md).
 - [Ordered-membership affordance adapter](examples/ordered-membership/configured-affordances/ordered-membership-affordances.tdl)
   and [Playlist offering instances](examples/ordered-membership/configured-affordances/playlist-affordances.tdl):
   typed configuration and four ordinary bindings to shared mutation Commands.
 
-The Query context file replaces the corresponding base declarations as a proposed
-schema amendment; do not load it alongside unchanged duplicate Query definitions.
+The exploratory Query context file contains replacement base declarations from
+that earlier sketch; it is not an accepted schema amendment. Do not load it with
+unchanged duplicate Query definitions or treat it as the production Query corpus.
 The example schema keys identify draft fragments, not published new schema versions.
 Compiler success verifies parsing/lowering only. Complete descriptor conformance,
 context transport, computed discovery, Command payloads, binding consistency and
@@ -1355,8 +1370,11 @@ are authored directly rather than deferred inherited-member refinement.
 
 ### 23.2 Computed navigation and query context
 
-Specify correlated context lifetime, nested query scope, transport, optional
-bindings and explicit Distinct support handling. Integrate the sibling descriptor
+Reuse the accepted variable-binding representation, original-reference behavior,
+execution-local schema, lifetime and distinctness rules. Specify only the
+additional computed-target/support association, nested scope, transport and
+optional-support contracts that those rules do not establish. Do not introduce
+another correlation carrier or extend ordinary Expand implicitly. Integrate the sibling descriptor
 family into discovery and validation, keeping exact historical/prospective access
 and authorization/error distinctions. Reverse computation, symmetry, recursion,
 cardinality evaluation and caching need their own contracts; they must not be
@@ -1375,10 +1393,10 @@ optional discovery metadata, not an evaluation requirement.
 ### Phase 2 — General computed navigation and supporting context
 
 - Introduce sibling computed descriptor and metatype branches and ComputedBy.
-- Define the per-invocation source/target/support contract and general operator
-  context propagation before claiming occurrence-aware navigation.
-- Demonstrate Expand -> OrderBy -> Expand for Tracks, a Marriage computation,
-  and a non-Participation example such as GrandparentOf.
+- Define the computed source/target/support adapter around accepted binding
+  records before claiming occurrence-aware target navigation.
+- Demonstrate the Section 12.3 binding-record chain for Tracks, a Marriage
+  computation and a non-Participation example such as GrandparentOf.
 
 ### Phase 3 — Shared mutation and integration
 
@@ -1445,7 +1463,7 @@ The key insights are:
 
 10. Computed Relationships are useful both within and beyond the Participation Pattern.
 
-11. Ordinary query operators preserve correlated supporting holons per result occurrence; no ordered-membership-specific projection operator is required.
+11. Explicit Bind/ExtendBindings retains correlated supporting holons under the accepted query design; computed target/support projection remains a separate general contract, not an implicit extension of Expand.
 
 12. Generic visualizers and AI agents can exploit these abstractions without possessing domain-specific knowledge of the underlying graph structures.
 
@@ -1459,8 +1477,9 @@ This is a future domain-modeling concept, not the chosen core occurrence
 representation, a normative schema specification or an implemented runtime
 feature. SmartLink occurrence identity and ordering are the core choice. The
 future capability is a template pattern with concrete domain
-contracts, sibling computed descriptor/metatype families, ordinary query operators
-with supporting context and configured offerings of shared Commands through the independent Command Affordance Bindings capability.
+contracts, sibling computed descriptor/metatype families, accepted explicit
+correlation plus a future computed-result adapter, and configured offerings of
+shared Commands through the independent Command Affordance Bindings capability.
 
 Generic Core Participation/ParticipantRole types and inherited endpoint narrowing
 are not dependencies. The older generic-type and special-projection examples are

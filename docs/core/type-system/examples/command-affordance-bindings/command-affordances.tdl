@@ -122,4 +122,3 @@ inverse relationship (HolonType.TypeDescriptor)-[AffordsConfiguredCommand]->(Com
     Constraints -> ZeroOrMore.CardinalityConstraint
   }
 }
-

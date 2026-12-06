@@ -66,4 +66,3 @@ inverse relationship (OrderedMembershipBinding.HolonType)-[UsedByConfiguredAffor
     Constraints -> ZeroOrMore.CardinalityConstraint
   }
 }
-

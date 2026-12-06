@@ -322,6 +322,3 @@ inverse relationship (PropertyType.TypeDescriptor)-[PositionPropertyFor]->(Order
     Constraints -> ZeroOrMore.CardinalityConstraint
   }
 }
-
-
-
