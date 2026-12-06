@@ -341,6 +341,14 @@ a retained partial-Commit retry must preserve a governor already established in 
 No descriptor migration/retyping mechanism is defined by this contract. Required read failure
 propagates rather than authorizing a weaker policy.
 
+Initial node publication followed by Incomplete relationship persistence does
+not reopen governor selection. Retain the first-publication candidate's admitted
+exact governor even when its DescribedBy link has not finished materializing.
+Resubmission completes that same association under the existing retained-work
+contract; missing link evidence is not permission to choose another governor.
+If the original governing evidence cannot be established, fail preparation rather
+than assess the retry against its own proposed replacement contract.
+
 InstanceVersioningAllowed and MembershipFixedAtFirstCommit are defined by their owning
 [descriptor semantics](../type-system/descriptor-semantics-rules.md#instance-versioning-policy) and
 [relationship constraints](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit).

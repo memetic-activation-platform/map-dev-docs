@@ -59,13 +59,23 @@ values; the kernel's general Local property rule is unchanged. Missing, malforme
 required evidence is an error, not permission to assume false. Default completion of an omitted
 local value is distinct from an inability to establish the policy.
 
-When effective true, the source lineage's first successful publication fixes that declared
-membership, including an empty collection. Subsequent graph-only updates and successors on any
+When effective true, the source lineage's first saved-node publication fixes its admitted
+declared membership, including an empty collection. Subsequent graph-only updates and successors on any
 branch must preserve it. Initial construction may edit membership before publication; retained
 Incomplete work cannot replace already published membership on retry. Reject prohibited removal,
 addition or reassignment before writes, using authoritative saved-source evidence and existing
 target-binding/occurrence semantics. Reaffirming identical membership is a no-op. Descriptive
 source-property changes remain possible when otherwise allowed.
+
+If the initial source node is persisted but its fixed-association links are not
+all materialized, Incomplete resubmission retains the original admitted
+membership, including an originally empty collection. Missing physical links
+are unfinished persistence, not an unlocked or newly empty membership. Validate
+retry against the retained admitted association and authoritative saved evidence;
+the candidate's newly proposed association cannot establish its own baseline.
+Resume the original association with the same source identity, or refuse when
+required evidence cannot be established under the existing retry contract.
+Completion of inverse materialization does not establish a later lock point.
 
 Cardinality and fixed membership are independent. ExactlyOne requires an initial target; an
 optional empty relationship becomes fixed empty. Effective false imposes no lock from this policy,

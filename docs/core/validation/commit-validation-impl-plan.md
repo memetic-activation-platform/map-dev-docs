@@ -1682,8 +1682,11 @@ The [removal/retry persistence contract](../transactions/relationship-persistenc
 defines the physical-effect and resubmission invariants.
 These policies are already defined by their owning specs; do not publish competing
 copies or revive the superseded Version-only exploration. The
-[revised #834 issue body](../transactions/issues/834-stable-space-and-relationship-safety-draft.md)
-remains a separate local review draft, not a published issue amendment.
+[revised #834 issue body](https://github.com/evomimic/map-holons/issues/834)
+is published, including the final reconciliations recorded in
+[DevDocs commit 43af7cb](https://github.com/memetic-activation-platform/map-dev-docs/commit/43af7cb219144e6869b7dce692328bb12d1539b7).
+It defines implementation scope rather than runtime delivery. PR #101 remains
+unmerged pending Rashaan's review; publication of #834 does not release that hold.
 
 | Remaining concern | Delivery and observable evidence |
 | --- | --- |
@@ -1692,6 +1695,7 @@ remains a separate local review draft, not a published issue amendment.
 | A target summary matches several physical links | Establish an exact supported effect or refuse before writes. Preserve repeated-occurrence warnings until the decision; retain known set-style no-ops. Never infer remove-all, arbitrary occurrence selection or a general ordered editor from a target-only request. |
 | Cleanup threatens ownership or historical keys | Reject forbidden Home Space edits under fixed membership and exact governor continuity before writes. Other supported cleanup preserves initial Owns/key discovery and additional historical key rows. Test reconstructed inputs and updates while a different Space is current. |
 | Partial replacement deletes the forward before inverse work finishes | Observe real guest Incomplete, retain the same identities and accepted intent, then resume required inverse/replacement work exactly once. An absent forward is not proof of completed cleanup; compare warm and fresh reads. |
+| Initial node is published before required fixed-association links finish | Exercise real Incomplete, then resubmit the same retained candidate to finish its original association and governor without new node identity or duplicate effects. Reject changed-association/governor retries before further writes; missing physical links do not create an unlocked empty slot. |
 
 **Bounded editing profile.** This unit hardens local unordered,
 duplicate-disallowing set-style removal/replacement and supported paired effects.
@@ -1701,6 +1705,17 @@ restrictions on target conformance. Full ordered/duplicate editing is a separate
 [collection workstream](https://github.com/evomimic/map-holons/issues/890), reviewed
 in [DevDocs PR #104](https://github.com/memetic-activation-platform/map-dev-docs/pull/104);
 #834 does not depend on that entire capability or implement its operation journal.
+
+Consume the delivered [RC1 #893 / PR #899](https://github.com/evomimic/map-holons/pull/899)
+collection/read boundary (merge `d75e5f6c83420d4668261a62eade1602e1e32996`). Use
+restricted named/all-related read handles, checked construction and
+occurrence-preserving snapshots/transport instead of raw collection locks or
+lossy target-only reconstruction. Retain existing discriminators even when a
+mutation is outside this bounded editing profile and must be refused. The legacy
+target-only NodeCollection all-related response rejects identity-bearing data;
+that refusal is not a successful lossless transfer. RC2 owns the canonical
+mutation journal and positional editing; #834 neither duplicates those mechanisms
+nor waits for RC2/RC3 to harden its supported set-style paths.
 
 **Lifecycle and stable-Space handoff.** #834 implements the existing generic
 versionability, fixed-membership, governor and staging contracts. Consume the
@@ -1722,6 +1737,13 @@ removal/transfer; effective absence after retraction does not authorize erasing
 historical support. Minimal profile schema/persistence tests are not proof of full
 prospective replacement/revival cardinality or navigation delivery.
 
+**Production profile activation gate.** Do not enable production SpaceProfile
+creation/replacement flows as conforming until shared effective version selection
+and prospective inverse-cardinality enforcement are available. Coordinate that
+enablement with #870/#898; minimal schema/basic persistence fixtures in #834 do
+not waive the gate or move resolver/general cardinality delivery into this unit.
+Keyless Space bootstrap remains valid without a profile.
+
 Before reporting #834 complete, record:
 
 - No-write refusal for duplicate sources, prohibited lifecycle edits and ambiguous
@@ -1730,8 +1752,17 @@ Before reporting #834 complete, record:
   contribution support for permitted different sources.
 - Actual guest Incomplete at the delete/inverse/replacement boundary and retained
   resubmission, preserving IDs, pending work and replacement multiplicity.
+- Initial node publication followed by Incomplete required-link persistence,
+  retained original association/governor on retry, and no-write refusal of a
+  changed association/governor. Verify stable node identity and no duplicate effects.
 - Strict bootstrap, keyless Space/optional profile and generated/package resource
   checks, coordinated with the owning producers before activation.
+- A concrete #870/#898 profile-enablement handoff requiring effective selection
+  and prospective inverse-cardinality enforcement; schema fixtures alone do not
+  establish production creation/replacement readiness.
+- RC1 read/identity/transport integration without raw-lock escape or discriminator
+  loss; unsupported occurrence editing remains explicitly refused until its owner
+  delivers it.
 - Separate instance/schema read counts; no extra removal preparation for Commits
   without removals. Record unavailable checks rather than claiming runtime delivery.
 

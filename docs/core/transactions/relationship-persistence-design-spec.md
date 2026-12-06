@@ -266,6 +266,12 @@ replacement identities, deleting another contributor's evidence or inserting the
 replacement twice; do not assume whole-Commit rollback. Rebuild stale physical
 plans under the existing conflict/read-basis contract.
 
+Retained retry also covers initial node publication with unfinished fixed
+association or governor links. Apply the owning
+[fixed-membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governor-continuity](transactions-design-spec.md#governing-descriptor-continuity)
+contracts rather than infer an editable empty slot from missing physical links.
+
 An empty net delta is not an instruction to restore membership from a copied
 collection snapshot. Rejected duplicate-source candidates do not overwrite one
 another, and a supported set-style no-op does not create removal work merely

@@ -935,6 +935,12 @@ not conceal missing/unreadable evidence. A candidate's proposed weaker governor 
 the policy used to assess its own continuity. Reconstructed inputs and retained Incomplete work
 receive the same checks; permitted no-op, graph-only and first-create paths retain their semantics.
 
+For initial publication that persisted the node before required association links
+finished, prepare the original admitted fixed membership and exact governor under
+their owning contracts. A missing physical link does not establish an unfixed
+empty slot. Reject changed-association/governor retry before further writes;
+missing required evidence retains the ordinary preparation-failure outcome.
+
 Violations are blocking descriptor-level candidate findings, not new PVL rules or a
 relationship-name-specific validator. Shared Lineage-bound fixed inverses rely on this enforcement,
 not on historical support scans to permit forbidden membership changes.
