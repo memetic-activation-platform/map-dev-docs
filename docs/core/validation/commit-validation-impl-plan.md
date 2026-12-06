@@ -1010,7 +1010,8 @@ has zero findings for the activated cohort. Validate shared-crate WASM reachabil
 ## VAL-C3b — Enums, Defaults, and Remaining Property Conformance
 
 - Use the enum ownership decision in [DevDocs #87, item 2](https://github.com/memetic-activation-platform/map-dev-docs/issues/87#issuecomment-6783859098):
-  declare `VariantOf` Lineage-bound with `ExactlyOne`; keep `Variants` Version-bound and Local.
+  declare VariantOf Version-bound with ExactlyOne after effective selection/filtering; keep Variants
+  exact and Local. Derive owner-lineage continuity from exact publication-cohort evidence.
   Demonstrate multi-variant evolution with a changed variant successor and reused sibling,
   including an enum rekey, retained sibling key, and one inverse link to the enum lineage root.
   Exact declaring-owner key derivation belongs to key composition; cross-lineage ownership
@@ -1193,7 +1194,7 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
   whole-lineage selection and exact participation filtering. Coordinate schema activation with
   the [Holon Evolution exact-inverse implementation](https://github.com/memetic-activation-platform/map-dev-docs/blob/100-introduce-holon-evolution-design-specification/docs/core/architecture/holon-evolution-impl-plan.md);
   changing the declaration alone does not supply the required runtime behavior. Keep C3c-2
-  read-only composition independent of this later activation.
+  read-only composition independent of this later activation. Preserve logical Theme-owner continuity.
   Keep `ForDesignToken` Version-bound so an assignment retains the exact token it was authored
   against. Verify a Theme successor can reuse an unchanged assignment version without changing
   that assignment's stored key or token reference.
@@ -1687,7 +1688,8 @@ with it is superseded by the [readiness-context retirement unit](#readiness-cont
   occurrences (relationship persistence §5); a single-candidate removal is validated but not
   persisted. This existing behavior is unchanged here, and the persistence fix is tracked in
   [map-holons #834](https://github.com/evomimic/map-holons/issues/834).
-- Make `Components` and `Rules` Lineage-bound; leave `ComponentOf` and `RuleOf` Version-bound. Update
+- Make Components and Rules Version-bound, like ComponentOf and RuleOf. Preserve exact raw
+  Schema membership and gate any current roster on its explicit composition contract. Update
   TDL and regenerate canonical imports/projections. Do not select active heads or alter directional
   cardinality semantics. Preserve exact version ownership and historical membership; Schema
   successors acquire no automatic inverse membership. Ownership changes remain supported.
@@ -1757,7 +1759,7 @@ rekeys, rather than preserving the prohibition. No general Core upgrade protocol
 - Test disjoint graph-only deltas, same-occurrence conflicts, repeated/idempotent operations,
   same-target distinct occurrences, explicit unsupported cases, and graph-only/new-version siblings
   in both processing orders. Inspect persisted results from a fresh transaction.
-- Verify Lineage-bound inverse membership, exact forward ownership, explicit new-Schema membership,
+- Verify exact inverse evidence, lineage-derived logical ownership, explicit new-Schema membership,
   and preserved ownership history. Assert DS-SCHEMA-001 without member scans and DS-SCHEMA-002
   unbound/inactive with an accurately reported gap.
 - Test uniqueness against saved and live claims, same-key continuations colliding with another
@@ -2385,3 +2387,25 @@ reported passing `npm run check` and `npm run test:unit:shared` in Nix. Sweettes
 and maintainer validation. Scalar/relationship modules in the target layout are delivered with
 their functionality, not as empty placeholders in #856. Delivery order remains
 #822 → #856 → #811 → #812; this structural change is not a semantic prerequisite for C3.
+
+## Holon Evolution validation integration
+
+The shared [Holon Evolution Implementation Plan](../architecture/holon-evolution-impl-plan.md)
+owns sequencing and acceptance.
+
+Consume saved effective collections under the shared design while preserving prospective
+nursery/affected-bucket inputs, staged successors, semantic inheritance and
+Complete/Rejected/Incomplete behavior. Cover configured minima/maxima, successful absence,
+settled branching and Version-bound inverse filtering without an independent availability
+evaluator or forced refresh. Audit write-path native lineage membership and topology gates
+before removing read-time membership revalidation. Existing Issue 885 comparison/adoption
+assumptions must be reconciled; this note does not modify the issue body or claim
+implementation.
+## Hybrid binding integration handoff
+
+The Holon Evolution implementation plan owns fixed Lineage-bound inverse resolution and exact
+mutable-inverse integration, compact tag metadata and descriptor-level actual-link validation. Retain the C3c-2 read-only composer and C3d/C3e/C3f boundaries above. Exact
+owner evidence remains publication-cohort data, independently of ordinary inverse selection.
+Relationship cardinality follows applicable selection/filtering; schema source-binding uniqueness
+still requires one exact version per authored reference in its dependency closure. Root-only EU
+affiliation is fixed at first publication, including absence, and is not copied into successors.

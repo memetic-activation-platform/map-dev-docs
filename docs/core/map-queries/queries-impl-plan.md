@@ -1170,3 +1170,26 @@ and its query integration remain Validation Track C3 work, with the coordination
 boundary recorded above. Space Navigator issue #792 separately owns the
 collection-afforded Search Dance and consumer integration. Projection, saved
 queries and later operator slices retain their own delivery scopes.
+
+## Holon Evolution query integration
+
+The shared [Holon Evolution Implementation Plan](../architecture/holon-evolution-impl-plan.md)
+owns sequencing and acceptance.
+
+Adopt shared resolved exact collections in SeedHolons and Expand as the IE2/IE3 boundaries
+become available, then deliver IE4 transport/bulk/query integration. Test branching settlement,
+retraction, inverse nonparticipation, root-versus-selected properties, repeated occurrences,
+explicit plural history and operational failures. Preserve typed expression inputs, authored
+staged references, occurrence semantics and permitted membership-cache reuse. RequireFresh
+refreshes both collection and resolution evidence; no Query-local resolver or new schema
+freshness parameter is implied. Ordinary saved-key lookup resolves lineages before matching
+the selected record's actual key, under the Holon Evolution implementation plan.
+## Exact relationships and explicit lineage selection
+
+Version-bound forward expansion preserves exact targets. Version-bound inverse expansion resolves
+whole source lineages and intersects exact participation. Lineage-bound fixed inverses resolve
+distinct root memberships directly. Owns seeds deduplicate root membership, exclude additional
+historical key rows from logical counts and resolve before predicates/cardinality. Initial keyed
+membership also supplies discovery. Never use root properties as selected-version content. Historical/schema
+structural queries request exact evidence. No LineageReference HolonReference variant or
+mandatory LineageCollection wrapper is introduced.
