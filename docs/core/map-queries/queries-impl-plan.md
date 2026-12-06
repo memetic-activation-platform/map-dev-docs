@@ -712,13 +712,15 @@ behavior; they must not change the Predicate authored by a consumer.
 The [correlated query composition specification](correlated-query-composition-design-spec.md)
 owns the design contracts. This section is the authoritative implementation plan
 for correlated queries, including delivery boundaries, prerequisites, and
-validation evidence. Delivery remains planned; the maintainer decisions below are
-not implicitly approved by this reconciliation.
+validation evidence. Delivery remains planned; accepted design decisions and
+remaining implementation prerequisites are recorded below.
 
 Retain QRY-C1–C4 without renumbering QRY0–QRY8 or the F-series. These are planned
-delivery boundaries, not claims of completed work or assigned GitHub issues.
-Ground each issue against current code before implementation. No estimates are
-assigned here; estimate each slice when it is grounded.
+delivery boundaries, not claims of completed work. C1 is tracked by
+[map-holons #889](https://github.com/evomimic/map-holons/issues/889); the remaining
+identifiers do not imply published implementation issues. Ground each issue
+against current code before implementation. No estimates are assigned here;
+estimate each slice when it is grounded.
 
 #### Delivery outcome and boundaries
 
@@ -775,26 +777,37 @@ The existing Book/Person test schema has AuthoredBy/AuthorOf but lacks City and
 LivesIn. Add those fixture declarations, with their inverses and integer
 Population property, within C1 when establishing the three-variable example.
 
-#### Decisions and dependencies before implementation
+#### Accepted decisions and implementation dependencies
 
-The specification ends with maintainer questions. Resolve them explicitly:
+The specification records acceptance of the fixed binding model, vocabulary,
+reference preservation, Query-owned inverse surface and predicate/projection
+qualifiers. The general Project output contract remains with QRY4c:
 
 | Gate | Decision required | Blocks |
 | --- | --- | --- |
-| Fixed binding model | Confirm fixed records/entries, execution-local schema, and the proposed names rather than generated descriptors | C1 |
-| Query-owned inverse surface | Confirm BoundInEntry on the general holon surface, despite binding entries never being committed | C1 schema |
-| Shared predicate qualifier | Confirm optional SourceBindingName on ComparisonPredicate, including rejection outside binding context | C2 |
+| Fixed binding model — accepted | Fixed records/entries and an execution-local schema; contextual variation is represented as data rather than generated descriptors | No remaining model gate |
+| Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
+| Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
+| Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
 | General Project contract | Settle output specification, output ElementType/descriptor, names, and missing-value behavior in QRY4c | C3 |
-| Qualified projection fields | Confirm SourceBindingName as the explicit binding-source field member | C3 |
+| Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
-Do not resolve these by introducing alternative semantics in implementation.
-Record accepted decisions in the owning design documents before the affected
-implementation issue is ready.
+Implement the accepted contracts without substituting alternative semantics.
+The general Project contract must be settled in its owning design before C3 is
+implementation-ready; it does not block C1.
+
+Collection integration uses [RC1 #893](https://github.com/evomimic/map-holons/issues/893)
+for checked construction, occurrence identity and restricted reads. C1 can be
+developed alongside RC1, but final integration must use its delivered boundary
+and preserve ordered Bindings/BindingVariables and result multiplicity. C1 does
+not require RC2's positional editing or RC3's persisted SequencePosition:
+its binding artifacts remain transient. This refines the earlier broad
+ordered-collections dependency rather than discarding it.
 
 Dependencies:
 
 ```text
-QRY2 + shared predicate infrastructure
+RC1 #893 + QRY2 + shared predicate infrastructure
   -> C1: fixed binding schema, Bind, ExtendBindings, lifecycle propagation
        -> C2: qualified predicates and ordering
        -> C4: assignment distinctness                 [also QRY4b]
@@ -812,8 +825,10 @@ compilation are not prerequisites.
 
 #### QRY-C1 — Binding records, Bind, and ExtendBindings
 
-**Depends on:** the C1 decisions above, QRY2, and the existing shared predicate
-facilities. This is the first independently useful correlated-query delivery.
+**Depends on:** RC1 #893 for final collection integration, QRY2 and the existing
+shared predicate facilities, under the accepted decisions above. Development may
+proceed alongside RC1. This is the first independently useful correlated-query
+delivery.
 
 ##### Schema and runtime foundation
 
@@ -826,6 +841,15 @@ the Query schema companion and loadable Query package:
 - BindingVariable with VariableName and exactly one VariableType descriptor.
 - QueryExpressionExecution.ResultBindingSchema, optional and runtime-only.
 - Bind and ExtendBindings, their authored members, and all required inverses.
+
+Preserve original HolonReferences, including saved SmartReferences and their
+resolution context, through intermediate evaluation and BoundHolon associations.
+Do not replace domain references with transient copies/views. Navigate the
+transient binding graph through its populated declared relationships; do not
+require BoundInEntry, BindingEntryOf or another Commit-generated inverse to
+execute it. Verify that saved domain inverse traversal remains available through
+an original reference held by a transient binding entry. Transient domain targets
+retain their existing inverse limitations; no transient inverse index is added.
 
 Use Query-owned descriptors, including the broad BoundHolon target precedent
 specified for CollectionMembers. Update canonical names and regenerate loader
@@ -893,7 +917,13 @@ Do not require a new batching service to deliver this slice.
   partially delivered runtime must not silently ignore their schema presence.
 - Skip/Limit count record occurrences; ordinary Distinct uses record identity.
   These operators preserve schema even when the result becomes empty.
-- Expand over Bindings produces ordinary BindingEntry references and ends scope;
+- Unqualified selectors retain ordinary effective-descriptor behavior on
+  BindingRecord, including inherited Key and its optional-value semantics;
+  genuinely undeclared properties still fail. This does not enable qualified
+  selectors before C2.
+- Expand over Bindings produces ordinary BindingEntry references and ends scope.
+  Other valid inherited or inverse channels use ordinary descriptor/reference
+  rules, including the absence of automatically populated transient inverses;
   unchanged flat Expand still operates normally on domain collections.
 - Repeated-source reuse, when enabled, preserves both Bob/Rome assignments.
 - Failed steps publish no successful Result, the whole execution fails, earlier
@@ -901,7 +931,8 @@ Do not require a new batching service to deliver this slice.
 
 #### QRY-C2 — Variable-qualified selectors
 
-**Depends on:** C1, QRY4a, QRY-F1–F4, and the shared-predicate decision.
+**Depends on:** C1, QRY4a and QRY-F1–F4, under the accepted shared-predicate
+qualifier contract.
 
 Add optional SourceBindingName to ComparisonPredicate and OrderBySpec in the
 schema companion, TDL, canonical names, and authoring APIs. Preserve the existing
@@ -936,8 +967,10 @@ without such context. Metadata presence alone must not enable a new capability.
 - Different-variable leaves compose under AllOf, AnyOf, and Not without changing
   the shared Boolean semantics; cross-variable value comparisons remain deferred.
 - Unknown variables, undeclared properties, and qualified selectors without a
-  schema fail even on empty input; unqualified properties on the fixed
-  BindingRecord surface fail as undeclared.
+  schema fail even on empty input. Unqualified properties resolve on the
+  record's effective surface, including inherited Key; absent optional values
+  follow ordinary rules and genuinely undeclared properties fail. Qualified and
+  unqualified leaves may compose without implicitly choosing a bound variable.
 - Optional absence, required absence, invalid representation, operator affordance,
   and read errors follow the existing ordinary selector contract.
 - Existing unqualified predicates, ordering, Search, and expansion attachments
@@ -953,10 +986,14 @@ output naming, output descriptor/ElementType, and required/optional missing-valu
 behavior. This plan does not fill those gaps with generated descriptors,
 descriptorless output assumptions, or invented null values.
 
-Extend the QRY4c field specification with SourceBindingName. All fields must be
+The SourceBindingName field extension is accepted. Apply it to the QRY4c field
+specification without choosing an independent output contract. All fields must be
 qualified for the binding-source form; reject mixed fields and reject qualified
-fields without a binding collection and predecessor schema. Determine the form
-from the definition, never from the first input member.
+fields without a binding collection and predecessor schema. Wholly unqualified
+fields use ordinary Project against the record's own effective surface under
+QRY4c, including inherited members; do not reject them merely because the input
+is a binding collection. Determine the form from the definition, never from the
+first input member.
 
 Resolve every field through C2's declared-type path before reading members,
 including empty input. For each binding occurrence, read the named source

@@ -64,6 +64,12 @@ execution model:
 | Binding schema | The ordered list of variables in scope at a step, each with its declared `HolonType`. It is resolved execution state, not definition state. |
 | Occurrence | One member position in a collection. Equal contents at two positions are two occurrences. |
 
+The names `Bind`, `ExtendBindings`, `DistinctBindings`, `BindingRecord`,
+`BindingEntry`, `BindingSchema`, `BindingVariable`, `BindingName`,
+`SourceBindingName` and `TargetBindingName` are retained. In explanatory prose,
+"variable binding" means correlation and "invocation parameter binding" means
+supplying request arguments.
+
 "Binding" in this document never means invocation parameter binding.
 `QueryParameterBinding`, `RuntimeParameters`, and the engine specification's
 "resolved bindings" belong to the separate
@@ -79,7 +85,10 @@ an overlay beside the result.
 ### BindingRecord and BindingEntry
 
 The Query package declares two concrete holon types. They are fixed schema
-types: no descriptor is generated per query or per step.
+types: no descriptor is generated per query or per step. This fixed binding
+model, including an execution-local BindingSchema, is the accepted architectural
+decision. Contextual variable names and declared types are represented as schema
+instances rather than new descriptors. The proposed binding vocabulary is retained.
 
 ```text
 BindingRecord
@@ -101,17 +110,40 @@ BindingEntry
 inverses belong to the Query package, which appends `BoundInEntry` to the
 general holon surface through its own inverse descriptor. Binding records are
 never staged or committed, so `BoundInEntry` occurrences are never materialized
-on bound holons.
+on bound holons. Retaining this Query-owned inverse declaration is accepted for
+schema pairing; it does not introduce transient inverse population, reverse
+indexing or mutation of the bound holon. The Core package does not depend on Query.
+
+Execution navigates the transient binding graph through explicitly populated
+declared relationships: `CollectionMembers`, `Bindings`, `BoundHolon`,
+`ResultBindingSchema` and `BindingVariables`. It does not depend on automatically
+populated inverses such as `BindingEntryOf` or `BoundInEntry`. The executor carries
+preceding-step context without reconstructing it through those inverses.
 
 Each `BindingEntry` references the **original** holon. No book, author, or city
 is cloned, and binding never mutates the bound holon. Each `BindingRecord` is a
 distinct transient holon with its own reference identity, even when another
 record holds the same assignments.
 
+Ordinary intermediate evaluation preserves the original `HolonReference` values,
+including saved `SmartReference`s and their transaction-bound resolution context.
+A binding entry contains that original reference; a transient copy or view must
+not substitute for the referenced domain holon. `ExtendBindings` navigates from
+the bound reference, retaining access to saved inverse relationships. A transient
+binding wrapper does not make its saved target transient, and a transient domain
+target does not acquire automatically populated inverses merely by being bound.
+
+Projection is an explicit materialization boundary. Its newly created output
+holons have their own identity and relationship surface; they do not inherit a
+source holon's incoming relationships or become substitutes for its reference.
+
 A binding collection declares `BindingRecord` as its single `ElementType`.
 Unqualified selectors on a binding collection therefore resolve against the
-fixed `BindingRecord` surface. That surface declares no properties and one
-relationship, `Bindings`.
+effective `BindingRecord` surface, including inherited members such as `Key`.
+The type adds no query-specific properties and adds the declared `Bindings`
+relationship; it does not erase inherited members or applicable inverse
+contracts. An unqualified `Key` selects the record's own key, when present,
+not the key of any bound domain holon.
 
 ### Binding schema
 
@@ -174,6 +206,18 @@ engine specification prescribes for ordinary collections.
 A variable's declared type comes from the binding schema, resolved once per
 expression execution before any member is read.
 
+`SourceBindingName` names a variable, not a particular holon. For example,
+`author` means "use the author assigned in the record being evaluated." In one
+record that may be Alice; in another it may be Bob. Execution finds that record's
+entry for `author` and follows its original `BoundHolon` reference.
+
+A reference to Alice would select Alice for every record. A reference to a
+BindingEntry would select one record's assignment. A reference to a
+BindingVariable would point into one execution's schema, which does not yet exist
+when a reusable predicate is authored. The name allows the same predicate
+definition to resolve the variable separately in each execution. The actual
+assigned holons continue to be accessed through their original references.
+
 A **variable-qualified selector** is a structured pair
 `(SourceBindingName, PropertyName)`. It is not a dotted path string. Resolve
 `SourceBindingName` in the input binding schema, then resolve `PropertyName` on
@@ -187,9 +231,12 @@ through ordinary reference access, and reads the property there. Missing and
 present optional values, required absence, and representation checks behave
 exactly as they do for an unqualified selector on an ordinary collection.
 
-An unknown variable, an unqualified selector that names a property on a binding
-collection, and a qualified selector without an input binding schema are
-validation errors.
+An unknown variable, a property absent from the selected declared type's
+effective surface, and a qualified selector without an input binding schema are
+validation errors. An unqualified property is resolved on BindingRecord itself;
+it does not implicitly select a bound variable. For example, unqualified `Name`
+is invalid when absent from that surface, whereas inherited `Key` is a valid
+selector with ordinary optional-value semantics.
 
 ## Bind
 
@@ -276,6 +323,11 @@ owned by the QRY4c Project increment of the
 settled here. This section prescribes only what correlated composition adds,
 and the binding-source form cannot be delivered before that general contract.
 
+Using `SourceBindingName` on projection fields is accepted. It identifies the
+variable supplying each selected property using the same execution-resolved
+qualification as predicates and ordering. This decision defines value sources;
+it does not settle or replace the general Project output contract owned above.
+
 A projection field in binding-source form selects a value from a named
 variable:
 
@@ -287,10 +339,13 @@ variable:
 
 The form is determined by the definition, never inferred from runtime members.
 A projection whose fields carry `SourceBindingName` requires a binding
-collection input, and every field must then carry it. A projection without
-qualified fields over a binding collection fails validation, because the
-`BindingRecord` surface declares no properties. Validation of every field runs
-before any member read, including for empty input.
+collection input, and every field must then carry it; mixed qualified and
+unqualified fields remain unsupported in that form. A projection without any
+qualified fields uses the general Project contract on the record's own effective
+surface, including inherited members. It cannot implicitly select properties
+from a bound variable. Validation of every field runs before any member read,
+including for empty input. The general Project output contract remains
+unchanged by this source-selection distinction.
 
 Execution produces one output holon per input record occurrence, in input
 order, and never deduplicates equal-valued outputs. Each field value is read
@@ -307,12 +362,12 @@ second collection of domain references exists.
 
 | Expression | Behavior on a binding collection |
 | --- | --- |
-| `Filter` | Retains or drops whole record occurrences. Every comparison leaf must be variable-qualified; an unqualified property selector is undeclared on `BindingRecord`. Leaves may qualify different variables under `Not`, `AllOf`, and `AnyOf`. |
-| `OrderBy` | Each `OrderBySpec` must be variable-qualified. Ties keep input occurrence order. |
+| `Filter` | Retains or drops whole record occurrences. Unqualified leaves select properties on the record's effective surface; qualified leaves select bound variables. Both may compose under `Not`, `AllOf`, and `AnyOf` using ordinary Boolean semantics. |
+| `OrderBy` | Each specification selects either the record's own effective property or, with SourceBindingName, a bound variable's property. Ties keep input occurrence order. |
 | `Skip`, `Limit` | Count record occurrences, not distinct bound holons. |
 | `Distinct` | Compares `BindingRecord` reference identity. Records from `Bind` and `ExtendBindings` are always distinct, so it removes only a repeated reference to the same record. It does not compare assignments; use `DistinctBindings` for that. |
-| `Expand` | Resolves against the fixed `BindingRecord` surface. Only `Bindings` resolves, producing an ordinary `BindingEntry` collection. It never navigates from a variable. |
-| `Project` | Binding-source form, as specified above. |
+| `Expand` | Resolves any valid declared or inverse channel on BindingRecord's effective surface through ordinary descriptor/reference rules. Bindings yields BindingEntry references. It never implicitly navigates from a bound variable, and a declared inverse alone does not populate transient occurrences. |
+| `Project` | Qualified fields use the binding-source form above; wholly unqualified fields use the ordinary record surface under the general Project contract. |
 
 `Filter`, `OrderBy`, `Skip`, `Limit`, and `Distinct` preserve the
 `BindingRecord` `ElementType` and the input binding schema.
@@ -368,10 +423,12 @@ part of this contract.
    with no qualifying target drops a record. Invalid selectors, unknown or
    duplicate variables, malformed records, unauthorized reads, and retrieval
    errors fail the expression.
-3. **Occurrence and order.** `Bind`, `ExtendBindings`, `Filter`, and `Project`
-   preserve input order and multiplicity as specified above. Only `OrderBy`,
-   `Distinct`, `DistinctBindings`, `Skip`, and `Limit` reorder or remove
-   occurrences.
+3. **Occurrence and order.** `Bind` and `Project` produce one output per
+   input occurrence. `ExtendBindings` emits matches in input-record order, then
+   traversal order, and drops records without a qualifying match. `Filter`
+   retains qualifying occurrences in order. Only explicit ordering or
+   distinctness expressions reorder or deduplicate; Skip and Limit take an
+   occurrence subsequence. No implicit deduplication occurs.
 4. **Failure.** A reached correlated expression that fails validation or
    evaluation is `Failed` with no `Result`; its execution instance is `Failed`
    with no `ExecutionResult`. Earlier completed steps retain their results. No
@@ -394,12 +451,36 @@ part of this contract.
 ## End-to-end example
 
 **Intent:** for each book, each of its authors, and each author's city with a
-population above one million, return the book title, author name, and city name.
+population above one million, return the book title, author name and city name.
+This illustrates the target design, not implemented functionality. Record and
+entry labels below are explanatory labels, not keys or additional schema types.
 
-The example uses illustrative types: `Book` with `Title`, `Person` with `Name`,
-and `City` with `Name` and `Population`. The relationships are
-`Book.AuthoredBy -> Person` and `Person.LivesIn -> City`. The caller supplies a
-`Book`-typed collection as the root operand.
+### 1. Saved domain data and original references
+
+The example uses Book with Title, Person with Name, and City with Name and
+Population. AuthoredBy and LivesIn are the declared directions. Assume these
+relationships have been committed and their paired inverses are available under
+ordinary reference-access rules:
+
+```text
+Book A --AuthoredBy--> Alice, Bob
+Book B --AuthoredBy--> Bob
+Alice  --LivesIn-----> Paris, Lyon
+Bob    --LivesIn-----> Rome
+```
+
+| City | Population |
+| --- | ---: |
+| Paris | 2,000,000 |
+| Lyon | 500,000 |
+| Rome | 2,800,000 |
+
+The caller supplies a Book-typed collection containing the original saved
+references `[Book A, Book B]`. For this walkthrough, assume traversal returns
+the displayed order. Correlation preserves the order it receives; this example
+does not promise a persistent order for an unordered relationship.
+
+The expression chain is:
 
 ```text
 Bind                      (root, operand-consuming)
@@ -419,27 +500,96 @@ Next -> Project           (binding-source form)
   CityName   <- (city, Name)
 ```
 
-The layout is shorthand for a `Next` chain, not a new containment grammar.
+This is shorthand for the existing Next chain, not a new containment grammar.
 
-Data:
+### 2. Bind introduces the first variable
+
+`Bind(book)` creates one transient BindingRecord and one BindingEntry per input
+occurrence. Each entry retains the original saved reference:
 
 ```text
-Input: [Book A, Book B]
-Book A -AuthoredBy-> Alice, Bob        Alice -LivesIn-> Paris, Lyon
-Book B -AuthoredBy-> Bob               Bob   -LivesIn-> Rome
-Paris.Population = 2,000,000   Lyon.Population = 500,000   Rome.Population = 2,800,000
+R1 --Bindings--> E1
+                   VariableName: book
+                   BoundHolon: original saved reference to Book A
+R2 --Bindings--> E2
+                   VariableName: book
+                   BoundHolon: original saved reference to Book B
 ```
 
-Results by step:
+| Record | book |
+| --- | --- |
+| R1 | Book A reference |
+| R2 | Book B reference |
 
-| Step | Binding schema | Records, in order |
+The result is an ordinary collection with ElementType BindingRecord. The step's
+ResultBindingSchema describes `book: Book`. No BookBinding descriptor is
+generated, and no domain holon is copied or modified.
+
+### 3. ExtendBindings adds authors
+
+Before reading records, `ExtendBindings(book, AuthoredBy, author)` finds `book`
+in the input schema, resolves AuthoredBy on the declared Book type, derives
+Person as the target type, and validates the new variable name. It then follows
+each record's original Book reference and traverses AuthoredBy.
+
+| New record | book | author |
 | --- | --- | --- |
-| `Bind` | `book: Book` | `{A}`, `{B}` |
-| `ExtendBindings(author)` | `book: Book, author: Person` | `{A, Alice}`, `{A, Bob}`, `{B, Bob}` |
-| `ExtendBindings(city)` | `book: Book, author: Person, city: City` | `{A, Alice, Paris}`, `{A, Bob, Rome}`, `{B, Bob, Rome}` |
+| R3 | Book A reference | Alice reference |
+| R4 | Book A reference | Bob reference |
+| R5 | Book B reference | Bob reference |
 
-Lyon fails the expansion predicate, so `{A, Alice}` yields only Paris. The
-projection produces three separate output holons:
+Each output is a new transient record with new entries; R1 and R2 remain
+unchanged. The new schema is `book: Book, author: Person`. Bob appears twice
+because these are two different book/author associations.
+
+### 4. ExtendBindings adds qualifying cities
+
+The next expression selects `author` as its source, traverses LivesIn, and adds
+`city`. Its Population predicate evaluates the candidate City directly, so that
+predicate carries no SourceBindingName.
+
+| New record | book | author | city |
+| --- | --- | --- | --- |
+| R6 | Book A reference | Alice reference | Paris reference |
+| R7 | Book A reference | Bob reference | Rome reference |
+| R8 | Book B reference | Bob reference | Rome reference |
+
+Lyon is excluded by its population. The schema is now
+`book: Book, author: Person, city: City`, derived before member reads and
+available even if no records survive.
+
+Bob's LivesIn traversal and Rome's Population may be read once, but R7 and R8
+remain distinct. A successful traversal with no qualifying city produces no
+record. Retrieval, authorization and validation failures remain errors.
+
+### 5. An optional qualified Filter
+
+Inserting this Filter after the city step illustrates variable qualification:
+
+```text
+SourceBindingName: author
+PropertyName: Name
+Operator: Equals
+Operand: "Bob"
+```
+
+For R6, `author` resolves to Alice's reference; for R7 and R8, it resolves to
+Bob's reference. The Filter retains R7 and R8 and the same binding schema. It
+stores a variable name, not a reference to Bob or to one execution's entry.
+
+This Filter is an optional variation, not part of the three-output chain above.
+
+### 6. Project explicitly creates new output holons
+
+Projecting the unfiltered three-record result uses these field sources:
+
+| Output property | SourceBindingName | PropertyName |
+| --- | --- | --- |
+| BookTitle | book | Title |
+| AuthorName | author | Name |
+| CityName | city | Name |
+
+The intended values are:
 
 | BookTitle | AuthorName | CityName |
 | --- | --- | --- |
@@ -447,9 +597,25 @@ projection produces three separate output holons:
 | Book A | Bob | Rome |
 | Book B | Bob | Rome |
 
-Bob's `LivesIn` traversal and Rome's `Population` may be read once, but Bob and
-Rome still appear in two separate records and two separate output holons. No
-implicit deduplication occurs.
+These are three distinct, newly materialized output holons. With the optional
+Filter, only the two Bob outputs remain. The output descriptor, property
+declarations and missing-value behavior remain governed by the general Project
+contract; these illustrative names and values do not settle that contract.
+Project ends binding scope.
+
+### 7. Inverse navigation and reference preservation
+
+Throughout binding, expansion and filtering, the entries hold original domain
+references. Following an entry's Bob reference and navigating AuthorOf therefore
+uses the ordinary saved inverse population, subject to normal access and
+navigation semantics. A transient binding wrapper does not turn Bob into a
+transient domain holon.
+
+Navigating Bob's BoundInEntry does not discover these transient query entries.
+That inverse is declared for schema pairing and is not populated by query
+execution. The transient binding graph is traversed through its explicitly
+populated declared relationships. Newly projected outputs likewise do not
+inherit the domain sources' inverse relationships.
 
 ## Acceptance examples
 
@@ -462,9 +628,10 @@ both the direct Query route and the `QueryDance` route, with equivalent results:
    relationship is read once.
 3. An author whose cities all fail the expansion predicate produces no record. A
    book with no surviving author produces no output.
-4. Over an empty input, every correlated expression validates its definition,
-   records its binding schema, and rejects an unknown variable or undeclared
-   qualified property.
+4. Over an empty input, each expression validates its definition and rejects
+   an unknown variable or undeclared qualified property when applicable. Steps
+   producing binding collections record their binding schema; Project and other
+   scope-ending expressions do not.
 5. `Limit 1` after the `author` step retains one record, `{A, Alice}`, not every
    record that shares its book.
 6. A `Filter` with leaf `(author, Name) Equals "Bob"` after the `city` step
@@ -480,6 +647,14 @@ both the direct Query route and the `QueryDance` route, with equivalent results:
 10. Existing chains without correlated expressions, such as
     `SeedHolons -> Expand -> Filter -> OrderBy -> Limit`, produce unchanged
     results.
+11. An unqualified `Key` selector on a binding collection resolves against
+    BindingRecord's inherited contract; missing optional values follow ordinary
+    rules. It does not select a bound book's key. An unqualified property not in
+    the record's effective surface remains invalid.
+12. Ordinary Expand can navigate a valid inherited channel such as DescribedBy
+    on a record, derives its output type normally and ends binding scope. It
+    neither assumes that Bindings is the only valid channel nor fabricates
+    inverse occurrences for transient sources.
 
 ## Deferred extensions
 
@@ -591,22 +766,33 @@ not an irreversible physical requirement. A future executor may batch, share, or
 factorize internal state, provided every expression boundary exposes the same
 records, occurrences, and order.
 
-## Appendix B — Open questions for the maintainer
+## Appendix B — Accepted design decisions
 
-1. **Descriptor strategy.** The design direction for this work proposed
-   query-local generated descriptors. This specification adopts the fixed
-   `BindingRecord`/`BindingEntry` schema with an execution-local binding schema,
-   for the reasons in A.2. Confirm, or name the ephemeral-schema facility that
-   generated descriptors would require.
-2. **Shared predicate grammar.** `SourceBindingName` adds an optional member to
-   the shared `ComparisonPredicate`. Confirm that the shared model may carry it,
-   or prefer the filter-level alternative in A.7.
-3. **Project.** The binding-source form depends on the Project increment's
-   output contract. Confirm that `SourceBindingName` on a projection field
-   belongs in that contract.
-4. **Naming.** `Bind`, `BindingRecord`, and `BindingName` share a word with
-   invocation parameter binding. Keep them, with the terminology note above, or
-   rename them before implementation.
-5. **Inverse surface.** `BoundInEntry` is appended to the general holon inverse
-   surface, as `MemberOfCollection` is. Confirm this is acceptable for a
-   relationship whose source holons are never committed.
+1. **Descriptor strategy — accepted.** Use the fixed
+   `BindingRecord`/`BindingEntry` model with an execution-local `BindingSchema`,
+   rather than generated per-query or per-step descriptors. The stable
+   descriptors govern contextual schema instances and record instances, as
+   explained in A.2.
+2. **Shared predicate qualifier — accepted.** Retain optional
+   `SourceBindingName` on each shared `ComparisonPredicate` leaf. It names a
+   variable resolved against execution-supplied binding context, rather than a
+   particular holon or an execution-local schema instance. Unqualified ordinary
+   predicates retain their behavior. Qualified leaves require a binding context
+   and are rejected in target-local expansion predicates and other consumers
+   without that context, including nested leaves and empty input. Boolean and
+   comparison semantics remain shared, as explained in A.7.
+3. **Projection qualifier — accepted.** Use `SourceBindingName` on each
+   binding-source projection field to select its variable. The general Project
+   output contract, including output descriptor/ElementType, property names and
+   types, and missing-value behavior, remains with QRY4c. Binding-source Project
+   cannot be delivered before that contract and its implementation.
+4. **Naming — accepted.** Retain the proposed binding names. Distinguish
+   variable binding from invocation parameter binding in explanatory prose;
+   `QueryParameterBinding` and `RuntimeParameters` retain their separate meaning.
+   The common word does not imply shared execution state or lifecycle.
+5. **Inverse surface and reference preservation — accepted.** Retain the
+   Query-owned `BoundHolon` / `BoundInEntry` descriptor pair without transient
+   inverse population or reverse indexing. Intermediate evaluation retains the
+   original references; binding wrappers do not substitute transient domain
+   copies. Execution of the transient binding graph uses its declared forward
+   relationships and does not rely on automatically populated inverses.
