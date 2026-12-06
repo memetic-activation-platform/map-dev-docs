@@ -253,8 +253,11 @@ owner directs current child demand through shared Rust resolution. This is the
 intended design, not a claim of delivery or authorization for runtime changes.
 The October 30 checkpoint's applicability-scoped default Usage behavior remains
 recorded implementation evidence; it does not establish sparse personal Usages.
-The integrated plan remains the delivery sequence; the following work requires
-implementation grounding rather than inferred completion or new estimates:
+The integrated plan remains the delivery sequence. The obligations below include
+foundation mechanisms already delivered through PR #880, as recorded in the
+checkpoint below, and remaining integration work. Ground the outstanding delta
+rather than scheduling delivered mechanisms again or inferring complete hybrid
+activation. No new estimates are assigned:
 
 - Formalize descriptor-authored Slot activation and subject expansion; use enums
   for controlled vocabulary while retaining extensible owner-local roles. Owners
@@ -294,52 +297,67 @@ implementation grounding rather than inferred completion or new estimates:
 
 Implementation checkpoint and measured evidence: [November 22 comparison](../performance/visualizer-evaluation-comparison-2026-11-22.md).
 
-This is the implementation direction for the retained-evaluation gap identified
-in the #848 / PR #880 review, not a runtime delivery claim. Authority is
+This section separates the retained-evaluation foundation delivered through
+#848 / PR #880 from remaining integration and verification. Authority is
 [DAHN §14.5.4](dahn-design-spec.md#1454-runtime-index-and-preparation-validity)
 and the existing [Space Session lifecycle](../core-runtime/space-session-design-spec.md).
 Notifications, asynchronous watchers, stale-choice classification, and automatic
 selection refresh are deferred.
 
-The linked comparison records implementation checkpoint `a7667482` and its
-November 22 runs. The steps below describe the target integration and verification
-boundary; importing that evidence is not a fresh audit of current runtime delivery.
-Preserve the shared hybrid declarations and contextual ValueType contracts. Capture
-selected exact versions separately from authored binding anchors, including the
-relationship facts needed to reconstruct selections from mutable inverse collections.
-Lineage-registry invalidation must not become implicit Visualizer reconsideration.
+The linked comparison records implementation checkpoint
+[`a7667482`](https://github.com/evomimic/map-holons/commit/a7667482fc561f753c16bf00781ac4c2906ef66b)
+and its November 22 runs. That checkpoint is an ancestor of merged
+[PR #880](https://github.com/evomimic/map-holons/pull/880), merge
+`4c24ab5ccf85fc77fc2a8d895879853cfe96b8c2`.
 
-Implement these bounded steps:
+A source-inspection recheck against the RC1 implementation head `e8deb167`,
+now included in merged [PR #899](https://github.com/evomimic/map-holons/pull/899),
+confirms the retained foundation is present: `dahn/evaluation_registry.rs` implements scoped
+exact-version recipes, acquisition/reconstruction and explicit reconsideration;
+`session_state/visualizer_evaluations_wire.rs` and the host composition paths
+capture/restore the separate restricted registry participant. Retention declines
+uncommitted semantic dependencies rather than retaining unrelated public pools.
+These are existing mechanisms, not work to recreate under this documentation PR.
 
-1. Represent evaluation-round identity and requested scope separately from public
+This recheck is not a new runtime test or benchmark. The original samples, source
+manifests, reproducer and historical test counts remain unchanged. They do not
+verify the later hybrid declaration/navigation activation or all current runtime
+paths. Preserve the shared hybrid declarations and contextual ValueType contracts.
+Remaining integration must capture selected exact versions separately from authored
+binding anchors, including contributing mutable inverse facts. Keep shared
+Lineage Registry freshness separate from retained Visualizer decisions.
+
+### Foundation preservation and remaining integration
+
+The following are integration/verification obligations over the delivered
+foundation, not six new foundation implementation units:
+
+1. Preserve evaluation-round identity and requested scope separately from public
    TxIds, composition IPC calls, and Space Session retirement. Fix PersonAgent and
    I-Space at the registry owner. Newly demanded uncovered contexts can be evaluated
    without reconsidering retained scopes.
-2. Generalize registry ownership to typed participants with separate restricted
-   retained transactions for derived descriptors and Visualizer evaluations. Reuse
-   common admission, capture, retirement, and disposal; keep domain payloads and
-   policy separate. Ground the current single descriptor-registry attachment,
-   private owner routing, carrier projection, and guest restoration before editing.
-   Transport only the participants needed by an operation, preserving each root,
-   owner TxId, pool, and admission boundary. Composition requires the relevant
-   Visualizer products across guest requests; current Commit-only descriptor
-   capture is not evidence that this transport already exists. Add no competing
-   UI winner map, public mutation API, or general-purpose plugin framework.
+2. Reuse the delivered separate restricted participants for derived descriptors
+   and Visualizer evaluations, including private owner routing, composition capture
+   and guest restoration. Preserve common admission, capture, retirement and disposal
+   with typed payloads and domain policies kept separate. Capture only participants
+   needed by an operation, preserving each root, owner TxId, pool and admission
+   boundary. Do not revert the status to a single Commit-only descriptor carrier
+   or implement another composition transport, UI winner map or plugin framework.
 3. Capture actual owner/Slot, subject/ValueType scope, exact Visualizer and
    implementation versions, participation requirements, Theme/MDS, optional Usage
    version/effective settings, and choice reason. Preserve contributing relationship
    facts where exact identities alone cannot reconstruct the answer. Treat observed
    absence as part of that evaluation, not a change-monitoring subscription.
-4. Change composition resolution from fresh selection state per request to retained
-   acquisition plus evaluation of uncovered requested contexts. Retain useful
-   declaration/personal indexes for the round. Preserve owner-directed guest
+4. Preserve retained acquisition plus evaluation of uncovered requested contexts
+   in the delivered composition path; do not restore fresh selection per request.
+   Retain useful declaration/personal indexes for the round. Preserve owner-directed guest
    expansion, batching, and no per-child redispatch; inactive children stay unresolved.
 5. Separate residency from choice. Metadata/executable eviction and ordinary
    Commit/load Session reset must permit reconstruction of the captured answer
    without selection, successor adoption, or revival of retired handles. Keep
    descriptor/relationship-cache semantics unchanged. Report reconstruction failure
    explicitly. No new durable cache or process-restart guarantee is implied.
-6. Implement agent-requested scoped reconsideration under the same Rust authority.
+6. Preserve agent-requested scoped reconsideration under the same Rust authority.
    Preserve pins, personal-intent semantics, readiness, state survival, and explicit
    publication. Evaluation alone does not commit personal state or replace mounted
    views. Reject late publication over a superseding evaluation; retain other scopes.
@@ -363,6 +381,11 @@ Verification must demonstrate:
   read projections. Runtime-space disposal closes both participants.
 - Coalesced acquisition, superseding rounds, disposal, and late publication preserve
   registry/session ownership and existing foreground/persistence isolation.
+- Staged descriptors, preferences and configuration remain request-local when
+  they contribute semantic dependencies. Shared retention neither imports caller
+  TemporaryIds nor retains the caller's pool. A safely replaceable ordinary
+  subject can still be rebound under its captured scope; it is not conflated
+  with an uncommitted semantic definition or live personal state.
 
 Count selection/evaluation, metadata reconstruction, executable reads, and
 host/guest crossings separately. Measure first use and repeat presentation of
@@ -1123,8 +1146,10 @@ retain exact Version-bound source evidence. Do not reinstate all-Version or all-
 - #897 owns these DAHN declarations, normalized forward/inverse placement, exact mutable inverse
   evidence, compact metadata and regenerated canonical/bootstrap/package artifacts. Change readers,
   writers and retry/removal addressing coherently; do not activate declarations alone.
-- #898 and DAHN consumers own integrated navigation, lineage identity comparisons, configuration
-  compatibility and personal-index/prepared-product invalidation, with coordinated activation evidence.
+- #898 and DAHN consumers own integrated navigation, lineage identity comparisons,
+  configuration compatibility and mutable evaluation-input freshness, with coordinated
+  activation evidence. Read-index invalidation or Session projection retirement must
+  not discard a retained choice or its captured absence observations.
 
 ### Implementation checks and cost evidence
 
@@ -1138,17 +1163,25 @@ retain exact Version-bound source evidence. Do not reinstate all-Version or all-
    results. Measure cold/warm record/link reads, resolution counts, guest calls, serialized owner-pool
    bytes and capture/restore costs. Demonstrate no repeated backend discovery/resolution per rendered
    Slot and no broad unrelated candidate scan for established choices. Do not claim speedups without data.
-4. Test graph-only preference/configuration changes independently of evolutionary publication:
-   invalidate affected personal indexes, confirmed absence and prepared selections even when LatestSettled
-   is unchanged. Preserve existing cache states; lineage-registry invalidation is not a substitute.
+4. Test graph-only preference/configuration changes independently of evolutionary
+   publication, including unchanged LatestSettled. Refresh/invalidate mutable input
+   indexes as needed so new demand and explicit reconsideration see applicable
+   current evidence. Preserve established choices and their captured absence facts;
+   do not invalidate those decisions merely because input populations changed.
+   Distinguish input freshness and Session projection retirement from choice
+   reconsideration. Keep existing cache states; Lineage Registry invalidation is
+   neither a substitute for fresh evaluation inputs nor a Visualizer refresh trigger.
 5. Remove/replace obsolete DAHN-specific root/discovery/equality logic when shared contracts supersede
    it, rather than retaining competing resolvers. Preserve explicit authorization, eligibility and errors.
-6. Resolve shared Usage succession. Compatible selected Usage is used; successful None uses defaults
+6. Resolve shared Usage succession for new or explicitly reconsidered scopes.
+   Compatible selected Usage is used; successful None uses defaults
    without creation/rewrite; incompatible Usage retains diagnostics, including a Usage that adopts V2
    while the preference still chooses exact V1. No automatic remount or foreground-state rollback.
-7. Verify changing/removing preference or default participation excludes the lineage when its selected
-   record has no matching inverse evidence. Test branches, None, errors and duplicate selected scopes;
-   do not apply fixed-association root-only shortcuts to mutable DAHN memberships.
+7. During new or agent-requested evaluation, verify changing/removing preference
+   or default participation excludes the lineage when its selected record has no
+   matching inverse evidence. Retained decisions keep their captured facts. Test
+   branches, None, errors and duplicate selected scopes; do not apply fixed-association
+   root-only shortcuts to mutable DAHN memberships.
 
 These are implementation/measurement obligations, not additional design gates or new cache,
 synchronization, relationship or open-experience adoption mechanisms.

@@ -2896,13 +2896,28 @@ dependencies remain part of the scope where they affect selection.
 
 #### Registry ownership and reconstruction
 
-Generalize the existing registry infrastructure to typed Session participants.
+The runtime uses typed Session registry participants.
 The derived-descriptor registry and Visualizer-evaluation registry each own a
 separate restricted retained transaction, transient pool, typed indexes, and
 admitted projections. Both belong to the same runtime space proxy. Public
 transactions consume their admitted products without adopting their TemporaryIds.
 This is runtime ownership, not a new public mutation surface or independent
 persistent database.
+
+Shared retention requires reconstructible saved semantic dependencies and the
+captured facts needed to reproduce their evaluated meaning. Evaluations that
+depend on uncommitted semantic inputs, such as staged descriptors, preferences
+or configuration, remain request-local. Do not promote caller-owned TemporaryIds
+or mutable public-transaction state into shared recipes, retain the caller's pool,
+or persist those inputs merely to make the evaluation retainable.
+
+An ordinary subject may still be rebound to the current caller when the captured
+scope and contract permit it and its identity or uncommitted content did not
+supply a semantic dependency of the decision. This is not permission to rebind
+an uncommitted descriptor, preference or configuration as if it were an immutable
+saved definition. A request-local evaluation retains its normal transaction and
+foreground-state lifetime; lack of shared retention does not authorize changing
+another established scope or manufacturing durable personal state.
 
 Reuse common lifecycle, admission, retirement, and host/guest capture infrastructure;
 keep domain payloads and reconstruction policy with each participant. Do not create

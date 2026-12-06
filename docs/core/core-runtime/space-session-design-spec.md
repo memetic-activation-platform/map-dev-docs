@@ -145,6 +145,13 @@ capture exact selected versions, configuration, and binding scope. A recipe is
 owner state, not an admitted semantic result or a public transaction handle.
 Retaining it does not freeze the Space graph or extend a retired TemporaryId's life.
 
+A long-lived recipe must use reconstructible admitted inputs and captured facts,
+not references into a caller's mutable public pool. Registry ownership does not
+extend the lifetime or transfer authority of caller-owned TemporaryIds. The
+participant's domain contract determines retention eligibility; DAHN keeps
+uncommitted semantic dependencies request-local while permitting safely scoped
+rebinding of ordinary subjects. No caller pool is retained merely for reuse.
+
 After reset, reconstruction publishes a newly admitted result in the active
 Session, preserving the captured decision without selection or successor adoption.
 Capture contributing relationship facts when exact identities alone cannot
