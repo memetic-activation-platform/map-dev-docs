@@ -147,6 +147,17 @@ Its scope is the core execution engine shared by host and guest execution:
 - projection and materialization boundaries
 - local execution rules
 
+### [correlated-query-composition-design-spec.md](correlated-query-composition-design-spec.md)
+
+Normative extension of the query engine for correlated composition: keeping
+named associations, such as book, author, and city, across successive query
+steps. Its scope is:
+
+- `BindingRecord` collections and execution-local binding schemas
+- `Bind`, `ExtendBindings`, and `DistinctBindings`
+- variable-qualified predicate and ordering selectors
+- the binding-source form of `Project`
+
 ### [queries-impl-plan.md](queries-impl-plan.md)
 
 Current delivery sequence for the storage-grounded query engine. This plan

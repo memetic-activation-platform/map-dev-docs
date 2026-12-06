@@ -171,6 +171,10 @@ The first expression family includes:
 - `OrderBy`, `Distinct`, `Skip`, and `Limit`, which transform a collection;
 - `Project`, which is the explicit materialization boundary.
 
+The [correlated query composition specification](correlated-query-composition-design-spec.md)
+extends this set with `Bind`, `ExtendBindings`, and `DistinctBindings`, which carry
+named variable associations across steps as collections of binding-record holons.
+
 These names identify expression semantics. Concrete expression types declare
 their parameter contracts in the schema. `SeedHolons.SeedPredicate` and
 `Expand.ExpansionPredicate` are optional relationships to `QueryPredicate`.
@@ -271,6 +275,13 @@ The following declared members realize that semantic model:
 | `PropertyName` | One required string-valued property selector, using the existing name-selection contract. No path syntax, computed expression, or Search-specific selector. |
 | `Operator` | Exactly one relationship to an `OperatorType` descriptor. The selected descriptor must be effectively afforded by the resolved property's ValueType. |
 | `Operands` | An ordered relationship to authored operand-value holons. Each carries a typed literal value; its position corresponds to the operator's authored-operand specification. Zero, one, or multiple operands are permitted as required by that operator. |
+
+On a correlated binding collection, a leaf may also carry an optional
+`SourceBindingName` that resolves `PropertyName` on a bound variable's declared
+type. The
+[correlated query composition specification](correlated-query-composition-design-spec.md#qualified-predicate-leaves-and-ordering-specifications)
+defines that qualifier. A leaf validated without a binding schema rejects it, so
+no other consumer of the shared model is affected.
 
 The operand-value envelope uses MAP value representations and ValueType
 validation; it is not an untyped string bag or a consumer-specific JSON AST.
