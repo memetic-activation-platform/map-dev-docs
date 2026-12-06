@@ -266,6 +266,18 @@ Initial BioSocialAgent creation and sovereign acquisition MUST constitute one lo
 
 A human exercising legitimate control over a MAP installation may explicitly initiate personal self-constitution through its trusted Welcome experience. Provisioning precedes constitution; PersonAgent creation and acquisition of the installation's eligible, unclaimed HolonSpace then form one logical onboarding operation. This unilateral founding act requires neither external identity recognition nor a preexisting MAP Agent, Agreement or WeSpace admission. It confers no authority over another Agent or an already acquired space. Authorization of the human's constitution act does not depend circularly on an already established PersonAgent principal. The PersonAgent and its interior association are staged and committed together. General Declaration or CommitmentStructure implementation is not required to persist explicit constitutional evidence. Trusted boundaries, commitment evidence and recovery remain required; logical atomicity does not prove a physical atomicity mechanism. The separate collective pathway may acquire an already operating unclaimed We-Space under legitimate collective authority. The acquisition flow MUST NOT intentionally create an interior-less PersonAgent in a separate completed transaction. An Incomplete Commit may retain partially persisted work for remediation within the same logical acquisition.
 
+If the PersonAgent node is saved before required Home Space/interior or governor
+links finish, the retained acquisition remains incomplete. Resume the original
+candidate, admitted association and exact governor under the shared
+[fixed-membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governor-continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
+contracts. An absent inverse at that point is unfinished persistence, not evidence
+that the Space is safely unclaimed or permission to create a replacement Agent.
+Changed-association/governor retry must reject before further writes; unavailable
+evidence does not authorize a fresh acquisition. Provision may commit the Space
+before constitution; PersonAgent creation and its required association still
+constitute one complete logical operation.
+
 Acquisition MUST:
 
 - Establish semantic Agent identity independently of Holochain author identity.
@@ -409,7 +421,7 @@ The existing descriptor-aware validator and transaction machinery own enforcemen
 - Descriptor contracts express actual type lineage, declared/inverse endpoint compatibility, committed BioSocialAgent interior requiredness, and the space-side zero-or-one sovereign constraint.
 - Prospective Commit assessment includes affected local declared and derived inverse occurrences, Home Space correspondence, and the effect of removal or replacement. Incomplete staged construction is not admitted as valid committed state.
 - [Client Security](../security/map-client-security-design-spec.md) owns acquisition admission and execution authority; structural validity alone is not authorization.
-- Commit orchestration and its owning persistence contracts establish the required all-or-nothing acquisition outcome, conflict handling, completion evidence, and retry/recovery behavior.
+- Commit orchestration and its owning persistence contracts establish the complete logical acquisition outcome under existing Complete/Rejected/Incomplete semantics, with conflict handling, retained identities/work, completion evidence and supported remediation/resubmission. This does not require all-or-nothing physical persistence or rollback.
 - Client Security resolves sovereign principal, Holochain author, executor and delegation; operational readiness does not change persistent sovereignty.
 - Holochain integrity validation remains within its owning architectural boundary; descriptor-dependent semantics must not be silently moved into integrity validation.
 

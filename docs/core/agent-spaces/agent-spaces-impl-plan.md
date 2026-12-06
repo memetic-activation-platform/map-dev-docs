@@ -335,7 +335,7 @@ Minimum compatible schema/security evidence interpretation is required for AS2-C
 4. **One logical constitution transaction.** Using ordinary bound references and TransactionContext, stage the PersonAgent in the intended Home Space, declared HasInterior and all required authorization effects as one complete logical operation. Create a keyless PersonAgent under NoneRule; do not write Key. Preserve the Space's lineage/type/content and existing schemas; do not independently author IsInteriorOf or intentionally commit Agent creation as a separate completed transaction.
 5. **Correct acquired-state and onboarding reporting.** Read committed IsInteriorOf through the approved authoritative lineage-aware lookup as the settled acquisition predicate. No completion record or Recognized stage is introduced. A committed association remains acquired if other onboarding effects need remediation; report those effects as incomplete rather than reporting full onboarding success or calling the Space unclaimed again. Full success requires the complete supported outcome, not transport success or process-local readiness.
 6. **Shared semantic enforcement.** Required shared tests reject missing/multiple interiors, wrong endpoints/Home Space, removal/replacement and another Agent lineage acquiring the Space, including graph-only changes and affected saved endpoints. Initial valid constitution succeeds. Shared evidence demonstrates ordinary endpoint evolution and same-lineage accounting without changing the established pair or unintended Agent propagation; it does not expand packaged mutation permissions.
-7. **Accepted Commit outcomes preserved.** Complete/Rejected/Incomplete remain distinct. Rejected leaves remediable staged work/diagnostics; Incomplete retains saved work, staged work, identities and diagnostics for remediation/resubmission of the same acquisition. Fault injection demonstrates applicable failures and retries. No new rollback prerequisite or intentionally split constitution is introduced.
+7. **Accepted Commit outcomes preserved.** Complete/Rejected/Incomplete remain distinct. Rejected leaves remediable staged work/diagnostics; Incomplete retains saved work, staged work, identities and diagnostics for remediation/resubmission of the same acquisition. Fault injection demonstrates applicable failures and retries. No new rollback prerequisite or intentionally split constitution is introduced. Explicitly exercise Incomplete after the PersonAgent node is saved but before its required fixed-association/governor links finish. Resubmission uses the same candidate and original association/governor, preserves node identity and produces no duplicate effects; a changed association/governor rejects before further writes. Missing inverse links must not enable another acquisition.
 8. **Duplicates, concurrency and ambiguous responses.** Repeated clicks, competing local attempts and response loss recover the original allowed outcome or an explicit conflict/incomplete/unknown result. They cannot create a second PersonAgent lineage/association as a retry strategy. An unavailable or ambiguous authoritative query cannot trigger fresh acquisition; committed historical association remains authoritative even if a current prospective inverse appears empty.
 9. **Durable retirement and minimal restart recognition.** After completed constitution, restart rediscovers the same Agent/Space association and cannot reissue acquisition-only authority, even when the technical author retains invocation rights. Missing credentials deny privileged execution without erasing sovereignty or offering reacquisition. This is the minimum restart/retirement proof for AS2-C, not a claim that full authorized Open or Navigator is delivered.
 10. **Currently valid choices.** Through explicitly inventoried lifecycle/identity reads, Welcome offers only supported actions under current compatibility, evidence and authority. Show completed constitution or an unavailable continuation accurately; internal findings do not require a detailed diagnostic experience. Offer retry/remediation only when the existing contract actually supports it, and never imply that retaining an incompatible Space makes it recoverable. Unsupported operational Dancers, mutations, generic dispatch and Navigator actions remain unavailable or protected. No standing bootstrap/admin bypass results from successful constitution.
@@ -349,7 +349,16 @@ Minimum compatible schema/security evidence interpretation is required for AS2-C
 3. Integrate available handoffs and verify AS2-C, then AS2-O with its finite authorized operation inventory. Keep engineering evidence distinct from completed supported security/sovereignty acceptance. No additional acquisition authority is enabled by choice/presentation work alone.
 4. Close #870 only when its revised supported-first-space requirements are met. Upgrade, DHT migration and rehabilitation are not closure gates; #872 retains its own security completion criteria.
 
-**Tracking alignment:** #870 was updated on 2026-11-25 to record PR #880, preserve baselined Commit behavior and focus on valid first-space choices. Its former Upgrade requirement is superseded. Any older Client Security tracking language about physical atomicity or Upgrade must be reconciled in that owning track; it does not expand this Agent Spaces increment. No new shared issue identifiers or delivered guarantees are implied.
+**Tracking alignment:** #870's supported-choice scope retains its November 25
+reconciliation and historical PR #880 evidence. Its active implementation
+instructions are reconciled with the accepted Version/Lineage sovereignty pair,
+stable keyless/non-versionable Space, keyless PersonAgent and optional profile;
+older named-Space/successor behavior remains historical evidence, not the target.
+The active handoffs include initial-publication retry and the profile-enablement
+gate above. Its former Upgrade requirement remains superseded. Any older Client
+Security tracking language about physical atomicity or Upgrade must be reconciled
+in that owning track; it does not expand this Agent Spaces increment. These are
+scope/contract reconciliations, not runtime delivery or release of #101's hold.
 
 ##### Currently-valid-choices increment
 
@@ -369,13 +378,30 @@ Design §6.7/D14 owns this deferred capability boundary. Before planning impleme
 
 #### Stable Space and profile handoff
 
-#834 owns the shared stable, keyless, property-free HolonSpace foundation and minimal Core
-SpaceProfile schema, its fixed Version-bound ProfileOfSpace and Lineage-bound HasSpaceProfile,
-bootstrap/resources and basic persistence verification. #870 owns Welcome/constitution/Open
-presentation and orchestration using that foundation, including optional profile updates and
-removal of named-Space-successor workflows. Effective profile selection and prospective
-replacement/revival cardinality remain shared Holon Evolution/validation work. Do not duplicate
-those mechanisms in AS2 or claim their delivery from profile schema fixtures.
+The [published #834 scope](https://github.com/evomimic/map-holons/issues/834)
+owns the shared stable, keyless, property-free HolonSpace foundation and minimal
+Core SpaceProfile schema, fixed Version-bound ProfileOfSpace and Lineage-bound
+HasSpaceProfile, bootstrap/resources and basic persistence verification.
+[DevDocs #105's reconciliation](https://github.com/memetic-activation-platform/map-dev-docs/commit/65c05c3edae8f66ad4d301139638e7cd148575c3)
+records the initial-publication retry and activation handoffs; it remains a
+separate held review, not runtime delivery. #870 owns Welcome/constitution/Open
+presentation and orchestration using that foundation, including optional profile
+updates and removal of named-Space-successor workflows.
+
+Do not enable production SpaceProfile creation/replacement as conforming until
+shared effective version selection and prospective inverse-cardinality
+enforcement are available. Coordinate that enablement with #898 and the shared
+validation owner; basic schema/persistence fixtures do not waive the gate or move
+those mechanisms into AS2. Profile absence remains valid: provisioning,
+constitution and compatible Open must not require a profile merely to proceed.
+
+For initial constitution Incomplete after node publication but before required
+association links finish, #870 consumes #834/#105's retained-candidate contract.
+Resume the original Agent, admitted fixed association and exact governor; an
+absent inverse does not authorize classifying the Space as safely unclaimed or
+creating another Agent. Include no-write refusal of a changed association or
+governor on resubmission. No retry protocol, completion artifact or rollback
+mechanism is introduced in Agent Spaces.
 
 #### AS2-owned implementation
 
