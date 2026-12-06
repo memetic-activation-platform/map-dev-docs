@@ -979,23 +979,52 @@ Two independently selected target versions may create a conflict unless descript
 
 ## 9.5 Relationship member identity
 
-Relationship merge must use the same member-identity semantics used for duplicate detection and collection behavior.
+Relationship merge must preserve occurrence identity while applying the descriptor's
+separate target equality and duplicate policy.
 
 `OccurrenceId` has a limited and specific role.
 
-It is introduced only when a relationship permits duplicate members. It distinguishes otherwise equivalent members within that duplicate-permitting relationship.
+It is required when `IsOrdered` or `AllowsDuplicates` is true. It identifies a
+surviving occurrence independently of changes to its sequence position and
+distinguishes repeated targets where duplicates are allowed. Paired directional
+realizations preserve shared occurrence identity under the relationship
+persistence contract, including an unordered inverse of an ordered declaration.
 
-It is not a universal relationship identity.
+It is not a standalone or universal relationship identity.
 
-For duplicate-permitting relationships:
+For ordered or duplicate-permitting relationships:
 
-    member identity = OccurrenceId
+    occurrence identity = exact source + relationship + binding-governed target anchor + OccurrenceId
 
-For duplicate-disallowing relationships:
+The discriminator may repeat across scopes, including the distinct exact-version
+targets in historical inverse evidence. Such repetition does not collapse the
+occurrences. Version-bound inverse selection filters exact participation evidence;
+approved fixed Lineage-bound inverses instead preserve shared root membership.
+A target anchor is exact under Version binding and normalized to the lineage root
+under Lineage binding; selected runtime content does not replace that identity.
+
+Merge correspondence can recognize a surviving occurrence across compared
+source versions using its retained discriminator and relationship/target
+context within that source lineage. This continuity does not equate the
+different exact persisted directional occurrences or make the discriminator
+a globally identifying key.
+
+Successor publication preserves the discriminator of a surviving occurrence,
+while its complete source-version scope changes. Phase transfer and retries
+preserve it. An independent clone creates new source membership and assigns
+fresh discriminators; it does not inherit the original collection's occurrence
+identity. A new query-result collection follows the same new-membership rule.
+
+For unordered, duplicate-disallowing relationships without a paired identity
+requirement:
 
     member identity = descriptor-defined equality or uniqueness semantics
 
 The detailed relationship model must provide sufficient semantics to determine whether two relationship representations refer to the same set member.
+
+An occurrence ID does not authorize duplicate targets. Duplicate-disallowing
+relationships still compare targets using descriptor-defined equality or
+uniqueness semantics, even when their ordered occurrences have different IDs.
 
 ---
 
@@ -1626,8 +1655,8 @@ KEA establishes the following initial decisions.
 17. Committed versions contain complete definitional state.
 18. Definitional relationships participate in source-version merging.
 19. Materialized inverse SmartLinks are projections and are not independently reconciled.
-20. `OccurrenceId` is used only to distinguish members where duplicates are allowed.
-21. Duplicate-disallowing relationships use descriptor-defined member equality.
+20. `OccurrenceId` is required for ordered or duplicate-allowing relationships and preserved by paired realizations as required by the persistence contract.
+21. Duplicate-disallowing relationships enforce descriptor-defined target equality independently of occurrence identity.
 22. Structural-head status, active-head status, latest status, and merge base are derived.
 23. Holochain-native Delete actions are immutable retraction facts: they close
     active discovery for an exact structural head without erasing that version

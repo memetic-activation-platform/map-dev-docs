@@ -402,6 +402,29 @@ Value-constraint declarations and their evaluation are delegated to the
 [value constraints design](value-constraints-design-spec.md)
 and the descriptor-kernel semantic rules.
 
+#### Safe integer value type
+
+Core provides the concrete `SafeInteger.IntegerValueType`, described by
+`MetaIntegerValueType.MetaValueType` and specializing
+`MapIntegerValueType.IntegerValueType`. It represents integers in the inclusive
+range `-9007199254740991..9007199254740991` (`-(2^53 - 1)..(2^53 - 1)`).
+Every integer in this range is exactly representable by a JavaScript `number`.
+
+The type attaches the Core-owned `SafeIntegerRange.NumericRangeConstraint`
+instance through `Constraints`, configured with:
+
+- `Minimum = -9007199254740991`;
+- `MinimumIsInclusive = true`;
+- `Maximum = 9007199254740991`; and
+- `MaximumIsInclusive = true`.
+
+This is a reusable constrained integer ValueType, using the existing
+`IntegerValue` representation and numeric-range validation family. It introduces
+no new scalar kind and does not restrict the general MAP integer type.
+`SequencePosition` occurrence metadata uses this ValueType under the
+[relationship ordering contract](relationship-constraints-design-spec.md#sequenceposition-values-and-assignment).
+Its use does not license arbitrary properties on relationship occurrences.
+
 ### 8.5 Relationship descriptors
 
 Every concrete relationship descriptor defines a direction with:

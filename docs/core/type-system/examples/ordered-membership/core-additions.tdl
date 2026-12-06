@@ -1,0 +1,29 @@
+schema "MAP Core Schema-v0.0.12" {
+  header {
+    description: "Shared SafeInteger scalar addition, used by the chosen SmartLink core design and future domain examples. No Participation, computed Query or configured affordance dependency is required. Non-normative Core scalar addition fragment for the template examples. No Participation or ParticipantRole base types are introduced. This is not a replacement Core package or a published schema revision."
+  }
+}
+
+instance SafeIntegerRange.NumericRangeConstraint {
+  type NumericRangeConstraint.ConstraintType
+  rule_of "MAP Core Schema-v0.0.12"
+  ConstraintName "SafeIntegerRange"
+  Minimum -9007199254740991
+  MinimumIsInclusive true
+  Maximum 9007199254740991
+  MaximumIsInclusive true
+}
+
+value SafeInteger.IntegerValueType {
+  type MetaIntegerValueType.MetaValueType
+  extends MapIntegerValueType.IntegerValueType
+  header {
+    description: "An integer exactly representable by a JavaScript number."
+    display_name: "Safe Integer"
+    display_plural: "Safe Integers"
+    plural: "SafeIntegers"
+  }
+  relationships {
+    Constraints -> SafeIntegerRange.NumericRangeConstraint
+  }
+}

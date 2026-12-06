@@ -65,6 +65,12 @@ and validation. A separate coordinator implementation plan must cover the
 descriptor-driven policies and runtime structures needed to prepare SmartLink
 requests and consume storage results.
 
+The [Relationship Collections Implementation Plan](../../architecture/relationship-collections-impl-plan.md)
+owns the coordinated RC1–RC3 delivery of runtime occurrence identity, restricted
+collection reads, source mutation intent, and manual-order position persistence.
+Its units consume this storage substrate; they do not broaden storage into
+descriptor-aware ordering or query execution.
+
 ## Delivery Strategy
 
 The new storage API should initially be additive. This allows each storage PR
@@ -618,3 +624,14 @@ PVL checks intrinsic flags/root consistency, including Lineage target=root and c
 conditional encoding, without descriptor lookup. Earlier dependency-free SmartLink create and unchanged-format statements
 describe the delivered baseline, not this pending extension. Lazy registry behavior
 is unchanged; persistence remains deferred.
+
+Concrete delivery owners are [#896](https://github.com/evomimic/map-holons/issues/896)
+for the resolution foundation, [#897](https://github.com/evomimic/map-holons/issues/897)
+for activation-ready hybrid persistence/navigation-metadata/schema changes, and
+[#898](https://github.com/evomimic/map-holons/issues/898) for navigation and coordinated
+activation. #897 depends on #834 and #896; #898 depends on #896 and #897.
+Relationship Collections RC3 #895 consumes #897/#898's verified handoff, while
+RC1 remains independent of Holon Evolution. The
+[collection delivery plan](../../architecture/relationship-collections-impl-plan.md#holon-evolution-delivery-and-activation-dependencies)
+records activation evidence and the boundary between preparation and publication.
+PR #101's review hold is unchanged; no runtime or schema activation is claimed.
