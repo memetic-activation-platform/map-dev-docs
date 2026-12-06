@@ -306,6 +306,14 @@ exact saved source reject even if their deltas are empty, disjoint or apparently
 Repeating the same candidate reference is not evidence of two distinct candidates. Distinct
 candidates retain distinct temporary identities; pool/key-index behavior must not hide them.
 
+A NoAction, completed or abandoned candidate does not implicitly release its
+exact-source registration for another distinct candidate in the same transaction.
+If an attempt has already persisted work, use the retained resubmission contract
+rather than expose another editable snapshot. Releasing or replacing a registered
+candidate requires a separately defined lifecycle operation; abandonment alone
+does not authorize it. This preserves existing work without requiring staging to
+make an immutable completed/abandoned candidate editable again.
+
 This is not a lineage-wide singleton or a distributed branch-prevention rule. Different
 transactions may stage the same saved version independently; one transaction may stage
 different exact versions of the same lineage where otherwise valid. Independent clones may
@@ -332,6 +340,14 @@ Initial creation may attach/change its governor before first publication under n
 a retained partial-Commit retry must preserve a governor already established in saved state.
 No descriptor migration/retyping mechanism is defined by this contract. Required read failure
 propagates rather than authorizing a weaker policy.
+
+Initial node publication followed by Incomplete relationship persistence does
+not reopen governor selection. Retain the first-publication candidate's admitted
+exact governor even when its DescribedBy link has not finished materializing.
+Resubmission completes that same association under the existing retained-work
+contract; missing link evidence is not permission to choose another governor.
+If the original governing evidence cannot be established, fail preparation rather
+than assess the retry against its own proposed replacement contract.
 
 InstanceVersioningAllowed and MembershipFixedAtFirstCommit are defined by their owning
 [descriptor semantics](../type-system/descriptor-semantics-rules.md#instance-versioning-policy) and

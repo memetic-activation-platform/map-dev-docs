@@ -361,8 +361,11 @@ HolonType acquisition uses the shared runtime's
 Prepare requiredness defaults once per governing meta-type and native value kind once per selected
 ValueType. Reuse one structural diagnosis per exact definition for kind, role, and contract
 interpretation; universal contracts retain the exact governing meta-type's member identities.
-Graph-only overlap preparation retains target-binding facts and bounded added-target evidence,
-without hydrating unrelated endpoint graphs or saved relationship populations. Schema dependency
+Candidate-uniqueness preparation uses exact Space-qualified saved source identities
+before relationship assessment. Reject distinct duplicate-source candidates without
+using their deltas to license coexistence or hydrating unrelated endpoint graphs.
+Retain target-binding and bounded occurrence evidence only where an applicable
+relationship check needs it. Schema dependency
 cycle assessment declares `DependsOn` demand; discovery does not independently justify it.
 Constraint declaration assessment consumes prepared contributions, retains configuration and
 provenance for findings, and preserves inherited obligations. DS-KEY-006 service evidence remains
@@ -817,8 +820,13 @@ consistent with `versioned_source_id`. The latter records the saved baseline, no
 lineage root, and does not confer identity equivalence. Recording ancestry does not itself force
 publication or add a new predecessor edge to a graph-only saved source.
 
-Repeated candidate IDs are rejected without overwriting pool entries. Distinct candidates sharing
-a saved source, key, or lineage remain enumerable; otherwise-valid sibling successors are allowed.
+Repeated candidate IDs reject without overwriting pool entries. Distinct candidates
+remain enumerable for diagnostics, but two derived from the same Space-qualified
+exact saved source violate the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source),
+regardless of NoAction, graph-only or successor-producing disposition. Preserve the
+original retained work; do not merge or hide its peer. Independent clones and
+candidates from different exact saved versions remain distinct, even within one
+lineage. Saved reads and immutable descriptor products do not consume staging slots.
 
 A prerequisite exists only where an identified check consumes an input from an actual definition.
 An unrelated finding on that definition does not create one. An invalid staged successor does not
@@ -839,11 +847,12 @@ publishing a new node. Candidate identity and affected persistence-bucket identi
 
 Where an applicable check requires a collection, prepare its saved occurrences plus actual staged
 additions, removals, supersessions, and required local inverse effects under the relationship
-persistence contract. All directions retain distinct exact version targets, including Components
-and Rules. Ordinary effective counts follow lineage selection and exact membership filtering;
-structural/historical reads and candidate assessment retain their actual occurrences. Publishing a
-successor does not itself remove the predecessor's ownership occurrence or replace it in a
-Schema's `Components` or `Rules`.
+persistence contract. Preserve binding-governed identity: mutable/structural Version-bound
+inverses retain exact evidence, including Components and Rules; approved fixed Lineage-bound
+inverses retain supported shared root membership. Ordinary effective counts follow the applicable
+hybrid projection; structural/historical reads and candidate assessment retain their actual
+occurrences. Publishing a successor neither deletes historical ownership/key evidence nor
+implicitly replaces exact Schema membership.
 A new Schema version does not automatically inherit the predecessor's materialized inverse
 memberships; membership follows the authored occurrences and the directional binding contract.
 Identify affected directional collections from actual relationship changes. Prepare or assess an
@@ -856,13 +865,30 @@ binding anchors an occurrence to a lineage; it does not imply selection of an un
 Pending collection preparation does not rewrite stored references or stage additional definitions.
 Each assessment attempt prepares fresh inputs before evaluation and permits no intervening mutation.
 
-Multiple graph-only candidates against one saved source contribute deltas, not competing snapshots.
-Adding and removing the same occurrence is a conflict. Disjoint changes compose only when existing
-occurrence identity, duplicate, idempotence, and ordering semantics define one result and applicable
-checks pass on the combined collection. Matching targets alone do not establish occurrence identity.
-Undefined combinations fail explicitly. A graph-only candidate changes the saved source's graph;
-a version-producing sibling publishes its own explicitly staged relationships. Neither silently
-merges the other's edits, and persistence is independent of candidate processing order.
+Distinct candidates derived from one exact saved source reject before persistence,
+even if their edits are disjoint or cancel to empty deltas. A graph-only candidate
+and a version-producing candidate from that source are not a supported sibling
+pair. Multiple edits and retained retries use the one registered candidate; do not
+compose competing snapshots or choose an effect by processing order.
+
+Within that candidate, prepare actual accepted removals under effective binding,
+duplicate, ordering and idempotence semantics. Retain multiplicity evidence until
+identity, authority and paired effects are established or the operation rejects.
+A target-only request is not implicit permission for arbitrary occurrence editing.
+Different permitted saved sources still require combined affected-bucket assessment
+and binding-aware inverse support. Source uniqueness alone neither establishes safe
+physical deletion nor removes any required current-Commit inverse effect.
+
+#### Fixed-membership and governing-contract admission
+
+Apply the authoritative [fixed-membership policy](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
+against saved-source evidence before writes, including reconstructed worksets.
+Forbidden ownership removal/reassignment cannot enter cleanup; a proposed retype
+cannot weaken the policy authorizing its own admission. Preserve initial creation,
+binding-equivalent no-ops and retained retry. Other supported paths must still
+retain initial Owns/key discovery and historical reservations. Delivery of
+particular removal forms remains an implementation-plan concern.
 
 #### Key composition evidence
 
@@ -908,6 +934,12 @@ restrictive OR with local default false. Neither changes the kernel's Local rule
 not conceal missing/unreadable evidence. A candidate's proposed weaker governor cannot select
 the policy used to assess its own continuity. Reconstructed inputs and retained Incomplete work
 receive the same checks; permitted no-op, graph-only and first-create paths retain their semantics.
+
+For initial publication that persisted the node before required association links
+finished, prepare the original admitted fixed membership and exact governor under
+their owning contracts. A missing physical link does not establish an unfixed
+empty slot. Reject changed-association/governor retry before further writes;
+missing required evidence retains the ordinary preparation-failure outcome.
 
 Violations are blocking descriptor-level candidate findings, not new PVL rules or a
 relationship-name-specific validator. Shared Lineage-bound fixed inverses rely on this enforcement,
@@ -1653,8 +1685,10 @@ The implementation and its tests must demonstrate at least:
 - a candidate whose assessment is blocked only by a cause reported on another definition receives
   its own explaining finding and is not marked `Validated`;
 - a failed required read aborts the assessment and preserves prior outcomes;
-- exact saved references, staged ancestry, sibling candidates, and supported overlapping graph-only
-  deltas preserve their separate identities and persistence effects;
+- exact saved references and staged ancestry retain identity; duplicate exact-source
+  candidates reject before writes in either order, including disjoint/net-empty edits,
+  while different-source candidates, independent clones and retained retries preserve
+  their permitted effects and required inverse-support assessment;
 - an inherited active binding is discovered through ordinary effective relationships;
 - an unbound seeded rule is not discovered;
 - an active mandatory binding with an unregistered or unimplemented key produces

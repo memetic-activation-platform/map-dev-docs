@@ -59,13 +59,23 @@ values; the kernel's general Local property rule is unchanged. Missing, malforme
 required evidence is an error, not permission to assume false. Default completion of an omitted
 local value is distinct from an inability to establish the policy.
 
-When effective true, the source lineage's first successful publication fixes that declared
-membership, including an empty collection. Subsequent graph-only updates and successors on any
+When effective true, the source lineage's first saved-node publication fixes its admitted
+declared membership, including an empty collection. Subsequent graph-only updates and successors on any
 branch must preserve it. Initial construction may edit membership before publication; retained
 Incomplete work cannot replace already published membership on retry. Reject prohibited removal,
 addition or reassignment before writes, using authoritative saved-source evidence and existing
 target-binding/occurrence semantics. Reaffirming identical membership is a no-op. Descriptive
 source-property changes remain possible when otherwise allowed.
+
+If the initial source node is persisted but its fixed-association links are not
+all materialized, Incomplete resubmission retains the original admitted
+membership, including an originally empty collection. Missing physical links
+are unfinished persistence, not an unlocked or newly empty membership. Validate
+retry against the retained admitted association and authoritative saved evidence;
+the candidate's newly proposed association cannot establish its own baseline.
+Resume the original association with the same source identity, or refuse when
+required evidence cannot be established under the existing retry contract.
+Completion of inverse materialization does not establish a later lock point.
 
 Cardinality and fixed membership are independent. ExactlyOne requires an initial target; an
 optional empty relationship becomes fixed empty. Effective false imposes no lock from this policy,
@@ -218,6 +228,28 @@ one effective declared relationship descriptor under `DS-BIND-002` and
 - An ordered relationship requires valid authoritative ordering metadata for
   each occurrence; incidental storage or insertion order is not semantic
   order.
+
+### Removal identity and ambiguous requests
+
+An accepted removal identifies semantic occurrences under the effective target
+binding, duplicate and ordering policies. Matching a displayed target or a currently
+selected runtime version is not by itself proof of the physical occurrence to
+delete. Version targets use exact anchors; Lineage targets use normalized roots.
+Required inverse effects follow the paired direction's own binding and the
+existing fixed-association/support contract.
+
+Set-style idempotence remains valid where identity and the resulting effect are
+unambiguous. A target-only request does not imply removal of every duplicate,
+selection of an arbitrary occurrence or permission to treat semantic order as
+incidental. Repeated physical links or conservative multiplicity warnings must
+remain visible until the permitted effect or an explicit refusal is established.
+If identity, write authority or required inverse effects cannot be established,
+reject before persistence rather than guess.
+
+Occurrence removal is distinct from endpoint deletion and cannot bypass fixed
+membership, governing-descriptor continuity or retained historical key claims.
+Delivery limits of particular mutation operations belong in implementation plans;
+storage support for occurrence IDs alone does not establish editing support.
 
 ### Effective navigation and cardinality
 

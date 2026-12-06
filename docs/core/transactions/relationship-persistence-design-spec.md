@@ -232,6 +232,52 @@ outcomes are alternative dispositions of the same candidate, not coexisting sibl
 Delivery status and temporary enforcement limits remain in the
 [Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
 
+### Removal effects and retained retry
+
+Preparation translates an accepted removal into identified physical effects,
+using its exact saved source, relationship, binding-governed target anchor,
+occurrence discriminator where required and available physical link identities.
+A target-level summary is not permission to delete every matching SmartLink or
+to discard evidence of repeated occurrences. Resolve an unambiguous effect under
+the [removal identity contract](../type-system/relationship-constraints-design-spec.md#removal-identity-and-ambiguous-requests)
+or reject before writes.
+
+For a Lineage-bound declared target, use the normalized root as the inverse source
+anchor. Inverse targets follow their own binding: exact Version-bound effects
+remain separate across source versions, while permitted shared Lineage-bound
+effects retain support from other sources under the existing pairing contract.
+Account for applicable unchanged saved contributors and accepted changes in the
+current workset. Ordinary effective read selection does not establish a physical
+deletion plan or replace prospective validation.
+
+Fixed membership and governing-descriptor continuity reject forbidden Home Space
+removal/reassignment before any writes. Other supported cleanup must still retain
+initial keyed Owns membership and additional historical key-discovery rows;
+target equality does not distinguish disposable semantic links from retained key
+evidence. No ownership-transfer cleanup or general migration is introduced.
+
+Complete, Rejected and Incomplete keep their existing meanings. A partial attempt
+may delete a forward link before its inverse work or replacement completes.
+Resubmission retains the same source/created identities, accepted removal and
+replacement intent, and recognized physical effects, including after the staged
+node is marked Committed. An absent forward link alone does not establish that
+required inverse cleanup has finished. Resume outstanding work without allocating
+replacement identities, deleting another contributor's evidence or inserting the
+replacement twice; do not assume whole-Commit rollback. Rebuild stale physical
+plans under the existing conflict/read-basis contract.
+
+Retained retry also covers initial node publication with unfinished fixed
+association or governor links. Apply the owning
+[fixed-membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governor-continuity](transactions-design-spec.md#governing-descriptor-continuity)
+contracts rather than infer an editable empty slot from missing physical links.
+
+An empty net delta is not an instruction to restore membership from a copied
+collection snapshot. Rejected duplicate-source candidates do not overwrite one
+another, and a supported set-style no-op does not create removal work merely
+because a conservative summary carries a multiplicity warning. Endpoint retraction
+and deletion remain separate from these relationship-removal semantics.
+
 ## 6. Deferred cross-space inverse materialization
 
 When the source of a required inverse occurrence belongs to another MAP Space, that inverse is

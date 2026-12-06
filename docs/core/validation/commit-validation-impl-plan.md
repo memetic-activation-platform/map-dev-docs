@@ -1640,8 +1640,8 @@ Neither change is part of the reader removal. Materialized validation graphs are
 implementation plan; #822 introduces no persisted or cross-assessment cache.
 
 Regression coverage must assert zero schema-side backend relationship queries after
-construction, with instance reads distinguished. Cover saved/staged bootstrap, sibling candidates,
-corrected retry, malformed links, known-empty sets, mutual description, invalid cycles,
+construction, with instance reads distinguished. Cover saved/staged bootstrap,
+duplicate exact-source rejection, different-source candidates and corrected retry, malformed links, known-empty sets, mutual description, invalid cycles,
 independent findings, operational errors, and zero writes on rejection. Compare repeated
 import and commit-conflict runs, including sparse/high-fanout demand; report timing,
 backend calls, link volume, and memory where feasible without a fixed numerical target.
@@ -1659,40 +1659,150 @@ universal replacement index. The target contracts are defined in
 [transaction staging](../transactions/transactions-design-spec.md#81-candidate-ancestry-and-lifecycle),
 and [relationship persistence](../transactions/relationship-persistence-design-spec.md#52-multiple-candidates-against-a-saved-source).
 This correction was delivered in [PR #837](https://github.com/evomimic/map-holons/pull/837).
-The requirements below record that baseline. The temporary required-anchor restriction introduced
-with it is superseded by the [readiness-context retirement unit](#readiness-context-retirement-831).
+The requirements below retain that delivery history while applying the current
+one-candidate-per-exact-saved-source target contract. Older same-source sibling
+composition permissions are superseded; this does not claim that the delivered
+code already enforces the replacement rule. The temporary required-anchor
+restriction is superseded by the [readiness-context retirement unit](#readiness-context-retirement-831).
+
+### Relationship-removal correctness follow-up (#834)
+
+PR #880 ([cae2f013](https://github.com/evomimic/map-holons/commit/cae2f013f16b7ded49b9573fbd7fd13b2937231c))
+delivered ordinary graph-only replacement, last-member removal and inverse cleanup.
+Its guest coverage includes retaining a shared Lineage-bound inverse while a
+saved contributor still supports it. This is recorded delivery evidence, not a
+new test run or delivery claim for #834.
+
+This follow-up consumes the settled [hybrid Holon Evolution plan](../architecture/holon-evolution-impl-plan.md#stable-space-and-spaceprofile-delivery-ownership),
+[versioning policy](../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
+[fixed membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
+[governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity),
+and [one-candidate staging](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source).
+The [removal/retry persistence contract](../transactions/relationship-persistence-design-spec.md#removal-effects-and-retained-retry)
+defines the physical-effect and resubmission invariants.
+These policies are already defined by their owning specs; do not publish competing
+copies or revive the superseded Version-only exploration. The
+[revised #834 issue body](https://github.com/evomimic/map-holons/issues/834)
+is published, including the final reconciliations recorded in
+[DevDocs commit 43af7cb](https://github.com/memetic-activation-platform/map-dev-docs/commit/43af7cb219144e6869b7dce692328bb12d1539b7).
+It defines implementation scope rather than runtime delivery. PR #101 remains
+unmerged pending Rashaan's review; publication of #834 does not release that hold.
+
+| Remaining concern | Delivery and observable evidence |
+| --- | --- |
+| Two candidates from one exact saved source | Repeated staging preserves/reuses the registered work or exposes it for recovery. Reconstructed duplicates reject before writes, including disjoint/net-empty edits and graph-only/successor pairs, in either processing order. NoAction, completion and abandonment do not implicitly free the source slot. |
+| Distinct sources contribute to one inverse | Keep different exact versions and independent sources eligible. Assess their combined current-Commit effects with unchanged saved support. Version-bound inverses retain separate exact effects; permitted shared Lineage-bound effects use existing support accounting. |
+| A target summary matches several physical links | Establish an exact supported effect or refuse before writes. Preserve repeated-occurrence warnings until the decision; retain known set-style no-ops. Never infer remove-all, arbitrary occurrence selection or a general ordered editor from a target-only request. |
+| Cleanup threatens ownership or historical keys | Reject forbidden Home Space edits under fixed membership and exact governor continuity before writes. Other supported cleanup preserves initial Owns/key discovery and additional historical key rows. Test reconstructed inputs and updates while a different Space is current. |
+| Partial replacement deletes the forward before inverse work finishes | Observe real guest Incomplete, retain the same identities and accepted intent, then resume required inverse/replacement work exactly once. An absent forward is not proof of completed cleanup; compare warm and fresh reads. |
+| Initial node is published before required fixed-association links finish | Exercise real Incomplete, then resubmit the same retained candidate to finish its original association and governor without new node identity or duplicate effects. Reject changed-association/governor retries before further writes; missing physical links do not create an unlocked empty slot. |
+
+**Bounded editing profile.** This unit hardens local unordered,
+duplicate-disallowing set-style removal/replacement and supported paired effects.
+It refuses actual ordered, occurrence-specific or ambiguous mutations whose
+editing semantics are not delivered. Those are temporary delivery limits, not
+restrictions on target conformance. Full ordered/duplicate editing is a separate
+[collection workstream](https://github.com/evomimic/map-holons/issues/890), reviewed
+in [DevDocs PR #104](https://github.com/memetic-activation-platform/map-dev-docs/pull/104);
+#834 does not depend on that entire capability or implement its operation journal.
+
+Consume the delivered [RC1 #893 / PR #899](https://github.com/evomimic/map-holons/pull/899)
+collection/read boundary (merge `d75e5f6c83420d4668261a62eade1602e1e32996`). Use
+restricted named/all-related read handles, checked construction and
+occurrence-preserving snapshots/transport instead of raw collection locks or
+lossy target-only reconstruction. Retain existing discriminators even when a
+mutation is outside this bounded editing profile and must be refused. The legacy
+target-only NodeCollection all-related response rejects identity-bearing data;
+that refusal is not a successful lossless transfer. RC2 owns the canonical
+mutation journal and positional editing; #834 neither duplicates those mechanisms
+nor waits for RC2/RC3 to harden its supported set-style paths.
+
+**Lifecycle and stable-Space handoff.** #834 implements the existing generic
+versionability, fixed-membership, governor and staging contracts. Consume the
+hybrid plan's stable keyless/domain-property-free HolonSpace and minimal optional
+Core SpaceProfile scope. Reuse required DisplayName/Description and Canonical.NoneRule;
+ProfileOfSpace/HasSpaceProfile use Version/Lineage, with ordinary ownership and no
+profile-specific state machine. Keep bootstrap valid without a profile. Reuse the
+runtime-designated Space for keyless/relocatable loads, including a staged bootstrap
+Space, and keep LoadHolons' built-in Commit. Do not introduce persisted Space
+aliases, a second retry protocol or legacy-data migration.
+
+#870 owns Welcome/constitution/Open presentation and orchestration. #897 owns the
+coordinated hybrid declarations and compact metadata; #898 owns general navigation
+activation. Do not convert DAHN pairs inside #834 merely for fixture convenience.
+Use the existing Version-bound ReferencesProperty/ReferencedByBook fixture for
+independent removal/retry evidence; preserve supported current DAHN behavior and
+refuse unsupported effects explicitly. Approved fixed associations reject ordinary
+removal/transfer; effective absence after retraction does not authorize erasing
+historical support. Minimal profile schema/persistence tests are not proof of full
+prospective replacement/revival cardinality or navigation delivery.
+
+**Production profile activation gate.** Do not enable production SpaceProfile
+creation/replacement flows as conforming until shared effective version selection
+and prospective inverse-cardinality enforcement are available. Coordinate that
+enablement with #870/#898; minimal schema/basic persistence fixtures in #834 do
+not waive the gate or move resolver/general cardinality delivery into this unit.
+Keyless Space bootstrap remains valid without a profile.
+
+Before reporting #834 complete, record:
+
+- No-write refusal for duplicate sources, prohibited lifecycle edits and ambiguous
+  or unsupported removal, including reconstructed/retained inputs.
+- Exact paired effects, preserved predecessor/key history and current-workset
+  contribution support for permitted different sources.
+- Actual guest Incomplete at the delete/inverse/replacement boundary and retained
+  resubmission, preserving IDs, pending work and replacement multiplicity.
+- Initial node publication followed by Incomplete required-link persistence,
+  retained original association/governor on retry, and no-write refusal of a
+  changed association/governor. Verify stable node identity and no duplicate effects.
+- Strict bootstrap, keyless Space/optional profile and generated/package resource
+  checks, coordinated with the owning producers before activation.
+- A concrete #870/#898 profile-enablement handoff requiring effective selection
+  and prospective inverse-cardinality enforcement; schema fixtures alone do not
+  establish production creation/replacement readiness.
+- RC1 read/identity/transport integration without raw-lock escape or discriminator
+  loss; unsupported occurrence editing remains explicitly refused until its owner
+  delivers it.
+- Separate instance/schema read counts; no extra removal preparation for Commits
+  without removals. Record unavailable checks rather than claiming runtime delivery.
+
+The canonical prepared-load admission restriction on later Commit resubmission is
+an independently bounded loader issue; it does not establish a need to redesign
+Commit retries. Full inverse-cardinality activation, security admission and
+Welcome UI delivery remain with their owning workstreams.
 
 ### Required implementation boundary
 
 - Use ordinary bound references and one descriptor-kernel traversal. Exact saved definitions and
   explicitly referenced staged successors retain separate content, products, and declaring provenance.
-- Separate candidate, definition, lineage, and key identities. Every candidate keeps its temporary
-  ID; no-op/graph-only candidates share the source's definition identity without sharing mutable
-  pending snapshots. Pool insertion rejects repeated IDs and preserves complete enumeration of
-  distinct same-source/key candidates. Otherwise-valid sibling successors remain supported.
+- Separate candidate, definition, lineage and key identities. Every candidate keeps
+  its temporary ID. NoAction/graph-only definition equivalence does not license
+  competing editable snapshots. Preserve pool enumeration for diagnostics; reject
+  distinct candidates from the same Space-qualified exact saved source before
+  writes. Repeated staging preserves the registered candidate. Different exact
+  saved sources and independent clones remain eligible under their own contracts.
 - Immediately after cloning in `stage_new_version`, set `Predecessor` to the exact saved source,
   matching `versioned_source_id`. Do not mark an unchanged candidate version-producing merely for
   recording ancestry, or persist that edge onto a graph-only saved source. Preserve full versus
   touched-only relationship scope across retry.
-- Compose supported overlapping graph-only edits as deltas under existing occurrence semantics.
-  Add/remove of the same occurrence conflicts; disjoint and repeated operations require defined
-  composition/idempotence and passing active collection checks. Undefined combinations fail with
-  deterministic candidate findings. Do not add occurrence-editing APIs, a general merge framework,
-  or C4 checks. Graph-only and new-version siblings persist their separate explicitly staged effects
-  in either processing order.
-- Record graph-only removals at mutation time, netted against same-session additions and carried
-  with the staged holon's touched-relationship state across wire projection and retry. Conflict
-  detection uses these recorded deltas and adds no saved-collection reads. Any graph-only removal
-  that overlaps another candidate's change to the same source relationship fails as a candidate
-  finding. **Known gap:** graph-only Commit does not yet delete removed forward or inverse
-  occurrences (relationship persistence §5); a single-candidate removal is validated but not
-  persisted. This existing behavior is unchanged here, and the persistence fix is tracked in
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834).
+- Replace same-exact-source sibling composition with the existing staging
+  invariant, including net-empty, disjoint and graph-only/successor pairs. Multiple
+  edits and retained retries use one candidate. Different saved versions may still
+  coexist and require combined prospective inverse support. Do not add a merge
+  framework, general occurrence editor or unrelated Capability 4 checks.
+- Preserve graph-only removal intent through transport and retry. PR #880 delivered
+  ordinary replacement, last-member removal and inverse cleanup; do not reimplement
+  it under the stale claim that graph-only removals are never persisted. Remaining
+  exact-effect, ambiguity and partial-retry work belongs to the
+  [#834 follow-up](#relationship-removal-correctness-follow-up-834). Source uniqueness
+  is independent of whether pending deltas are empty; no copied snapshot may restore
+  membership removed by accepted intent. No-removal Commits add no removal-only reads.
 - Make Components and Rules Version-bound, like ComponentOf and RuleOf. Preserve exact raw
   Schema membership and gate any current roster on its explicit composition contract. Update
   TDL and regenerate canonical imports/projections. Do not select active heads or alter directional
   cardinality semantics. Preserve exact version ownership and historical membership; Schema
-  successors acquire no automatic inverse membership. Ownership changes remain supported.
+  successors acquire no automatic inverse membership. Supported exact Schema-membership
+  changes remain subject to their own contracts; this does not authorize Home Space transfer.
 - Retain DS-SCHEMA-001 as a Schema `DependsOn` cycle check. Remove the active
   `CrossSchemaDependenciesDeclared.ValidationRule` binding and preparation used solely by
   DS-SCHEMA-002, including the whole-Schema reference scan. Keep the unbound rule definition and
