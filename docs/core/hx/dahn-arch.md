@@ -1695,6 +1695,9 @@ participants and common ownership/capture mechanisms. The SDK projects admitted 
 metadata; discovery, compatibility, and personal-policy authority remain in Rust.
 The fixed PersonAgent and personal I-Space belong to the registry owner.
 Compatible occurrences share decisions while keeping their live state independent.
+Uncommitted semantic dependencies remain request-local under DAHN's retention
+eligibility rules; ordinary subject rebinding does not promote caller-owned
+transaction state into a shared recipe.
 
 Bulk personal access and declaration/compatibility indexes support evaluation;
 they are not rebuilt per occurrence to reconfirm a retained winner. Successful
