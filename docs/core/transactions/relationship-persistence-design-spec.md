@@ -186,7 +186,11 @@ version. For Version binding it is the exact persisted target. This applies cons
 additions, removal planning, deduplication and retained retry. The inverse target is the declared
 source materialized under the inverse descriptor's own target binding. Thus Lineage-forward /
 Version-inverse stores exact declared-source evidence at one stable target-root bucket; it does
-not collapse those exact source versions into one membership.
+not collapse those exact source versions into one membership. Ordinary combined exact-version/root
+retrieval discovers this evidence from any saved target version without copying links into
+successors. Prospective inverse cardinality uses that same root scope for Lineage-forward
+associations and exact-target scope for Version-forward associations; assess proposed effective
+membership, not the number of historical rows or empty physical successor buckets.
 
 Coordination derives direction, own binding and an inverse's paired forward binding from descriptors, reuses publication VersionMetadata,
 and prepares compact post-prefix metadata. Descriptor-level validation checks actual links against
@@ -200,6 +204,13 @@ occurrence identities in the same infrastructure, target the same root and creat
 Ordinary membership excludes those additional rows; whole-Space/key discovery deduplicates roots.
 Unchanged and previously indexed keys reuse existing entries. The optional Key on a row is discovery
 evidence, never a selected-version projection. This does not require a separate index namespace.
+
+Retraction is staged and assessed through the [transaction contract](transactions-design-spec.md#staged-version-retraction).
+After acceptance, persist native Delete evidence for the exact source and retain a distinct
+completed-retraction outcome. It must not trigger successor/key publication or ordinary relationship
+replay. On Incomplete, retained outcomes and existing valid Delete evidence prevent duplicate
+effects; successful retractions are not rolled back. Return their exact affected lineage effects
+through Commit responses for targeted invalidation, including partial outcomes.
 
 Retain historical rows and key reservations through retraction and effective absence. Ordinary
 saved lookup resolves candidate lineages before matching selected records' actual keys and assessing

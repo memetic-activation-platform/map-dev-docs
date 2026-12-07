@@ -1474,8 +1474,9 @@ Slot-preference definition.
 
 The personal Agent pairs use Lineage binding in the declared direction and Version
 binding in the inverse. Personal records identify the continuing PersonAgent; inverse
-occurrences retain exact personal-record versions at the Agent root anchor. Discover
-through the authorized Agent's LineageReference, resolve each complete record lineage,
+occurrences retain exact personal-record versions at the Agent root anchor. Ordinary saved
+navigation from an authorized Agent version includes that root evidence; explicit discovery
+through its LineageReference remains available. Resolve each complete record lineage,
 and intersect selected exact participation before cardinality. Agent succession does
 not require rewriting personal records. Compare Agent identity by lineage, not exact
 version equality; authorization remains independent. This establishes no sovereign-style
@@ -1529,7 +1530,8 @@ configuration for affiliated ones. Version-bound Visualizer and subject targets 
 exact definitions. Extends applicability is not evolutionary succession; a preference for subject
 T1 does not silently extend to successor T2. Replacement Slot lineages do not inherit the old scope.
 
-Root-addressed inverse discovery is explicit through LineageReference. Commit anchors each inverse
+Ordinary saved inverse navigation includes applicable root-addressed evidence through combined
+exact-version/root retrieval; explicit LineageReference discovery remains available. Commit anchors each inverse
 at the normalized persisted forward target: root for Lineage, exact version for Version. Inverses
 in this table retain exact source-record versions, not shared root participation; select the complete
 record lineage before intersecting actual evidence. A selected record that no longer participates

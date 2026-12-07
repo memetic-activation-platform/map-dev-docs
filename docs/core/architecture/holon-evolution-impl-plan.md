@@ -86,8 +86,12 @@ cannot currently reconcile branches through a multiple-predecessor successor. On
 exists, selection can therefore remain at common settled ancestry until such reconciliation is
 available. Further ordinary edits staged from that ancestor can create additional branches.
 Do not imply that retraction alone reconciles them or that this plan delivers merge authoring.
-Explicit head/history exploration remains available; no new branch-status return contract is
-introduced by this clarification.
+Producers intending to advance a lineage should inspect explicit active-head/history results
+before staging from an ordinary lookup result; the selected version may be settled ancestry,
+not an editable sole head. Preserve structural/retracted branch evidence when explaining the
+selection. This guidance adds no automatic branch reconciliation, global staging veto or new
+branch-status return contract. Verify that a further successor from a settled ancestor does not
+become selected merely because it is newly published.
 
 ### Development activation boundary
 
@@ -173,6 +177,29 @@ RequireFresh coordinates inverse collection and registry refresh.
 Additional integration tests in later increments must cover key changes, pinned exact
 references, and relationship-cache refresh coordination.
 
+## Commit persistence fact reuse: #892 → #897
+
+Keep [#892](https://github.com/evomimic/map-holons/issues/892) separate as a bounded,
+measurable optimization unit. It lands before [#897](https://github.com/evomimic/map-holons/issues/897)
+changes overlapping Pass 2 preparation paths; independent schema/codec preparation can proceed.
+Retained hybrid binding preserves all three optimizations, so #892 is not superseded or folded
+into the metadata cutover. This sequencing does not make #834 depend on #897.
+
+- #892 avoids initial expansion only for genuinely new physical source buckets published in
+  this attempt, reuses authoritative publication VersionMetadata, memoizes existing-version root
+  acquisition and shares pairing/binding interpretation per exact governor and relationship name.
+  Retained retry sources and existing root buckets keep their required reads. Earlier Pass 2
+  writes remain visible through the shared write context; never reset a populated bucket to empty.
+- #897 consumes these facts for direction, own/paired binding and target-root metadata without
+  competing caches or duplicate implementation. A new successor does not imply its root bucket
+  is new. #897 owns format/descriptor/schema changes and hands coordinated activation to #898.
+- #892 changes no persisted semantics, format, validation or transport. Preserve conflict and
+  Incomplete/retry behavior and record before/after bootstrap and ordinary-Commit counters/times.
+  #897 carries forward that evidence and checks that its cutover does not restore redundant reads.
+- Replace #892's old unresolved-Owns-index framing with the settled root-membership/historical-key
+  model. Broader Owns performance work and registry persistence remain outside #892. No startup
+  index, separate role namespace or per-version inventory is implied.
+
 ## Compact SmartLink navigation metadata (IE3–IE5)
 
 - Extend PreparedSmartLink, codec input/output, decoded SmartLink and any reference/transport
@@ -219,10 +246,22 @@ Whole-Space Owns remains the query seed and cold resolution covers every owned l
 Variants is declared and Version-bound; VariantOf is its Version-bound inverse with ExactlyOne.
 E3 staged from E2 copies Variants → V1, so omitting V1 requires an explicit removal. Preserve
 that removed target in affected-bucket scheduling even though E3's final Variants omits it.
-If prospective selection chooses E3 while V1's inverse participants are E1/E2, select-then-
+If V1 remains the selected target and prospective selection chooses E3 while V1's inverse
+participants are E1/E2, select-then-
 intersect gives zero; reject before publication. Retain historical E1/E2 evidence. Verify this
 through general prospective inverse-cardinality assessment, not special enum logic or a saved-only
 registry lookup. This is planned enforcement, not a claim that current Commit already rejects it.
+
+### Selected-target cardinality verification
+
+- Assess effective inverse cardinality only on the selected post-Commit target version; preserve
+  superseded targets' historical evidence without reassessing their effective inverse minima.
+  Establish selection for affected targets, including sibling branches and None.
+- Validate content and structure for every staged candidate, including candidates that will not
+  become selected. Do not turn selected-target inverse assessment into a general validation skip.
+- Qualify the E3/V1 variant-drop case: rejection applies while V1 remains the selected target.
+  Cover selected V2 with historical V1, an ancestor still selected because of branching, and
+  None. Preserve zero writes on semantic rejection and normal retained Commit retry semantics.
 
 ### Root-addressed inverse discovery integration (IE2–IE5)
 
@@ -243,9 +282,82 @@ registry lookup. This is planned enforcement, not a claim that current Commit al
   inverse P targets remain exact. Cover P2 selected, selected P3 absent from evidence, branches, None,
   errors, mixed invalid metadata, empty bucket, declared bit-5 misuse, prefix stability and retry.
   Check an inverse with paired-forward Lineage / own Version and non-root exact target is valid.
-- DAHN must adopt the operation and lineage identity comparisons under its accepted binding table;
-  exact ordinary Agent reads must not be globally root-normalized. This is #897/#898 integration scope,
+- DAHN consumes automatic combined retrieval and lineage identity comparisons under its accepted
+  binding table; the explicit lineage operation remains available. Do not globally root-normalize
+  exact Agent reads. This is #897/#898 integration scope,
   not a requirement to change DAHN declarations just to complete #834 removal fixtures.
+
+### Combined bucket retrieval and prospective scope (IE2–IE5)
+
+- Extend the existing relationship retrieval operation to request exact-version and native-root
+  buckets together. Deduplicate identical anchors; preserve per-bucket evidence and failures.
+  Keep prefix filtering unchanged. One boundary request may perform two backend reads; do not
+  promise atomic cross-bucket snapshots or cache physical buckets as if they were effective results.
+- Before target resolution, retain exact-anchor declared occurrences and inverses paired with
+  Version forward binding; retain root-anchor inverses paired with Lineage forward binding.
+  Use the existing compact metadata without making descriptor preparation mandatory. Existing
+  prepared semantics may optimize retrieval but are not a correctness prerequisite.
+- Preserve own-target-binding resolution, whole-source-lineage selection and exact intersection,
+  fixed-association eligibility, provenance and genuine duplicates. Keep explicit root discovery,
+  raw/history and authored transient/staged reads distinct. Coordinate named and all-related
+  consumers, collection caching and transport under #897/#898; avoid per-target redispatch.
+- Assess prospective inverse cardinality at the root for paired-forward Lineage, and at the exact
+  target for paired-forward Version. Include same-Commit copied declarations, derived inverses,
+  removals and proposed selection with existing sibling branches. Reuse Commit-local preparation,
+  authority, rejection-before-writes and retained retry; do not query saved-only registry results
+  as the answer for an uncommitted candidate.
+- Verify empty exact/nonempty root, root-only navigation, both empty, excluded Version evidence at
+  an ancestor root, root declared-occurrence exclusion, malformed metadata, partial read failure,
+  genuine duplicates and no double root count. For Lineage Orders/Version OrderedBy, publishing
+  O2 preserves effective Person discovery and root-scoped ExactlyOne without repointing. Selected
+  P3 absent from inverse evidence contributes zero; two participating Person lineages violate
+  ExactlyOne. Version-forward controls retain exact-target scope. Measure request and backend
+  bucket-read counts separately, including cold/warm and guest paths.
+
+### Staged retraction and bounded discovery delivery
+
+- The [unpublished staged-retraction issue draft](../transactions/issues/staged-retraction-through-commit-draft.md)
+  grounds the additional delivery delta against current code. #834 supplies candidate safety;
+  #896/#897 supply resolution and metadata. The draft supplies candidate/transport/persistence
+  and bounded discovery inputs; #898 integrates shared prospective selection/cardinality and
+  consumes the preparation before full revised-design activation. Preparatory work does not
+  wait for #898's completed activation; avoid mutually blocking issue-level dependencies.
+  Existing immediate DeleteHolon does not implement this contract. No estimate, issue publication
+  or runtime delivery is assigned by the draft.
+- Extend the existing candidate disposition/state, mutation API, Nursery wire binding, validation
+  classification, Commit persistence and response projection. Reuse one candidate per exact saved
+  source; retain distinct pending and completed retraction outcomes. Reject conflicting edits unless
+  explicitly discarded; abandon never-saved creates. Preserve exact governor/source and retained
+  accepted outcomes. Retraction emits no successor, key entry or ordinary relationship replay.
+- The inspected map-holons checkout at 1cb52f1 uses immediate DeleteHolon, has no staged-retraction
+  state, and its SmartLink type lacks the planned compact metadata. Recheck at implementation.
+  Reuse native Delete evidence/idempotence and current transaction/Nursery transport; do not create
+  a separate deletion queue, journal or retry protocol. Establish the existing one-candidate
+  invariant rather than claiming the current allocating stage_new_version path enforces it.
+- Build bounded discovery from exact/root metadata, before/proposed-after selection and actual
+  adjacency: outgoing declared evidence on selected versions identifies affected paired inverse
+  buckets; root inverses identify referring Lineage-forward sources. Include fixed root support,
+  pending additions/removals, copied declarations and retained partial work. Deduplicate work,
+  verify selected source participation and preserve occurrence provenance.
+- Reuse source-local expand_all_from_source / named and batched-prefix retrieval, prepared
+  descriptor pairing and pending target summaries. Current graph-only summaries are conservative
+  mutation evidence, not a complete retraction scheduler or exact occurrence-removal instructions.
+  Do not discover through authoring clones that omit inverses, saved-only selected results or
+  a whole-Space Owns seed. Retraction preserves historical links.
+- Preserve deletion permission, prospective structural-head eligibility, authority and failure
+  boundaries. Required coordination cannot be inferred from deferred remote inverse evidence.
+  Do not add cascade policy or require cross-Space inverse realization to complete an ordinary
+  local forward Commit; retain the existing rule-specific coordination rejection.
+- Include retraction effects in existing Commit responses and targeted lineage invalidation,
+  including Incomplete. Distinguish retracted exact versions from SavedHolons. Recognize a Delete
+  persisted before acknowledgement and prevent link replay or a duplicate Delete on retry.
+  Complete/Rejected/Incomplete and no-rollback semantics stay intact.
+- Verify atomic pre-write semantic rejection (not physical rollback), mixed successor/retraction
+  assessment, existing sibling branches, selected V1/V2/None variant cases, source retraction
+  affecting inverse minima and target retraction affecting Lineage-forward minima. Verify retries
+  before/after Delete persistence, transport round trips, no source-reservation release and no
+  duplicate publication. Measure topology reads, adjacency fanout, endpoint hydration, bucket
+  counts, wire bytes and retry work on cold/warm high-fanout fixtures.
 
 ## Additional integration verification
 

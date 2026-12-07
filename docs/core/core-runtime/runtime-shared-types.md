@@ -146,6 +146,15 @@ Use `HolonCollection` when a runtime shared type needs to carry a plural holon-b
 Variables, output binding names, and derivation structure should not be embedded in `HolonCollection`.
 Those belong to operation intent, `ExecutionPlan` holons, `InteractiveNavigationSession`, or result holons.
 
+### Staged retraction state
+
+The [transaction lifecycle](../transactions/transactions-design-spec.md#staged-version-retraction)
+represents exact-version retraction as a disposition on the existing staged candidate. Nursery
+transport preserves exact source identity, pending versus persisted retraction outcome and
+retained retry evidence. A completed retraction is distinguishable from an ordinary committed
+candidate whose relationship writes remain replayable. Commit responses expose its effects for
+targeted invalidation; no separate deletion queue or bound-reference wire representation is added.
+
 ### Binding-aware relationship reads
 
 Persisted relationships carry explicit Version/Lineage target binding and declared/inverse direction.
@@ -160,7 +169,11 @@ not its selected version. It validates retrieved inverse direction and paired-fo
 metadata without first resolving a descriptor. Incompatible metadata is an error; successful
 empty evidence is not validation of the relationship declaration. Version-bound inverse candidates
 still undergo complete declared-source selection and exact participation filtering. Returned
-membership is an exact HolonCollection; ordinary exact-version reads do not switch anchors. Internal identity
+membership is an exact HolonCollection. Ordinary saved related-holon navigation requests the exact
+and root buckets together, retaining exact-anchor declared / paired-forward Version inverse
+evidence and root-anchor paired-forward Lineage inverse evidence. Coincident anchors are read
+once; own target binding controls resolution after scope selection. This requires no descriptor
+lookup and does not change exact property access or raw/history operations. Internal identity
 newtypes and registry keys are not the caller-facing API. Known unaffiliated lineages use
 LatestSettled; affiliated ones use the adopted EU configuration. Affiliation is fixed on the
 root at first Commit, including absence, and successors derive it without copying the fact.

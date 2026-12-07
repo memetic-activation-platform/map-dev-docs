@@ -1,6 +1,6 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.9 — Hybrid binding and compact navigation metadata
+**Revision:** 0.11 — Combined navigation, prospective cardinality and staged retraction
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
 **Scope:** Independent evolution of unaffiliated holons; root affiliation and the EU-resolution boundary
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
@@ -109,8 +109,10 @@ selection does not use the EU's independent LatestSettled version in place of ex
 inverse_related_holons is a standalone lineage operation, not ReadableHolon content access.
 It retrieves the named inverse bucket at this LineageReference's root in its Space/access
 context. It does not resolve the anchor lineage to choose another source version and does not
-aggregate buckets across its versions. Ordinary reads on an exact HolonReference do not silently
-switch to this operation. Discovery grants no authorization or proof of current principal validity.
+aggregate buckets across its versions. Ordinary saved navigation also discovers applicable root-addressed
+inverses through the combined retrieval rule in §7.2; callers need not explicitly derive a
+LineageReference for that navigation. Exact properties and declared memberships remain those of
+the navigated version. Discovery grants no authorization or proof of current principal validity.
 
 Each returned physical candidate must be marked Inverse with paired_forward_target_binding
 Lineage. A contradictory direction or paired Version indication is an operation error, not a
@@ -508,6 +510,34 @@ cardinality counter. General deletion permission and explicit structural/history
 
 ### 7.2 Version-bound effective inverse navigation
 
+#### Combined exact-version/root retrieval
+
+For ordinary saved relationship navigation, obtain the navigated exact version and its native
+lineage root, then request the named buckets at both anchors in one retrieval operation. When
+the exact version is the root, request that bucket only once. One operation may require two
+backend bucket reads; this is not a single-lookup or atomic cross-bucket snapshot guarantee.
+Apply the existing access and freshness contracts to both reads.
+
+Select applicable physical evidence before resolving targets:
+
+| Bucket anchor | Applicable occurrence metadata |
+| --- | --- |
+| Navigated exact version | Declared; or Inverse with paired_forward_target_binding Version |
+| Navigated lineage root | Inverse with paired_forward_target_binding Lineage |
+
+When both anchors coincide, classify each occurrence once. Do not import a root-version
+Version-addressed inverse or a root's declared relationships into a successor's result.
+Well-formed evidence outside the applicable scope is excluded; malformed encoding or required
+metadata and retrieval failures remain errors. Empty evidence does not establish that the
+relationship name is valid. Preserve genuine occurrence multiplicity and provenance.
+
+Use persisted direction and paired-forward binding to choose scope; descriptor resolution is
+not a prerequisite for bucket selection. The occurrence's own target binding then determines
+its target-resolution path. This does not globally normalize exact references to roots, walk
+Predecessor ancestry, copy inverse links into successors or change raw structural/history reads.
+Transient and uncommitted staged reads keep their authored local collections; Commit uses its
+separate prospective model.
+
 Version-bound inverse SmartLinks identify exact historical declared-source versions
 (the targets of inverse occurrences). Their presence is membership evidence, not a
 determination of which declared-source version currently represents its lineage. Unlike version-bound forward navigation, ordinary version-bound inverse
@@ -520,7 +550,7 @@ only the inverse candidates.
 
 **Protocol:**
 
-1. Obtain the materialized inverse occurrence candidates through the existing relationship retrieval and kernel EffectiveValues contracts. For a local value, retrieve the inverse relationship's SmartLink bucket on the exact declared-target version. Its logical identity is (inverse source holon identity, inverse relationship descriptor identity); the inverse source is that exact declared target. Where semantic inheritance applies, preserve the kernel-selected rule across that inverse source's Extends ancestry and the provenance of each actual materialized occurrence. Evolutionary Predecessor ancestry is not Extends inheritance. Never reverse an inherited forward EffectiveValues result to invent inverse occurrences.
+1. Obtain materialized inverse candidates through combined exact-version/root retrieval and the kernel EffectiveValues contracts. Paired-forward Version evidence applies at the exact declared target; paired-forward Lineage evidence applies at its normalized root. Preserve the physical bucket anchor and each actual occurrence's provenance. Where semantic inheritance applies, preserve the kernel-selected rule across the relevant source's Extends ancestry. Evolutionary Predecessor ancestry is not Extends inheritance. Never reverse an inherited forward EffectiveValues result to invent inverse occurrences.
 2. Group candidates by the required, PVL-validated target_lineage_root carried in each SmartLink, qualified by the target's Space. Retain the exact version identifiers and associated occurrence information. Grouping does not hydrate each SavedHolon or walk ancestry; the link metadata records the same immutable root available from native VersionMetadata.
 3. Derive a standalone LineageReference from a candidate exact reference for each distinct lineage. Invoke resolve with the utilization context and applicable freshness once per lineage: LatestSettled when confirmed unaffiliated, adopted EU configuration when affiliated. Reuse compatible determinations within the operation.
 4. On `Ok(Some(selected_version))`, retain only inverse occurrences whose exact version identifier equals `selected_version`. If none match, omit that lineage. On `Ok(None)`, omit that lineage. On `Err`, propagate the failure rather than treating it as absent membership.
@@ -626,6 +656,35 @@ candidates require configuration selection, not independent LatestSettled. Raw h
 membership and exact topology remain available to persistence, validation and explicit history
 operations independently of ordinary effective filtering.
 
+#### Inverse cardinality scope
+
+Prospective inverse cardinality applies to the target version selected for its lineage in the
+post-Commit state. Superseded target versions retain historical evidence without independently
+reserving or requiring effective inverse membership. If the lineage selects no target, it has
+no selected target on which to enforce that inverse cardinality. This selection scope does not
+exempt any staged candidate from content and structural validation, including a candidate that
+will not become selected.
+
+Inverse cardinality uses the same applicable anchor and resolved membership as ordinary
+navigation. A paired Lineage-bound forward association is assessed at the target lineage root,
+not against each successor's empty physical bucket. A paired Version-bound forward association
+retains exact-target scope. Count after source-lineage selection and actual participation
+filtering (or the approved fixed-association invariant); historical versions and duplicate
+retrieval of one root bucket do not inflate membership.
+
+For Lineage-bound Orders / Version-bound OrderedBy, P2 retaining Orders to the lineage rooted
+at O1 contributes exact inverse evidence at O1. Publishing O2 alone needs no Person repointing
+or inverse copying. Ordinary OrderedBy from O2 selects the Person version from O1's evidence;
+ExactlyOne refers to that effective root-addressed collection. This illustrates binding semantics
+and does not prescribe a universal Person/Order schema.
+
+Prospective Commit assessment uses this same scope over committed evidence plus proposed
+removals, additions and derived inverses, including declarations copied into successors. It
+accounts for proposed version selection and existing branches through the Commit-local model,
+not a saved-only registry lookup. Missing required authority or evidence is not an empty set.
+This rule does not add staged overlays to ordinary saved navigation or require physical inverse
+links on every target successor.
+
 ### 7.3 Saved-key lookup and query extent
 
 Ordinary saved-key lookup MUST resolve candidate lineages before matching the requested key.
@@ -685,6 +744,41 @@ return plural exact results where appropriate. They must not filter out branches
 ordinary navigation selects a common ancestor. Exact historical retrieval remains governed by
 existing access and storage contracts. Merge-base computation for content reconciliation is not
 the LatestSettled algorithm.
+
+LatestSettled may return a common ancestor while competing branches remain. A lookup result
+is therefore not evidence that the lineage has one active head or that staging from it will
+advance ordinary selection. An additional successor from that ancestor can form another branch
+and leave the settled result unchanged. Without multiple-predecessor merge authoring, such
+branching may remain unreconciled; retraction alone does not reconcile histories. Explicit
+active/structural-head and history operations expose topology independently of ordinary lookup.
+
+### 7.5 Retraction and bounded affected-relationship discovery
+
+The [transaction contract](../transactions/transactions-design-spec.md#staged-version-retraction)
+owns staging and retry of exact-version retraction through Commit. Retraction contributes
+proposed Delete evidence to prospective selection; it does not erase topology, historical
+relationships or key reservations, promote a predecessor, or reconcile competing branches.
+
+Discovery starts with the candidate's exact saved source, native root and before/proposed-after
+selection. Inspect actual declared occurrence evidence on the previously and prospectively
+selected versions, where present, and applicable fixed root associations. Their endpoints and
+paired inverse descriptors identify inverse buckets whose effective membership may change.
+Inspect root-addressed inverse evidence to identify declared sources whose Lineage-bound targets
+resolve through the affected lineage. Resolve candidate source lineages and verify actual
+participation before scheduling their affected forward commitments. Version-bound references
+remain exact; retraction does not silently redirect or remove them.
+
+Merge this neighborhood with ordinary staged additions/removals and copied declarations.
+Deduplicate affected subjects and directional buckets while preserving occurrence multiplicity
+and provenance. Use underlying occurrence evidence rather than an authoring clone that omits
+inverses or an effective result that hides historical candidates. Lineage topology traversal
+and high-fanout adjacency can still be substantial; no whole-Space membership scan or new
+Space-wide reverse index is required by this discovery rule.
+
+The rule relies on materialized paired evidence within the existing authority boundary, not an
+assumption that deferred remote inverses are complete. Required unavailable evidence or aggregate
+coordination rejects under the validation contract. Only affected lineage registry entries are
+invalidated from Commit effects; this does not reconsider retained DAHN choices.
 
 ## 8. Design authority and remaining boundaries
 

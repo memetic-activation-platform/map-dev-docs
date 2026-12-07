@@ -1494,15 +1494,80 @@ lineage entries inflate the count. Prospective assessment must account for a pro
 that restores an earlier lineage while another applicable lineage occupies a maximum-one
 relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
 
+#### Selected post-Commit target and candidate validation
+
+Assess prospective inverse cardinality on the target version selected for its lineage after the
+proposed Commit. Superseded versions keep historical evidence but are not independently assessed
+for effective inverse cardinality; a lineage selecting no target has no selected target subject
+for that assessment. Preserve affected targets in scheduling so selection is established rather
+than assumed. Existing sibling branches can leave an ancestor selected or produce no applicable
+target under the shared resolution rules.
+
+Every staged candidate still receives applicable content and structural validation, even if it
+will not be selected. This is a scope rule for effective inverse cardinality, not a general
+permission to skip candidate validation or violate declared content/structural commitments.
+
+#### Binding-aware inverse anchor scope
+
+Use the same applicability rule as ordinary combined exact-version/root navigation. A forward
+Version occurrence contributes its inverse at the exact target; a forward Lineage occurrence
+contributes at the normalized target root. The latter's inverse cardinality is assessed over
+root-addressed effective membership, not independently against empty successor buckets.
+Descriptor contracts provide the constraints and validate actual metadata agreement; navigation
+need not acquire descriptors to classify retrieved evidence.
+
+Construct the prospective view with committed occurrences, proposed additions/removals and
+derived inverses, including copied declared relationships on successors. Determine applicable
+source-lineage selection for the proposed publication, including existing branches; then apply
+exact participation filtering or the approved fixed-association invariant before counting.
+Preserve genuine occurrence multiplicity and assess coincident root/exact anchors once. Do not
+use a saved-only registry determination in place of prospective inputs. Required evidence or
+coordination failures remain failures, not absence.
+
+For Lineage-bound Orders / Version-bound OrderedBy, a new Order successor inherits the same
+root-addressed assessment scope without copying inverse links or requiring a Person successor.
+Its empty exact bucket alone is not an ExactlyOne violation. Two effective participating Person
+lineages, or none where one is required, still violate that constraint. Version-forward inverse
+constraints retain exact-target scope.
+
 #### Omitted successor membership and inverse minima
 
 For declared Variants and inverse VariantOf, staging E3 from E2 initially copies its V1 target.
 Removing V1 explicitly leaves V1 in the affected inverse assessment even though E3's final
-collection omits it. If prospective selection chooses E3 and V1's exact inverse evidence contains
+collection omits it. If V1 remains the selected target, prospective selection chooses E3, and
+V1's exact inverse evidence contains
 only E1/E2, its effective VariantOf is empty. ExactlyOne rejects that proposed publication before
 writes. Scheduling must preserve removed predecessor targets; no physical E3 inverse addition
 is necessary to identify that obligation. Historical inverse evidence remains intact. This is
 the same general prospective mechanism used for inverse maxima, with no enum-specific evaluator.
+
+#### Retraction-aware affected relationship discovery
+
+Include staged exact-version retractions in the prospective selection model before assessing
+affected relationships. Validate each candidate's applicable content and structural commitments
+and the authoritative deletion permission, structural-head eligibility and execution authority.
+A retraction is not a synthetic removal of all historical relationship occurrences.
+
+Starting from affected source/root identities and before/proposed-after selections, inspect actual
+declared evidence on those selected versions and applicable fixed root associations to schedule
+paired inverse buckets. Inspect root inverse evidence for incoming Lineage-bound forward
+associations, resolve the referring source lineages and verify selected participation before
+scheduling affected forward collections. Merge ordinary pending deltas and same-Commit derived
+inverses; deduplicate subjects/buckets without collapsing genuine occurrences.
+
+Underlying evidence is required: saved-to-staged clones omit inverses, and effective reads may
+hide historical candidates. Native root metadata, source-local link expansion, prefix/batched
+reads and prepared descriptor pairing support discovery. Read failures remain failures. Deferred
+remote inverse realization is not proof of complete incoming membership; checks requiring
+unavailable aggregate authority reject with the existing coordination finding. No global scan,
+new reverse index, implicit cascade or general dependency-closure algorithm is introduced.
+
+If V1 remains selected, dropping its only effective VariantOf rejects. If V2 is selected and
+validly participates, V1's historical inverse minimum is not reassessed. If a permitted retraction
+leaves the Variant lineage selecting None, there is no selected Variant inverse minimum to
+enforce; still assess other affected forward/inverse commitments. Retracting a single branch
+does not necessarily produce None. Retraction is one possible valid disposition, not a universal
+requirement whenever a variant association is removed.
 
 ### 12.2 Normalize declared relationship deltas
 

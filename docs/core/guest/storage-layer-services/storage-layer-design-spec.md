@@ -175,7 +175,19 @@ bit 5 is clear. It records the paired declared descriptor's target binding, not 
 target binding. Declared links have None and canonical bit 5 zero. Coordination supplies and
 descriptor-level validation checks the field. It is authoritative for replay/conflict comparison,
 not optional cached target content. It lets explicit LineageReference discovery validate root-
-addressing eligibility from retrieved inverse evidence without a descriptor lookup.
+addressing eligibility and ordinary combined exact-version/root retrieval select applicable
+evidence without a descriptor lookup. A combined retrieval operation accepts both anchors,
+returns evidence with its physical source anchor preserved, and reads coincident anchors once.
+It may perform two backend bucket reads and does not promise a cross-bucket atomic snapshot.
+Prefix filtering and existing access/freshness contracts remain intact; required read failures
+are not converted into empty evidence. Holon Evolution owns applicability and target resolution.
+
+Domain retraction is submitted through staged Commit under the transaction contract. Storage
+continues to provide native exact-version Delete evidence and historical reads; the low-level
+Delete primitive is not an independent domain mutation bypass. Source-local all-link expansion
+and prefix/batched reads provide underlying adjacency for bounded retraction assessment, retaining
+physical anchors and occurrence identity without hydrating every endpoint. Discovery and
+prospective validation remain above storage; no global reverse index is introduced.
 
 ### 3.5 Prepared SmartLink
 

@@ -352,6 +352,11 @@ knowledge-relative. A peer that has not yet observed a successor or a Delete
 action can temporarily reach a different active-head result. Read or DHT
 failures remain errors and must not be represented as an empty active-head set.
 
+Domain retraction is staged and assessed through the
+[Commit lifecycle](../transactions/transactions-design-spec.md#staged-version-retraction),
+including affected relationship commitments and existing retry outcomes. The native Delete
+operation remains the persistence mechanism, not an immediate domain bypass.
+
 Only a current structural head may cause a new Delete action to be written.
 Deleting a non-head version is rejected: it would attempt to retract a version
 that already participates in immutable lineage history. A request to delete an
