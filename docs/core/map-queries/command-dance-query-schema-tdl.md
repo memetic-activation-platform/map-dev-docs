@@ -835,11 +835,11 @@ inverse relationship ExpansionPredicateForExtendBindings {
 ```
 
 `BoundHolon` follows Core's `CollectionMembers`: its `HolonType` target admits a
-holon of any type and phase, and it uses `Allow` deletion semantics. `BoundInEntry`
-and `VariableTypeFor` are Query-owned inverses on the general holon surface. Because
-binding entries and variables are never committed, their occurrences are never
-materialized on bound holons or on type descriptors. Every other new relationship
-uses `Block`.
+holon of any type and phase. Both `BoundHolon` and `BoundInEntry` use `Allow`
+deletion semantics. All other relationships introduced in this section use `Block`.
+`BoundInEntry` and `VariableTypeFor` are Query-owned inverses on the general holon
+surface. Because binding entries and variables are never committed, their
+occurrences are never materialized on bound holons or on type descriptors.
 
 `ExtendBindings.ExpansionPredicate` is a separate declaration from
 `Expand.ExpansionPredicate`, with its own inverse. This follows the precedent of
