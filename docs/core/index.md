@@ -38,6 +38,7 @@ experiments, rejected approaches, and open questions. Start with the
 | Concern | Start here |
 | --- | --- |
 | Shared foundation | [DAHN architecture](hx/dahn-arch.md) and [composition/runtime design](hx/dahn-design-spec.md) |
+| Illustrated walkthrough | [How the Visualizer hierarchy is built](hx/visualizer-hierarchy-guide.md) |
 | Kind contracts and concrete realizations | [Visualizer families](hx/visualizers/index.md), organized by VisualizerKind |
 | Dancer experience and subject binding | [Space Navigator](space-navigator/index.md) |
 | Application-shell launch | [Launch experience](hx/dahn-launch-experience-design-spec.md) |
