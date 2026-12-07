@@ -1,11 +1,11 @@
 # How the Visualizer hierarchy is built
 
-**Updated:** December 5, 2026. This illustrated guide summarizes the intended
+**Updated:** December 7, 2026. This illustrated guide summarizes the intended
 design; it does not establish runtime delivery or replace the governing specs.
 It revises branch 89's November 21 illustration for contextual ValueTypes and
 retained evaluation.
 
-![Visualizer hierarchy flow: establish context, read owner-declared Slots, resolve contextual types, reuse or evaluate, and realize independent live occurrences. The text below explains retention, reset and reconsideration.](media/visualizer-hierarchy.png)
+![Visualizer hierarchy flow: establish context, read owner-declared Slots, resolve contextual types, reuse or evaluate, and realize independent live occurrences. Shared retention requires reconstructible saved semantic inputs; staged semantic inputs stay request-local. The text below explains retention, reset and reconsideration.](media/visualizer-hierarchy.png)
 
 ## From context to live presentation
 
@@ -57,6 +57,16 @@ relationship facts. Exact node identities alone cannot reconstruct an answer
 derived from mutable inverse populations. Holder/contextual-type dependencies
 remain part of scope where they affect selection. Compatible occurrences can
 share a decision without manufacturing durable personal Usages.
+
+Shared retention requires reconstructible saved semantic dependencies and the
+captured facts needed to reproduce their meaning. Evaluations depending on
+uncommitted descriptors, preferences or configuration remain request-local;
+the registry does not retain caller pools or promote their TemporaryIds into
+shared recipes. An ordinary subject can still be rebound to the current caller
+when the captured scope permits it and its identity or uncommitted content did
+not supply a semantic dependency of the decision. Request-local evaluations
+retain their normal transaction and foreground-state lifetime; the shared
+reconstruction behavior above applies to eligible retained decisions.
 
 Publishing successors, changed defaults or saved preferences does not reconsider
 established answers automatically. Authorization revocation, unavailable runtime
