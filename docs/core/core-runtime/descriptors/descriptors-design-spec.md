@@ -140,6 +140,12 @@ Resolution must not infer the descriptor from:
 The reference layer is the natural caller-facing home for this operation
 because it already abstracts transient, staged, and saved representations.
 
+DescribedBy remains Version-bound to the exact governor fixed at first publication. Its inverse
+Instances is Lineage-bound: ordinary discovery resolves stored instance roots, while stored reads
+retain those roots. Exact governor continuity guarantees participation for valid selected successors;
+mutable inverses do not have that guarantee. Descriptor succession does not retarget existing
+instances. Historical version inventories explicitly traverse topology and exact declared records.
+
 Resolving `DescribedBy` does not produce a combined lineage. Schema 2.0 keeps
 these operations distinct:
 
@@ -874,8 +880,13 @@ saved-ID conversion. Saved-only lookup keeps its real saved scope.
 
 Saved Core fallback and LineageReference use exact storage/root metadata and explicit topology
 primitives; they do not recursively invoke effective inverse navigation to discover themselves.
-Descriptor construction reads exact declared contracts. Raw inverse/history acquisition remains
-available when a structural definition requires historical facts rather than a selected roster.
+Descriptor construction uses stored_related_holons / all_stored_related_holons for exact
+SourceOf, Components, Rules and contract-declaration evidence, including inverse occurrences.
+Do not use ordinary related_holons selection to construct that vocabulary. The stored read
+retains actual anchors/occurrences; the kernel then computes applicable Extends inheritance
+explicitly. Exact Core traversal and Predecessor/Successor exploration use the same named stored
+operation rather than relying on an unspecified raw bypass. Application-facing resolved descriptor
+navigation remains available separately under the Holon Evolution contract.
 
 #### Binding-aware resolution and prepared snapshots
 
@@ -965,6 +976,15 @@ inverse persistence names, including SourceOf writes onto unstaged saved types.
 Registry membership and IsDefinitional alone are not sufficient predicates.
 
 ### 14.8 Commit registry transport and guest acquisition
+
+This section's Commit-specific owner transport, index reconstruction and duplicate exact-product
+precedence govern the saved descriptor Session registry, not every Space-owned registry. The
+[Lineage Registry contract](../../architecture/holon-evolution-design-spec.md#421-guarded-per-entry-return-adoption)
+separately covers guest resolution-consuming requests and guarded per-entry selection adoption.
+Ordinary stored/raw reads need not carry it; ordinary reads that resolve in the guest can.
+Do not apply descriptor existing-host-selection precedence to lineage determinations or extend
+this section's descriptor-index reconstruction to ordinary relationship reads. Optional return
+rejection does not retry an otherwise valid read or retarget an exact result.
 
 A host Commit transports two transaction-state snapshots: the agent transaction
 containing the subjects to commit, and the Session's restricted registry-owning

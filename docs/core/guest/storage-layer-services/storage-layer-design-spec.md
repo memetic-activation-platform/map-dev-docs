@@ -187,6 +187,25 @@ a storage or activation requirement. Existing native exact-version Delete eviden
 reads retain their established contracts. Source-local expansion/prefix reads remain available;
 the proposed retraction-discovery algorithm is not selected or required by this specification.
 
+The reference-layer stored_related_holons / all_stored_related_holons operations retain stored
+membership: normalized roots under Lineage binding and exact targets under Version. Stored reads
+are source-local and perform neither inheritance nor evolutionary selection. Relationship caches
+reuse these targets; ordinary reads resolve roots through the separate Lineage Registry without
+rewriting cached membership.
+
+Keep compact semantic metadata available until retrieval/cache consumers classify and group
+candidates. Existing persistence/ordered-mutation paths retain physical identities, authoritative
+properties and occurrence scope. This does not mandate exposing every SmartLink field through
+all public collections or introducing a generic occurrence-property/provenance API.
+
+Project decoded navigation facts into the internal fetched-membership carrier alongside stored
+references and preserve them through boundary transport/reference binding and cache installation.
+Direction, own/paired binding and Version-inverse target roots must survive; source/name remain
+physical retrieval context and Lineage-bound stored references already denote roots. Do not place
+these facts in target smart properties or require a descriptor-policy association. The
+[runtime handoff contract](../../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
+keeps public collection shapes unchanged.
+
 ### 3.5 Prepared SmartLink
 
 The coordination layer supplies a fully prepared write request:

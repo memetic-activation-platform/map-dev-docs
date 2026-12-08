@@ -388,9 +388,12 @@ navigation remains exact; ordinary saved Lineage-bound forward traversal automat
 applicable target versions without rewriting relationships or retargeting prior references.
 Explicit LineageReference root-addressed inverse discovery reads the normalized target-root
 bucket and retains exact declared-source participation for Version-bound inverses. Effective Version-bound inverses select whole source lineages and
-intersect exact participation. Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound inverses
-of required fixed associations to stable Spaces: resolve root memberships directly, relying on
-validated association invariance. VariantOf remains Version-bound. Historical/structural reads
+intersect exact participation. Owns, IsInteriorOf, HasSpaceProfile and Instances are Lineage-bound
+inverses of required fixed associations to stable Spaces or an exact governing descriptor: resolve
+root memberships directly, relying on validated association invariance. DescribedBy remains
+Version-bound; descriptor succession does not retarget existing instances. Native version deletion
+retains shared historical membership, while selection determines current visibility. Mutable
+inverses lack the fixed-participation guarantee and retain exact evidence. VariantOf remains Version-bound. Historical/structural reads
 and prospective staged validation retain their explicit evidence. Standalone LineageReference
 encapsulates root identity and context; it is not a HolonReference variant.
 

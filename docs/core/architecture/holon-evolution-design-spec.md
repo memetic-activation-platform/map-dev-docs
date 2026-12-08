@@ -1,6 +1,6 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.12 — Staged retraction deferred; navigation contracts retained
+**Revision:** 0.18 — Fixed-governor Instances and shared historical membership
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
 **Scope:** Independent evolution of unaffiliated holons; root affiliation and the EU-resolution boundary
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
@@ -96,8 +96,11 @@ These are conceptual contracts, not prescribed Rust signatures. EuAffiliation di
 confirmed Unaffiliated from Affiliated(EU LineageReference). Not-yet-determined affiliation is
 neither outcome; inability to establish it is an error, not permission to assume Unaffiliated.
 
-resolve first establishes affiliation through the authoritative root fact. Known unaffiliated
-lineages use LatestSettled. Affiliated lineages use the utilization context's adopted exact EU
+resolve first checks for a compatible independent-registry entry under the applicable freshness
+and concurrency rules. Its admission already proves Unaffiliated eligibility; a usable hit,
+including None, requires no affiliation-only root reread. On a miss or required recalculation,
+establish eligibility from the explicitly supported runtime scope or authoritative root evidence.
+Known unaffiliated lineages use LatestSettled. Affiliated lineages use the utilization context's adopted exact EU
 configuration and that configuration's selection for the lineage. An applicable configuration
 that excludes the lineage returns None. Missing required configuration, unknown eligibility and
 operational failures return errors. They never trigger a fallback to LatestSettled. The selected
@@ -236,6 +239,16 @@ Both successful outcomes MUST be recorded. Failure MUST NOT produce an entry, in
 with None. A failed refresh removes the superseded entry; it does not silently return stale
 data. None does not encode a particular reason for absence.
 
+Admission to this independent registry requires established Unaffiliated eligibility. An entry
+containing either Some or None therefore supplies proof of that immutable eligibility; no
+redundant per-entry Boolean or separate root read is required merely to reuse the entry. This
+proof does not grant authorization or make an expired selection fresh. No entry is not proof of
+Unaffiliated. Successor/retraction invalidation changes the selection determination, not the
+lineage's fixed affiliation. If retained admissible eligibility evidence is available while
+selection is recomputed, it need not be re-established; no separate affiliation cache is required.
+Transported entries must retain admission, context and concurrency validity before reuse.
+
+
 ### 4.2 Scope and lifecycle
 
 The Space owns the Lineage Resolution Registry as a transient holon in its own
@@ -252,25 +265,72 @@ concurrency rules. Unaffected entries remain reusable. Incompatible Space/access
 contexts do not share determinations; cached identity is not authorization.
 
 Host/guest sharing reuses existing multi-owner request transport, transaction-pool
-serialization, reference binding and response hydration. Resolution-consuming requests
-carry the registry owner's state alongside the executing domain/read transaction;
-the restored guest Space makes that registry available across the request. Registry
-holons stay in their own owner's pool, never copied into the domain transaction's
-Nursery or transient pool. Returned owner state updates the same long-lived host owner;
-new guest contexts do not imply a cold host registry. No separate registry snapshot
-protocol, registry-specific retry engine or new public transaction lifecycle is required.
+serialization, reference binding and response hydration. Carry the registry owner only when
+an operation actually executes lineage resolution in the guest: ordinary navigation, saved-key
+lookup, queries and composition can require it, as can Commit/load paths that consume that
+service. Pure stored-occurrence, exact-version and raw-topology requests do not carry it merely
+because they cross the boundary. Host-only reads require no guest transport. Capture once for
+the consuming request, not once per occurrence or child Slot.
+
+Restore the registry alongside the executing domain/read transaction while preserving separate
+owner identities/pools. Registry holons never move into the domain Nursery or transient pool.
+Bind returned owner state into an unpublished candidate for admission to the same long-lived
+host owner; do not overwrite the live owner with a returned snapshot. Request-local guest
+execution does not imply a cold host registry. Extending request coverage and per-entry return
+reconciliation are required integration work, not behavior already supplied by Commit-only
+descriptor transport. No separate public transaction lifecycle or registry retry engine is added.
 
 Registry updates are derived runtime state, not domain publications. Maintaining the
 registry does not Commit its owning transaction or persist it to the DHT. Local
 persistence remains a deferred optimization. Existing concurrency protection in §6.3
 also governs returned owner state; an obsolete return cannot restore invalid entries.
 
+### 4.2.1 Guarded per-entry return adoption
+
+The host captures a revision basis for the dispatched registry state. Reconcile each returned
+lineage independently: admit a returned Some or None only when its Space/access context,
+Unaffiliated admission and evidence freshness are valid and the corresponding host state has
+not changed since that request's capture. Apply domain persistence effects/targeted invalidation
+before considering optional registry adoption. A host invalidation, accepted refresh or newer
+adoption fences out an older return; no unconditional host-wins or guest-wins rule applies.
+
+The guard covers absent entries and newly discovered lineages. Removing a determination must
+not erase the invalidation evidence needed to refuse in-flight older returns; retain that guard
+while such returns remain possible. Exact token layout and synchronization reuse the concurrency
+contract in §6.3. Version numbers, timestamps and result arrival order are not proof of freshness.
+
+For example, a request captures Person root P1 at host revision 7. Local P2 publication invalidates
+that lineage at revision 8. Returning revision-7 evidence cannot restore P1, even if the guest
+happened to observe P2. Unchanged Order entries from the same response remain separately eligible.
+Without the intervening host change, a valid guest refresh to P2 can replace the unchanged host
+P1 determination. An echoed entry retains its original observation/freshness; transport alone
+does not refresh it.
+
+Omitted entries do not delete host state. A failed-refresh invalidation is not successful None;
+apply such an explicitly established invalidation only if its captured host basis still matches,
+so an older failure cannot remove a newer successful determination. Malformed or inadmissible
+optional cache data is discarded without changing the authoritative operation outcome.
+
+Refusing registry adoption does not reject, retry or rewrite an otherwise valid request result.
+A returned exact P1 reference remains pinned and can be returned while the host entry stays
+invalidated; a later read resolves as needed. RequireFresh refreshes the operation's evidence,
+not a globally synchronized view at response arrival. Existing authorization/errors and
+operation-specific publication contracts remain in force. Do not introduce a new read-result
+publication mechanism or replay a possibly persisted Commit because optional adoption failed.
+
 ### 4.3 Affiliation retention and coordinated evolution
 
-A future registry extension may retain the root-derived immutable affiliation specified in §2.2.
-It must distinguish confirmed Unaffiliated from affiliation not yet determined. Affiliated
-identifies an EU lineage, not its currently adopted version. Retention does not create a second
-authoritative affiliation fact or permit successor-specific affiliation.
+Independent entry admission already establishes Unaffiliated; this is not deferred to a future
+affiliation-cache extension. The current unaffiliated-only implementation establishes eligibility
+through its explicit supported-scope precondition and does not read a hypothetical EU association
+whose schema is not implemented. This is not a default that missing, unreadable or unknown
+affiliation means Unaffiliated, nor permission to admit unsupported affiliated data.
+
+When coordinated-evolution support is introduced, an uncached lineage must be classified from
+authoritative affiliation evidence before an independent result is admitted. A future extension
+may retain additional root-derived affiliation facts from §2.2, distinguishing confirmed
+Unaffiliated from not-yet-determined. Affiliated identifies an EU lineage, not its currently adopted
+version. Retention does not create another authority or allow successor-specific affiliation.
 
 EU configuration selection is not a mutable LatestSettled pointer. A context that selects an
 exact EU version must honor that configuration, including absence of an affiliated lineage from
@@ -285,13 +345,19 @@ resolve_latest_settled(root, freshness):
     if freshness permits reuse and registry has a fresh entry(root):
         return Ok(entry.selected_version)
 
-    invalidate(root)
+    basis = begin_guarded_refresh(root)
     result = calculate_latest_settled(root, freshness)
     if result is Err:
+        remove_superseded_entry_only_if_basis_current(root, basis)
         return result
-    retain successful result(root, result.value, observation_metadata)
-    return result
+    retain_success_only_if_basis_current(root, basis, result.value, observation_metadata)
+    return result  // Refused installation does not retry or rewrite this result
 ```
+
+This independent protocol's admission precondition is established Unaffiliated eligibility.
+A compatible entry proves that precondition without an additional affiliation-only record read.
+On a cold path, the explicit unaffiliated-only supported scope can establish it without querying
+an unimplemented EU association; future mixed-scope operation must classify uncached lineages.
 
 All required evidence reads follow the applicable freshness contract. RequireFresh bypasses the
 retained determination and refreshes underlying evidence through existing storage mechanisms. It
@@ -423,41 +489,110 @@ refresh returns an error and leaves no retained determination for that refresh.
 ### 6.3 Concurrent resolution and invalidation
 
 A calculation begun before invalidation must not repopulate the registry with an obsolete result
-after invalidation. Use existing synchronization or a per-lineage generation guard (proposed
-implementation option). Under a generation guard, capture the generation before calculation,
-publish only if unchanged, and retry or report a retryable failure if invalidated during
-calculation. Coordinate concurrent refreshes so an older failed or successful refresh cannot
-remove or overwrite a newer successful entry. No global DHT snapshot is implied.
+after invalidation. Guard installation against the host revision captured for the lineage, using
+existing synchronization or an equivalent per-lineage generation check. Coordinate invalidation,
+refresh and return adoption so older successes or failures cannot overwrite/remove newer state,
+including when a determination was removed. The same contract applies to local calculations and
+transported returns. Refusing installation does not force a read retry or invalidate its valid
+exact-reference result. Required calculation failures still propagate; successful None is not an
+error. No globally synchronized snapshot or response-arrival freshness guarantee is implied.
 
 ### 6.4 Other caches
 
-Relationship caches can retain collections of exact selected references. Their existing
-membership policy continues to govern reuse: a permitted hit may return its retained exact
-collection after the registry has been invalidated. Registry invalidation alone neither
-retargets those references nor forces a membership refetch. On a collection miss, expiry,
-explicit refresh or explicit re-resolution, navigation obtains a determination satisfying the
-caller's applicable freshness requirement from LineageResolution.
+The relationship cache has one job: retain the membership read from storage. For Lineage-bound
+targets, cache the stored lineage roots; for Version-bound targets, cache stored exact references.
+The Lineage Registry has a separate job: retain each lineage's selected version or successful
+None. Membership TTL governs stored membership, not how long a previously selected version is
+returned by a new read.
 
-RequireFresh bypasses both retained collection and retained determination, and refreshes the
-underlying evidence where selection is needed. An entry observed under a weaker freshness
-requirement cannot satisfy a stronger one merely because it exists. No new-transaction refresh
-override or additional invalidation of physical membership caches is introduced.
+| Relationship direction/binding | Cached targets | Ordinary read |
+| --- | --- | --- |
+| Lineage-bound forward or approved fixed inverse | Stored roots | Resolve through the Lineage Registry |
+| Version-bound declared | Stored exact references | Return exact targets without evolutionary selection |
+| Version-bound inverse | Stored exact candidates | Select source lineages, then intersect participation |
 
-Already returned exact references remain pinned. A fresh registry determination and an older
-collection permitted by its membership policy can coexist; there is no Space-wide latest-version
-snapshot. The registry's per-lineage invalidation is distinct from Space Session retirement of
-prepared descriptor/Visualizer products. It does not retire, retarget or reconstruct those
-products, whose owners retain their existing lifecycle and adoption contracts.
+Retain the compact direction/binding/root facts required by the existing retrieval/cache path
+and supported occurrence IDs/order/multiplicity. This does not require exposing every SmartLink
+field in every public HolonCollection, another collection family or occurrence facts on targets.
 
-For example, an inverse collection cached as [A1] may remain reusable under its membership policy
-after a successor invalidates A's registry entry. A permitted cached read can still return A1;
-RequireFresh refreshes membership evidence and resolution before returning the applicable exact
-participating version or absence. This is an explicit freshness contract, not a coherent snapshot
-across separate lookup/navigation calls. A required refresh failure is an error rather than a
-fallback to stale cached membership. Historical sovereignty and prospective Commit assessment
-retain their separate authoritative inputs.
+Carry these facts alongside stored membership in the internal fetch/cache containers, independently
+of optional descriptor-policy association. The physical bucket supplies source/name; Lineage-bound
+stored references already supply roots. Version-inverse candidates retain their separate root facts
+for grouping without hydrating each saved target. Preserve per-occurrence semantics unless bucket
+consistency is established. See the [minimal internal handoff](../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata).
+
+Every ordinary related_holons read classifies applicable exact/root evidence and applies target
+selection before returning its result. Reuse compatible Lineage Registry determinations once per
+distinct required lineage within the operation. A warm registry lookup need not fetch storage or
+walk topology. Version-exact declared traversal and stored_related_holons need no evolutionary
+selection. Keep selected references distinct from stored roots/exact targets; never replace cached roots with resolved versions.
+
+For P1 Orders to Order root O1, O2 publication invalidates the Order's selection entry without
+changing that stored association. The next ordinary read can select O2 from the same cached
+occurrence. Membership TTL must not freeze the first selected Order version.
+
+Physical occurrence changes have a separate coherence requirement: local writes update or
+invalidate affected membership buckets, including materialized inverses and historical key rows
+where written. P2 publication can add O1 OrderedBy P2; retaining only cached P1 evidence would
+incorrectly omit the Person lineage when selection chooses P2. Registry invalidation alone is
+insufficient. Completion/partial-outcome handling must account for persisted or uncertain effects;
+a proven no-write Rejected outcome does not require a write-driven membership invalidation.
+Prevent an in-flight older fetch from reinstalling stale evidence after local-write invalidation.
+
+Keep invalidation targeted to affected buckets/lineages where effects are established; ordinary
+relationship changes do not invalidate unrelated lineage selection. Session retirement alone
+does not imply membership mutation. Replacing a cache entry must not mutate an already returned
+read result. Required evidence and transport failures remain failures, not empty membership.
+
+RequireFresh bypasses retained occurrence evidence and selection determinations as required by
+their contracts. Remote membership and topology observations retain their existing freshness
+limits; no globally synchronized snapshot or new-transaction refresh override is introduced.
+Per-read selection cannot recover candidate occurrences missing from stale membership evidence.
+
+Already returned exact references and result collections stay pinned. A later read can return
+different applicable versions without retargeting them. Lineage Registry invalidation remains
+distinct from descriptor/Visualizer Session retirement, retained-choice reconstruction and
+agent-requested DAHN reconsideration. Per-read relationship selection does not rerank or replace
+an established Visualizer choice. Historical sovereignty and prospective assessment retain
+their own evidence contracts. The implementation plan records the current local-write coherence
+gap; this specification does not claim existing Commit already supplies bucket invalidation.
 
 ## 7. Navigation and consumer contracts
+
+### 7.0 Stored occurrences and resolved navigation
+
+The [runtime read API contract](../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
+names related_holons / all_related_holons for ordinary navigation and stored_related_holons /
+all_stored_related_holons for underlying occurrence evidence. Named forms return the existing
+HolonCollectionHandle; all-related forms return RelationshipMap. Both preserve bound
+HolonReferences and per-occurrence evidence rather than introducing a LineageCollection.
+
+Stored reads address only the explicitly requested physical source anchor. They do not apply
+inheritance, combine exact/root buckets or select target versions. A stored Lineage-bound target
+remains its root even if that lineage currently resolves to None or errors. Ordinary navigation
+applies the existing effective-value semantics where defined, then binding-aware scope and
+selection. These are different result contracts and must not share a cached resolved collection
+as if it were stored evidence. Freshness policy remains separate from this distinction.
+
+Saved cloning and successor construction use stored occurrences and copy only locally authored
+declared relationships, preserving stored endpoints, order, multiplicity and relationship facts.
+They must neither omit a target because resolution returns None nor fail merely because
+evolutionary resolution is unavailable. Real descriptor, stored-read and decoding failures still
+propagate. Cloning uses the existing new-source occurrence-identity policy after reading evidence.
+
+Structural callers use stored reads: immediate Predecessor/Successor and head/history traversal;
+descriptor construction over exact SourceOf, Components, Rules and contract-declaration evidence;
+exact Schema membership; persistence conflict/removal/retry preparation; and prospective Commit
+input construction. Descriptor inheritance is computed explicitly from that evidence and is not
+evolutionary target selection. Do not infer raw-read intent from a relationship name or extend
+ordinary navigation with hidden structural exceptions. Applications and ordinary query traversal
+use related_holons unless they explicitly request historical/structural evidence.
+
+For stored P2 Orders to O1 (Lineage), stored_related_holons(Orders) retains O1 while ordinary
+related_holons(Orders) can return selected O2. For A1 -> A2 -> A3, a stored Successor read at A1
+returns immediate A2 even when LatestSettled selects A3. Explicitly reading a root bucket does
+not recover per-version inverse contributions already represented as shared root membership;
+historical investigation follows exact declared records and topology when those facts are needed.
 
 ### 7.1 Forward navigation
 
@@ -588,7 +723,9 @@ evidence completely represents the corresponding forward membership.
 Explicit historical retrieval and raw Predecessor/Successor topology traversal bypass effective
 inverse selection. Future Evolutionary Unit integration replaces independent LatestSettled
 selection with applicable configuration selection where required; the exact membership test is
-unchanged. Both directions preserve exact occurrence evidence. Mutable non-definitional
+unchanged. Version/Version pairs preserve exact occurrence evidence in both directions.
+Approved Lineage-bound fixed inverses instead retain shared root membership under the contract
+below; exact historical declared associations remain available. Other mutable non-definitional
 relationships retain their ordinary exact-pair persistence and prospective validation contracts.
 
 #### Hybrid binding for fixed associations
@@ -598,6 +735,7 @@ relationships retain their ordinary exact-pair persistence and prospective valid
 | OwnedBy → stable Home Space | Version | Owns → owned lineage | Lineage |
 | HasInterior → stable interior Space | Version | IsInteriorOf → Agent lineage | Lineage |
 | ProfileOfSpace → stable Space | Version | HasSpaceProfile → profile lineage | Lineage |
+| DescribedBy → exact governing descriptor | Version | Instances → instance lineage | Lineage |
 | Variants → exact variant | Version | VariantOf → exact enumeration versions | Version |
 
 A Lineage-bound inverse stores the declared source's root as its target. Its membership is
@@ -605,7 +743,7 @@ shared by source versions; it does not preserve per-version inverse contribution
 historical declared associations remain available on those versions. A root-version reference
 and a lineage target remain distinct through explicit binding metadata.
 
-For the three approved Lineage-bound inverses, the declared association is required and fixed
+For the four approved Lineage-bound inverses, the declared association is required and fixed
 across every valid source successor. Generic descriptor-level validation enforces cardinality
 and fixed membership; no navigation branch tests relationship names to infer continuity. Every
 valid selected source version necessarily participates, so resolution needs no additional
@@ -615,6 +753,28 @@ historical membership. No generic Lineage-bound mutable-inverse behavior is auth
 rule: such membership would require separate participation evidence or verification. VariantOf
 remains Version-bound and follows select-then-intersect even when multiple versions share a root.
 Lineage binding is not used for non-versionable targets such as HolonSpace.
+
+Instances is safe under this rule because first publication fixes each instance lineage's exact
+DescribedBy target. Every valid successor retains that same descriptor version; publishing D2
+never moves instances governed by D1 into D2.Instances. Thus a stored instance-root membership
+is sufficient participation evidence for whichever instance version is selected. This is not a
+general property of inverses: if E3 can omit V1 from Variants, resolving E's root alone cannot
+prove E3 participates in V1.VariantOf. Mutable inverses retain exact evidence and
+select-then-intersect. Inheritance of a descriptor's contract is separate from both rules.
+
+Deleting an eligible exact version writes native Delete evidence without deleting its declared
+SmartLinks or shared inverse root membership. Ordinary reads resolve the retained root and omit
+it when selection successfully returns None; they do not promote a predecessor merely because
+the settlement was retracted. Stored reads retain the root, and exact historical declared records
+remain accessible. This is the same generic behavior for Instances and Owns, not per-version
+inverse cleanup or reference counting. A forbidden removal/replacement of an established
+DescribedBy or OwnedBy association is rejected before relationship writes. Registry invalidation
+is targeted at the changed lineage; membership need not be invalidated solely for native Delete.
+
+Instances discovers lineages governed by the exact source descriptor, not every historical
+instance version and not instances of every descendant type. Stored Instances also returns roots;
+a historical version inventory must explicitly traverse lineage history and exact declared facts.
+
 
 Owns contains one logical membership per owned lineage, including keyless lineages. A keyed
 initial membership also supplies historical key discovery. Additional historical key-to-root
@@ -657,6 +817,12 @@ membership and exact topology remain available to persistence, validation and ex
 operations independently of ordinary effective filtering.
 
 #### Inverse cardinality scope
+
+Navigation returns the correctly selected occurrence collection before conformance assessment.
+It does not replace an absent selected participant with stale evidence merely to satisfy a
+declared minimum. Returning an empty collection and rejecting a mutation that would produce
+that collection are separate responsibilities. Cardinality enforcement belongs to the shared
+relationship validator; the navigation adapter supplies its correctly scoped membership.
 
 Prospective inverse cardinality applies to the target version selected for its lineage in the
 post-Commit state. Superseded target versions retain historical evidence without independently

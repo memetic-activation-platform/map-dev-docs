@@ -789,7 +789,7 @@ Definitional status and target binding govern separate decisions. Changing a non
 relationship's membership can instead be graph-only work against the existing source version.
 A Version-bound occurrence still names its specific target until explicitly changed; publishing
 the target's successor alone does not retarget it. The approved fixed-association inverses
-Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound; declared Space associations and
+Owns, IsInteriorOf, HasSpaceProfile and Instances are Lineage-bound; DescribedBy, declared Space associations and
 VariantOf remain Version-bound. LineageReference never substitutes an unstated staged successor. See
 [target binding](../type-system/relationship-constraints-design-spec.md#target-binding).
 Descriptor traversal preserves the actual references for `DescribedBy`, `Extends`, ValueTypes,
@@ -1494,6 +1494,12 @@ lineage entries inflate the count. Prospective assessment must account for a pro
 that restores an earlier lineage while another applicable lineage occupies a maximum-one
 relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
 
+Navigation and constraint enforcement are distinct. The shared validator assesses cardinality
+against correctly scoped occurrence inputs; ordinary navigation does not manufacture a member
+to satisfy a minimum or itself constitute an accepted conformance report. Metadata/position
+validity and required persistence safety remain independent obligations. An optional profile
+workflow must not claim safe creation/replacement without its required prospective enforcement.
+
 #### Selected post-Commit target and candidate validation
 
 Assess prospective inverse cardinality on the target version selected for its lineage after the
@@ -1550,6 +1556,12 @@ retraction candidate, coupled-write protocol or activation prerequisite is intro
 Selected-target inverse assessment for the supported create/update/relationship-occurrence
 workset remains distinct from that future deletion design. Valid observed Delete evidence still
 affects saved resolution; that does not imply staged deletion is implemented or required now.
+
+Prospective input preparation uses stored_related_holons / all_stored_related_holons for the
+underlying exact graph, together with explicit staged deltas and derived effects. It does not
+substitute related_holons navigation results for authored or historical occurrence evidence.
+Preserve relationship properties, physical anchors and occurrence provenance through preparation;
+the shared prospective assessment owns subsequent selection/counting and required errors.
 
 ### 12.2 Normalize declared relationship deltas
 

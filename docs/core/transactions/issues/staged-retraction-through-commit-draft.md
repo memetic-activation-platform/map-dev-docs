@@ -42,7 +42,7 @@ a candidate; do not claim the planned one-candidate rule is already fully enforc
 - Authority: [transaction retraction](../transactions-design-spec.md#staged-version-retraction),
   [Holon Evolution](../../architecture/holon-evolution-design-spec.md#75-retraction-and-bounded-affected-relationship-discovery),
   [Commit validation](../../validation/commit-validation-design-spec.md#retraction-aware-affected-relationship-discovery)
-  and [implementation plan](../../architecture/holon-evolution-impl-plan.md#staged-retraction-and-bounded-discovery-delivery).
+  and [implementation plan](../../architecture/holon-evolution-impl-plan.md#deferred-staged-retraction-investigation).
 - #834 supplies candidate safety, exact-source uniqueness, lifecycle permissions and retained
   removal/retry foundations. Do not expand its published scope silently.
 - #896 supplies root identity and resolution; #897 supplies compact occurrence metadata and

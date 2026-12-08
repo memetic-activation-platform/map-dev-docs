@@ -173,8 +173,13 @@ validation before writes. Genuine duplicate occurrences remain distinct from his
 
 ### 5.1 Target-binding materialization
 
-OwnedBy/Owns, HasInterior/IsInteriorOf and ProfileOfSpace/HasSpaceProfile use Version/Lineage.
-The declared occurrence preserves the exact stable Space; the inverse targets the declared
+OwnedBy/Owns, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile and DescribedBy/Instances
+use Version/Lineage. DescribedBy remains pinned to the exact first-published governor. Instances
+stores one shared root membership because every valid successor retains that governor. Native
+version deletion preserves this historical membership, as for Owns; selection controls its current
+visibility. Forbidden fixed-association removal/replacement is rejected before link writes. This
+does not authorize collapsing mutable inverse evidence; VariantOf retains exact participation.
+The declared occurrence preserves the exact stable Space or governing descriptor; the inverse targets the declared
 source's root. Required association fixed across source versions justifies root-only effective
 projection without an additional selected-version forward check. Retraction does not delete
 shared historical membership. VariantOf and other mutable/structural inverses remain Version-bound:

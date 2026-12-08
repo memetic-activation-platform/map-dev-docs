@@ -329,6 +329,22 @@ The [unpublished investigation draft](issues/staged-retraction-through-commit-dr
 the explored approach as proposed material only. It is not a prerequisite for the accepted
 create/update/relationship-occurrence contracts or Holon Evolution navigation activation.
 
+### Stored relationship acquisition for saved cloning
+
+Saved cloning and stage_new_version acquire relationships through stored_related_holons or
+all_stored_related_holons, then copy only locally authored declared occurrences licensed by the
+effective source contract. Preserve stored endpoints and binding, occurrence order/multiplicity
+and relationship properties. Apply the cloning operation's existing new-source occurrence-identity
+rules; do not mistake a read snapshot for a newly authored occurrence.
+
+Do not clone an ordinary resolved navigation collection: a Lineage association resolving to
+None must not disappear, a selected successor must not replace its authored root, and resolution
+failure alone must not block staging. Required source/descriptor/storage/decoding failures remain
+errors. Copying a declared non-definitional relationship during successor construction is valid;
+IsDefinitional determines mutation disposition, not whether the relationship is copied. Inverse
+occurrences remain excluded from saved authoring clones. Transient/staged cloning retains its
+existing authored-state behavior without manufacturing persisted metadata.
+
 ### Governing-descriptor continuity
 
 A lineage's first saved publication fixes the exact governing DescribedBy target. Every update
