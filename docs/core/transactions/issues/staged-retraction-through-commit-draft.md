@@ -1,6 +1,9 @@
 # Staged exact-version retraction through Commit
 
-**Status:** Unpublished implementation-issue draft for review. No GitHub issue number assigned.
+**Status:** Deferred, unpublished investigation proposal. No GitHub issue number assigned.
+**Authority boundary:** Everything below is a hypothesis for future review, not an accepted
+runtime contract, approved implementation unit or prerequisite for #898/RC3 activation.
+The earlier proposed implementation handoff is withdrawn from the current delivery sequence.
 **Design proposal:** DevDocs PR #101; this draft does not authorize merge or runtime activation.
 **Code grounding:** read-only map-holons `1cb52f1febbeb37874b7c86fa5dd0915f3c98c26`.
 
@@ -44,11 +47,9 @@ a candidate; do not claim the planned one-candidate rule is already fully enforc
   removal/retry foundations. Do not expand its published scope silently.
 - #896 supplies root identity and resolution; #897 supplies compact occurrence metadata and
   normalized hybrid pairing, consuming separate #892 performance work.
-- This unit supplies retraction dispositions, bounded discovery and persistence/outcome handling.
-  #898 owns integrating those inputs with shared prospective selection/cardinality and enabling
-  the resulting public path. Preparatory implementation can land without waiting for #898's
-  completed activation; #898 consumes this unit before claiming full revised-design activation.
-  Do not introduce mutually blocking issue-level dependencies or a second selection engine.
+- The potential implementation ownership and interfaces below require future grounding/review.
+  #898 and RC3 do not depend on this proposal. No preparatory retraction implementation or public
+  cutover is committed by the current plan.
 - PR #101 remains held pending Rashaan's review. No production retraction cutover is authorized
   by publishing or implementing an upstream preparation slice alone.
 
@@ -146,8 +147,8 @@ or clear the entire registry. Historical reads and retained DAHN choices keep th
 - [ ] Accepted retraction persists native Delete idempotently; historical evidence remains and
   completed retractions cannot replay ordinary relationships or publication work.
 - [ ] Responses carry exact effects for targeted invalidation, including partial outcomes.
-- [ ] Retraction-specific code and #898's shared assessment interface are integrated/tested under
-  the documented handoff. Public activation waits for end-to-end combined assessment evidence.
+- [ ] If this investigation is resumed, establish reviewed ownership, interfaces and independent
+  activation evidence. This prospective checklist is not a current #898/RC3 gate.
 - [ ] Shared/unit, guest WASM and applicable public Commit tests pass; test/measurement limits and
   reviewed code heads are recorded. No new runtime performance claim without fresh evidence.
 - [ ] Public DeleteHolon consumers use the reviewed staged-intent/Commit completion contract at

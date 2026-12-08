@@ -205,12 +205,10 @@ Ordinary membership excludes those additional rows; whole-Space/key discovery de
 Unchanged and previously indexed keys reuse existing entries. The optional Key on a row is discovery
 evidence, never a selected-version projection. This does not require a separate index namespace.
 
-Retraction is staged and assessed through the [transaction contract](transactions-design-spec.md#staged-version-retraction).
-After acceptance, persist native Delete evidence for the exact source and retain a distinct
-completed-retraction outcome. It must not trigger successor/key publication or ordinary relationship
-replay. On Incomplete, retained outcomes and existing valid Delete evidence prevent duplicate
-effects; successful retractions are not rolled back. Return their exact affected lineage effects
-through Commit responses for targeted invalidation, including partial outcomes.
+Staged retraction through Commit is a [deferred proposal](transactions-design-spec.md#staged-version-retraction),
+not a required persistence path. No completed-retraction state, Delete replay protocol or response
+extension is established here. Existing native retraction and retained historical evidence remain
+independent of that unreviewed lifecycle proposal.
 
 Retain historical rows and key reservations through retraction and effective absence. Ordinary
 saved lookup resolves candidate lineages before matching selected records' actual keys and assessing

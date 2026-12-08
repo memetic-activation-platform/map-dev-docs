@@ -314,50 +314,19 @@ registry lookup. This is planned enforcement, not a claim that current Commit al
   ExactlyOne. Version-forward controls retain exact-target scope. Measure request and backend
   bucket-read counts separately, including cold/warm and guest paths.
 
-### Staged retraction and bounded discovery delivery
+### Deferred staged-retraction investigation
 
-- The [unpublished staged-retraction issue draft](../transactions/issues/staged-retraction-through-commit-draft.md)
-  grounds the additional delivery delta against current code. #834 supplies candidate safety;
-  #896/#897 supply resolution and metadata. The draft supplies candidate/transport/persistence
-  and bounded discovery inputs; #898 integrates shared prospective selection/cardinality and
-  consumes the preparation before full revised-design activation. Preparatory work does not
-  wait for #898's completed activation; avoid mutually blocking issue-level dependencies.
-  Existing immediate DeleteHolon does not implement this contract. No estimate, issue publication
-  or runtime delivery is assigned by the draft.
-- Extend the existing candidate disposition/state, mutation API, Nursery wire binding, validation
-  classification, Commit persistence and response projection. Reuse one candidate per exact saved
-  source; retain distinct pending and completed retraction outcomes. Reject conflicting edits unless
-  explicitly discarded; abandon never-saved creates. Preserve exact governor/source and retained
-  accepted outcomes. Retraction emits no successor, key entry or ordinary relationship replay.
-- The inspected map-holons checkout at 1cb52f1 uses immediate DeleteHolon, has no staged-retraction
-  state, and its SmartLink type lacks the planned compact metadata. Recheck at implementation.
-  Reuse native Delete evidence/idempotence and current transaction/Nursery transport; do not create
-  a separate deletion queue, journal or retry protocol. Establish the existing one-candidate
-  invariant rather than claiming the current allocating stage_new_version path enforces it.
-- Build bounded discovery from exact/root metadata, before/proposed-after selection and actual
-  adjacency: outgoing declared evidence on selected versions identifies affected paired inverse
-  buckets; root inverses identify referring Lineage-forward sources. Include fixed root support,
-  pending additions/removals, copied declarations and retained partial work. Deduplicate work,
-  verify selected source participation and preserve occurrence provenance.
-- Reuse source-local expand_all_from_source / named and batched-prefix retrieval, prepared
-  descriptor pairing and pending target summaries. Current graph-only summaries are conservative
-  mutation evidence, not a complete retraction scheduler or exact occurrence-removal instructions.
-  Do not discover through authoring clones that omit inverses, saved-only selected results or
-  a whole-Space Owns seed. Retraction preserves historical links.
-- Preserve deletion permission, prospective structural-head eligibility, authority and failure
-  boundaries. Required coordination cannot be inferred from deferred remote inverse evidence.
-  Do not add cascade policy or require cross-Space inverse realization to complete an ordinary
-  local forward Commit; retain the existing rule-specific coordination rejection.
-- Include retraction effects in existing Commit responses and targeted lineage invalidation,
-  including Incomplete. Distinguish retracted exact versions from SavedHolons. Recognize a Delete
-  persisted before acknowledgement and prevent link replay or a duplicate Delete on retry.
-  Complete/Rejected/Incomplete and no-rollback semantics stay intact.
-- Verify atomic pre-write semantic rejection (not physical rollback), mixed successor/retraction
-  assessment, existing sibling branches, selected V1/V2/None variant cases, source retraction
-  affecting inverse minima and target retraction affecting Lineage-forward minima. Verify retries
-  before/after Delete persistence, transport round trips, no source-reservation release and no
-  duplicate publication. Measure topology reads, adjacency fanout, endpoint hydration, bucket
-  counts, wire bytes and retry work on cold/warm high-fanout fixtures.
+The [unpublished investigation draft](../transactions/issues/staged-retraction-through-commit-draft.md)
+preserves a proposed approach for deeper review. It is not an approved implementation unit,
+published issue, required #834/#897/#898 deliverable or RC3 activation dependency. No new
+candidate states, public API change, discovery scheduler, response protocol or estimate is
+selected by this plan. Remove the former mandatory retraction handoff from #898; do not create
+another PR merely to keep it on the current delivery path.
+
+Existing native Delete evidence remains an input to saved lineage resolution and targeted
+selection invalidation. Supported Commit create/update/relationship-occurrence assessment and
+cache-coherence work proceed independently. Revisit staged retraction with the general deletion
+semantics and transaction lifecycle once that investigation is explicitly resumed.
 
 ## Additional integration verification
 

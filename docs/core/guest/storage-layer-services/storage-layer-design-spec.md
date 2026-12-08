@@ -182,12 +182,10 @@ It may perform two backend bucket reads and does not promise a cross-bucket atom
 Prefix filtering and existing access/freshness contracts remain intact; required read failures
 are not converted into empty evidence. Holon Evolution owns applicability and target resolution.
 
-Domain retraction is submitted through staged Commit under the transaction contract. Storage
-continues to provide native exact-version Delete evidence and historical reads; the low-level
-Delete primitive is not an independent domain mutation bypass. Source-local all-link expansion
-and prefix/batched reads provide underlying adjacency for bounded retraction assessment, retaining
-physical anchors and occurrence identity without hydrating every endpoint. Discovery and
-prospective validation remain above storage; no global reverse index is introduced.
+Staged domain retraction through Commit is a deferred proposal requiring separate review, not
+a storage or activation requirement. Existing native exact-version Delete evidence and historical
+reads retain their established contracts. Source-local expansion/prefix reads remain available;
+the proposed retraction-discovery algorithm is not selected or required by this specification.
 
 ### 3.5 Prepared SmartLink
 

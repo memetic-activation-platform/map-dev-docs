@@ -297,7 +297,7 @@ Within one transaction, there is at most one distinct staged update candidate fo
 Space-qualified exact saved source version. Repeated stage_new_version requests preserve the
 existing work and reuse that candidate, or return an explicit outcome exposing it for recovery;
 they do not allocate a competing editable snapshot. The rule applies whether edits eventually
-produce NoAction, a graph-only update, a new saved successor or retraction. A candidate may change its
+produce NoAction, a graph-only update or a new saved successor. A candidate may change its
 prospective disposition as it is edited without becoming a second candidate.
 
 Commit independently enforces this invariant before any persistence, including reconstructed
@@ -319,44 +319,21 @@ consume this staging invariant rather than defining a multi-snapshot composition
 
 ### Staged version retraction
 
-Retraction is a disposition of the transaction's existing candidate for a Space-qualified exact
-saved version. It is submitted through Commit, not an immediate domain mutation that bypasses
-prospective assessment. Repeated requests reuse that candidate under the one-candidate rule;
-retraction does not allocate a second candidate or release its source reservation. It retracts
-the exact source, not whichever version happens to be selected later.
+**Deferred proposal, not an accepted transaction contract.** Staging retraction through Commit
+requires further lifecycle, validation, persistence and retry design and review. No candidate
+disposition, completed-retraction state, response extension or public DeleteHolon change is
+established here. Existing native version retraction and its historical evidence remain distinct
+from this proposed submission mechanism.
 
-An unchanged saved-source candidate may become pending retraction. If edits are present, require
-the caller to explicitly discard them before switching, or reject the conflicting request; do
-not silently discard edits or combine their publication with retraction in one disposition.
-A never-persisted new candidate is abandoned instead. Already-persisted work cannot be
-reinterpreted as a different operation during retry. Pending retraction does not author a
-successor or use its constructor-recorded Predecessor as a new topology write.
-
-Commit validates applicable content and structural commitments for every staged candidate,
-including retraction candidates, and assesses the proposed retraction's selection and affected
-relationship consequences before writes. Existing instance-deletion permission, local authority
-and structural-head eligibility apply; no implicit cascade or branch reconciliation is added.
-A failure to establish required evidence is not permission to retract.
-
-A successful retraction writes native Delete evidence while retaining exact historical content,
-links and key reservations. Record pending versus successfully persisted retraction distinctly
-from ordinary Committed(saved_id), whose relationship work may remain replayable. A completed
-retraction must not enter ordinary node/key publication or relationship replay. The outcome and
-exact source survive Nursery transport and Incomplete, including retained work whose Delete
-succeeded before its acknowledgement was returned.
-
-Rejected performs no writes. Incomplete retains successful effects and unfinished work for
-resubmission; Complete means all required accepted work finished. Retry recognizes existing valid
-Delete evidence for the exact accepted operation without repeating the Delete, recreating links
-or changing identities. Abandonment does not undo a Delete already persisted. Commit responses
-carry retraction effects and affected lineage identities for existing targeted invalidation,
-including partial outcomes; they do not misreport retractions as newly saved versions.
+The [unpublished investigation draft](issues/staged-retraction-through-commit-draft.md) preserves
+the explored approach as proposed material only. It is not a prerequisite for the accepted
+create/update/relationship-occurrence contracts or Holon Evolution navigation activation.
 
 ### Governing-descriptor continuity
 
 A lineage's first saved publication fixes the exact governing DescribedBy target. Every update
 candidate derived from a saved version must retain that exact descriptor version, including
-NoAction, graph-only, successor-producing and retraction dispositions. A newer descriptor version in the
+NoAction, graph-only and successor-producing dispositions. A newer descriptor version in the
 same descriptor lineage is not the same governing target. Independent clones that establish a
 new lineage select their own valid initial governor; this is not a retype of the original lineage.
 

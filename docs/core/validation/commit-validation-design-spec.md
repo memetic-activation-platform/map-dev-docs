@@ -1543,31 +1543,13 @@ the same general prospective mechanism used for inverse maxima, with no enum-spe
 
 #### Retraction-aware affected relationship discovery
 
-Include staged exact-version retractions in the prospective selection model before assessing
-affected relationships. Validate each candidate's applicable content and structural commitments
-and the authoritative deletion permission, structural-head eligibility and execution authority.
-A retraction is not a synthetic removal of all historical relationship occurrences.
-
-Starting from affected source/root identities and before/proposed-after selections, inspect actual
-declared evidence on those selected versions and applicable fixed root associations to schedule
-paired inverse buckets. Inspect root inverse evidence for incoming Lineage-bound forward
-associations, resolve the referring source lineages and verify selected participation before
-scheduling affected forward collections. Merge ordinary pending deltas and same-Commit derived
-inverses; deduplicate subjects/buckets without collapsing genuine occurrences.
-
-Underlying evidence is required: saved-to-staged clones omit inverses, and effective reads may
-hide historical candidates. Native root metadata, source-local link expansion, prefix/batched
-reads and prepared descriptor pairing support discovery. Read failures remain failures. Deferred
-remote inverse realization is not proof of complete incoming membership; checks requiring
-unavailable aggregate authority reject with the existing coordination finding. No global scan,
-new reverse index, implicit cascade or general dependency-closure algorithm is introduced.
-
-If V1 remains selected, dropping its only effective VariantOf rejects. If V2 is selected and
-validly participates, V1's historical inverse minimum is not reassessed. If a permitted retraction
-leaves the Variant lineage selecting None, there is no selected Variant inverse minimum to
-enforce; still assess other affected forward/inverse commitments. Retracting a single branch
-does not necessarily produce None. Retraction is one possible valid disposition, not a universal
-requirement whenever a variant association is removed.
+**Deferred proposal.** Staged retraction through Commit and its bounded discovery/assessment
+adapter are not accepted validation requirements. The [investigation draft](../transactions/issues/staged-retraction-through-commit-draft.md)
+needs further review. Existing DeleteHolon remains outside this gate as stated in §2; no new
+retraction candidate, coupled-write protocol or activation prerequisite is introduced here.
+Selected-target inverse assessment for the supported create/update/relationship-occurrence
+workset remains distinct from that future deletion design. Valid observed Delete evidence still
+affects saved resolution; that does not imply staged deletion is implemented or required now.
 
 ### 12.2 Normalize declared relationship deltas
 

@@ -148,12 +148,10 @@ Those belong to operation intent, `ExecutionPlan` holons, `InteractiveNavigation
 
 ### Staged retraction state
 
-The [transaction lifecycle](../transactions/transactions-design-spec.md#staged-version-retraction)
-represents exact-version retraction as a disposition on the existing staged candidate. Nursery
-transport preserves exact source identity, pending versus persisted retraction outcome and
-retained retry evidence. A completed retraction is distinguishable from an ordinary committed
-candidate whose relationship writes remain replayable. Commit responses expose its effects for
-targeted invalidation; no separate deletion queue or bound-reference wire representation is added.
+**Deferred proposal.** The [transaction note](../transactions/transactions-design-spec.md#staged-version-retraction)
+and unpublished investigation draft do not establish new runtime states, Nursery transport,
+Commit response fields or a staged DeleteHolon contract. Existing reference/collection and
+Commit outcome semantics remain unchanged pending that separate review.
 
 ### Binding-aware relationship reads
 

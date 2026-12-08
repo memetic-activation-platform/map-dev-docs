@@ -1,6 +1,6 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.11 — Combined navigation, prospective cardinality and staged retraction
+**Revision:** 0.12 — Staged retraction deferred; navigation contracts retained
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
 **Scope:** Independent evolution of unaffiliated holons; root affiliation and the EU-resolution boundary
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
@@ -754,31 +754,13 @@ active/structural-head and history operations expose topology independently of o
 
 ### 7.5 Retraction and bounded affected-relationship discovery
 
-The [transaction contract](../transactions/transactions-design-spec.md#staged-version-retraction)
-owns staging and retry of exact-version retraction through Commit. Retraction contributes
-proposed Delete evidence to prospective selection; it does not erase topology, historical
-relationships or key reservations, promote a predecessor, or reconcile competing branches.
-
-Discovery starts with the candidate's exact saved source, native root and before/proposed-after
-selection. Inspect actual declared occurrence evidence on the previously and prospectively
-selected versions, where present, and applicable fixed root associations. Their endpoints and
-paired inverse descriptors identify inverse buckets whose effective membership may change.
-Inspect root-addressed inverse evidence to identify declared sources whose Lineage-bound targets
-resolve through the affected lineage. Resolve candidate source lineages and verify actual
-participation before scheduling their affected forward commitments. Version-bound references
-remain exact; retraction does not silently redirect or remove them.
-
-Merge this neighborhood with ordinary staged additions/removals and copied declarations.
-Deduplicate affected subjects and directional buckets while preserving occurrence multiplicity
-and provenance. Use underlying occurrence evidence rather than an authoring clone that omits
-inverses or an effective result that hides historical candidates. Lineage topology traversal
-and high-fanout adjacency can still be substantial; no whole-Space membership scan or new
-Space-wide reverse index is required by this discovery rule.
-
-The rule relies on materialized paired evidence within the existing authority boundary, not an
-assumption that deferred remote inverses are complete. Required unavailable evidence or aggregate
-coordination rejects under the validation contract. Only affected lineage registry entries are
-invalidated from Commit effects; this does not reconsider retained DAHN choices.
+**Staged retraction and its affected-relationship discovery are deferred proposals.** The
+[investigation draft](../transactions/issues/staged-retraction-through-commit-draft.md) is not a
+settled lifecycle contract, implementation commitment or navigation-activation prerequisite.
+Ordinary resolution still interprets valid native Delete evidence under the established rules;
+deferral does not remove retraction from LatestSettled or erase historical evidence. How domain
+retraction should be staged, assessed and persisted together with other mutations needs deeper
+review. This specification does not require a new retraction disposition or response protocol.
 
 ## 8. Design authority and remaining boundaries
 
