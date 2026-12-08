@@ -323,8 +323,15 @@ retains the Schema reference; the transaction supplies lifetime, and
 ElementType/DescribedBy expose the output contract through ordinary references.
 
 Output requiredness defaults to source-property requiredness with an explicit
-projection override, while ordinary source-read errors are preserved. The adopted field graph and naming rules are specified by the engine. Remaining
-defaults and construction-validation rules remain with QRY4c in the
+projection override, while ordinary source-read errors are preserved. The adopted
+field graph, naming, absence-preserving defaults policy and construction-validation
+boundaries are specified by the engine. Projection supplies no missing data from
+defaults: an absent optional source is omitted only for an optional output, and
+missing required source/output values fail. Present output values satisfy their
+ordinary PropertyType/ValueType contracts, with unchanged source ValueTypes.
+
+Remaining generated-schema recording, descriptor construction and execution
+details are tracked by the
 [implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization).
 The binding-source form uses the same general output contract.
 
@@ -787,9 +794,11 @@ records, occurrences, and order.
 3. **Projection qualifier — accepted.** Use `SourceBindingName` on each
    binding-source projection field to select its variable. Share the engine's
    transient output-descriptor/reuse model and source-derived output requiredness
-   with explicit override. The adopted field model is shared; remaining defaults, construction
-   validation and execution details remain with QRY4c. Binding-source Project cannot be
-   delivered before that contract and its implementation.
+   with explicit override. The field model, absence-preserving defaults policy and
+   construction-validation boundaries are shared. Remaining generated-schema
+   recording, descriptor construction and execution details remain with QRY4c.
+   Binding-source Project cannot be delivered before that contract and its
+   implementation.
 4. **Naming — accepted.** Retain the proposed binding names. Distinguish
    variable binding from invocation parameter binding in explanatory prose;
    `QueryParameterBinding` and `RuntimeParameters` retain their separate meaning.

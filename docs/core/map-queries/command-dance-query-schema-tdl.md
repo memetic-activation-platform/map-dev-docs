@@ -733,6 +733,23 @@ definition relationships do not substitute for it.
 
 ---
 
+### Projection construction and defaults
+
+OutputName and OutputIsRequired have execution-derived fallbacks, not descriptor
+DefaultValue declarations. Projection introduces no fallback-value or output-default
+field. Source property reads do not substitute descriptor defaults; absent optional
+values are omitted only when the output permits absence. A missing required source
+or output value fails, regardless of retained descriptor-default metadata.
+
+The [engine construction contract](query-engine-design-spec.md#construction-validation)
+requires definition/generated-descriptor validation before member reads and
+per-occurrence output/value validation through ordinary descriptor semantics.
+The selected source ValueType is reused unchanged; type overrides, conversions
+and additional projection-specific constraints are deferred. Construction does
+not stage/commit artifacts and publishes no successful partial result.
+
+---
+
 ## Package Boundary
 
 The Query Schema has no dependency on Dance descriptors and defines no Dance

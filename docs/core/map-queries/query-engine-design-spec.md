@@ -863,10 +863,10 @@ contains both BookTitle and Subtitle. For input B with Title "Birds" and no
 Subtitle, the output contains BookTitle and omits Subtitle. The outputs have
 distinct identities. Empty input still resolves the same output contract.
 
-Changing F2's override to true makes B fail to supply a required output value in
-this no-default example; no partial successful result is published. F1's false
-override does not excuse a missing required source Title. Default handling is
-specified separately from these field fallback and requiredness rules.
+Changing F2's override to true makes B fail to supply a required output value;
+no partial successful result is published. F1's false override does not excuse a
+missing required source Title. A descriptor default does not supply a missing
+projected value under the defaults policy below.
 
 #### Output descriptor construction and reuse
 
@@ -903,12 +903,70 @@ ordinary error behavior. Making an output optional does not excuse a missing
 required source value.
 
 An optional source selected into an explicitly required output must supply a value
-for each constructed output occurrence; absence cannot be treated as successful
-construction of an absent required field. The precise interaction with output
-defaults belongs to the remaining field-construction contract.
+for each constructed output occurrence; absence fails construction. An absent
+optional source is omitted when the output field is optional.
+
+#### Defaults and absence
+
+Projection reads source values through ordinary property_value semantics. It does
+not substitute source-property defaults, invoke an effective-value default fallback,
+or modify a source holon to populate a missing value.
+
+Projection introduces no fallback-value or output-default field. It does not
+populate absent projected data from output descriptor defaults. A reused descriptor
+may retain its existing default metadata, but that metadata does not silently
+supply a value during projection construction. Independently generated output
+PropertyTypes do not synthesize projection-specific defaults.
+
+| Source contract | Output contract | Absent source value |
+| --- | --- | --- |
+| Required | Required or optional | Source-requiredness error, even if a source default exists. |
+| Optional | Optional | Omit the output property. |
+| Optional | Required by override | Fail required-output construction. |
+
+Read/access failures, invalid representations and invalid present values are
+errors; they never select a default. No null value, dropped occurrence or
+successful partial result substitutes for a failure.
+
+Defaults used in ordinary construction of descriptor metadata are distinct from
+projected-data defaults. This policy does not change descriptor construction or
+the semantics of other expressions' explicit default-resolution operations.
 
 The property-value selection helper supplies present values and propagates read
 errors. It neither establishes nor overrides the output contract.
+
+#### Construction validation
+
+Projection has two validation boundaries.
+
+Before any member is read, validate the projection definition and determine its
+complete output contract. This includes specification shape, field
+types/cardinalities, source selectors, resolved output names and collisions,
+requiredness overrides, and the structure, ownership and dependencies of generated
+descriptors. Prepare the contract through ordinary descriptor facilities. Run
+this boundary for empty input too. Preparing an effective descriptor does not by
+itself establish descriptor validity.
+
+For each input occurrence, preserve source-read errors, enforce source/output
+requiredness, and validate values placed in the newly constructed output under
+the applicable PropertyType and ValueType contracts. Use ordinary value validation,
+including applicable configured constraints. Required validation that is unavailable
+fails explicitly; it is never silently skipped.
+
+The output field uses the selected source ValueType unchanged. Output ValueType
+overrides, conversions and additional projection-specific constraints are not
+part of this increment. Existing constraints of reused definitions still apply.
+
+This validates constructed descriptors and outputs, not the entire source holon's
+conformance. It neither stages/commits artifacts nor executes Commit's persistence
+workflow. Use existing validation semantics rather than introducing a separate
+projection constraint evaluator.
+
+Publish a successful result collection only after all output occurrences have
+been constructed and validated. A failed execution may leave ordinary
+transaction-owned temporary artifacts, but has no successful partial Result or
+ExecutionResult; completed predecessor results remain inspectable.
+
 
 #### Binding-source extension
 

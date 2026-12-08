@@ -354,6 +354,18 @@ details below must be settled before grounding the implementation issue.
   PropertyType reusing an existing ValueType; do not extend a concrete property.
 - Preserve ordinary source-read errors. Default output requiredness to the source
   property's requiredness, with an explicit projection override.
+- Preserve absence: source reads do not substitute defaults, optional output values
+  are omitted, and missing required source/output values fail. Projection has no
+  fallback-value/output-default fields and does not implicitly populate projected data.
+- Validate the complete definition/generated descriptor contract before member reads,
+  including empty input; validate each constructed output and its present values
+  through existing PropertyType/ValueType semantics, including applicable constraints.
+  No whole-source conformance scan or Commit persistence workflow is introduced.
+- Use selected source ValueTypes unchanged. Defer type overrides, conversions and
+  additional projection-specific constraints. Missing validation capability fails
+  explicitly; never skip it to return a result.
+- Publish a successful result only after all outputs validate. Temporary artifacts
+  may remain transaction-owned after failure, but no partial successful result is exposed.
 - Defer AliasFor/property-derivation provenance relationships.
 - Every expression result has a member contract. Only expressions needing a new
   contract generate a schema; the other expressions preserve or derive ElementType.
@@ -368,17 +380,12 @@ details below must be settled before grounding the implementation issue.
 
 #### Decisions still required before issue grounding
 
-1. **Defaults:** source/default read policy, output defaults if any, and their
-   interaction with the adopted omission and required-output rules.
-2. **Construction validation/value policy:** validation of new descriptors and output
-   holons; whether output ValueType overrides, conversions, or additional output
-   constraints are supported.
-3. **Generated-schema recording:** exact execution relationship name, inverse,
+1. **Generated-schema recording:** exact execution relationship name, inverse,
    cardinality, and successful/failed publication rules. Its location is settled.
-4. **Descriptor construction details:** generated Schema/descriptor names and keys,
-   describing meta-types/base types, reuse criteria, and concrete preparation
-   support needed under existing identity and schema rules.
-5. **Expression behavior:** any source reference retained on output instances
+2. **Descriptor construction details:** generated Schema/descriptor names and keys,
+   describing meta-types/base types, reuse criteria, and concrete preparation/
+   validation support needed under existing identity and schema rules.
+3. **Expression behavior:** any source reference retained on output instances
    (distinct from deferred descriptor provenance), root/successor input rules,
    and continuation after Project.
 
@@ -392,6 +399,19 @@ resolution/access limitation, identify it against the ordinary descriptor or
 transaction contract rather than presupposing a pinning mechanism.
 
 #### Existing materialization substrate
+
+Default population and validation are separate operations. The current
+with_descriptor method attempts populate_defaults. Projection output assembly must
+use ordinary Reference Layer facilities in a way that preserves the accepted
+absence policy, rather than allowing attachment to fill missing projected values.
+Defaults used to initialize generated descriptor metadata remain ordinary
+construction behavior.
+
+Transient structural validation and configured-value validation already have
+distinct facilities. Ground their reuse and any needed service boundary against
+the current dependency graph; do not add a holons_core -> holons_validation cycle
+or equate structural checks with full configured-value validation.
+
 
 Resolve property-name selections at execution time through shared descriptor
 facilities, following the query-wide name-selection policy. Treat `Project` as explicit
@@ -862,7 +882,7 @@ qualifiers. The general Project output contract remains with QRY4c:
 | Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
 | Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
 | Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
-| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle remaining defaults, construction validation and execution details in QRY4c | C3 |
+| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle generated-schema recording, descriptor construction and execution details in QRY4c | C3 |
 | Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
 Implement the accepted contracts without substituting alternative semantics.
@@ -1054,10 +1074,11 @@ without such context. Metadata presence alone must not enable a new capability.
 **Depends on:** C1, C2, and the general QRY4c Project contract and implementation.
 Do not treat the existing property helper as completion of QRY4c.
 
-Before grounding this slice, QRY4c must settle remaining defaults, construction
-validation and execution details.
+Before grounding this slice, QRY4c must settle remaining generated-schema recording,
+descriptor construction and execution details.
 Its accepted model permits generated transient descriptors with ordinary Schema
-ownership; that decision does not settle the remaining field contracts. Do not
+ownership and the adopted fields, defaults and validation policy; the remaining
+execution/construction details must still be grounded. Do not
 substitute descriptorless outputs or invented null values.
 
 The SourceBindingName field extension is accepted. Apply it to the QRY4c field
