@@ -311,6 +311,18 @@ no new Name descriptor or requiredness override. SpaceProfile selects Canonical.
 has no Key. Verify keyless creation and descriptive succession. Agent-scoped membership naming
 and Agreement public names remain separate design work, not an additional #834 deliverable.
 
+### Adopted loading_space target owned by #834
+
+Use the bare reserved TDL loading_space keyword only in relationship-target positions and the
+explicit canonical JSON {"$context": "loading_space"} marker. Preserve it in LoaderRefRep and the
+LoaderHolonReference schema, mutually exclusive with HolonKey; quoted "loading_space"/$ref stays
+an ordinary key. #834 owns syntax/schema/compiler/decompiler/guest-loader integration, including
+keyless staged bootstrap designation, type attachment before built-in Commit, replacing existing
+Space-key references and generated resources. This is adopted, not an architect-confirmation gate.
+No Space aliases, load-set identifiers, key lookup fallback or separate provisioning/retry protocol.
+Follow the [TDL plan](../type-system/tdl/tdl-impl-plan-v2.md#adopted-loading_space-contextual-target-834-integration)
+and [loader contract](../holon-data-loader-design-spec.md#contextual-target-loading_space).
+
 ### Lifecycle authority consumed by #834
 
 #834 owns declaring MembershipFixedAtFirstCommit true on DescribedBy and enforcing it through

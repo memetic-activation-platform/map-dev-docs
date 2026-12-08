@@ -1,4 +1,4 @@
-# MAP _Holon Data Loader_ Design Specification (v1.4)
+# MAP _Holon Data Loader_ Design Specification (v1.5)
 
 ---
 
@@ -14,6 +14,40 @@ Before persistence, public Commit invokes the shared, Holochain-independent sema
 every live candidate in the staged Nursery. Semantic findings reject the complete Commit attempt
 without writing nodes or relationships. Holochain validation callbacks remain responsible for
 persistence-level integrity enforcement.
+
+---
+
+## Contextual target: loading_space
+
+Loads remain relocatable: the runtime provisions/designates their destination Space. An explicit
+loading_space target refers to that existing designation, including a staged keyless Space during
+bootstrap; it creates no Space, key, alias or load-set-scoped identity. Space assignment for Home
+Space and this explicit domain relationship target use the same designated Space, but authoring
+a domain association such as OfferedByHolonSpace remains an explicit import fact.
+
+TDL writes the bare loading_space keyword only in relationships-map target positions. Canonical
+loader JSON writes a target object {"$context": "loading_space"}; ordinary {"$ref": "loading_space"}
+remains an opaque key. A target must carry exactly one keyed or contextual form. Unknown context
+values, mixed identity/context fields and contextual markers in source/descriptor-key positions
+are invalid input. Lists may mix contextual and ordinary targets while preserving authored order
+and multiplicity. See the [TDL contract](type-system/tdl/tdl-spec.md#contextual-relationship-target-loading_space).
+
+Both source forms lower to the existing LoaderHolonReference graph with a schema-backed explicit
+context discriminator instead of HolonKey. Preserve the marker through parsing, mapping and
+source conversion; the parser resolves nothing. The guest reference resolver obtains the executing
+load transaction's designated Space and uses its actual bound reference. If no Space is designated,
+report an operational loader-resolution error and skip Commit; do not look up a similarly named
+key, select another Space or manufacture a saved identity. Descriptor endpoint validation remains
+in the ordinary shared validation path after assembly.
+
+Provisioning stages and designates the keyless Space before loading. Once the load has staged
+HolonSpace.HolonType, attach the Space's DescribedBy before LoadHolons invokes its built-in Commit.
+Do not import a keyed MAP.CoreSchemaSpace instance or add a second provisioning flow. Ordinary
+loads reuse the designated saved Space. The same package can load unchanged into different Spaces;
+the marker does not become a new reference variant, a persistent property on domain holons or an
+extra relationship kind. Existing inverse materialization and Complete/Rejected/Incomplete retry
+semantics remain: preserve the transaction/Nursery and bound Space reference for resubmitting
+Commit after Incomplete, rather than rerunning the load or allocating another Space.
 
 ---
 
@@ -97,7 +131,9 @@ validation. The loader assembles raw input while descriptor contracts may still 
 
 ## 🔗 `$ref` Model (Design-Level Specification)
 
-All holon-to-holon references are expressed using a `$ref` string. For the loader, `$ref` is interpreted as an opaque key reference, not as a lifecycle marker.
+Ordinary keyed holon references use a `$ref` string, interpreted as an opaque key rather than
+a lifecycle marker. The explicit $context loading_space target above is the sole contextual
+exception; it never reinterprets a $ref value.
 
 ### 🧠 Conceptual Model
 
@@ -235,7 +271,7 @@ This keeps loader behavior simple and aligned with key-rule ownership of key str
 ---
 
 ### Pass 2: Resolve and Stage Relationships
-- Resolve all `$ref` targets
+- Resolve ordinary `$ref` targets and explicit loading_space targets through their distinct contracts
 - Resolve descriptor `DescribedBy` links first through `with_descriptor()`, which may already
   populate some defaults against the contract currently available
 - Resolve `Extends` links next so descriptor ancestry is queryable
@@ -311,7 +347,8 @@ occurrence the import authored.
 
 Every imported holon requires an authored key and a keyed effective rule.
 `$ref` resolves through authored keys. Create holons governed by the keyless
-strategy through programmatic staging.
+strategy through programmatic staging. The runtime-designated keyless Space can be referenced
+through loading_space without importing or assigning a key to that Space.
 
 ---
 
