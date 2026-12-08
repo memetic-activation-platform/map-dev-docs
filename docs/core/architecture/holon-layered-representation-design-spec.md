@@ -161,6 +161,15 @@ lifecycle and access rules; they do not provide direct writes through saved
 references or independently authored inverse relationships. Callers express
 relative placement, not numeric `SequencePosition` values.
 
+Stored and ordinary navigation preserve their separate contracts: staged ordinary reads resolve
+saved Lineage-bound targets without replacing authored anchors, while stored reads and unsaved
+targets retain authored references. Target equality in insertion, duplicate checks and bulk add is
+Space-qualified lineage identity for Lineage binding and exact identity for Version binding.
+It does not require selected-version resolution or infer equality from keys. A selected reference
+can identify a stored Lineage membership for removal; duplicate-enabled occurrence-specific edits
+still require the scoped occurrence discriminator. This does not weaken strict insertion's
+already-present-target rejection or change idempotent bulk-add semantics.
+
 Insertion accepts one target reference and, on successful addition, creates one
 new occurrence with a fresh `OccurrenceId`. It inserts the target and ID at the
 same index in the collection's parallel vectors and returns an opaque handle

@@ -1399,6 +1399,26 @@ Rules requiring a transaction or graph view run only when that view is supplied.
   serializable cross-cell snapshot.
 - Add relationship-specific result provenance and fixtures alongside the shared result model.
 
+### Holon Evolution and RC3 activation handoff
+
+#896 supplies shared version-selection logic, including reuse by this capability's prospective
+assessment; committed registry entries are not a staged-state overlay. Capability 4 owns
+prospective affected-bucket construction, selected-post-Commit-target cardinality and rejection
+tests including same-Commit derived inverses and omitted predecessor targets. #898 owns correctly
+scoped saved navigation and key lookup, not another constraint evaluator. Move enforcement
+acceptance out of #898's activation DoD; read-level empty/count results remain there.
+
+#898/RC3 may activate supported reads/writes without completing all of Capability 4. Preserve
+#834 safety and #897 metadata agreement/intrinsic validation. RC3 still enforces its own occurrence
+identity, position/capacity, intent and retry contracts. General relationship conformance and
+whole-Commit PVL preflight remain this capability; position-specific preparation is not that
+preflight. Staged retraction is deferred independently, not a dependency of either activation.
+
+Production SpaceProfile creation/replacement/revival remains gated on shared effective selection
+and this capability's prospective inverse-cardinality enforcement. Basic #834 schema fixtures,
+ordinary navigation or RC3 completion do not satisfy that gate; profile absence remains valid.
+Do not turn this specific consumer gate into an implicit whole-Capability-4 dependency for RC3.
+
 ### Cardinality-constraint runtime handoff
 
 Migrate runtime descriptor and Commit consumers from legacy single-property cardinality to
@@ -2409,3 +2429,16 @@ owner evidence remains publication-cohort data, independently of ordinary invers
 Relationship cardinality follows applicable selection/filtering; schema source-binding uniqueness
 still requires one exact version per authored reference in its dependency closure. Root-only EU
 affiliation is fixed at first publication, including absence, and is not copied into successors.
+
+
+## Capability 4 stored navigation evidence integration
+
+Consume #898's internal stored-evidence retrieval via extended FetchedRelationship, not the
+public collection-only result or private CachedMembership. Retain aligned saved members,
+direction/own/paired binding, target roots and physical bucket scope on cold and warm paths.
+Combine these with staged deltas and prepared derived effects for prospective assessment;
+#898 supplies access, while Capability 4 owns prospective state and general cardinality.
+Verify candidate grouping avoids record hydration solely for root recovery, metadata errors
+propagate, transport/cache hits retain alignment and occurrence IDs, and staged facts use existing
+authoring/preparation semantics without LinkTags. Public collections stay unchanged. Preserve
+other rule-required reads and existing persistence/property/identity paths.

@@ -141,6 +141,7 @@ nav:
     - Query Architecture: map-queries/query-arch.md
     - Storage-Grounded Query Architecture: map-queries/storage-grounded-query-architecture.md
     - Query Engine Design Spec: map-queries/query-engine-design-spec.md
+    - Correlated Query Composition Design Spec: map-queries/correlated-query-composition-design-spec.md
     - Schema TDL for Query, Dance, and Command Types: map-queries/command-dance-query-schema-tdl.md
     - Distributed (Cross-Space) Data Retrieval: map-queries/dist-query-concept.md
     - Declarative Query:

@@ -10,17 +10,11 @@ enduring runtime and semantic contracts.
 Tracker: [map-holons #890](https://github.com/evomimic/map-holons/issues/890).
 Companion branch: `codex/890-manually-ordered-relationships`.
 
-Binding baseline: [PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101),
-branch `100-introduce-holon-evolution-design-specification` at `a0a9947`
-(Holon Evolution revision 0.9). This branch is reconciled with the settled hybrid
-Version/Lineage contracts and compact navigation metadata. The Version-only
-exploration is superseded. PR #101 remains a separate, unmerged review with its
-explicit merge hold intact; no runtime cutover is claimed.
-
-The collection design PR is stacked on #101's branch for a focused review diff.
-Merge #101 only after its existing hold is released, then retarget the collection
-PR to main. Do not merge the collection PR into the held #101 branch or publish
-that baseline indirectly through a main-targeted collection merge.
+Binding baseline: the [merged Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/pull/101)
+and its [implementation plan](holon-evolution-impl-plan.md), revision 0.21, now on main.
+This collection branch is refreshed against main and reviewed directly against that baseline.
+The former stacked-base instructions and PR #101 merge hold no longer apply. The Version-only
+exploration remains superseded; documentation publication does not claim runtime cutover.
 
 Sources:
 
@@ -65,6 +59,31 @@ replaced by the future general ComputedRelationshipType proposal.
 
 ## Settled design baseline
 
+Final Holon Evolution integration keeps stored and ordinary reads separate. Ordinary staged
+reads resolve saved Lineage-bound targets, while stored reads preserve authored anchors and
+unsaved targets remain authored. Match Lineage targets by Space-qualified lineage identity,
+Version targets exactly; a selected U3 can identify membership stored at U1 without replacing
+its anchor. Do not resolve selection merely to compare membership, and do not use key equality.
+Duplicate-enabled occurrence editing still requires its existing scoped discriminator.
+
+The extended internal FetchedRelationship handoff exposes stored members and aligned navigation
+facts to Capability 4 without a public collection-side metadata expansion. Registry observation
+age is independently configurable (90 seconds by default); transport cannot rejuvenate it.
+Commit's affected physical bucket list drives targeted membership invalidation, with conservative
+Space membership clearing for missing/unusable effects after possible writes. #896–#898 own
+these mechanisms; RC2/RC3 preserve relevant IDs/anchors/facts through their existing boundaries.
+DescribedBy explicitly has MembershipFixedAtFirstCommit true under #834; #897 consumes its generic
+required/fixed facts for Instances eligibility. Approved fixed inverses preserve historical root
+membership on native Delete; forbidden association changes reject before writes without support
+scans. The adopted loading_space target stays in #834, not another RC delivery requirement.
+
+The cache correction does not require a new collection representation or a mandatory public
+view of every SmartLink field. Cache Lineage membership as stored roots and Version membership
+as exact references; resolve roots through the separate Lineage Registry on ordinary reads.
+Keep RC1–RC3 conditional IDs/order/multiplicity and mutation scope. #897/#898 retain the compact
+facts needed internally for routing/grouping; a universal metadata sidecar or expansion of
+unrelated query/SDK payloads is not an added RC prerequisite.
+
 - Keep `HolonCollection` with direct target references, conditional aligned
   occurrence IDs, lifecycle state, and key index. IDs are required when
   `IsOrdered || AllowsDuplicates`; paired realizations preserve identity under
@@ -80,7 +99,7 @@ replaced by the future general ComputedRelationshipType proposal.
   additional identity field, or aggregate inverse payload is required.
 - TargetBinding is hybrid. Mutable/structural Version-bound inverses retain
   exact participation and select-then-intersect before cardinality. Approved fixed
-  Lineage-bound Owns/IsInteriorOf/HasSpaceProfile retain shared root membership;
+  Lineage-bound Owns/IsInteriorOf/HasSpaceProfile/Instances retain shared root membership;
   required fixed associations establish continuity. Lineage-forward reads resolve
   automatically. Compact direction, own binding, inverse paired-forward binding
   and decoded target_lineage_root accompany occurrence metadata. Resolution does
@@ -140,9 +159,10 @@ or absorbing its Space naming, ownership, and non-versionability work. If its
 relevant prerequisite is later extracted into an approved smaller unit, update
 this dependency explicitly; do not silently proceed around it.
 
-RC3 consumes the external Holon Evolution delivery issues below, grounded at
-map-holons `c10342ee` against the pinned
-[Holon Evolution implementation plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/a0a99476bbca49b944cf87938f9d7937f03b8bb8/docs/core/architecture/holon-evolution-impl-plan.md).
+RC3 consumes the external Holon Evolution delivery issues below. The post-merge status check
+uses map-holons main `44d980f7` and the merged
+[Holon Evolution implementation plan](holon-evolution-impl-plan.md). Earlier source audits below
+remain historical evidence, not proof of subsequent delivery.
 They make its existing increments actionable; they are not additional collection
 units. RC1 has no Holon Evolution prerequisite. RC2 requires RC1 and #834, without
 absorbing the resolver or cutover work.
@@ -152,7 +172,7 @@ absorbing the resolver or cutover work.
 | Delivery owner | Existing increment coverage | Prerequisites | Handoff |
 | --- | --- | --- | --- |
 | [#896 — Resolution foundation and standalone LineageReference](https://github.com/evomimic/map-holons/issues/896) | IE1/IE2 | Existing native evidence and runtime context | Authoritative root affiliation, LatestSettled, standalone resolution and registry freshness/error contracts; no ordinary navigation activation |
-| [#897 — Hybrid relationship and compact-metadata cutover preparation](https://github.com/evomimic/map-holons/issues/897) | IE3/IE5 binding-aware writes, compact fields and declarations; IE4/IE5 ownership discovery | #834 and #896 | Approved Version/Lineage materialization, fixed-association enforcement, shared Owns/key-discovery behavior and matching schema/runtime/package artifacts; no separate mixed-state publication |
+| [#897 — Hybrid relationship and compact-metadata cutover preparation](https://github.com/evomimic/map-holons/issues/897) | IE3/IE5 binding-aware writes, compact fields and declarations; IE4/IE5 ownership discovery | #834 and #896; consume #892 before overlapping persistence refactoring | Approved Version/Lineage materialization, fixed-association enforcement, shared Owns/key-discovery behavior and matching schema/runtime/package artifacts; no separate mixed-state publication |
 | [#898 — Hybrid navigation and coordinated activation](https://github.com/evomimic/map-holons/issues/898) | IE2/IE3 forward/inverse adapters; IE4/IE5 consumers and activation | #896 and #897 | Saved Lineage-forward resolution, validated root-addressed inverse discovery, fixed-root projection and exact select-then-intersect, saved-key/query integration and coordinated activation |
 
 The native issue graph adds **#834 + #896 → #897 → #898** and
@@ -167,7 +187,10 @@ occurrence identity and restricted reads. Its accepted design is published throu
 [DevDocs #102](https://github.com/memetic-activation-platform/map-dev-docs/pull/102).
 C1 does not require RC2 positional editing, RC3 persisted ordering or publication
 of the broader Holon Evolution design. This consumer does not change RC2/RC3's
-existing dependencies or release #101's review hold.
+existing dependencies. C1 is now delivered through [map-holons PR #900](https://github.com/evomimic/map-holons/pull/900)
+at `44d980f7`; subsequent qualified selectors and Project retain their own implementation owners.
+Merged DevDocs #112/#113 supply the current Query declarations and Project contract; this collection
+plan neither regenerates the binding design nor changes generated projection-schema semantics.
 
 #834 supplies lifecycle, supported removal and retained-retry safety under the
 hybrid baseline. Preserve shared-root support for approved fixed Lineage-bound
@@ -175,31 +198,45 @@ inverses and exact-pair effects where the inverse is Version-bound; do not reviv
 the blanket Version-only rewrite. The revised [#834 issue body](https://github.com/evomimic/map-holons/issues/834)
 is published, covering stable Space/minimal SpaceProfile and the shared safety
 handoff under the reviewed lifecycle contracts. Publication records scope, not
-runtime delivery or approval to merge #101. This collection work does not absorb
+runtime delivery. This collection work does not absorb
 #834's UI/security boundaries or its separate implementation obligations.
 #897 owns coordinated binding/metadata/schema preparation and #898 owns integrated
 activation. Existing #834 work does not become a new RC1 prerequisite.
 
+### Capability 4 boundary
+
+RC3 retains RC2 + #897/#898 as prerequisites; it does not acquire an implicit dependency on
+all of Capability 4. #898 supplies correctly scoped saved navigation, key lookup, cache/transport
+coherence and matching hybrid activation. Capability 4 owns general relationship conformance,
+prospective affected-bucket cardinality enforcement and whole-Commit PVL preflight. A correct
+empty inverse read is not proof that the Commit causing it would already be rejected.
+
+RC3's own ID/position/intent validation, exact arithmetic, capacity rejection before affected
+writes, pairing/metadata preservation and retained retry remain required. Existing storage/PVL
+defenses and #834 safety/#897 metadata agreement are not waived. Production SpaceProfile
+creation/replacement/revival remains separately gated on effective navigation and Capability 4
+prospective inverse cardinality; optional profile absence does not block RC3. Staged retraction
+and its draft are deferred and are not an activation prerequisite.
+
 Before RC3 is enabled or reported complete, #898 must record:
 
-- Review completion and publication of the applicable PR #101 design authority;
-  its explicit merge hold remains in force until the designated review finishes.
+- The merged PR #101 authority and the exact runtime/schema revisions implementing it;
+  its documentation merge is satisfied and does not itself prove navigation activation.
 - Matching runtime, canonical/generated schema, bootstrap and package revisions
   from #897, activated together with the navigation consumers. Preparation may
   land incrementally; intermediate artifacts must not expose a mixed contract.
 - Guest evidence of binding-aware forward/inverse effects, exact mutable/structural
   participation, shared fixed-root inverse support, keyless Owns membership and
   historical key discovery. Preserve the initial keyed membership and exclude
-  additional key rows from logical membership. Verify hybrid projection/cardinality,
+  additional key rows from logical membership. Verify hybrid projection and resolved membership counts,
   selected-version saved-key matching and Complete/Rejected/Incomplete safety.
 - Freshness/error checks across collection and resolution caches, pinned exact
   references, and preservation of raw history, exact Schema reads and prospective
   Commit inputs.
-- Fresh-development deployment or explicit refusal of incompatible retained
-  data. Do not infer new required direction/binding/root metadata from an
-  incompatible old tag or treat a shared fixed-root inverse as per-version exact
-  evidence. Retained-data conversion requires separately approved scope; no
-  general migration framework is introduced here.
+- Rebuilt development/test Spaces with matching artifacts; refuse incompatible retained data.
+  Do not infer required direction/binding/root fields from old tags or reinterpret shared fixed
+  roots as exact per-version evidence. No legacy conversion, dual-format compatibility layer or
+  migration framework is part of this coordinated cutover.
 
 These are delivery prerequisites and observable activation evidence for the
 already adopted design, not additional collection architecture decisions.

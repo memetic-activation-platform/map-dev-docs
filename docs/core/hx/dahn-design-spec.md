@@ -1474,8 +1474,9 @@ Slot-preference definition.
 
 The personal Agent pairs use Lineage binding in the declared direction and Version
 binding in the inverse. Personal records identify the continuing PersonAgent; inverse
-occurrences retain exact personal-record versions at the Agent root anchor. Discover
-through the authorized Agent's LineageReference, resolve each complete record lineage,
+occurrences retain exact personal-record versions at the Agent root anchor. Ordinary saved
+navigation from an authorized Agent version includes that root evidence; explicit discovery
+through its LineageReference remains available. Resolve each complete record lineage,
 and intersect selected exact participation before cardinality. Agent succession does
 not require rewriting personal records. Compare Agent identity by lineage, not exact
 version equality; authorization remains independent. This establishes no sovereign-style
@@ -1529,7 +1530,8 @@ configuration for affiliated ones. Version-bound Visualizer and subject targets 
 exact definitions. Extends applicability is not evolutionary succession; a preference for subject
 T1 does not silently extend to successor T2. Replacement Slot lineages do not inherit the old scope.
 
-Root-addressed inverse discovery is explicit through LineageReference. Commit anchors each inverse
+Ordinary saved inverse navigation includes applicable root-addressed evidence through combined
+exact-version/root retrieval; explicit LineageReference discovery remains available. Commit anchors each inverse
 at the normalized persisted forward target: root for Lineage, exact version for Version. Inverses
 in this table retain exact source-record versions, not shared root participation; select the complete
 record lineage before intersecting actual evidence. A selected record that no longer participates
@@ -1540,8 +1542,12 @@ comparisons preserve exact adoption. A Slot's applicable current contract still 
 membership, eligibility, Theme/runtime and authority. The selected Usage must identify the authorized
 Agent lineage, configure the chosen exact Visualizer and cover the preference's subject scope.
 None/default behavior and explicit open-view application follow their existing contracts below.
-Authored transient/staged reads preserve local candidates; publication retains declared binding,
-not an accidental exact adoption of whichever target version a saved read selected.
+Transient reads and staged stored reads preserve authored references. Ordinary staged reads
+resolve saved Lineage-bound targets while retaining unsaved targets as authored; matching uses
+lineage identity under Lineage binding and exact identity under Version binding. Stored anchors
+and occurrence identity survive selection, None and read errors; publication retains declared
+binding, not accidental exact adoption of a selected target version. Staging does not populate
+inverses or add prospective selection to ordinary navigation.
 
 ### General VisualizerPreference
 

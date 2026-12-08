@@ -180,7 +180,36 @@ bit 5 is clear. It records the paired declared descriptor's target binding, not 
 target binding. Declared links have None and canonical bit 5 zero. Coordination supplies and
 descriptor-level validation checks the field. It is authoritative for replay/conflict comparison,
 not optional cached target content. It lets explicit LineageReference discovery validate root-
-addressing eligibility from retrieved inverse evidence without a descriptor lookup.
+addressing eligibility and ordinary combined exact-version/root retrieval select applicable
+evidence without a descriptor lookup. A combined retrieval operation accepts both anchors,
+returns evidence with its physical source anchor preserved, and reads coincident anchors once.
+It may perform two backend bucket reads and does not promise a cross-bucket atomic snapshot.
+Prefix filtering and existing access/freshness contracts remain intact; required read failures
+are not converted into empty evidence. Holon Evolution owns applicability and target resolution.
+
+Staged domain retraction through Commit is a deferred proposal requiring separate review, not
+a storage or activation requirement. Existing native exact-version Delete evidence and historical
+reads retain their established contracts. Source-local expansion/prefix reads remain available;
+the proposed retraction-discovery algorithm is not selected or required by this specification.
+
+The reference-layer stored_related_holons / all_stored_related_holons operations retain stored
+membership: normalized roots under Lineage binding and exact targets under Version. Stored reads
+are source-local and perform neither inheritance nor evolutionary selection. Relationship caches
+reuse these targets; ordinary reads resolve roots through the separate Lineage Registry without
+rewriting cached membership.
+
+Keep compact semantic metadata available until retrieval/cache consumers classify and group
+candidates. Existing persistence/ordered-mutation paths retain physical identities, authoritative
+properties and occurrence scope. This does not mandate exposing every SmartLink field through
+all public collections or introducing a generic occurrence-property/provenance API.
+
+Project decoded navigation facts into the internal fetched-membership carrier alongside stored
+references and preserve them through boundary transport/reference binding and cache installation.
+Direction, own/paired binding and Version-inverse target roots must survive; source/name remain
+physical retrieval context and Lineage-bound stored references already denote roots. Do not place
+these facts in target smart properties or require a descriptor-policy association. The
+[runtime handoff contract](../../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
+keeps public collection shapes unchanged.
 
 ### 3.5 Prepared SmartLink
 

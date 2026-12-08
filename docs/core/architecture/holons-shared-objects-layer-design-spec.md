@@ -478,6 +478,15 @@ membership mutation authority.
 and iteration return the same restricted collection handles rather than raw
 `Arc<RwLock<HolonCollection>>` values. Iteration retains its owned sequence of
 name/handle pairs so consumers can sort entries without changing the map.
+Both ordinary related_holons / all_related_holons and stored_related_holons /
+all_stored_related_holons use this restricted public surface. Stored reads bypass evolutionary
+selection; ordinary staged reads resolve saved Lineage-bound targets while retaining authored
+anchors and unsaved targets. The internal stored-evidence FetchedRelationship carrier supplies
+navigation facts to cache/validation consumers; this does not expose every SmartLink field through
+public collections. Mutation matching follows descriptor target binding, independently of current
+selection, and occurrence handles retain the accepted authored scope even when their displayed
+exact target is a selected successor.
+
 Raw lookup through `ReadableRelationship`, staged/transient backing fields,
 constructors accepting raw shared locks, and other public map paths must not
 provide an alternate route to the source's mutable collections. Raw access and
@@ -561,7 +570,9 @@ contract is defined by the
 Relationship-backed collections expose their members as occurrences through
 opaque Reference Layer occurrence handles. Each handle identifies one member
 within its source relationship collection and provides access to that member's
-target reference and authoritative occurrence metadata. It is not itself a
+target reference and supported occurrence identity/order information. Internal
+navigation flags and root facts remain in the fetch/cache/validation path rather
+than becoming a public view of every physical SmartLink field. It is not itself a
 holon, a physical SmartLink reference, or a numeric sequence position.
 
 Callers use the same handle model regardless of `AllowsDuplicates`. They do

@@ -180,15 +180,21 @@ Surviving discriminators persist through phase transfer, successor publication,
 position relabeling and retries; independent source clones allocate fresh ones.
 Version-bound inverse evidence distinguishes historical source versions by exact
 target. Approved fixed Lineage-bound inverses instead retain shared root membership
-and apply the existing support/removal contract. Neither case requires global ID
-uniqueness or an extra aggregate identity payload. Handles and retained mutation
+under their required fixed-association contract. Forbidden association changes reject before
+writes without historical support scans; no generic mutable Lineage-inverse removal is authorized.
+Neither case requires global ID uniqueness or an extra aggregate identity payload. Handles and retained mutation
 anchors preserve authored binding/target scope rather than an ID-only lookup or
 only the currently selected runtime version.
 
 ### 5.1 Target-binding materialization
 
-OwnedBy/Owns, HasInterior/IsInteriorOf and ProfileOfSpace/HasSpaceProfile use Version/Lineage.
-The declared occurrence preserves the exact stable Space; the inverse targets the declared
+OwnedBy/Owns, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile and DescribedBy/Instances
+use Version/Lineage. DescribedBy remains pinned to the exact first-published governor. Instances
+stores one shared root membership because every valid successor retains that governor. Native
+version deletion preserves this historical membership, as for Owns; selection controls its current
+visibility. Forbidden fixed-association removal/replacement is rejected before link writes. This
+does not authorize collapsing mutable inverse evidence; VariantOf retains exact participation.
+The declared occurrence preserves the exact stable Space or governing descriptor; the inverse targets the declared
 source's root. Required association fixed across source versions justifies root-only effective
 projection without an additional selected-version forward check. Retraction does not delete
 shared historical membership. VariantOf and other mutable/structural inverses remain Version-bound:
@@ -200,7 +206,11 @@ version. For Version binding it is the exact persisted target. This applies cons
 additions, removal planning, deduplication and retained retry. The inverse target is the declared
 source materialized under the inverse descriptor's own target binding. Thus Lineage-forward /
 Version-inverse stores exact declared-source evidence at one stable target-root bucket; it does
-not collapse those exact source versions into one membership.
+not collapse those exact source versions into one membership. Ordinary combined exact-version/root
+retrieval discovers this evidence from any saved target version without copying links into
+successors. Prospective inverse cardinality uses that same root scope for Lineage-forward
+associations and exact-target scope for Version-forward associations; assess proposed effective
+membership, not the number of historical rows or empty physical successor buckets.
 
 Coordination derives direction, own binding and an inverse's paired forward binding from descriptors, reuses publication VersionMetadata,
 and prepares compact post-prefix metadata. Descriptor-level validation checks actual links against
@@ -214,6 +224,11 @@ occurrence identities in the same infrastructure, target the same root and creat
 Ordinary membership excludes those additional rows; whole-Space/key discovery deduplicates roots.
 Unchanged and previously indexed keys reuse existing entries. The optional Key on a row is discovery
 evidence, never a selected-version projection. This does not require a separate index namespace.
+
+Staged retraction through Commit is a [deferred proposal](transactions-design-spec.md#staged-version-retraction),
+not a required persistence path. No completed-retraction state, Delete replay protocol or response
+extension is established here. Existing native retraction and retained historical evidence remain
+independent of that unreviewed lifecycle proposal.
 
 Retain historical rows and key reservations through retraction and effective absence. Ordinary
 saved lookup resolves candidate lineages before matching selected records' actual keys and assessing

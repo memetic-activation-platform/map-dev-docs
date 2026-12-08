@@ -83,6 +83,54 @@ unless declared-definitional membership requires Reuse. An unresolved runtime
 policy is distinct from an omitted schema property. Derived-state retirement does
 not invalidate retained relationship entries or override their existing policies.
 
+## Stored occurrence evidence and per-read selection
+
+The relationship cache retains membership as read from storage: roots for Lineage-bound targets,
+exact references for Version-bound targets. The Lineage Registry separately supplies selected
+version/None determinations. A read resolves cached Lineage roots; Version-declared reads return
+exact targets; Version-inverse reads select source lineages and filter exact participation.
+
+Preserve compact direction/binding/root facts needed by readers in the retrieval/cache path and
+existing IDs/order/multiplicity. This requires no full public SmartLink metadata view or new
+collection representation. stored_related_holons returns stored membership without selection.
+Root membership survives target succession unchanged; selection invalidation alone need not
+refetch it. Resolution never replaces a cached root or transfers its cached properties to the
+selected version.
+
+Navigation facts travel with fetched/cached membership, independently of optional descriptor
+policy preparation. FetchedRelationship and private CachedMembership retain decoded direction,
+own/paired binding and Version-inverse candidate roots; physical source/name remain bucket context.
+Lineage-bound references already supply their stored roots. Keep per-occurrence facts unless
+consistency is established for the bucket. Preserve them through cache installation and replacement,
+and retire them with the membership they describe. Public collections and target smart properties
+are unchanged; the [runtime handoff contract](runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
+defines this internal boundary.
+
+Membership TTL/Reuse/Fresh policy describes occurrence freshness. Local SmartLink additions or
+removals, including paired inverses, must update/invalidate their affected physical buckets; native
+lineage changes independently invalidate selection. A newly selected candidate absent from stale
+inverse evidence cannot be recovered by registry lookup. Incomplete or uncertain local writes
+require conservative handling of affected evidence, and in-flight old fetches must not restore
+it after invalidation. Replace retained entries rather than mutate already returned results.
+
+Commit supplies a deduplicated list of affected physical (source, relationship name) buckets,
+qualified by the executing Space. Record potentially affected buckets before additions/removals,
+including inverse/shared-root and ownership-index effects. Returned Complete/Incomplete outcomes
+invalidate only listed host memberships, including cached-empty entries; retain unrelated entries
+and existing policy lifetimes. Fence pre-invalidation fetches, including fetches for previously
+absent buckets. Reuse the effects for guest post-write reads where needed.
+
+When a response or its required effect information is unavailable after possible persistence,
+clear all retained relationship memberships in that Space and fence old fetches conservatively.
+This exceptional fallback is not the normal Commit policy. A proven no-write outcome needs no
+write-driven invalidation. Never equate missing effect information with an empty list or retry
+persistence to recover cache data. Preserve returned-result immutability, and handle retained
+policy/descriptor associations through their existing independent rules.
+
+Derived Session retirement alone preserves membership, as before. It is not evidence that local
+writes were reconciled. Remote observation/freshness and explicit RequireFresh remain separate;
+no coherent whole-Space snapshot or general membership refresh per read is implied.
+
 ## Complete source relationship reads
 
 A saved source's `all_related_holons` uses its complete described outbound

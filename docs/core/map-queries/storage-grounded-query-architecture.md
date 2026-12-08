@@ -153,8 +153,9 @@ a new output collection creates its own membership occurrences and assigns
 fresh occurrence IDs under the ordered, duplicate-allowing `CollectionMembers`
 contract. Retaining an input sequence entry does not copy its original source
 relationship's membership identity or grant a mutation anchor for that source.
-This differs from cloning/versioning a source collection, where surviving
-occurrence IDs are preserved under the persistence contract.
+Copying a view or staging a successor preserves surviving occurrence discriminators under the
+persistence contract. An independent source clone establishes new memberships with fresh IDs,
+as does a newly materialized query result; do not treat all clone operations as successor staging.
 
 `OrderBy` preserves stable target-reference ordering and repeated entries;
 `Filter`, `Skip`, and `Limit` preserve the retained relative sequence;

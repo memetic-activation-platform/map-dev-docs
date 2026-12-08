@@ -127,6 +127,17 @@ relationship being physically materialized. Committed inverse traversal does:
 commit must materialize the paired `Instances` occurrence or report the
 non-complete outcome required by the relationship persistence specification.
 
+DescribedBy explicitly declares MembershipFixedAtFirstCommit true and is Version-bound to
+the exact governing descriptor fixed at the instance lineage's first publication. Instances is Lineage-bound and stores the instance root once: every valid
+successor must retain that governor. Ordinary discovery resolves roots to selected instances;
+stored discovery retains roots rather than enumerating historical versions. A successor of the
+descriptor does not acquire its predecessor's instances. Native instance-version deletion retains
+this shared membership and historical declared facts; resolution determines current visibility.
+This fixed-participation invariant makes root membership sufficient here, unlike mutable inverses
+whose selected version may have dropped the association. See the
+[hybrid binding contract](../architecture/holon-evolution-design-spec.md#hybrid-binding-for-fixed-associations).
+
+
 ## 5. Instance Contracts
 
 The **instance contract** is the property-and-relationship portion of a type's effective
@@ -766,8 +777,8 @@ changes the derived key for subsequently created descriptor versions. Because
 key-stable internal refactor. An ordinary type with local name `Employee` whose
 immediate parent has local name `Person` composes `Employee.Person`.
 
-When an ExtendedTypeRule subject has no Extends parent, compose its local TypeName alone.
-The canonical root TypeDescriptor therefore composes TypeDescriptor. This does not waive
+When an `ExtendedTypeRule` subject has no `Extends` parent, compose its local `TypeName` alone.
+The canonical root `TypeDescriptor` therefore composes `TypeDescriptor`. This does not waive
 structural conformance for another descriptor that requires an Extends parent.
 
 Specialized meta-types may override that baseline. For example,
