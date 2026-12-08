@@ -335,8 +335,8 @@ definitions and source/output presence are checked at execution; unchanged copie
 values retain their source ValueTypes and trusted conformance without another
 configured-constraint or value-conformance pass.
 
-Remaining descriptor construction and execution
-details are tracked by the
+Descriptor construction follows the engine's accepted recipe. Remaining Project
+execution behavior is tracked by the
 [implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization).
 The binding-source form uses the same general output contract.
 
@@ -800,7 +800,8 @@ records, occurrences, and order.
    binding-source projection field to select its variable. Share the engine's
    transient output-descriptor/reuse model and source-derived output requiredness
    with explicit override. The field model, absence-preserving defaults policy and
-   construction-validation boundaries are shared. Remaining descriptor construction and execution details remain with QRY4c.
+   construction-validation boundaries are shared. Descriptor construction follows the engine recipe; remaining Project execution
+   behavior remains with QRY4c.
    Binding-source Project cannot be delivered before that contract and its
    implementation.
 4. **Naming — accepted.** Retain the proposed binding names. Distinguish

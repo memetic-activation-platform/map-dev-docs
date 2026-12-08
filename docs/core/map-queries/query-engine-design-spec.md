@@ -917,6 +917,49 @@ leaves under the descriptor kernel.
 
 No AliasFor or other property-derivation provenance relationship is introduced.
 
+#### Descriptor construction recipe
+
+Generated artifacts use ordinary existing describing types and abstract bases:
+
+| Generated artifact | DescribedBy | Base / declaration |
+| --- | --- | --- |
+| Schema | Schema.HolonType | One transient schema for a generating execution, with an execution-specific SchemaName. |
+| Output HolonType | MetaHolonType.MetaTypeDescriptor | Concrete, extending HolonType.TypeDescriptor and declaring the selected output properties. |
+| Output PropertyType when needed | MetaPropertyType.MetaTypeDescriptor | Concrete, extending abstract PropertyType.TypeDescriptor, with explicit output TypeName, requiredness and the reused source ValueType. |
+
+The generated output HolonType does not extend the source domain HolonType:
+that would inherit unselected members and requirements. It does not require
+Dance's Projection base. An independently generated PropertyType does not extend
+the source concrete PropertyType or clone arbitrary source metadata wholesale.
+
+Use a descriptive local output TypeName such as ProjectionResult. A generated
+PropertyType's TypeName is its resolved output member name. Derive SchemaName
+from the generating execution's identity; diagnostic formatting is an
+implementation detail. Compute semantic keys through the existing effective
+key-rule machinery rather than introducing a new key scheme. Temporary reference
+identity distinguishes transient artifacts without global registration.
+Descriptor keys and output-instance keys are different concerns: generated output
+instances inherit the ordinary keyless policy of HolonType.TypeDescriptor and
+do not receive a source holon's identity.
+
+Retain exact source ValueType references. Reuse a known PropertyType when its
+complete contract fits the resolved field, including its name and requiredness;
+otherwise generate the independent field descriptor. Reuse a known compatible
+HolonType only when its complete contract fits the intended output shape.
+No global schema search, structural-interning service or cross-invocation cache
+is required merely to discover reuse opportunities.
+
+Create transient holons through the transaction and populate ordinary descriptor
+metadata and relationships. Attach new constituents through ComponentOf and add
+direct Schema dependencies for external definitions referenced by generated
+constituents. Reused descriptors retain their owners. Prepare through ordinary
+descriptor services where resolution needs effective products, record
+GeneratedSchema, then materialize output occurrences.
+
+Constructor tests establish that this recipe produces valid schema and output
+structures. Production execution follows the trusted-construction policy rather
+than adding defensive conformance traversals.
+
 #### Source reads and output requiredness
 
 Output requiredness defaults to the selected source property's requiredness,

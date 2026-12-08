@@ -748,6 +748,25 @@ population. Transaction ownership, ElementType and DescribedBy remain unchanged.
 
 ---
 
+### Generated projection descriptors
+
+The generated Schema is described by existing Schema.HolonType. A new output
+HolonType is described by MetaHolonType.MetaTypeDescriptor and extends
+HolonType.TypeDescriptor. A new output PropertyType is described by
+MetaPropertyType.MetaTypeDescriptor and extends abstract PropertyType.TypeDescriptor.
+These are ordinary transient components, not new meta-types. No source domain-type
+inheritance or dependency on Dance's Projection base is required.
+
+Output property TypeName is the resolved output name; the generated HolonType
+uses a descriptive local name and the SchemaName identifies its generating
+execution. Semantic keys follow existing key rules; temporary references supply
+runtime identity. Generated output instances inherit the ordinary keyless policy.
+Known compatible descriptors retain their identities and ownership when reused.
+
+The [construction recipe](query-engine-design-spec.md#descriptor-construction-recipe)
+defines assembly and reuse. It requires no global discovery/interning service or
+new descriptor registry. Constructor tests establish correctness.
+
 ### Projection construction and defaults
 
 OutputName and OutputIsRequired have execution-derived fallbacks, not descriptor

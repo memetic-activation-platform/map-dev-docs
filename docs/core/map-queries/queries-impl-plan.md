@@ -372,6 +372,18 @@ details below must be settled before grounding the implementation issue.
 - Publish success only after all output occurrences are constructed and required
   presence is established. Failed work may leave transaction-owned artifacts but
   exposes no successful partial result and does not execute Commit persistence.
+- Use Schema.HolonType for generated Schemas, MetaHolonType for output HolonTypes,
+  and MetaPropertyType for new output PropertyTypes. Output types extend the ordinary
+  HolonType base, not source domain types or Dance's Projection base. New properties
+  extend the abstract PropertyType base, never the source concrete property.
+- Use resolved output member names for PropertyType TypeName, a descriptive local
+  output TypeName, execution-specific SchemaName, and ordinary key-rule computation.
+  Temporary references supply identity; output instances retain the ordinary
+  keyless policy. Diagnostic formatting/helper placement are implementation choices.
+- Reuse exact ValueTypes and known compatible PropertyTypes/HolonTypes. Do not
+  introduce global discovery, structural interning or cross-invocation caching
+  just to find reuse. Populate ComponentOf/dependencies and prepare through normal
+  descriptor facilities; constructor tests establish correctness.
 - Defer AliasFor/property-derivation provenance relationships.
 - Every expression result has a member contract. Only expressions needing a new
   contract generate a schema; the other expressions preserve or derive ElementType.
@@ -388,12 +400,15 @@ details below must be settled before grounding the implementation issue.
 
 #### Decisions still required before issue grounding
 
-1. **Descriptor construction details:** generated Schema/descriptor names and keys,
-   describing meta-types/base types, reuse criteria, and concrete preparation/
-   construction-test support needed under existing identity and schema rules.
-2. **Expression behavior:** any source reference retained on output instances
-   (distinct from deferred descriptor provenance), root/successor input rules,
-   and continuation after Project.
+- **Expression behavior:** any source reference retained on output instances
+  (distinct from deferred descriptor provenance), root/successor input rules,
+  and continuation after Project.
+
+Descriptor construction follows the accepted
+[recipe](query-engine-design-spec.md#descriptor-construction-recipe). Repository
+grounding may select exact helpers and diagnostic name formatting, and must
+identify any concrete preparation/key-rule limitations against existing APIs.
+Those implementation choices are not additional design gates.
 
 The adopted field graph and naming/cardinality rules are specified in the
 [engine contract](query-engine-design-spec.md#holonic-projection-specification)
@@ -889,7 +904,7 @@ qualifiers. The general Project output contract remains with QRY4c:
 | Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
 | Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
 | Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
-| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle descriptor construction and execution details in QRY4c | C3 |
+| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle remaining Project execution behavior in QRY4c | C3 |
 | Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
 Implement the accepted contracts without substituting alternative semantics.
@@ -1081,8 +1096,7 @@ without such context. Metadata presence alone must not enable a new capability.
 **Depends on:** C1, C2, and the general QRY4c Project contract and implementation.
 Do not treat the existing property helper as completion of QRY4c.
 
-Before grounding this slice, QRY4c must settle remaining descriptor construction
-and execution details.
+Before grounding this slice, QRY4c must settle remaining Project execution behavior.
 Its accepted model permits generated transient descriptors with ordinary Schema
 ownership and the adopted fields, defaults and validation policy; the remaining
 execution/construction details must still be grounded. Do not
