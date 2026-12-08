@@ -941,8 +941,11 @@ or claim delivery.
 Retain TargetBinding in descriptor preparation and Commit validation. Consume compact saved
 metadata for navigation dispatch instead of recursive completed-binding acquisition. Keep exact
 relationship descriptor association, membership-cache policy and existing Core lookup precedence.
-Verify both fixed Lineage-bound inverses and exact mutable inverses, plus unchanged local
-transient/staged collection reads using the existing reference/collection families with aligned occurrence metadata.
+Verify fixed Lineage-bound inverses and exact mutable inverses using existing reference/collection
+families and aligned internal navigation facts. Stored staged reads preserve authored anchors;
+ordinary staged reads resolve saved Lineage targets. Version-bound and unsaved target references
+remain authored. Mutation/import equality follows target binding while occurrence addressing and
+exact governor continuity remain intact.
 Use canonical Core role identities; preserve staged-first/saved-only scope, saved fallback only
 on HolonNotFound, and error propagation. Ordinary consumers retain bound references rather than
 converting to saved IDs or matching lifecycle variants.

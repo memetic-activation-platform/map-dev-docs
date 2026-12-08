@@ -1542,8 +1542,12 @@ comparisons preserve exact adoption. A Slot's applicable current contract still 
 membership, eligibility, Theme/runtime and authority. The selected Usage must identify the authorized
 Agent lineage, configure the chosen exact Visualizer and cover the preference's subject scope.
 None/default behavior and explicit open-view application follow their existing contracts below.
-Authored transient/staged reads preserve local candidates; publication retains declared binding,
-not an accidental exact adoption of whichever target version a saved read selected.
+Transient reads and staged stored reads preserve authored references. Ordinary staged reads
+resolve saved Lineage-bound targets while retaining unsaved targets as authored; matching uses
+lineage identity under Lineage binding and exact identity under Version binding. Stored anchors
+and occurrence identity survive selection, None and read errors; publication retains declared
+binding, not accidental exact adoption of a selected target version. Staging does not populate
+inverses or add prospective selection to ordinary navigation.
 
 ### General VisualizerPreference
 

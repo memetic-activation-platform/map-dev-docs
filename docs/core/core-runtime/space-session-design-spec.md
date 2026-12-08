@@ -201,6 +201,20 @@ An obsolete return cannot undo a host invalidation, including after an entry has
 Rejecting optional registry installation leaves a valid exact-reference result intact and adds no
 read retry, retargeting or new result-publication mechanism.
 
+Selection observations have a configurable Space-wide maximum age, default 90 seconds, separate
+from relationship membership policies. Local persistence still invalidates only affected lineages
+immediately. RequireFresh bypasses selection reuse; a Fresh membership fetch alone does not.
+The host measures age monotonically, omits expired entries at dispatch, and carries remaining
+lifetime without rejuvenation. Echoes retain their original observation basis; genuinely refreshed
+or new guest results are conservatively dated from host dispatch. Host adoption must pass both
+age and per-entry revision checks. A long request may return valid exact results while expired
+registry returns are discarded without read retry or Commit replay. Commit's affected physical
+relationship-bucket list separately drives targeted membership invalidation, including partial
+outcomes. If a response/effect list is unavailable after possible writes, clear retained membership
+for that Space and fence older fetches; do not infer no writes or replay Commit. This does not
+replace targeted Lineage Registry invalidation or the descriptor Session reset contract. See
+[registry freshness](../architecture/holon-evolution-design-spec.md#62-remote-activity-and-freshness).
+
 Registry invalidation does not retarget existing exact references, retire an EHD or Visualizer
 result, or reset physical relationship membership. Session retirement alone does not force
 membership retrieval. Cached stored occurrence evidence may outlive a lineage determination,

@@ -127,8 +127,8 @@ relationship being physically materialized. Committed inverse traversal does:
 commit must materialize the paired `Instances` occurrence or report the
 non-complete outcome required by the relationship persistence specification.
 
-DescribedBy is Version-bound to the exact governing descriptor fixed at the instance lineage's
-first publication. Instances is Lineage-bound and stores the instance root once: every valid
+DescribedBy explicitly declares MembershipFixedAtFirstCommit true and is Version-bound to
+the exact governing descriptor fixed at the instance lineage's first publication. Instances is Lineage-bound and stores the instance root once: every valid
 successor must retain that governor. Ordinary discovery resolves roots to selected instances;
 stored discovery retains roots rather than enumerating historical versions. A successor of the
 descriptor does not acquire its predecessor's instances. Native instance-version deletion retains

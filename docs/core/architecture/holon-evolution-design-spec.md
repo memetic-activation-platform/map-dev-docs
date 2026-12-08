@@ -1,6 +1,6 @@
 # MAP Holon Evolution Design Specification
 
-**Revision:** 0.18 — Fixed-governor Instances and shared historical membership
+**Revision:** 0.21 — Targeted Commit membership-cache invalidation
 **Parent:** [Knowledge Evolution Architecture](knowledge-evolution-architecture.md)
 **Scope:** Independent evolution of unaffiliated holons; root affiliation and the EU-resolution boundary
 **Delivery:** [Holon Evolution Implementation Plan](holon-evolution-impl-plan.md)
@@ -481,10 +481,36 @@ unless the full resolution result is justified.
 
 ### 6.2 Remote activity and freshness
 
-Remote successors and Delete evidence can become visible without local writes. Apply existing
-freshness policy; consume reliable existing change notifications if available, but do not
-require a new notification protocol. Expired entries are not usable as fresh results. A failed
-refresh returns an error and leaves no retained determination for that refresh.
+Remote successors and Delete evidence can become visible without local writes. Registry entries
+have a configurable Space-wide maximum age, default 90 seconds (90000 milliseconds), independent
+of relationship membership Reuse/MaxAgeMillis/Fresh policies. Both Some and successful None expire
+when their observation age reaches the maximum. Expiry triggers recalculation on demand, not a
+background refresh. A Fresh relationship membership fetch does not itself force fresh selection;
+explicit RequireFresh bypasses selection reuse as well as required occurrence reuse.
+
+Targeted invalidation after local persistence remains immediate, regardless of entry age; do not
+wait for expiry or reset unrelated entries. Consume reliable existing remote-change notifications
+if available, without requiring a new notification protocol. Maximum age bounds reuse of an
+observation, not remote propagation time or globally current results. A failed refresh returns an
+error and leaves no retained determination for that refresh.
+
+The host measures age with its monotonic clock, not cross-process wall-clock comparisons. A
+host-local calculation is dated conservatively from calculation start. At dispatch, omit expired
+entries and carry the remaining lifetime for reusable entries; the guest consumes that budget
+without resetting it. Echoed entries preserve their original host observation basis, regardless
+of guest binding, return hydration or adoption. A genuinely new/refreshed guest determination is
+dated conservatively from host request dispatch on return, so its retained lifetime includes the
+whole round trip. The host rechecks age against its own clock as well as the captured per-entry
+revision guard before adoption. Transport is not a new observation; omitted entries are not
+freshened or deleted merely by omission. No synchronized guest timestamp is required.
+
+For example, an entry already 60 seconds old at dispatch has at most 30 seconds remaining. After
+a 10-second round trip, an unchanged echo has at most 20 seconds remaining, while a genuinely
+refreshed determination has at most 80 seconds. A request longer than the maximum may return
+valid exact-reference results, but its newly resolved determinations are too old for host cache
+adoption. Discarding those optional cache returns does not retry reads or replay Commit. This
+conservative dating can reduce cache reuse after long loads/Commits; it does not impose a request
+timeout or response-arrival freshness guarantee.
 
 ### 6.3 Concurrent resolution and invalidation
 
@@ -538,6 +564,24 @@ incorrectly omit the Person lineage when selection chooses P2. Registry invalida
 insufficient. Completion/partial-outcome handling must account for persisted or uncertain effects;
 a proven no-write Rejected outcome does not require a write-driven membership invalidation.
 Prevent an in-flight older fetch from reinstalling stale evidence after local-write invalidation.
+
+Commit returns a deduplicated affected-bucket list identifying physical (source holon, relationship
+name) scopes within the executing Space. Accumulate potentially affected buckets before link
+write/removal attempts, including declared, paired inverse, shared-root and ownership-index paths.
+Complete and Incomplete outcomes carry the accumulated list; conservative entries for idempotent
+attempts are permitted. The host invalidates those membership buckets before exposing completion,
+leaving unrelated memberships and their TTL/Reuse/Fresh policies intact. This is not a flush of all
+maximum-age memberships on every Commit and does not replace targeted lineage-selection invalidation.
+
+If persistence may have occurred but the response or complete affected-bucket information is missing
+or unusable, conservatively clear relationship membership for the affected Space and fence older
+fetches. Missing information is not an empty list. A demonstrated no-write rejection needs no
+write-driven flush. Cache reconciliation must not replay Commit, change its authoritative outcome,
+mutate already returned collections or retarget references. Guest consumers reading after writes
+use the same effect information for request-local coherence; a host return-time invalidation alone
+cannot repair same-request stale reads. Physical descriptor effects retain their existing separate
+reset contract. The cache's policy/descriptor association is not itself membership and follows its
+own invalidation rules.
 
 Keep invalidation targeted to affected buckets/lineages where effects are established; ordinary
 relationship changes do not invalidate unrelated lineage selection. Session retirement alone
@@ -594,6 +638,40 @@ returns immediate A2 even when LatestSettled selects A3. Explicitly reading a ro
 not recover per-version inverse contributions already represented as shared root membership;
 historical investigation follows exact declared records and topology when those facts are needed.
 
+Prospective validation receives saved stored members and their aligned navigation facts through
+the internal FetchedRelationship evidence path, including cache hits. Public stored-read return
+types remain unchanged. Capability 4 combines this evidence with staged deltas and derived
+inverses before prospective selection; validated roots support grouping without hydrating each
+historical candidate merely for lineage identity. Required metadata failures remain errors.
+This internal access does not expose private cache state or turn ordinary navigation into
+prospective assessment.
+
+### 7.0.1 Staged navigation and lineage-aware matching
+
+A staged source preserves authored membership independently of navigation results. For a copied
+PreferredUsage association rooted at U1 with U3 selected, stored_related_holons returns U1 and
+ordinary related_holons returns U3. Successful None omits the ordinary result without erasing the
+stored association; resolution errors propagate from ordinary reads without blocking stored reads
+or cloning. Never replace U1 with U3 merely by reading. Transient/staged target references remain
+as authored, including explicitly supplied staged successors; no prospective selection is implied.
+
+For Lineage-bound relationships, staged add/remove and duplicate-disallowed checks compare
+Space-qualified lineage identity, without selecting a version or using key equality. Removing U3
+can match stored U1; adding U3 when that lineage is already present is a no-op when duplicates
+are disallowed. Version-bound matching remains exact. Re-import reconciliation uses the same
+binding-aware target equality so a different version of the same lineage alone does not produce
+a membership delta or unnecessary successor. Other content, ordering and occurrence changes
+remain real deltas.
+
+Unsaved targets retain transaction-local identity unless an existing staged-source identity
+establishes their lineage; do not infer shared lineage from a key. Where duplicates are permitted,
+lineage equality identifies a target, not a unique occurrence. Existing occurrence discriminators,
+mutation scopes and accepted anchors govern occurrence-specific removal and movement. A selected
+reference may identify a membership to mutate without replacing its authored persistence anchor.
+Preserve existing bulk-removal semantics and clone-versus-successor identity rules; navigation does
+not mint new occurrence identities. Reuse existing relationship semantics for staged classification,
+not fabricated LinkTags or a new in-memory collection representation.
+
 ### 7.1 Forward navigation
 
 A standalone LineageReference identifies a lineage and resolves explicitly to an optional exact
@@ -603,18 +681,19 @@ binding. Version-bound forward traversal returns exact stored targets. Ordinary 
 Lineage-bound forward traversal resolves each target lineage automatically under the utilization
 context, omits successful None and propagates errors, then returns selected pinned exact targets.
 The persisted binding/root association does not change; explicit resolve() is not required at
-every traversal call site. Existing cache freshness, actual duplicate semantics and authored
-transient/staged behavior remain unchanged. Root properties never substitute for selected content. Version-bound effective
+every traversal call site. Existing cache freshness and actual duplicate semantics remain;
+staged saved-target navigation follows the authored-anchor contract below. Root properties never substitute for selected content. Version-bound effective
 inverses use §7.2; the approved Lineage-bound fixed-association inverses resolve distinct root
 memberships as described below. Returned collections contain exact selected HolonReferences,
 not lineage-reference variants. No LineageCollection is required. Preserve genuine occurrence
 provenance, ordering and duplicate semantics independently of discovery-row duplication.
 
-This committed-state adapter applies to saved navigation. Authored transient and staged
-collections retain their explicit bound references, including explicitly selected staged
-successors; they are not projected through the committed resolver. Commit retains its
-prospective nursery, affected-bucket and candidate-validation model. No staged overlay is added
-to ordinary saved navigation.
+Stored transient/staged collections retain their explicit authored references. Ordinary staged
+navigation resolves saved Lineage-bound targets using committed lineage selection; Version-bound
+targets remain exact, and transient/staged target references remain authored. This does not select
+through a prospective staged graph, populate local inverses or fall back to saved source buckets.
+Commit retains its separate prospective nursery, affected-bucket and candidate-validation model.
+No staged overlay is added to the committed resolver or ordinary saved navigation.
 
 Root SmartLink properties cannot be treated as selected-version properties. Retrieve the
 selected version's projection through existing mechanisms when required. Effective cardinality
@@ -670,8 +749,9 @@ Use persisted direction and paired-forward binding to choose scope; descriptor r
 not a prerequisite for bucket selection. The occurrence's own target binding then determines
 its target-resolution path. This does not globally normalize exact references to roots, walk
 Predecessor ancestry, copy inverse links into successors or change raw structural/history reads.
-Transient and uncommitted staged reads keep their authored local collections; Commit uses its
-separate prospective model.
+Transient reads retain authored local collections. Staged stored reads retain authored anchors;
+ordinary staged reads resolve saved Lineage-bound targets as specified below. Neither manufactures
+inverses or imports saved-source buckets; Commit uses its separate prospective model.
 
 Version-bound inverse SmartLinks identify exact historical declared-source versions
 (the targets of inverse occurrences). Their presence is membership evidence, not a
@@ -754,7 +834,8 @@ rule: such membership would require separate participation evidence or verificat
 remains Version-bound and follows select-then-intersect even when multiple versions share a root.
 Lineage binding is not used for non-versionable targets such as HolonSpace.
 
-Instances is safe under this rule because first publication fixes each instance lineage's exact
+Instances is safe under this rule because DescribedBy explicitly declares
+MembershipFixedAtFirstCommit true and first publication fixes each instance lineage's exact
 DescribedBy target. Every valid successor retains that same descriptor version; publishing D2
 never moves instances governed by D1 into D2.Instances. Thus a stored instance-root membership
 is sufficient participation evidence for whichever instance version is selected. This is not a

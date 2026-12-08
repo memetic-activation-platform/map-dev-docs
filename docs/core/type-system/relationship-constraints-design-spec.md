@@ -72,9 +72,15 @@ optional empty relationship becomes fixed empty. Effective false imposes no lock
 but does not waive cardinality, authority, definitional, deletion or other constraints. IsDefinitional
 alone does not fix membership across successors, and publishing a successor does not bypass a lock.
 
-Apply this policy to OwnedBy, ProfileOfSpace and HasInterior under their owning schema contracts.
-Their required Version-bound associations retain the same exact stable Space across valid source
-versions. Governing-descriptor continuity separately fixes the exact DescribedBy target.
+OwnedBy, ProfileOfSpace, HasInterior and DescribedBy explicitly declare
+MembershipFixedAtFirstCommit true under their owning schema contracts. The first three required
+Version-bound associations retain the same exact stable Space; DescribedBy retains the exact
+first-published governing descriptor version, not merely its lineage. Generic fixed-inverse
+eligibility uses the effective required/fixed policies without a relationship-name exception.
+Governing-descriptor continuity additionally checks authoritative saved evidence so a candidate
+cannot choose a weaker governor to evade enforcement. The policy may be tightened but cannot be
+relaxed through specialization. Initial construction may choose its governor before publication;
+independent new lineages choose their own valid initial governor.
 Lineage-bound Owns, HasSpaceProfile, IsInteriorOf and Instances share inverse root membership; their
 incoming growth from other permitted source lineages is not an independently authored fixed
 collection. Profile retraction may produce effective absence without changing its fixed association;

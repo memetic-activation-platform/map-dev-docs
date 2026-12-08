@@ -345,8 +345,21 @@ IsDefinitional determines mutation disposition, not whether the relationship is 
 occurrences remain excluded from saved authoring clones. Transient/staged cloning retains its
 existing authored-state behavior without manufacturing persisted metadata.
 
+### Staged Lineage-bound navigation and matching
+
+Stored reads preserve copied/authored references. Ordinary staged navigation resolves saved
+Lineage-bound targets through committed selection, while Version-bound and unsaved targets remain
+as authored. No inverse population, saved-source fallback or prospective selection is introduced.
+Lineage-bound add/remove and duplicate-disallowed matching compare Space-qualified lineage
+identity, not keys or selected-version equality; import reconciliation uses the same identity.
+A selected U3 may identify the stored U1 membership for removal without replacing its anchor.
+When duplicates are permitted, target identity does not select a unique occurrence: preserve
+existing occurrence discriminators, mutation scopes and clone/successor identity rules. See the
+[staged navigation contract](../architecture/holon-evolution-design-spec.md#701-staged-navigation-and-lineage-aware-matching).
+
 ### Governing-descriptor continuity
 
+DescribedBy explicitly declares MembershipFixedAtFirstCommit true and remains Version-bound.
 A lineage's first saved publication fixes the exact governing DescribedBy target. Every update
 candidate derived from a saved version must retain that exact descriptor version, including
 NoAction, graph-only and successor-producing dispositions. A newer descriptor version in the
@@ -367,6 +380,17 @@ InstanceVersioningAllowed and MembershipFixedAtFirstCommit are defined by their 
 Staging supplies early refusal without losing existing edits; Commit revalidates transported and
 reconstructed candidates before any node/link write. Domain Commit completion and inverse
 materialization do not independently relax these lifecycle invariants.
+
+### Commit relationship-cache effects
+
+The Commit outcome carries a deduplicated physical affected-bucket list scoped to the executing
+Space, accumulated before potential link additions/removals, including derived inverses and index
+writes. Complete and Incomplete responses support targeted membership invalidation; retries may
+conservatively report idempotent attempts. Missing/unusable responses or required effect information
+after possible persistence require a conservative Space membership-cache flush, not Commit replay.
+A proven no-write outcome needs no write-driven invalidation. Fence older fetches and retain the
+separate lineage-selection and descriptor-reset contracts. See the
+[membership-cache contract](../core-runtime/saved-holon-cache-design-spec.md#stored-occurrence-evidence-and-per-read-selection).
 
 ## 9. Relationship-read policy
 

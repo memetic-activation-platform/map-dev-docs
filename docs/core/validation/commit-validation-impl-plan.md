@@ -2429,3 +2429,16 @@ owner evidence remains publication-cohort data, independently of ordinary invers
 Relationship cardinality follows applicable selection/filtering; schema source-binding uniqueness
 still requires one exact version per authored reference in its dependency closure. Root-only EU
 affiliation is fixed at first publication, including absence, and is not copied into successors.
+
+
+## Capability 4 stored navigation evidence integration
+
+Consume #898's internal stored-evidence retrieval via extended FetchedRelationship, not the
+public collection-only result or private CachedMembership. Retain aligned saved members,
+direction/own/paired binding, target roots and physical bucket scope on cold and warm paths.
+Combine these with staged deltas and prepared derived effects for prospective assessment;
+#898 supplies access, while Capability 4 owns prospective state and general cardinality.
+Verify candidate grouping avoids record hydration solely for root recovery, metadata errors
+propagate, transport/cache hits retain alignment and occurrence IDs, and staged facts use existing
+authoring/preparation semantics without LinkTags. Public collections stay unchanged. Preserve
+other rule-required reads and existing persistence/property/identity paths.

@@ -17,7 +17,8 @@ This plan does not claim implementation delivery or authorize PR merge.
 Retain TargetBinding and use Version/Lineage for OwnedBy/Owns, HasInterior/IsInteriorOf and
 ProfileOfSpace/HasSpaceProfile, and DescribedBy/Instances. Keep DescribedBy pinned to its exact
 governing descriptor version. Keep Variants/VariantOf Version/Version and preserve exact mutable/structural inverse evidence under the accepted DAHN table. Compact LinkTag direction/binding/root metadata supplies
-saved navigation policy; transient/staged reads preserve local authored collections. Descriptor-level
+saved navigation policy; stored transient/staged reads preserve authored collections and ordinary
+staged reads resolve saved Lineage targets without prospective overlays. Descriptor-level
 validation enforces actual link agreement and fixed-association eligibility. No descriptor-aware
 peer validation or new in-memory relationship representation is introduced.
 
@@ -58,7 +59,8 @@ peer validation or new in-memory relationship representation is introduced.
   replacement/invalidation and descriptor-absent reads preserve the same routing/grouping facts.
   Confirm Lineage-root resolution requires no duplicate root field and Version-inverse grouping
   needs no per-candidate SavedHolon hydration. Preserve existing IDs/order/multiplicity and local
-  transient/staged behavior. Physical link IDs/properties stay with existing persistence consumers.
+  transient reads and staged authored anchors. Ordinary staged reads follow the saved-target
+  resolution contract below. Physical link IDs/properties stay with existing persistence consumers.
 - Verify clone of a Lineage target resolving None, successful target succession and resolver
   failure: stored anchors survive and only genuine acquisition errors block staging. Verify
   A1 Successor returns A2 through stored reads when A3 is selected; exact descriptor vocabulary
@@ -96,7 +98,8 @@ peer validation or new in-memory relationship representation is introduced.
   update/invalidate affected physical membership buckets, including inverse/key rows. No-write
   Rejected needs no write-driven invalidation; partial/uncertain effects and in-flight fetch races
   require conservative affected-bucket handling. Ground the source/effect mapping and existing
-  response/retained-work handoff; do not assume SavedHolons or a Session reset proves coherence.
+  response/retained-work handoff through the affected-bucket list below; do not assume SavedHolons
+  or a Session reset proves coherence.
 - Read-only audit at map-holons 1cb52f1 found no long-lived affected-bucket update/invalidation in
   the inspected Commit path. ClientHolonService::commit_internal reconciles DescriptorResetRequired
   and resets derived Sessions. HolonSpaceManager::reset_session deliberately preserves membership;
@@ -104,11 +107,28 @@ peer validation or new in-memory relationship representation is introduced.
   RelationshipCache returns a valid cached collection directly. SmartLinkWriteContext and inverse
   dedup invalidation maintain only Commit-local persistence views, not the Space relationship cache.
   Guest request disposal bounds guest cache lifetime but does not reconcile host membership.
-- Add a targeted membership-coherence hook under shared cache/Commit owners and #898 integration,
-  coordinated with #897 writes. Recheck the implementation branch and establish how host and
-  same-request guest consumers receive effects, including graph-only writes, Complete, Incomplete,
-  retained retries and unusable responses. Do not add this work to #892's optimization-only scope
-  or assume its Commit-local cache solves long-lived read-cache coherence.
+- #897 collects a deduplicated affected physical bucket set (source ID, relationship name), scoped
+  to the executing Space, alongside existing write-effect recording. Observe before persistence
+  attempts and cover forward/inverse adds, replacements/removals, shared roots and keyed Owns
+  writes. Existing DescriptorCommitEffects sees many pairs but currently reduces them to a Boolean;
+  extend/reuse the collection point and audit missing paths, including deletion timing and index
+  writes. Do not reconstruct these effects on the host through descriptor pairing or root scans.
+- #898 and shared Commit/boundary/cache owners return the accumulated list for Complete/Incomplete,
+  bind its Space context and invalidate listed host memberships before exposing completion. Add a
+  small response/effect carrier through existing transport, not a new publication/retry protocol.
+  Conservative attempted/idempotent buckets are acceptable. Preserve unrelated entries, existing
+  membership policies and separate descriptor-reset behavior. Reuse effects for same-request guest
+  post-write coherence; guest disposal alone does not repair reads made before disposal.
+- Fence late pre-invalidation fetches per affected bucket, including absent entries and cached-empty
+  results. If persistence may have happened but response/effect information is missing or unusable,
+  clear retained relationship memberships for that Space and fence old fetches. Missing list is
+  not an empty list. Demonstrated no-write rejection needs no flush. Do not replay Commit or turn
+  optional cache reconciliation into persistence failure; preserve pinned results.
+- Verify forward/inverse targets outside SavedHolons, graph-only removals, shared-root anchors,
+  historical-key writes, partial Incomplete, retained retries, same-request guest reads, absent/empty
+  buckets, unrelated retained entries and late fetches. Exercise lost/unusable responses and valid
+  empty no-write effects. Record list size and invalidation cost. This supersedes the proposed normal
+  flush of all max-age memberships; no new work is assigned to #892's optimization-only scope.
 - Verify a warmed P1 Orders occurrence resolves to O2 after target publication without membership
   refetch; a warmed O1 OrderedBy bucket observes new P2 evidence before select/intersect; graph-only
   additions/removals and empty cached collections refresh appropriately. Test unchanged unrelated
@@ -116,6 +136,65 @@ peer validation or new in-memory relationship representation is introduced.
   staleness and immutable old results. DAHN retained choices must not automatically reconsider.
 - Measure per-read grouping/filtering/allocation separately from registry lookups, backend link
   reads and topology reads. Warm selection does not imply zero CPU or zero candidate retrieval.
+
+## Capability 4 internal evidence handoff
+
+#898 supplies an internal stored-evidence read using extended FetchedRelationship to Capability 4
+and other internal consumers across crate boundaries. Preserve aligned members/navigation facts
+and physical scope through cold fetch, cache hit and transport; private CachedMembership remains
+private. Public stored_related_holons / all_stored_related_holons return types remain unchanged.
+Capability 4 consumes this path and adds staged deltas/derived inverses before prospective
+selection and assessment. Verify root grouping needs no candidate hydration solely for lineage,
+missing/malformed required metadata fails explicitly, and unrelated rule-required record reads
+remain supported. No second public API family, universal metadata bag or fabricated staged tags.
+
+## Staged reads and binding-aware matching integration
+
+
+
+- #898 integrates ordinary staged reads that resolve saved Lineage-bound targets; stored reads
+  retain authored references. Version-bound and transient/staged targets remain authored. No
+  inverse fabrication, saved-source fallback or prospective graph selection. Reuse existing
+  descriptor-based staged semantics; saved LinkTag routing does not imply tags for local data.
+- Integrate mutation and loader owners: Lineage add/remove and duplicate-disallowed checks compare
+  Space-qualified lineage identity, Version checks exact identity. Resolve no selected version for
+  equality. Use existing staged-source lineage identity when established, otherwise transaction-local
+  unsaved identity; keys never establish equality. Apply the same rule to import reconciliation.
+- Baseline staged_reference.rs filters exact reference IDs plus keys; HolonCollection removal uses
+  exact equality. Loader relationship-edge deduplication uses exact IDs/key fallbacks. Audit all
+  relevant reconciliation paths rather than assuming Commit normalization fixes pre-Commit matching.
+- Verify stored U1/selected U3: ordinary staged read returns U3, stored read retains U1, remove U3
+  removes that membership, duplicate-disallowed add U3 is a no-op and re-import alone produces no
+  successor. Test same/different keys, keyless versions, distinct lineages, different Spaces, None,
+  resolver error, unsaved targets and staged successors with established source identity.
+- Preserve IDs/order/multiplicity, occurrence-specific mutation and existing bulk-removal semantics
+  for duplicate-enabled collections. Test matching never rewrites a stored anchor, mints an ID or
+  turns ordinary reads into a prospective Commit evaluator. Coordinate RC2/#894 wording: selected
+  references can identify existing membership without substituting for its persistence anchor.
+
+## Registry observation age and transport checks
+
+- #896 implements a configurable Space-wide registry maximum age, default 90000 milliseconds,
+  for both Some and None, separate from relationship membership policies. Expiry recalculates on
+  demand. Targeted Commit/native Delete invalidation remains immediate; reliable remote notices
+  may invalidate earlier. Explicit RequireFresh bypasses reuse; Fresh membership alone does not.
+- Reuse host monotonic time. Date host-local calculations from their start. Omit expired outbound
+  entries; retain their original observation basis and carry a diminishing guest lifetime budget.
+  Echo/bind/hydrate/adopt never reset age. Date genuinely new/refreshed guest results from host
+  request dispatch on return. Apply both captured revision guards and host age checks before
+  adoption, after persistence-driven invalidation. No cross-clock wall-time comparison or new
+  timestamp synchronization protocol is required.
+- Verify just-before/at-expiry boundaries for Some and None, configurable age, remote succession
+  discovered after expiry, saved-key lookup, immediate local invalidation and failed refresh.
+  Exercise unchanged echoes, real refresh, omitted entries, expiry while in flight and concurrent
+  invalidation. A 60-second-old entry plus a 10-second round trip has at most 20 seconds left;
+  a refreshed entry from that request has at most 80 seconds left under the default.
+- Cover 1–3 minute LoadHolons/Commit requests: expired optional returns are not adopted, valid
+  exact operation results remain usable, and no read retry, request timeout or Commit replay is
+  introduced. Preserve request-local budget checks and record the potential loss of post-request
+  cache reuse in IE4 transport measurements. The limit bounds observation reuse, not DHT visibility.
+- #898 ordinary navigation and saved-key consumers apply this selection policy without tying it
+  to relationship membership TTLs or changing stored-root/exact caching.
 
 ## Navigation, ordering and Capability 4 activation boundary
 
@@ -233,6 +312,16 @@ has no Key. Verify keyless creation and descriptive succession. Agent-scoped mem
 and Agreement public names remain separate design work, not an additional #834 deliverable.
 
 ### Lifecycle authority consumed by #834
+
+#834 owns declaring MembershipFixedAtFirstCommit true on DescribedBy and enforcing it through
+existing staging/Commit lifecycle validation. Keep Version-bound exact governor identity, initial
+pre-publication construction, graph-only/successor/NoAction candidates and retained retry behavior.
+Retain authoritative saved-governor continuity to prevent policy evasion through retyping; an
+independent new lineage may choose its own valid governor. Verify specialization cannot relax
+true and failure occurs before writes. #897 consumes this explicit required/fixed policy for
+generic Lineage-bound Instances eligibility, metadata agreement and generated/package cutover;
+it does not introduce a DescribedBy-name exception or duplicate #834's enforcement engine.
+
 
 Implement the [instance-versioning policy](../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
 [restrictive OR fixed-membership policy](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),

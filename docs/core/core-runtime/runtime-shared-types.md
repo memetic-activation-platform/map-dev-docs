@@ -174,8 +174,10 @@ exact source anchor. It applies neither Extends inheritance nor evolutionary tar
 does not combine root/successor buckets, and retains stored endpoints even when resolution would
 return None or fail. Required storage/decoding failures remain errors. related_holons returns
 applicable navigation membership under the effective-value and Holon Evolution contracts.
-Transient and uncommitted staged reads retain local authored references; neither read invents
-inverses, resolves them through committed state or falls back to a saved source's collection.
+Transient reads retain local authored references. Staged stored reads retain authored anchors;
+ordinary staged reads resolve saved Lineage-bound targets, while Version-bound and unsaved target
+references remain as authored. Neither read invents inverses or falls back to a saved source's
+collection. No prospective staged graph is used for ordinary target selection.
 
 Reuse the existing HolonReference, HolonCollection, restricted handle and RelationshipMap types.
 Their members, conditional aligned IDs, order, multiplicity and key-index contracts remain.
@@ -199,12 +201,31 @@ Version-bound inverse candidates. A Lineage-bound member already carries its roo
 reference and needs no duplicate root merely for resolution. Preserve per-occurrence facts unless
 bucket consistency has been established; do not infer bucket semantics from its first link.
 
+The internal stored-evidence retrieval path also supplies these facts to cross-crate consumers,
+including prospective validation, through the extended FetchedRelationship carrier. It exposes
+stored membership and aligned navigation facts with physical bucket context, without ordinary
+selection or inheritance. Both cold fetch and cache-hit paths preserve the same facts; private
+CachedMembership itself is not exposed to validation. Public stored_related_holons and its
+all-related counterpart retain their existing collection/handle return types.
+
+Capability 4 combines this saved evidence with explicit staged deltas and Commit-derived effects,
+then performs prospective selection and conformance assessment. Validated target roots allow
+candidate grouping without one SavedHolon read per historical candidate merely to recover lineage.
+Required saved metadata missing or malformed is an error, not an implicit per-target hydration
+fallback. This does not eliminate record reads needed for other validation rules. Staged facts
+come from authored state, existing relationship semantics and Commit preparation, not fabricated
+tags. Physical persistence IDs/properties remain in their established consumer paths.
+
 Decode these facts from SmartLinks, carry them through reference binding and any intervening
 transport, and retain them with cached membership through replacement and invalidation. They are
 independent of optional RelationshipPolicyBinding: descriptor-free navigation must still work.
 They are not smart_property_values or properties of the referenced target. Existing TTL, policy,
 generation, occurrence-ID, order and multiplicity mechanisms retain their respective jobs. Local
-transient/staged reads continue using authored-state semantics without fabricating link tags.
+transient/staged stored reads retain authored-state semantics without fabricating link tags.
+Ordinary staged navigation and binding-aware add/remove/duplicate/import matching follow
+[the staged contract](../architecture/holon-evolution-design-spec.md#701-staged-navigation-and-lineage-aware-matching):
+match Lineage targets by Space-qualified lineage, Version targets exactly, and retain existing
+occurrence addressing and authored persistence anchors. Resolution does not mutate stored state.
 
 Cache Lineage targets as stored roots and Version targets as exact references. Resolve roots
 for ordinary navigation; stored_related_holons bypasses selection. A selected member does not
@@ -253,8 +274,9 @@ propagate. Genuine duplicates/order remain separate from historical versions or 
 Compact SmartLink metadata supplies saved direction/binding/root without mandatory descriptor
 acquisition during traversal. Descriptor-level validation checks link agreement; PVL checks
 intrinsic encoding/root facts. No descriptor-aware peer validation is introduced. Authored
-transient/staged reads continue returning local collections; mutation and Commit reuse existing
-descriptor acquisition. The approved hybrid reuses the reference/collection families and required navigation facts at their owning boundaries, without mandatory universal collection enrichment.
+transient reads retain local collections; staged ordinary reads resolve saved Lineage targets
+without changing stored anchors or selecting unsaved targets. Mutation and Commit reuse existing
+descriptor acquisition for binding-aware matching. The approved hybrid reuses the reference/collection families and required navigation facts at their owning boundaries, without mandatory universal collection enrichment.
 
 Historical topology, exact Schema membership and prospective validation keep their own evidence.
 Existing contexts bind selected exact references; returned references never retarget. Root hints

@@ -1563,6 +1563,18 @@ substitute related_holons navigation results for authored or historical occurren
 Preserve relationship properties, physical anchors and occurrence provenance through preparation;
 the shared prospective assessment owns subsequent selection/counting and required errors.
 
+For saved input acquisition, validation consumes the internal stored-evidence form of the runtime
+fetch path: extended FetchedRelationship supplies stored members, aligned direction/own-binding/
+paired-forward-binding/target-root facts and physical bucket context. This is the same retained
+evidence on cold fetch and cache hit, not access to private cache implementation state. Public
+stored-read collections remain unchanged. Required saved navigation metadata failures propagate;
+do not recover every candidate's root through record hydration merely because the public
+collection omits internal facts. Other validation may still require exact records. Combine these
+facts with authored staged state and prepared derived effects before prospective selection/counting;
+never substitute ordinary resolved navigation or fabricate staged LinkTags. The
+[runtime handoff contract](../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
+owns the internal evidence boundary.
+
 ### 12.2 Normalize declared relationship deltas
 
 Before evaluating constraints, Commit normalizes staged relationship mutations into logical deltas
@@ -1757,5 +1769,7 @@ PVL independently verifies intrinsic encoding and local target-root consistency,
 Lineage-bound target is a root. Descriptor-level validation enforces link agreement through the existing
 validation/Commit boundary; descriptor-aware peer validation is not part of the design. PVL structural
 acceptance alone does not certify arbitrary peer-authored metadata against the descriptor graph.
-Transient/staged navigation continues to expose authored collections; this encoding does not add
-committed resolution or require a new in-memory relationship representation for those collections.
+Transient navigation and staged stored reads retain authored references. Ordinary staged reads
+resolve saved Lineage-bound targets through committed selection while preserving authored anchors;
+Version-bound and unsaved targets remain authored. Local reads use existing relationship semantics,
+not fabricated tags or prospective graph selection. No new in-memory collection is required.
