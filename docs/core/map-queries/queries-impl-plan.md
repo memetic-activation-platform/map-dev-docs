@@ -398,11 +398,19 @@ details below must be settled before grounding the implementation issue.
   general descriptor pinning system, automatic freezing of caller-owned
   dependencies, or separate lifetime manager is required.
 
-#### Decisions still required before issue grounding
+#### Design status and issue grounding
 
-- **Expression behavior:** any source reference retained on output instances
-  (distinct from deferred descriptor provenance), root/successor input rules,
-  and continuation after Project.
+The projection contract is accepted for repository grounding. A root single-source
+Project requires an explicit collection; a successor uses its predecessor's
+Result by identity. Empty input still establishes the complete output contract.
+Project ends old binding scope, permits ordinary continuation against its output
+ElementType, and adds no automatic source-reference relationship. Binding-source
+Project remains with C3 and requires predecessor binding context.
+
+No projection design gate remains. Ground the bounded single-source QRY4c issue
+against current schema, descriptor/key/preparation APIs, default-population paths,
+query lifecycle and direct/QueryDance tests. Record concrete implementation gaps
+without reopening the adopted ownership, validation or execution model.
 
 Descriptor construction follows the accepted
 [recipe](query-engine-design-spec.md#descriptor-construction-recipe). Repository
@@ -904,12 +912,12 @@ qualifiers. The general Project output contract remains with QRY4c:
 | Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
 | Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
 | Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
-| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle remaining Project execution behavior in QRY4c | C3 |
+| General Project contract — accepted | Transient descriptor construction/reuse, ownership, field specification, defaults, trusted construction and execution behavior are settled; implement QRY4c | QRY4c implementation still gates C3 |
 | Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
 Implement the accepted contracts without substituting alternative semantics.
-The general Project contract must be settled in its owning design before C3 is
-implementation-ready; it does not block C1.
+The general Project contract is settled in the engine specification. Its QRY4c
+implementation remains a C3 prerequisite; neither blocks C1.
 
 Collection integration uses [RC1 #893](https://github.com/evomimic/map-holons/issues/893)
 for checked construction, occurrence identity and restricted reads. C1 can be
@@ -1096,11 +1104,11 @@ without such context. Metadata presence alone must not enable a new capability.
 **Depends on:** C1, C2, and the general QRY4c Project contract and implementation.
 Do not treat the existing property helper as completion of QRY4c.
 
-Before grounding this slice, QRY4c must settle remaining Project execution behavior.
-Its accepted model permits generated transient descriptors with ordinary Schema
-ownership and the adopted fields, defaults and validation policy; the remaining
-execution/construction details must still be grounded. Do not
-substitute descriptorless outputs or invented null values.
+The general QRY4c contract is accepted, including input/continuation behavior and
+the absence of automatic source references. Its implementation is still required
+before delivering C3. Ground C3 against that implementation and reuse the same
+field/output contract; do not substitute descriptorless outputs or invented null
+values.
 
 The SourceBindingName field extension is accepted. Apply it to the QRY4c field
 specification without choosing an independent output contract. All fields must be

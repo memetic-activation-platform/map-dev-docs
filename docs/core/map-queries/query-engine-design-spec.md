@@ -1045,6 +1045,45 @@ Failed execution may leave transaction-owned temporary artifacts, but exposes no
 successful partial Result or ExecutionResult. Completed predecessor results
 remain inspectable.
 
+#### Input, continuation and source identity
+
+A root single-source Project requires an explicit HolonCollectionReference.
+As a successor, Project consumes its predecessor's Result collection by identity.
+An empty input still resolves/checks the definition, establishes the output
+ElementType and returns an empty collection.
+
+Unqualified fields on a binding collection select BindingRecord's effective
+properties, not properties of an implicitly selected variable. The binding-source
+extension requires a predecessor-provided binding schema and cannot import scope
+through a root operand. Its implementation belongs to the correlated extension.
+
+Project is not required to be terminal. Successors use the output collection's
+ElementType through ordinary descriptor/reference facilities:
+
+| Successor | Behavior |
+| --- | --- |
+| Filter / OrderBy | Select output property names under the output contract. |
+| Skip / Limit | Count output occurrences. |
+| Distinct | Compare output reference identities; equal-valued outputs remain distinct. |
+| Expand | Navigate valid output-contract channels under existing reference-phase rules. |
+| Project | Select from the preceding projection's output and materialize fresh output occurrences. |
+| Bind | Begin a new binding scope over the projected output type. |
+
+Project ends the preceding binding scope and publishes no ResultBindingSchema.
+Later qualified selectors cannot use the old variables. A subsequent Bind may
+establish a new scope, with the projected output as its ordinary source type.
+
+Output holons retain no automatic source-reference relationship. They have fresh
+identities and their output describing contract; source relationships, incoming
+references and source identity are not inherited. The execution graph records
+Input and Result collections for inspection. A caller may explicitly select a
+source identifier as an ordinary output property, for example Key -> SourceKey;
+that copied value is neither a source reference nor the output's identity.
+Reference-valued source provenance is a separate extension.
+
+For example, Project(Title -> BookTitle) followed by Filter and OrderBy selects
+BookTitle under the output contract rather than implicitly using the old Title.
+
 #### Binding-source extension
 
 The binding-source form uses SourceBindingName on fields under the

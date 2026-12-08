@@ -335,10 +335,11 @@ definitions and source/output presence are checked at execution; unchanged copie
 values retain their source ValueTypes and trusted conformance without another
 configured-constraint or value-conformance pass.
 
-Descriptor construction follows the engine's accepted recipe. Remaining Project
-execution behavior is tracked by the
-[implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization).
-The binding-source form uses the same general output contract.
+Descriptor construction and execution follow the engine's accepted contract.
+The [implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization)
+tracks delivery of QRY4c. The binding-source form uses the same general output
+contract; it requires predecessor binding scope, and outputs retain no automatic
+source reference.
 
 Using `SourceBindingName` on projection fields is accepted. It identifies the
 variable supplying each selected property using the same execution-resolved
@@ -800,10 +801,9 @@ records, occurrences, and order.
    binding-source projection field to select its variable. Share the engine's
    transient output-descriptor/reuse model and source-derived output requiredness
    with explicit override. The field model, absence-preserving defaults policy and
-   construction-validation boundaries are shared. Descriptor construction follows the engine recipe; remaining Project execution
-   behavior remains with QRY4c.
-   Binding-source Project cannot be delivered before that contract and its
-   implementation.
+   construction-validation boundaries are shared. Descriptor construction and
+   execution follow the accepted engine contract. Binding-source Project requires
+   the QRY4c implementation and adds no automatic source-reference relationship.
 4. **Naming — accepted.** Retain the proposed binding names. Distinguish
    variable binding from invocation parameter binding in explanatory prose;
    `QueryParameterBinding` and `RuntimeParameters` retain their separate meaning.

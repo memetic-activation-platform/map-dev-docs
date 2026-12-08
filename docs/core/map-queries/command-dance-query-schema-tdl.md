@@ -788,6 +788,25 @@ Construction does not stage/commit artifacts or publish a successful partial res
 
 ---
 
+### Project execution boundary
+
+Single-source Project is an operand-consuming transform: a root requires an
+explicit HolonCollectionReference, while a successor consumes its predecessor's
+Result collection by identity. Empty input still resolves its definition and
+output ElementType. SourceBindingName belongs to the binding-source extension,
+which requires a predecessor schema and does not admit root-imported scope.
+
+Project is not terminal-only. Ordinary successor expressions resolve against the
+output ElementType under existing reference-phase rules. Project clears binding
+scope and records no ResultBindingSchema; a later Bind may start a new scope.
+The output has fresh identity and no automatic source-reference relationship.
+Explicitly projecting a source identifier is an ordinary property selection.
+
+The [engine execution contract](query-engine-design-spec.md#input-continuation-and-source-identity)
+defines these rules; no new input union or result envelope is introduced.
+
+---
+
 ## Package Boundary
 
 The Query Schema has no dependency on Dance descriptors and defines no Dance
