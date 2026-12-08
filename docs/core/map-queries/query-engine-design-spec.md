@@ -154,12 +154,49 @@ derives the output ElementType from the resolved traversal target contract;
 SeedHolons derives it from the focal HolonSpace's Owns target contract. Members
 from all source occurrences are governed by that output contract; establishing
 conformance belongs to the data/reference lifecycle, not a query-level scan. Projection
-requires its own materialized output contract.
+uses the materialized output contract below.
 
 Selector resolution is distinct from invocation parameter binding and query
 persistence. A textual front end can construct the same name-based holonic
 representation without authoring-time descriptor binding. Saved-query replay
 and version guarantees require their own contracts.
+
+### Result descriptions and generated schemas
+
+Every successful expression result is a described collection with a declared
+ElementType, including an empty result. The collection's describing type governs
+the collection; its ElementType governs the member holons.
+
+An expression may reuse an existing member contract, derive a traversal's target
+contract, or construct a new contract for a new output shape. Filter, OrderBy,
+Distinct, Skip, and Limit preserve ElementType. SeedHolons and Expand derive it
+through their declared channels. Bind and ExtendBindings use the fixed
+BindingRecord descriptor and separate execution-local binding-schema data.
+Generating a schema is conditional on the expression's needs.
+
+Generated Schemas and their constituent descriptors are ordinary TransientHolons
+in the invoking transaction's Transient Holon Manager. Create and connect them
+through normal Reference Layer operations. Each generated descriptor declares
+ComponentOf to its transient Schema; cross-schema references obey ordinary
+dependency rules. Reused descriptors retain their existing ownership.
+
+The generating QueryExpressionExecution retains the Schema's HolonReference
+through a runtime relationship. This makes the artifact inspectable without
+putting runtime state on a reusable Query or QueryExpression. The relationship
+records a generated artifact; it does not create another lifetime owner.
+
+The result collection's ElementType identifies the output HolonType. Output
+holons identify their describing type through DescribedBy. Successors obtain
+their input contract through ElementType and normal descriptor resolution,
+without a parallel schema carrier.
+
+The transaction supplies the lifetime of these transient holons and references.
+They remain readable until disposal under existing reference-access rules.
+Construction does not stage/commit them, register them as saved definitions, or
+establish cross-invocation reuse. Preparation uses existing descriptor services.
+This ownership model introduces no query-specific registry, descriptor pinning
+mechanism, automatic freezing of caller-owned dependencies, or new snapshot/
+mutation-isolation guarantee.
 
 ## Initial Expression Set
 
@@ -755,6 +792,63 @@ capability boundary must be explicit and must not redefine the shared grammar.
 `Skip`, and `Limit` have explicit collection semantics and do not change the
 meaning of preceding expressions. `Project` selects descriptor-valid properties
 and produces materialized output; it is not the default navigation carrier.
+
+### Project
+
+Project is an explicit materialization boundary. Its output is a collection of
+new holon references whose contract is determined from the projection definition
+and declared source contracts before reading input members. Empty input still
+has a determined output ElementType. Each input occurrence produces a distinct
+output holon in input order; equal values do not imply deduplication. Source
+holons and query definitions are not modified.
+
+#### Output descriptor construction and reuse
+
+A projection does not require a predefined output HolonType. It may construct a
+transient Schema, output HolonType, and constituent descriptors under the
+[result-description ownership model](#result-descriptions-and-generated-schemas).
+
+Reuse existing ValueType, PropertyType, HolonType, and relationship descriptors
+where their complete contracts fit. Reuse preserves descriptor identity and
+ordinary semantics; a matching name or primitive representation is insufficient.
+Reusing a HolonType requires satisfying its whole contract, not merely selecting
+some of its properties.
+
+A generated output PropertyType explicitly declares its output member name,
+ValueType, and requiredness. It may reuse the selected source property's ValueType.
+Reuse the source PropertyType itself only when its contract fits the output field.
+Renaming or changing requiredness can require a new PropertyType even when the
+ValueType is reused. That PropertyType is an independent declaration, not an
+extension of the source's concrete PropertyType. Concrete properties remain
+leaves under the descriptor kernel.
+
+No AliasFor or other property-derivation provenance relationship is introduced.
+
+#### Source reads and output requiredness
+
+Output requiredness defaults to the selected source property's requiredness,
+with an explicit projection override. An absent override and an explicit false
+override are distinct; the field representation must preserve that distinction.
+
+Source values are read through ordinary bound Reference Layer operations.
+Output requiredness does not weaken source-read validity: access/retrieval errors,
+invalid runtime representations, and missing required source values retain their
+ordinary error behavior. Making an output optional does not excuse a missing
+required source value.
+
+An optional source selected into an explicitly required output must supply a value
+for each constructed output occurrence; absence cannot be treated as successful
+construction of an absent required field. The precise interaction with output
+defaults belongs to the remaining field-construction contract.
+
+The property-value selection helper supplies present values and propagates read
+errors. It neither establishes nor overrides the output contract.
+
+#### Binding-source extension
+
+The binding-source form uses SourceBindingName on fields under the
+[correlated-composition contract](correlated-query-composition-design-spec.md#project-binding-source-form).
+It shares this output-descriptor and requiredness model. Project ends binding scope.
 
 ### OrderBy
 

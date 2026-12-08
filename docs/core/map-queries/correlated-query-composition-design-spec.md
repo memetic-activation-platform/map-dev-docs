@@ -315,13 +315,18 @@ sees a binding collection.
 
 ## Project: binding-source form
 
-`Project` is the explicit materialization boundary of the engine
-specification. Its general contract, including the output `ElementType` or
-descriptor, output property naming, and the treatment of missing values, is
-owned by the QRY4c Project increment of the
-[implementation plan](queries-impl-plan.md) and is not
-settled here. This section prescribes only what correlated composition adds,
-and the binding-source form cannot be delivered before that general contract.
+`Project` is the explicit materialization boundary of the
+[engine's Project contract](query-engine-design-spec.md#project). Output
+descriptors may be generated as transient Schema components, reusing existing
+descriptors where their contracts fit. The generating QueryExpressionExecution
+retains the Schema reference; the transaction supplies lifetime, and
+ElementType/DescribedBy expose the output contract through ordinary references.
+
+Output requiredness defaults to source-property requiredness with an explicit
+projection override, while ordinary source-read errors are preserved. Exact field,
+naming/default and construction-validation rules remain with QRY4c in the
+[implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization).
+The binding-source form uses the same general output contract.
 
 Using `SourceBindingName` on projection fields is accepted. It identifies the
 variable supplying each selected property using the same execution-resolved
@@ -701,25 +706,22 @@ relationship per variable. A variable would then be a relationship selector on
 the collection's `ElementType`, and the descriptor alone would carry variable
 types.
 
-It is not adopted because the type system has no place for such descriptors.
-Every descriptor belongs to exactly one schema through `ComponentOf` and needs
-`DependsOn` edges to the schemas of its targets. Every declared relationship
-needs an authoritative inverse in the same package, which would add generated
-inverse names to domain types and, under DS-BIND-002, make them differ across
-queries that share a variable name. Descriptor identities come from the TDL
-corpus, and the ability to construct a descriptor holon does not grant authority
-to define one. Transient descriptors are bound to one transaction, and the
-Session registry admits only saved dependencies, so "reuse across invocations"
-has no owner. No "compatible descriptor version" concept exists to guard a saved
-query against a changed variable surface.
+The fixed binding model remains the selected representation. It uses one stable
+BindingRecord/BindingEntry vocabulary with variable names and declared types in
+execution-local BindingSchema instances. Variable types can be checked on empty
+input without generating a different relationship surface for every step.
 
-The fixed `BindingRecord`/`BindingEntry` schema works under existing rules: a
-generic `HolonType.TypeDescriptor` target, as `CollectionMembers` already uses,
-and variable types in execution state. The cost is one entry hop per variable
-read, and that variables are not relationship selectors on `ElementType`.
-Generated descriptors remain a possible later representation if the type system
-gains an ephemeral-schema facility. They would change only how variable types
-are recorded, not the expression semantics above.
+Generated per-variable relationships would also require paired inverse
+declarations and valid package ownership for those declarations. Generating a
+projection's property contract does not remove those relationship-model obligations
+or make variable names ordinary relationship selectors in the fixed binding model.
+
+The engine's [generated-schema ownership model](query-engine-design-spec.md#result-descriptions-and-generated-schemas)
+allows transient descriptors through ordinary Schema components and transaction
+lifetime; it does not require persistence or admission to the saved Session
+registry. That capability supports Project without changing this specification's
+fixed binding representation. Generated binding descriptors and cross-invocation
+reuse remain separate, deferred choices.
 
 ### A.3 Undeclared variable relationships
 
@@ -782,10 +784,11 @@ records, occurrences, and order.
    without that context, including nested leaves and empty input. Boolean and
    comparison semantics remain shared, as explained in A.7.
 3. **Projection qualifier — accepted.** Use `SourceBindingName` on each
-   binding-source projection field to select its variable. The general Project
-   output contract, including output descriptor/ElementType, property names and
-   types, and missing-value behavior, remains with QRY4c. Binding-source Project
-   cannot be delivered before that contract and its implementation.
+   binding-source projection field to select its variable. Share the engine's
+   transient output-descriptor/reuse model and source-derived output requiredness
+   with explicit override. The remaining field, naming, defaults and construction
+   validation contracts remain with QRY4c. Binding-source Project cannot be
+   delivered before that contract and its implementation.
 4. **Naming — accepted.** Retain the proposed binding names. Distinguish
    variable binding from invocation parameter binding in explanatory prose;
    `QueryParameterBinding` and `RuntimeParameters` retain their separate meaning.

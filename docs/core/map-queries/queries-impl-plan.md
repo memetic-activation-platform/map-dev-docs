@@ -329,12 +329,60 @@ They are coverage gaps, not demonstrated runtime defects:
 
 ### QRY4c — Projection specification and materialization
 
-Define the projection specification and materialized output structure, then
-implement `Project` with a concrete holonic projection specification attached
-to the transient expression. Settle
-selected property naming, materialized property values and their type
-information, missing-value behavior, retained source identity if any, and how
-the output fits the collection-based execution contract before implementation.
+Implement Project with a concrete holonic projection specification, following
+the [Project contract](query-engine-design-spec.md#project). Output descriptor
+construction/reuse and runtime ownership are accepted; the field and construction
+details below must be settled before grounding the implementation issue.
+
+#### Accepted projection decisions
+
+- Output HolonTypes need not be predefined or persisted. Generate a transient
+  Schema and the descriptors needed for the output shape.
+- Reuse ValueType, PropertyType, HolonType, and relationship descriptors when their
+  full contracts fit. Renaming or changing requiredness may need a new independent
+  PropertyType reusing an existing ValueType; do not extend a concrete property.
+- Preserve ordinary source-read errors. Default output requiredness to the source
+  property's requiredness, with an explicit projection override.
+- Defer AliasFor/property-derivation provenance relationships.
+- Every expression result has a member contract. Only expressions needing a new
+  contract generate a schema; the other expressions preserve or derive ElementType.
+- Use the Transient Holon Manager and ordinary references. Connect generated
+  components through ComponentOf and declare ordinary schema dependencies.
+- Retain the generated Schema reference on its generating QueryExpressionExecution.
+  ElementType and DescribedBy provide ordinary access to output contracts.
+  The runtime relationship supplies discoverability; the transaction supplies lifetime.
+- Use existing descriptor preparation/resolution. No query-specific registry,
+  general descriptor pinning system, automatic freezing of caller-owned
+  dependencies, or separate lifetime manager is required.
+
+#### Decisions still required before issue grounding
+
+1. **Exact field specification:** Project/specification/field types and names,
+   relationship ownership, inverses/cardinalities, field ordering/minimum count,
+   and representation of the optional requiredness override.
+2. **Output naming:** whether OutputName is mandatory or defaults to PropertyName,
+   valid names, duplicate output names, and repeated source selections.
+3. **Absence/default behavior:** source defaults, optional omission, output defaults
+   if any, and failure behavior when an optional source supplies no value for a
+   required output. Do not silently invent null values.
+4. **Construction validation/value policy:** validation of new descriptors and output
+   holons; whether output ValueType overrides, conversions, or additional output
+   constraints are supported.
+5. **Generated-schema recording:** exact execution relationship name, inverse,
+   cardinality, and successful/failed publication rules. Its location is settled.
+6. **Descriptor construction details:** generated Schema/descriptor names and keys,
+   describing meta-types/base types, reuse criteria, and concrete preparation
+   support needed under existing identity and schema rules.
+7. **Expression surface:** property-only versus relationship-valued fields, any
+   source reference retained on output instances (distinct from the deferred
+   descriptor-provenance relationship), root/successor rules, and continuation.
+
+The accepted ownership model does not require a new general schema snapshot or
+mutable-dependency isolation system. If repository grounding exposes an existing
+resolution/access limitation, identify it against the ordinary descriptor or
+transaction contract rather than presupposing a pinning mechanism.
+
+#### Existing materialization substrate
 
 Resolve property-name selections at execution time through shared descriptor
 facilities, following the query-wide name-selection policy. Treat `Project` as explicit
@@ -805,7 +853,7 @@ qualifiers. The general Project output contract remains with QRY4c:
 | Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
 | Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
 | Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
-| General Project contract | Settle output specification, output ElementType/descriptor, names, and missing-value behavior in QRY4c | C3 |
+| General Project contract — partially settled | Transient descriptor construction/reuse and transaction ownership are accepted; settle remaining field, naming, defaults and construction-validation contracts in QRY4c | C3 |
 | Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
 Implement the accepted contracts without substituting alternative semantics.
@@ -997,10 +1045,11 @@ without such context. Metadata presence alone must not enable a new capability.
 **Depends on:** C1, C2, and the general QRY4c Project contract and implementation.
 Do not treat the existing property helper as completion of QRY4c.
 
-Before grounding this slice, QRY4c must settle the holonic field specification,
-output naming, output descriptor/ElementType, and required/optional missing-value
-behavior. This plan does not fill those gaps with generated descriptors,
-descriptorless output assumptions, or invented null values.
+Before grounding this slice, QRY4c must settle the remaining field specification,
+output naming, defaults/missing-value behavior, and construction validation.
+Its accepted model permits generated transient descriptors with ordinary Schema
+ownership; that decision does not settle the remaining field contracts. Do not
+substitute descriptorless outputs or invented null values.
 
 The SourceBindingName field extension is accepted. Apply it to the QRY4c field
 specification without choosing an independent output contract. All fields must be
