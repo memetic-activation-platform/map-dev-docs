@@ -330,9 +330,9 @@ They are coverage gaps, not demonstrated runtime defects:
 ### QRY4c — Projection specification and materialization
 
 Implement Project with a concrete holonic projection specification, following
-the [Project contract](query-engine-design-spec.md#project). Output descriptor
-construction/reuse and runtime ownership are accepted; the field and construction
-details below must be settled before grounding the implementation issue.
+the [Project contract](query-engine-design-spec.md#project) and the accepted
+decisions below. The projection design is settled for implementation-issue
+grounding.
 
 #### Accepted projection decisions
 
