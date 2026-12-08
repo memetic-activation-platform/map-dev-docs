@@ -684,6 +684,129 @@ collections and may produce different result collections.
 
 ---
 
+## Projection Field Specification
+
+Project, ProjectionSpecification, and ProjectionField are Query-owned holon
+types. Project extends QueryExpression. ProjectionSpecification and ProjectionField
+extend the ordinary HolonType base; these definition types do not require Dance's
+Projection base. Their describing types are the ordinary holon-type meta-descriptors.
+
+| Source | Declared member | Target | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- | --- | --- |
+| Project | ProjectionSpecification | ProjectionSpecification | 1..1 | ProjectionSpecificationFor | 0..* |
+| ProjectionSpecification | ProjectionFields | ProjectionField | ordered 1..* | ProjectionFieldOf | 1..1 |
+
+Each declared/inverse descriptor pair belongs to Query. A specification can be
+referenced by multiple Projects. Each field belongs to one specification, and
+the ordered membership determines field order.
+
+ProjectionField declares these instance properties:
+
+| Property | ValueType | IsValueRequired | Descriptor default |
+| --- | --- | --- | --- |
+| PropertyName (existing Query declaration) | MapStringValueType | true | none |
+| OutputName | MapStringValueType | false | none |
+| OutputIsRequired | MapBooleanValueType | false | none |
+| SourceBindingName (binding-source extension) | MapStringValueType | false | none |
+
+An absent OutputName resolves to the selected source property's member name.
+An absent OutputIsRequired resolves to source-property requiredness; explicit
+false overrides it. These are execution-derived fallbacks, not DefaultValue
+declarations. SourceBindingName reuses the shared optional qualifier declaration and follows
+the context-specific rules of the correlated binding-source form. ExtendBindings'
+mandatory source argument remains an expression-specific requirement; there is
+no per-owner override of PropertyType requiredness.
+
+Resolved output names must be valid property member names and unique, including
+compatibility with inherited output declarations. Repeated source selections may
+use distinct output names. The specification contains at least one explicit
+property field. It does not define wildcard/computed or relationship-valued fields.
+
+The [engine field contract](query-engine-design-spec.md#holonic-projection-specification)
+owns resolution and error behavior. ProjectionSpecification and its fields are
+definition state. Output HolonTypes, independently generated PropertyTypes and
+their owning transient Schema are runtime artifacts, recorded on the generating
+QueryExpressionExecution under the
+[generated-schema ownership contract](query-engine-design-spec.md#result-descriptions-and-generated-schemas).
+The runtime recording relationship is separate from these definition relationships:
+
+| Source | Declared member | Target | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- | --- | --- |
+| QueryExpressionExecution | GeneratedSchema | Schema | 0..1 | GeneratedSchemaOf | 0..1 |
+
+Both descriptors belong to Query; Schema remains a Core type and does not acquire
+a dependency on Query. A generating execution uses at most one Schema, which holds
+all its generated components. Ordinary Schemas need no generator, and steps that
+reuse an existing contract do not record generation.
+
+Populate GeneratedSchema after construction and necessary preparation complete.
+Retain it on a subsequent member-read/materialization failure, without publishing
+Result. A failure before completion of schema construction/preparation leaves the
+recording relationship absent. Empty successful results record a generated Schema
+normally. The inverse declaration does not imply automatic transient inverse
+population. Transaction ownership, ElementType and DescribedBy remain unchanged.
+
+---
+
+### Generated projection descriptors
+
+The generated Schema is described by existing Schema.HolonType. A new output
+HolonType is described by MetaHolonType.MetaTypeDescriptor and extends
+HolonType.TypeDescriptor. A new output PropertyType is described by
+MetaPropertyType.MetaTypeDescriptor and extends abstract PropertyType.TypeDescriptor.
+These are ordinary transient components, not new meta-types. No source domain-type
+inheritance or dependency on Dance's Projection base is required.
+
+Output property TypeName is the resolved output name; the generated HolonType
+uses a descriptive local name and the SchemaName identifies its generating
+execution. Semantic keys follow existing key rules; temporary references supply
+runtime identity. Generated output instances inherit the ordinary keyless policy.
+Known compatible descriptors retain their identities and ownership when reused.
+
+The [construction recipe](query-engine-design-spec.md#descriptor-construction-recipe)
+defines assembly and reuse. It requires no global discovery/interning service or
+new descriptor registry. Constructor tests establish correctness.
+
+### Projection construction and defaults
+
+OutputName and OutputIsRequired have execution-derived fallbacks, not descriptor
+DefaultValue declarations. Projection introduces no fallback-value or output-default
+field. Source property reads do not substitute descriptor defaults; absent optional
+values are omitted only when the output permits absence. A missing required source
+or output value fails, regardless of retained descriptor-default metadata.
+
+The [engine construction contract](query-engine-design-spec.md#construction-validation)
+validates caller-authored projection definitions before member reads. Generated
+descriptor graphs and output shapes are correct by construction, with ordinary
+schema/structural conformance established by constructor tests rather than a
+validation pass on each query. Production execution propagates ordinary read
+errors and checks source/output presence; unchanged copies under the same
+ValueType do not receive another value-conformance or configured-constraint pass.
+Ordinary descriptor preparation/resolution still applies. Type overrides,
+conversions, computed values and additional projection constraints are deferred.
+Construction does not stage/commit artifacts or publish a successful partial result.
+
+---
+
+### Project execution boundary
+
+Single-source Project is an operand-consuming transform: a root requires an
+explicit HolonCollectionReference, while a successor consumes its predecessor's
+Result collection by identity. Empty input still resolves its definition and
+output ElementType. SourceBindingName belongs to the binding-source extension,
+which requires a predecessor schema and does not admit root-imported scope.
+
+Project is not terminal-only. Ordinary successor expressions resolve against the
+output ElementType under existing reference-phase rules. Project clears binding
+scope and records no ResultBindingSchema; a later Bind may start a new scope.
+The output has fresh identity and no automatic source-reference relationship.
+Explicitly projecting a source identifier is an ordinary property selection.
+
+The [engine execution contract](query-engine-design-spec.md#input-continuation-and-source-identity)
+defines these rules; no new input union or result envelope is introduced.
+
+---
+
 ## Package Boundary
 
 The Query Schema has no dependency on Dance descriptors and defines no Dance

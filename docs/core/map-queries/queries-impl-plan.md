@@ -329,12 +329,119 @@ They are coverage gaps, not demonstrated runtime defects:
 
 ### QRY4c — Projection specification and materialization
 
-Define the projection specification and materialized output structure, then
-implement `Project` with a concrete holonic projection specification attached
-to the transient expression. Settle
-selected property naming, materialized property values and their type
-information, missing-value behavior, retained source identity if any, and how
-the output fits the collection-based execution contract before implementation.
+Implement Project with a concrete holonic projection specification, following
+the [Project contract](query-engine-design-spec.md#project) and the accepted
+decisions below. The projection design is settled for implementation-issue
+grounding.
+
+#### Accepted projection decisions
+
+- Adopt Project -> ProjectionSpecification (1..1; inverse 0..*) and ordered
+  ProjectionFields (1..*; inverse ProjectionFieldOf 1..1). Specifications may be
+  reused by Projects; fields belong to one specification.
+- Each field has required PropertyName, optional OutputName defaulting by execution
+  to the resolved source member name, optional Boolean OutputIsRequired defaulting
+  by execution to source requiredness, and the optional SourceBindingName extension.
+  The optional declarations have no descriptor defaults; absence and false differ.
+- Require valid, unique resolved output names, including inherited-member collision
+  checks. Repeated sources may use distinct output names. Require at least one
+  explicit property field; defer wildcard/computed and relationship-valued fields.
+
+- Output HolonTypes need not be predefined or persisted. Generate a transient
+  Schema and the descriptors needed for the output shape.
+- Reuse ValueType, PropertyType, HolonType, and relationship descriptors when their
+  full contracts fit. Renaming or changing requiredness may need a new independent
+  PropertyType reusing an existing ValueType; do not extend a concrete property.
+- Preserve ordinary source-read errors. Default output requiredness to the source
+  property's requiredness, with an explicit projection override.
+- Preserve absence: source reads do not substitute defaults, optional output values
+  are omitted, and missing required source/output values fail. Projection has no
+  fallback-value/output-default fields and does not implicitly populate projected data.
+- Validate caller-authored projection definitions before member reads, including
+  empty input: shape, selectors, names/collisions, overrides and supported context.
+- Generate descriptor graphs and output shapes correctly by construction. Verify
+  ordinary schema/structural conformance in constructor tests; do not run a
+  defensive generated-schema or output-holon conformance scan on every query.
+  Ordinary descriptor preparation/resolution still computes needed products.
+- Copy values unchanged under the selected source ValueType and trust existing
+  value conformance. Propagate ordinary read errors and enforce source/output
+  presence; do not repeat configured-constraint, enum-membership or other value
+  conformance checks merely because a value is projected.
+- Defer type overrides, conversions, computed values and additional projection
+  constraints; such extensions need their own construction guarantees.
+- Publish success only after all output occurrences are constructed and required
+  presence is established. Failed work may leave transaction-owned artifacts but
+  exposes no successful partial result and does not execute Commit persistence.
+- Use Schema.HolonType for generated Schemas, MetaHolonType for output HolonTypes,
+  and MetaPropertyType for new output PropertyTypes. Output types extend the ordinary
+  HolonType base, not source domain types or Dance's Projection base. New properties
+  extend the abstract PropertyType base, never the source concrete property.
+- Use resolved output member names for PropertyType TypeName, a descriptive local
+  output TypeName, execution-specific SchemaName, and ordinary key-rule computation.
+  Temporary references supply identity; output instances retain the ordinary
+  keyless policy. Diagnostic formatting/helper placement are implementation choices.
+- Reuse exact ValueTypes and known compatible PropertyTypes/HolonTypes. Do not
+  introduce global discovery, structural interning or cross-invocation caching
+  just to find reuse. Populate ComponentOf/dependencies and prepare through normal
+  descriptor facilities; constructor tests establish correctness.
+- Defer AliasFor/property-derivation provenance relationships.
+- Every expression result has a member contract. Only expressions needing a new
+  contract generate a schema; the other expressions preserve or derive ElementType.
+- Use the Transient Holon Manager and ordinary references. Connect generated
+  components through ComponentOf and declare ordinary schema dependencies.
+- Retain the generated Schema through QueryExpressionExecution.GeneratedSchema;
+  inverse GeneratedSchemaOf, with 0..1 cardinalities on both sides. Each generating
+  step uses one Schema. Attach after construction/preparation completes and retain
+  it on a later failure, while withholding Result. Reusing steps do not claim
+  generation. ElementType/DescribedBy expose contracts; the transaction supplies lifetime.
+- Use existing descriptor preparation/resolution. No query-specific registry,
+  general descriptor pinning system, automatic freezing of caller-owned
+  dependencies, or separate lifetime manager is required.
+
+#### Design status and issue grounding
+
+The projection contract is accepted for repository grounding. A root single-source
+Project requires an explicit collection; a successor uses its predecessor's
+Result by identity. Empty input still establishes the complete output contract.
+Project ends old binding scope, permits ordinary continuation against its output
+ElementType, and adds no automatic source-reference relationship. Binding-source
+Project remains with C3 and requires predecessor binding context.
+
+No projection design gate remains. Ground the bounded single-source QRY4c issue
+against current schema, descriptor/key/preparation APIs, default-population paths,
+query lifecycle and direct/QueryDance tests. Record concrete implementation gaps
+without reopening the adopted ownership, validation or execution model.
+
+Descriptor construction follows the accepted
+[recipe](query-engine-design-spec.md#descriptor-construction-recipe). Repository
+grounding may select exact helpers and diagnostic name formatting, and must
+identify any concrete preparation/key-rule limitations against existing APIs.
+Those implementation choices are not additional design gates.
+
+The adopted field graph and naming/cardinality rules are specified in the
+[engine contract](query-engine-design-spec.md#holonic-projection-specification)
+and [schema companion](command-dance-query-schema-tdl.md#projection-field-specification).
+
+The accepted ownership model does not require a new general schema snapshot or
+mutable-dependency isolation system. If repository grounding exposes an existing
+resolution/access limitation, identify it against the ordinary descriptor or
+transaction contract rather than presupposing a pinning mechanism.
+
+#### Existing materialization substrate
+
+Default population and validation are separate operations. The current
+with_descriptor method attempts populate_defaults. Projection output assembly must
+use ordinary Reference Layer facilities in a way that preserves the accepted
+absence policy, rather than allowing attachment to fill missing projected values.
+Defaults used to initialize generated descriptor metadata remain ordinary
+construction behavior.
+
+Use existing schema/structural validation facilities in constructor tests to
+establish correct generation. Production projection uses ordinary descriptor
+preparation and caller-definition/presence checks, not a general validation
+service round trip for every generated artifact. Do not introduce a
+holons_core -> holons_validation dependency cycle.
+
 
 Resolve property-name selections at execution time through shared descriptor
 facilities, following the query-wide name-selection policy. Treat `Project` as explicit
@@ -353,7 +460,7 @@ ordering; do not copy source property maps into intermediate query state.
 The helper returns selected present values as a `PropertyMap`, omits absent
 properties and propagates ordinary property-read errors. It neither creates an
 output holon nor implements `Project` or correlated composition. QRY4c still owns
-output construction, type/descriptor and missing-value validation; omission by
+correct-by-construction output shape, descriptor selection and missing-value checks; omission by
 the helper does not override that contract. Projection output holons remain
 accessed through references in the existing collection-based result contract.
 No bulk-read, snapshot-atomicity or fewer-read guarantee is implied.
@@ -805,12 +912,12 @@ qualifiers. The general Project output contract remains with QRY4c:
 | Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
 | Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
 | Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
-| General Project contract | Settle output specification, output ElementType/descriptor, names, and missing-value behavior in QRY4c | C3 |
+| General Project contract — accepted | Transient descriptor construction/reuse, ownership, field specification, defaults, trusted construction and execution behavior are settled; implement QRY4c | QRY4c implementation still gates C3 |
 | Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
 Implement the accepted contracts without substituting alternative semantics.
-The general Project contract must be settled in its owning design before C3 is
-implementation-ready; it does not block C1.
+The general Project contract is settled in the engine specification. Its QRY4c
+implementation remains a C3 prerequisite; neither blocks C1.
 
 Collection integration uses [RC1 #893](https://github.com/evomimic/map-holons/issues/893)
 for checked construction, occurrence identity and restricted reads. C1 can be
@@ -997,10 +1104,11 @@ without such context. Metadata presence alone must not enable a new capability.
 **Depends on:** C1, C2, and the general QRY4c Project contract and implementation.
 Do not treat the existing property helper as completion of QRY4c.
 
-Before grounding this slice, QRY4c must settle the holonic field specification,
-output naming, output descriptor/ElementType, and required/optional missing-value
-behavior. This plan does not fill those gaps with generated descriptors,
-descriptorless output assumptions, or invented null values.
+The general QRY4c contract is accepted, including input/continuation behavior and
+the absence of automatic source references. Its implementation is still required
+before delivering C3. Ground C3 against that implementation and reuse the same
+field/output contract; do not substitute descriptorless outputs or invented null
+values.
 
 The SourceBindingName field extension is accepted. Apply it to the QRY4c field
 specification without choosing an independent output contract. All fields must be
