@@ -802,6 +802,72 @@ has a determined output ElementType. Each input occurrence produces a distinct
 output holon in input order; equal values do not imply deduplication. Source
 holons and query definitions are not modified.
 
+#### Holonic projection specification
+
+The Query package owns three concrete types: Project extends QueryExpression;
+ProjectionSpecification and ProjectionField are ordinary described holon types.
+A Project has exactly one specification. A specification owns an ordered,
+nonempty sequence of fields.
+
+| Declared relationship | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- |
+| Project.ProjectionSpecification -> ProjectionSpecification | 1..1 | ProjectionSpecificationFor | 0..* |
+| ProjectionSpecification.ProjectionFields -> ProjectionField | ordered 1..* | ProjectionFieldOf | 1..1 |
+
+Several Project definitions may reuse a specification. Each field belongs to one
+specification; share a specification rather than sharing its individual fields.
+These are definition relationships, not links to execution-generated descriptors.
+
+| ProjectionField member | Declaration | Meaning |
+| --- | --- | --- |
+| PropertyName | Required string | Source member selected through the declared source type's effective surface. Reuses Query's existing PropertyName declaration. |
+| OutputName | Optional string, no descriptor default | An explicit output name; absence uses the resolved source property's member name. |
+| OutputIsRequired | Optional Boolean, no descriptor default | An explicit output-requiredness override; absence uses the selected source property's requiredness. Explicit false is not absence. |
+| SourceBindingName | Optional string, binding-source extension | Selects a bound variable under the correlated-composition contract. |
+
+Single-source projection uses no SourceBindingName. The binding-source extension
+requires it on every field and rejects mixed qualified/unqualified fields, as
+defined by correlated composition. Its presence does not independently enable
+that extension in a runtime that has not implemented it.
+
+Output names are property member names. An explicit name must be nonempty and
+satisfy the ordinary local TypeName rules. Absence, not an empty string, selects
+the source-name fallback. Resolved output names are unique within a projection.
+Repeated source selections are allowed when they resolve to different output
+names. Names also obey the effective output contract's inherited-member rules:
+an alias cannot silently replace or conflict with an inherited declaration such
+as Key. Resolve the actual source member name rather than inventing a second
+normalization policy.
+
+The field sequence is authored order. It does not redefine PropertyMap ordering.
+This field form selects explicit property values; wildcard/computed fields and
+relationship-valued fields are deferred.
+
+#### Field example
+
+Assume Book declares required Title and optional Subtitle, neither with a
+default. A specification has these fields in order:
+
+| Field | PropertyName | OutputName | OutputIsRequired |
+| --- | --- | --- | --- |
+| F1 | Title | BookTitle | false |
+| F2 | Subtitle | absent | absent |
+
+The derived output contract has optional BookTitle and optional Subtitle,
+using the respective source ValueTypes. BookTitle requires an independent
+PropertyType because its name and requiredness differ. Subtitle may reuse its
+source PropertyType when the complete contract fits.
+
+For input A with Title "Atlas" and Subtitle "Illustrated edition", the output
+contains both BookTitle and Subtitle. For input B with Title "Birds" and no
+Subtitle, the output contains BookTitle and omits Subtitle. The outputs have
+distinct identities. Empty input still resolves the same output contract.
+
+Changing F2's override to true makes B fail to supply a required output value in
+this no-default example; no partial successful result is published. F1's false
+override does not excuse a missing required source Title. Default handling is
+specified separately from these field fallback and requiredness rules.
+
 #### Output descriptor construction and reuse
 
 A projection does not require a predefined output HolonType. It may construct a

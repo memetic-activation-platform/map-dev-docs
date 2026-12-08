@@ -336,6 +336,17 @@ details below must be settled before grounding the implementation issue.
 
 #### Accepted projection decisions
 
+- Adopt Project -> ProjectionSpecification (1..1; inverse 0..*) and ordered
+  ProjectionFields (1..*; inverse ProjectionFieldOf 1..1). Specifications may be
+  reused by Projects; fields belong to one specification.
+- Each field has required PropertyName, optional OutputName defaulting by execution
+  to the resolved source member name, optional Boolean OutputIsRequired defaulting
+  by execution to source requiredness, and the optional SourceBindingName extension.
+  The optional declarations have no descriptor defaults; absence and false differ.
+- Require valid, unique resolved output names, including inherited-member collision
+  checks. Repeated sources may use distinct output names. Require at least one
+  explicit property field; defer wildcard/computed and relationship-valued fields.
+
 - Output HolonTypes need not be predefined or persisted. Generate a transient
   Schema and the descriptors needed for the output shape.
 - Reuse ValueType, PropertyType, HolonType, and relationship descriptors when their
@@ -357,25 +368,23 @@ details below must be settled before grounding the implementation issue.
 
 #### Decisions still required before issue grounding
 
-1. **Exact field specification:** Project/specification/field types and names,
-   relationship ownership, inverses/cardinalities, field ordering/minimum count,
-   and representation of the optional requiredness override.
-2. **Output naming:** whether OutputName is mandatory or defaults to PropertyName,
-   valid names, duplicate output names, and repeated source selections.
-3. **Absence/default behavior:** source defaults, optional omission, output defaults
-   if any, and failure behavior when an optional source supplies no value for a
-   required output. Do not silently invent null values.
-4. **Construction validation/value policy:** validation of new descriptors and output
+1. **Defaults:** source/default read policy, output defaults if any, and their
+   interaction with the adopted omission and required-output rules.
+2. **Construction validation/value policy:** validation of new descriptors and output
    holons; whether output ValueType overrides, conversions, or additional output
    constraints are supported.
-5. **Generated-schema recording:** exact execution relationship name, inverse,
+3. **Generated-schema recording:** exact execution relationship name, inverse,
    cardinality, and successful/failed publication rules. Its location is settled.
-6. **Descriptor construction details:** generated Schema/descriptor names and keys,
+4. **Descriptor construction details:** generated Schema/descriptor names and keys,
    describing meta-types/base types, reuse criteria, and concrete preparation
    support needed under existing identity and schema rules.
-7. **Expression surface:** property-only versus relationship-valued fields, any
-   source reference retained on output instances (distinct from the deferred
-   descriptor-provenance relationship), root/successor rules, and continuation.
+5. **Expression behavior:** any source reference retained on output instances
+   (distinct from deferred descriptor provenance), root/successor input rules,
+   and continuation after Project.
+
+The adopted field graph and naming/cardinality rules are specified in the
+[engine contract](query-engine-design-spec.md#holonic-projection-specification)
+and [schema companion](command-dance-query-schema-tdl.md#projection-field-specification).
 
 The accepted ownership model does not require a new general schema snapshot or
 mutable-dependency isolation system. If repository grounding exposes an existing
@@ -853,7 +862,7 @@ qualifiers. The general Project output contract remains with QRY4c:
 | Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
 | Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
 | Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
-| General Project contract — partially settled | Transient descriptor construction/reuse and transaction ownership are accepted; settle remaining field, naming, defaults and construction-validation contracts in QRY4c | C3 |
+| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle remaining defaults, construction validation and execution details in QRY4c | C3 |
 | Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
 Implement the accepted contracts without substituting alternative semantics.
@@ -1045,8 +1054,8 @@ without such context. Metadata presence alone must not enable a new capability.
 **Depends on:** C1, C2, and the general QRY4c Project contract and implementation.
 Do not treat the existing property helper as completion of QRY4c.
 
-Before grounding this slice, QRY4c must settle the remaining field specification,
-output naming, defaults/missing-value behavior, and construction validation.
+Before grounding this slice, QRY4c must settle remaining defaults, construction
+validation and execution details.
 Its accepted model permits generated transient descriptors with ordinary Schema
 ownership; that decision does not settle the remaining field contracts. Do not
 substitute descriptorless outputs or invented null values.

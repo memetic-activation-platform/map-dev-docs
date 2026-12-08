@@ -684,6 +684,55 @@ collections and may produce different result collections.
 
 ---
 
+## Projection Field Specification
+
+Project, ProjectionSpecification, and ProjectionField are Query-owned holon
+types. Project extends QueryExpression. ProjectionSpecification and ProjectionField
+extend the ordinary HolonType base; these definition types do not require Dance's
+Projection base. Their describing types are the ordinary holon-type meta-descriptors.
+
+| Source | Declared member | Target | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- | --- | --- |
+| Project | ProjectionSpecification | ProjectionSpecification | 1..1 | ProjectionSpecificationFor | 0..* |
+| ProjectionSpecification | ProjectionFields | ProjectionField | ordered 1..* | ProjectionFieldOf | 1..1 |
+
+Each declared/inverse descriptor pair belongs to Query. A specification can be
+referenced by multiple Projects. Each field belongs to one specification, and
+the ordered membership determines field order.
+
+ProjectionField declares these instance properties:
+
+| Property | ValueType | IsValueRequired | Descriptor default |
+| --- | --- | --- | --- |
+| PropertyName (existing Query declaration) | MapStringValueType | true | none |
+| OutputName | MapStringValueType | false | none |
+| OutputIsRequired | MapBooleanValueType | false | none |
+| SourceBindingName (binding-source extension) | MapStringValueType | false | none |
+
+An absent OutputName resolves to the selected source property's member name.
+An absent OutputIsRequired resolves to source-property requiredness; explicit
+false overrides it. These are execution-derived fallbacks, not DefaultValue
+declarations. SourceBindingName reuses the shared optional qualifier declaration and follows
+the context-specific rules of the correlated binding-source form. ExtendBindings'
+mandatory source argument remains an expression-specific requirement; there is
+no per-owner override of PropertyType requiredness.
+
+Resolved output names must be valid property member names and unique, including
+compatibility with inherited output declarations. Repeated source selections may
+use distinct output names. The specification contains at least one explicit
+property field. It does not define wildcard/computed or relationship-valued fields.
+
+The [engine field contract](query-engine-design-spec.md#holonic-projection-specification)
+owns resolution and error behavior. ProjectionSpecification and its fields are
+definition state. Output HolonTypes, independently generated PropertyTypes and
+their owning transient Schema are runtime artifacts, recorded on the generating
+QueryExpressionExecution under the
+[generated-schema ownership contract](query-engine-design-spec.md#result-descriptions-and-generated-schemas).
+The execution relationship's exact declaration remains to be settled; these
+definition relationships do not substitute for it.
+
+---
+
 ## Package Boundary
 
 The Query Schema has no dependency on Dance descriptors and defines no Dance

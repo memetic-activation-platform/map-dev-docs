@@ -323,8 +323,8 @@ retains the Schema reference; the transaction supplies lifetime, and
 ElementType/DescribedBy expose the output contract through ordinary references.
 
 Output requiredness defaults to source-property requiredness with an explicit
-projection override, while ordinary source-read errors are preserved. Exact field,
-naming/default and construction-validation rules remain with QRY4c in the
+projection override, while ordinary source-read errors are preserved. The adopted field graph and naming rules are specified by the engine. Remaining
+defaults and construction-validation rules remain with QRY4c in the
 [implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization).
 The binding-source form uses the same general output contract.
 
@@ -338,9 +338,10 @@ variable:
 
 | Field member | Contract |
 | --- | --- |
-| `OutputName` | The output property name. Unique within the projection. |
+| `OutputName` | Optional output property name; absence uses the resolved source member name. Resolved output names are unique. |
 | `SourceBindingName` | The variable whose bound holon supplies the value. Must name a variable in the input binding schema. |
-| `PropertyName` | The property on that variable's declared type, resolved as a variable-qualified selector. |
+| `PropertyName` | The required property name on that variable's declared type, resolved as a variable-qualified selector. |
+| `OutputIsRequired` | Optional Boolean override; absence inherits source-property requiredness. Source-read errors are unchanged. |
 
 The form is determined by the definition, never inferred from runtime members.
 A projection whose fields carry `SourceBindingName` requires a binding
@@ -786,8 +787,8 @@ records, occurrences, and order.
 3. **Projection qualifier — accepted.** Use `SourceBindingName` on each
    binding-source projection field to select its variable. Share the engine's
    transient output-descriptor/reuse model and source-derived output requiredness
-   with explicit override. The remaining field, naming, defaults and construction
-   validation contracts remain with QRY4c. Binding-source Project cannot be
+   with explicit override. The adopted field model is shared; remaining defaults, construction
+   validation and execution details remain with QRY4c. Binding-source Project cannot be
    delivered before that contract and its implementation.
 4. **Naming — accepted.** Retain the proposed binding names. Distinguish
    variable binding from invocation parameter binding in explanatory prose;
