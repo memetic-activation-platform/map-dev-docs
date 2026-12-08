@@ -22,7 +22,7 @@ It is intended for both human authors and tooling systems generating MAP-compati
 - **Everything is a holon** — including types, properties, and relationships
 - **One import targets one HolonSpace**
 - **All required describing holons must be present or preloaded**
-- **Relationships are expressed exclusively via `$ref` or embedding**
+- **Keyed relationship targets use `$ref`; the explicit loading_space context target refers to the runtime-designated Space**
 - **Holons may reference others defined in the same file or already persisted**
 - **Resolution is staged-first** — references prefer holons defined in the current import
 - **Order does not matter** — references are resolved after all holons are staged
@@ -118,8 +118,28 @@ Each relationship is defined as:
 ]
 ```
 
-Loader references use authored keys. Use programmatic staging to create holons
+Ordinary loader references use authored keys. Use programmatic staging to create holons
 that are keyless under their effective key rule.
+
+#### 3. Runtime-designated Space
+
+Use this explicit target when the relationship should point to the Space receiving the load:
+
+    {
+      "name": "OfferedByHolonSpace",
+      "target": { "$context": "loading_space" }
+    }
+
+The equivalent TDL target is bare loading_space. This supports a saved Space or the staged keyless
+Space designated during bootstrap. It does not create or name a Space. The same file can load
+unchanged into another Space. No designated Space is an error, not a key-lookup fallback.
+
+A target object must contain either $ref or $context, never both. $context accepts only
+"loading_space" and only in relationship-target positions. $ref with value "loading_space"
+remains an ordinary keyed reference; quoted "loading_space" in TDL also names that ordinary key.
+Target lists may mix keyed and contextual objects while retaining order and multiplicity.
+This is the intended [loader contract](https://github.com/memetic-activation-platform/map-dev-docs/blob/100-introduce-holon-evolution-design-specification/docs/core/holon-data-loader-design-spec.md#contextual-target-loading_space);
+implementation is tracked by [#834](https://github.com/evomimic/map-holons/issues/834).
 
 ---
 

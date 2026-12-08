@@ -1399,6 +1399,26 @@ Rules requiring a transaction or graph view run only when that view is supplied.
   serializable cross-cell snapshot.
 - Add relationship-specific result provenance and fixtures alongside the shared result model.
 
+### Holon Evolution and RC3 activation handoff
+
+#896 supplies shared version-selection logic, including reuse by this capability's prospective
+assessment; committed registry entries are not a staged-state overlay. Capability 4 owns
+prospective affected-bucket construction, selected-post-Commit-target cardinality and rejection
+tests including same-Commit derived inverses and omitted predecessor targets. #898 owns correctly
+scoped saved navigation and key lookup, not another constraint evaluator. Move enforcement
+acceptance out of #898's activation DoD; read-level empty/count results remain there.
+
+#898/RC3 may activate supported reads/writes without completing all of Capability 4. Preserve
+#834 safety and #897 metadata agreement/intrinsic validation. RC3 still enforces its own occurrence
+identity, position/capacity, intent and retry contracts. General relationship conformance and
+whole-Commit PVL preflight remain this capability; position-specific preparation is not that
+preflight. Staged retraction is deferred independently, not a dependency of either activation.
+
+Production SpaceProfile creation/replacement/revival remains gated on shared effective selection
+and this capability's prospective inverse-cardinality enforcement. Basic #834 schema fixtures,
+ordinary navigation or RC3 completion do not satisfy that gate; profile absence remains valid.
+Do not turn this specific consumer gate into an implicit whole-Capability-4 dependency for RC3.
+
 ### Cardinality-constraint runtime handoff
 
 Migrate runtime descriptor and Commit consumers from legacy single-property cardinality to
@@ -1683,15 +1703,14 @@ defines the physical-effect and resubmission invariants.
 These policies are already defined by their owning specs; do not publish competing
 copies or revive the superseded Version-only exploration. The
 [revised #834 issue body](https://github.com/evomimic/map-holons/issues/834)
-is published, including the final reconciliations recorded in
-[DevDocs commit 43af7cb](https://github.com/memetic-activation-platform/map-dev-docs/commit/43af7cb219144e6869b7dce692328bb12d1539b7).
-It defines implementation scope rather than runtime delivery. PR #101 remains
-unmerged pending Rashaan's review; publication of #834 does not release that hold.
+is published and reconciled with the [merged Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/pull/101).
+It defines implementation scope rather than runtime delivery. This follow-up is
+reviewed against current main; the former PR #101 merge hold no longer applies.
 
 | Remaining concern | Delivery and observable evidence |
 | --- | --- |
 | Two candidates from one exact saved source | Repeated staging preserves/reuses the registered work or exposes it for recovery. Reconstructed duplicates reject before writes, including disjoint/net-empty edits and graph-only/successor pairs, in either processing order. NoAction, completion and abandonment do not implicitly free the source slot. |
-| Distinct sources contribute to one inverse | Keep different exact versions and independent sources eligible. Assess their combined current-Commit effects with unchanged saved support. Version-bound inverses retain separate exact effects; permitted shared Lineage-bound effects use existing support accounting. |
+| Distinct sources contribute to one inverse | Keep different exact versions and independent sources eligible. Version-bound inverses retain separate exact effects. Approved fixed Lineage-bound inverses retain shared historical roots; forbidden association removal/reassignment rejects before writes, without historical support scans or generic mutable-Lineage removal. Capability 4 owns general prospective cardinality. |
 | A target summary matches several physical links | Establish an exact supported effect or refuse before writes. Preserve repeated-occurrence warnings until the decision; retain known set-style no-ops. Never infer remove-all, arbitrary occurrence selection or a general ordered editor from a target-only request. |
 | Cleanup threatens ownership or historical keys | Reject forbidden Home Space edits under fixed membership and exact governor continuity before writes. Other supported cleanup preserves initial Owns/key discovery and additional historical key rows. Test reconstructed inputs and updates while a different Space is current. |
 | Partial replacement deletes the forward before inverse work finishes | Observe real guest Incomplete, retain the same identities and accepted intent, then resume required inverse/replacement work exactly once. An absent forward is not proof of completed cleanup; compare warm and fresh reads. |
@@ -1718,14 +1737,21 @@ mutation journal and positional editing; #834 neither duplicates those mechanism
 nor waits for RC2/RC3 to harden its supported set-style paths.
 
 **Lifecycle and stable-Space handoff.** #834 implements the existing generic
-versionability, fixed-membership, governor and staging contracts. Consume the
+versionability, fixed-membership, governor and staging contracts. Explicitly set
+MembershipFixedAtFirstCommit true on Version-bound DescribedBy and retain exact
+saved-governor continuity; #897 consumes those facts for generic Lineage-bound
+Instances eligibility without a name-based exception. Consume the
 hybrid plan's stable keyless/domain-property-free HolonSpace and minimal optional
 Core SpaceProfile scope. Reuse required DisplayName/Description and Canonical.NoneRule;
 ProfileOfSpace/HasSpaceProfile use Version/Lineage, with ordinary ownership and no
 profile-specific state machine. Keep bootstrap valid without a profile. Reuse the
 runtime-designated Space for keyless/relocatable loads, including a staged bootstrap
-Space, and keep LoadHolons' built-in Commit. Do not introduce persisted Space
-aliases, a second retry protocol or legacy-data migration.
+Space, and keep LoadHolons' built-in Commit. Implement the adopted
+[loading_space contextual target](../type-system/tdl/tdl-spec.md#contextual-relationship-target-loading_space)
+and canonical JSON {"$context": "loading_space"} marker; preserve quoted/$ref keys,
+source conversion and actual Space identity. Missing designation fails without key
+fallback. TDL/loader/provisioning changes remain in #834. Do not introduce persisted
+Space aliases, a second retry protocol or legacy-data migration.
 
 #870 owns Welcome/constitution/Open presentation and orchestration. #897 owns the
 coordinated hybrid declarations and compact metadata; #898 owns general navigation
@@ -1738,8 +1764,8 @@ historical support. Minimal profile schema/persistence tests are not proof of fu
 prospective replacement/revival cardinality or navigation delivery.
 
 **Production profile activation gate.** Do not enable production SpaceProfile
-creation/replacement flows as conforming until shared effective version selection
-and prospective inverse-cardinality enforcement are available. Coordinate that
+creation/replacement/revival flows as conforming until shared effective version selection
+and Capability 4 prospective inverse-cardinality enforcement are available. Coordinate that
 enablement with #870/#898; minimal schema/basic persistence fixtures in #834 do
 not waive the gate or move resolver/general cardinality delivery into this unit.
 Keyless Space bootstrap remains valid without a profile.
@@ -1758,8 +1784,14 @@ Before reporting #834 complete, record:
 - Strict bootstrap, keyless Space/optional profile and generated/package resource
   checks, coordinated with the owning producers before activation.
 - A concrete #870/#898 profile-enablement handoff requiring effective selection
-  and prospective inverse-cardinality enforcement; schema fixtures alone do not
-  establish production creation/replacement readiness.
+  and Capability 4 prospective inverse-cardinality enforcement; schema fixtures
+  alone do not establish production creation/replacement/revival readiness.
+- Stored-root versus selected-version membership matching retains accepted physical
+  anchors and occurrence IDs. Ordered/duplicate editor delivery remains RC2/RC3;
+  #898 integrates ordinary staged saved-Lineage target resolution and loader matching.
+- Generic required/fixed DescribedBy facts and loading_space TDL/JSON round trips,
+  saved/staged keyless designation, relocation and Incomplete resubmission preserve
+  their owning schema/provisioning contracts. No key or new Space is invented.
 - RC1 read/identity/transport integration without raw-lock escape or discriminator
   loss; unsupported occurrence editing remains explicitly refused until its owner
   delivers it.
@@ -2519,3 +2551,16 @@ owner evidence remains publication-cohort data, independently of ordinary invers
 Relationship cardinality follows applicable selection/filtering; schema source-binding uniqueness
 still requires one exact version per authored reference in its dependency closure. Root-only EU
 affiliation is fixed at first publication, including absence, and is not copied into successors.
+
+
+## Capability 4 stored navigation evidence integration
+
+Consume #898's internal stored-evidence retrieval via extended FetchedRelationship, not the
+public collection-only result or private CachedMembership. Retain aligned saved members,
+direction/own/paired binding, target roots and physical bucket scope on cold and warm paths.
+Combine these with staged deltas and prepared derived effects for prospective assessment;
+#898 supplies access, while Capability 4 owns prospective state and general cardinality.
+Verify candidate grouping avoids record hydration solely for root recovery, metadata errors
+propagate, transport/cache hits retain alignment and occurrence IDs, and staged facts use existing
+authoring/preparation semantics without LinkTags. Public collections stay unchanged. Preserve
+other rule-required reads and existing persistence/property/identity paths.

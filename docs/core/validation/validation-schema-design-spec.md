@@ -251,7 +251,7 @@ Core owns the required `Rule -[RuleOf]-> Schema` and materialized inverse
 `Constraint`, `ValidationRule`, or key-rule instance. It does not activate a rule or
 replace `Constraints` or `ValidationBindings`. The Schema Design Specification owns the complete
 ownership semantics; this package boundary ensures the pair remains available to the validation
-vocabulary. RuleOf and Rules preserve exact forward/inverse version evidence. Raw Rules reads
+vocabulary. `RuleOf` and `Rules` preserve exact forward/inverse version evidence. Raw Rules reads
 retain historical participation; ordinary effective projection does not choose rule execution
 versions. Publishing a Schema successor does not automatically copy inverse memberships.
 

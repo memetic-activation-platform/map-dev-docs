@@ -193,10 +193,34 @@ ownership and using existing return hydration. Existing Commit responses identif
 lineages for targeted invalidation; unaffected entries remain. No whole-registry reset or
 registry-specific publication/retry protocol is introduced.
 
+The Lineage Registry's transport coverage and per-entry adoption are distinct from the descriptor
+registry's Commit-specific exact-product return contract. Carry this owner when guest resolution
+requires it; reconcile each determination under its captured host revision and current access
+context after persistence invalidation. Do not replace the live registry snapshot wholesale.
+An obsolete return cannot undo a host invalidation, including after an entry has been removed.
+Rejecting optional registry installation leaves a valid exact-reference result intact and adds no
+read retry, retargeting or new result-publication mechanism.
+
+Selection observations have a configurable Space-wide maximum age, default 90 seconds, separate
+from relationship membership policies. Local persistence still invalidates only affected lineages
+immediately. RequireFresh bypasses selection reuse; a Fresh membership fetch alone does not.
+The host measures age monotonically, omits expired entries at dispatch, and carries remaining
+lifetime without rejuvenation. Echoes retain their original observation basis; genuinely refreshed
+or new guest results are conservatively dated from host dispatch. Host adoption must pass both
+age and per-entry revision checks. A long request may return valid exact results while expired
+registry returns are discarded without read retry or Commit replay. Commit's affected physical
+relationship-bucket list separately drives targeted membership invalidation, including partial
+outcomes. If a response/effect list is unavailable after possible writes, clear retained membership
+for that Space and fence older fetches; do not infer no writes or replay Commit. This does not
+replace targeted Lineage Registry invalidation or the descriptor Session reset contract. See
+[registry freshness](../architecture/holon-evolution-design-spec.md#62-remote-activity-and-freshness).
+
 Registry invalidation does not retarget existing exact references, retire an EHD or Visualizer
 result, or reset physical relationship membership. Session retirement alone does not force
-membership retrieval. A permitted cached exact collection may outlive a lineage determination;
-fresh retrieval or explicit re-resolution uses the registry, and RequireFresh bypasses both
-where necessary. Runtime-space termination disposes the registry. Concrete placement and
+membership retrieval. Cached stored occurrence evidence may outlive a lineage determination,
+but ordinary navigation reapplies selection on each read through the registry. Membership TTL
+does not freeze previously selected versions. Local occurrence writes separately update or
+invalidate affected physical buckets; Session retirement is not a substitute. Already returned
+results remain pinned. RequireFresh bypasses occurrence/selection reuse where necessary. Runtime-space termination disposes the registry. Concrete placement and
 coordination follow the Holon Evolution implementation plan without adding a public transaction
 lifecycle.

@@ -173,8 +173,13 @@ validation before writes. Genuine duplicate occurrences remain distinct from his
 
 ### 5.1 Target-binding materialization
 
-OwnedBy/Owns, HasInterior/IsInteriorOf and ProfileOfSpace/HasSpaceProfile use Version/Lineage.
-The declared occurrence preserves the exact stable Space; the inverse targets the declared
+OwnedBy/Owns, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile and DescribedBy/Instances
+use Version/Lineage. DescribedBy remains pinned to the exact first-published governor. Instances
+stores one shared root membership because every valid successor retains that governor. Native
+version deletion preserves this historical membership, as for Owns; selection controls its current
+visibility. Forbidden fixed-association removal/replacement is rejected before link writes. This
+does not authorize collapsing mutable inverse evidence; VariantOf retains exact participation.
+The declared occurrence preserves the exact stable Space or governing descriptor; the inverse targets the declared
 source's root. Required association fixed across source versions justifies root-only effective
 projection without an additional selected-version forward check. Retraction does not delete
 shared historical membership. VariantOf and other mutable/structural inverses remain Version-bound:
@@ -186,7 +191,11 @@ version. For Version binding it is the exact persisted target. This applies cons
 additions, removal planning, deduplication and retained retry. The inverse target is the declared
 source materialized under the inverse descriptor's own target binding. Thus Lineage-forward /
 Version-inverse stores exact declared-source evidence at one stable target-root bucket; it does
-not collapse those exact source versions into one membership.
+not collapse those exact source versions into one membership. Ordinary combined exact-version/root
+retrieval discovers this evidence from any saved target version without copying links into
+successors. Prospective inverse cardinality uses that same root scope for Lineage-forward
+associations and exact-target scope for Version-forward associations; assess proposed effective
+membership, not the number of historical rows or empty physical successor buckets.
 
 Coordination derives direction, own binding and an inverse's paired forward binding from descriptors, reuses publication VersionMetadata,
 and prepares compact post-prefix metadata. Descriptor-level validation checks actual links against
@@ -200,6 +209,11 @@ occurrence identities in the same infrastructure, target the same root and creat
 Ordinary membership excludes those additional rows; whole-Space/key discovery deduplicates roots.
 Unchanged and previously indexed keys reuse existing entries. The optional Key on a row is discovery
 evidence, never a selected-version projection. This does not require a separate index namespace.
+
+Staged retraction through Commit is a [deferred proposal](transactions-design-spec.md#staged-version-retraction),
+not a required persistence path. No completed-retraction state, Delete replay protocol or response
+extension is established here. Existing native retraction and retained historical evidence remain
+independent of that unreviewed lifecycle proposal.
 
 Retain historical rows and key reservations through retraction and effective absence. Ordinary
 saved lookup resolves candidate lineages before matching selected records' actual keys and assessing
@@ -243,12 +257,15 @@ the [removal identity contract](../type-system/relationship-constraints-design-s
 or reject before writes.
 
 For a Lineage-bound declared target, use the normalized root as the inverse source
-anchor. Inverse targets follow their own binding: exact Version-bound effects
-remain separate across source versions, while permitted shared Lineage-bound
-effects retain support from other sources under the existing pairing contract.
-Account for applicable unchanged saved contributors and accepted changes in the
-current workset. Ordinary effective read selection does not establish a physical
-deletion plan or replace prospective validation.
+anchor. Inverse targets follow their own binding: Version-bound effects retain
+exact source-version evidence. Approved fixed Lineage-bound inverses retain shared
+historical root membership; forbidden declared-association removal or reassignment
+rejects before writes instead of invoking historical support scans. This does not
+authorize generic mutable Lineage-bound inverse removal. Account for unchanged
+saved evidence and accepted current-workset effects under the applicable contract.
+Ordinary effective read selection does not establish a physical deletion plan or
+replace prospective validation. A selected reference may identify the authored
+Lineage membership to remove without becoming its stored physical anchor.
 
 Fixed membership and governing-descriptor continuity reject forbidden Home Space
 removal/reassignment before any writes. Other supported cleanup must still retain

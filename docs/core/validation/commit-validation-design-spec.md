@@ -792,7 +792,7 @@ Definitional status and target binding govern separate decisions. Changing a non
 relationship's membership can instead be graph-only work against the existing source version.
 A Version-bound occurrence still names its specific target until explicitly changed; publishing
 the target's successor alone does not retarget it. The approved fixed-association inverses
-Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound; declared Space associations and
+Owns, IsInteriorOf, HasSpaceProfile and Instances are Lineage-bound; DescribedBy, declared Space associations and
 VariantOf remain Version-bound. LineageReference never substitutes an unstated staged successor. See
 [target binding](../type-system/relationship-constraints-design-spec.md#target-binding).
 Descriptor traversal preserves the actual references for `DescribedBy`, `Extends`, ValueTypes,
@@ -876,7 +876,9 @@ duplicate, ordering and idempotence semantics. Retain multiplicity evidence unti
 identity, authority and paired effects are established or the operation rejects.
 A target-only request is not implicit permission for arbitrary occurrence editing.
 Different permitted saved sources still require combined affected-bucket assessment
-and binding-aware inverse support. Source uniqueness alone neither establishes safe
+under their bindings. Approved fixed Lineage inverses retain historical root membership;
+forbidden declared membership changes reject without historical support scans. Version
+inverses preserve exact paired effects. Source uniqueness alone neither establishes safe
 physical deletion nor removes any required current-Commit inverse effect.
 
 #### Fixed-membership and governing-contract admission
@@ -1526,15 +1528,86 @@ lineage entries inflate the count. Prospective assessment must account for a pro
 that restores an earlier lineage while another applicable lineage occupies a maximum-one
 relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
 
+Navigation and constraint enforcement are distinct. The shared validator assesses cardinality
+against correctly scoped occurrence inputs; ordinary navigation does not manufacture a member
+to satisfy a minimum or itself constitute an accepted conformance report. Metadata/position
+validity and required persistence safety remain independent obligations. An optional profile
+workflow must not claim safe creation/replacement without its required prospective enforcement.
+
+#### Selected post-Commit target and candidate validation
+
+Assess prospective inverse cardinality on the target version selected for its lineage after the
+proposed Commit. Superseded versions keep historical evidence but are not independently assessed
+for effective inverse cardinality; a lineage selecting no target has no selected target subject
+for that assessment. Preserve affected targets in scheduling so selection is established rather
+than assumed. Existing sibling branches can leave an ancestor selected or produce no applicable
+target under the shared resolution rules.
+
+Every staged candidate still receives applicable content and structural validation, even if it
+will not be selected. This is a scope rule for effective inverse cardinality, not a general
+permission to skip candidate validation or violate declared content/structural commitments.
+
+#### Binding-aware inverse anchor scope
+
+Use the same applicability rule as ordinary combined exact-version/root navigation. A forward
+Version occurrence contributes its inverse at the exact target; a forward Lineage occurrence
+contributes at the normalized target root. The latter's inverse cardinality is assessed over
+root-addressed effective membership, not independently against empty successor buckets.
+Descriptor contracts provide the constraints and validate actual metadata agreement; navigation
+need not acquire descriptors to classify retrieved evidence.
+
+Construct the prospective view with committed occurrences, proposed additions/removals and
+derived inverses, including copied declared relationships on successors. Determine applicable
+source-lineage selection for the proposed publication, including existing branches; then apply
+exact participation filtering or the approved fixed-association invariant before counting.
+Preserve genuine occurrence multiplicity and assess coincident root/exact anchors once. Do not
+use a saved-only registry determination in place of prospective inputs. Required evidence or
+coordination failures remain failures, not absence.
+
+For Lineage-bound Orders / Version-bound OrderedBy, a new Order successor inherits the same
+root-addressed assessment scope without copying inverse links or requiring a Person successor.
+Its empty exact bucket alone is not an ExactlyOne violation. Two effective participating Person
+lineages, or none where one is required, still violate that constraint. Version-forward inverse
+constraints retain exact-target scope.
+
 #### Omitted successor membership and inverse minima
 
 For declared Variants and inverse VariantOf, staging E3 from E2 initially copies its V1 target.
 Removing V1 explicitly leaves V1 in the affected inverse assessment even though E3's final
-collection omits it. If prospective selection chooses E3 and V1's exact inverse evidence contains
+collection omits it. If V1 remains the selected target, prospective selection chooses E3, and
+V1's exact inverse evidence contains
 only E1/E2, its effective VariantOf is empty. ExactlyOne rejects that proposed publication before
 writes. Scheduling must preserve removed predecessor targets; no physical E3 inverse addition
 is necessary to identify that obligation. Historical inverse evidence remains intact. This is
 the same general prospective mechanism used for inverse maxima, with no enum-specific evaluator.
+
+#### Retraction-aware affected relationship discovery
+
+**Deferred proposal.** Staged retraction through Commit and its bounded discovery/assessment
+adapter are not accepted validation requirements. The [investigation draft](../transactions/issues/staged-retraction-through-commit-draft.md)
+needs further review. Existing DeleteHolon remains outside this gate as stated in §2; no new
+retraction candidate, coupled-write protocol or activation prerequisite is introduced here.
+Selected-target inverse assessment for the supported create/update/relationship-occurrence
+workset remains distinct from that future deletion design. Valid observed Delete evidence still
+affects saved resolution; that does not imply staged deletion is implemented or required now.
+
+Prospective input preparation uses stored_related_holons / all_stored_related_holons for the
+underlying exact graph, together with explicit staged deltas and derived effects. It does not
+substitute related_holons navigation results for authored or historical occurrence evidence.
+Preserve relationship properties, physical anchors and occurrence provenance through preparation;
+the shared prospective assessment owns subsequent selection/counting and required errors.
+
+For saved input acquisition, validation consumes the internal stored-evidence form of the runtime
+fetch path: extended FetchedRelationship supplies stored members, aligned direction/own-binding/
+paired-forward-binding/target-root facts and physical bucket context. This is the same retained
+evidence on cold fetch and cache hit, not access to private cache implementation state. Public
+stored-read collections remain unchanged. Required saved navigation metadata failures propagate;
+do not recover every candidate's root through record hydration merely because the public
+collection omits internal facts. Other validation may still require exact records. Combine these
+facts with authored staged state and prepared derived effects before prospective selection/counting;
+never substitute ordinary resolved navigation or fabricate staged LinkTags. The
+[runtime handoff contract](../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
+owns the internal evidence boundary.
 
 ### 12.2 Normalize declared relationship deltas
 
@@ -1732,5 +1805,7 @@ PVL independently verifies intrinsic encoding and local target-root consistency,
 Lineage-bound target is a root. Descriptor-level validation enforces link agreement through the existing
 validation/Commit boundary; descriptor-aware peer validation is not part of the design. PVL structural
 acceptance alone does not certify arbitrary peer-authored metadata against the descriptor graph.
-Transient/staged navigation continues to expose authored collections; this encoding does not add
-committed resolution or require a new in-memory relationship representation for those collections.
+Transient navigation and staged stored reads retain authored references. Ordinary staged reads
+resolve saved Lineage-bound targets through committed selection while preserving authored anchors;
+Version-bound and unsaved targets remain authored. Local reads use existing relationship semantics,
+not fabricated tags or prospective graph selection. No new in-memory collection is required.

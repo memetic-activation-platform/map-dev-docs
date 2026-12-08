@@ -352,6 +352,11 @@ knowledge-relative. A peer that has not yet observed a successor or a Delete
 action can temporarily reach a different active-head result. Read or DHT
 failures remain errors and must not be represented as an empty active-head set.
 
+Routing domain retraction through staged Commit is a
+[deferred proposal](../transactions/transactions-design-spec.md#staged-version-retraction)
+requiring separate lifecycle/deletion review. It is not a prerequisite for independent lineage
+resolution or relationship navigation. Native Delete remains the established retraction fact.
+
 Only a current structural head may cause a new Delete action to be written.
 Deleting a non-head version is rejected: it would attempt to retract a version
 that already participates in immutable lineage history. A request to delete an
@@ -383,9 +388,12 @@ navigation remains exact; ordinary saved Lineage-bound forward traversal automat
 applicable target versions without rewriting relationships or retargeting prior references.
 Explicit LineageReference root-addressed inverse discovery reads the normalized target-root
 bucket and retains exact declared-source participation for Version-bound inverses. Effective Version-bound inverses select whole source lineages and
-intersect exact participation. Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound inverses
-of required fixed associations to stable Spaces: resolve root memberships directly, relying on
-validated association invariance. VariantOf remains Version-bound. Historical/structural reads
+intersect exact participation. Owns, IsInteriorOf, HasSpaceProfile and Instances are Lineage-bound
+inverses of required fixed associations to stable Spaces or an exact governing descriptor: resolve
+root memberships directly, relying on validated association invariance. DescribedBy remains
+Version-bound; descriptor succession does not retarget existing instances. Native version deletion
+retains shared historical membership, while selection determines current visibility. Mutable
+inverses lack the fixed-participation guarantee and retain exact evidence. VariantOf remains Version-bound. Historical/structural reads
 and prospective staged validation retain their explicit evidence. Standalone LineageReference
 encapsulates root identity and context; it is not a HolonReference variant.
 
