@@ -742,11 +742,15 @@ values are omitted only when the output permits absence. A missing required sour
 or output value fails, regardless of retained descriptor-default metadata.
 
 The [engine construction contract](query-engine-design-spec.md#construction-validation)
-requires definition/generated-descriptor validation before member reads and
-per-occurrence output/value validation through ordinary descriptor semantics.
-The selected source ValueType is reused unchanged; type overrides, conversions
-and additional projection-specific constraints are deferred. Construction does
-not stage/commit artifacts and publishes no successful partial result.
+validates caller-authored projection definitions before member reads. Generated
+descriptor graphs and output shapes are correct by construction, with ordinary
+schema/structural conformance established by constructor tests rather than a
+validation pass on each query. Production execution propagates ordinary read
+errors and checks source/output presence; unchanged copies under the same
+ValueType do not receive another value-conformance or configured-constraint pass.
+Ordinary descriptor preparation/resolution still applies. Type overrides,
+conversions, computed values and additional projection constraints are deferred.
+Construction does not stage/commit artifacts or publish a successful partial result.
 
 ---
 

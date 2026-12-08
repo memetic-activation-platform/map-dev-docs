@@ -327,8 +327,11 @@ projection override, while ordinary source-read errors are preserved. The adopte
 field graph, naming, absence-preserving defaults policy and construction-validation
 boundaries are specified by the engine. Projection supplies no missing data from
 defaults: an absent optional source is omitted only for an optional output, and
-missing required source/output values fail. Present output values satisfy their
-ordinary PropertyType/ValueType contracts, with unchanged source ValueTypes.
+missing required source/output values fail. Generated descriptors and output
+shapes are correct by construction, verified by constructor tests. Caller-authored
+definitions and source/output presence are checked at execution; unchanged copied
+values retain their source ValueTypes and trusted conformance without another
+configured-constraint or value-conformance pass.
 
 Remaining generated-schema recording, descriptor construction and execution
 details are tracked by the

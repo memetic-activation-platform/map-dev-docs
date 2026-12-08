@@ -357,15 +357,21 @@ details below must be settled before grounding the implementation issue.
 - Preserve absence: source reads do not substitute defaults, optional output values
   are omitted, and missing required source/output values fail. Projection has no
   fallback-value/output-default fields and does not implicitly populate projected data.
-- Validate the complete definition/generated descriptor contract before member reads,
-  including empty input; validate each constructed output and its present values
-  through existing PropertyType/ValueType semantics, including applicable constraints.
-  No whole-source conformance scan or Commit persistence workflow is introduced.
-- Use selected source ValueTypes unchanged. Defer type overrides, conversions and
-  additional projection-specific constraints. Missing validation capability fails
-  explicitly; never skip it to return a result.
-- Publish a successful result only after all outputs validate. Temporary artifacts
-  may remain transaction-owned after failure, but no partial successful result is exposed.
+- Validate caller-authored projection definitions before member reads, including
+  empty input: shape, selectors, names/collisions, overrides and supported context.
+- Generate descriptor graphs and output shapes correctly by construction. Verify
+  ordinary schema/structural conformance in constructor tests; do not run a
+  defensive generated-schema or output-holon conformance scan on every query.
+  Ordinary descriptor preparation/resolution still computes needed products.
+- Copy values unchanged under the selected source ValueType and trust existing
+  value conformance. Propagate ordinary read errors and enforce source/output
+  presence; do not repeat configured-constraint, enum-membership or other value
+  conformance checks merely because a value is projected.
+- Defer type overrides, conversions, computed values and additional projection
+  constraints; such extensions need their own construction guarantees.
+- Publish success only after all output occurrences are constructed and required
+  presence is established. Failed work may leave transaction-owned artifacts but
+  exposes no successful partial result and does not execute Commit persistence.
 - Defer AliasFor/property-derivation provenance relationships.
 - Every expression result has a member contract. Only expressions needing a new
   contract generate a schema; the other expressions preserve or derive ElementType.
@@ -384,7 +390,7 @@ details below must be settled before grounding the implementation issue.
    cardinality, and successful/failed publication rules. Its location is settled.
 2. **Descriptor construction details:** generated Schema/descriptor names and keys,
    describing meta-types/base types, reuse criteria, and concrete preparation/
-   validation support needed under existing identity and schema rules.
+   construction-test support needed under existing identity and schema rules.
 3. **Expression behavior:** any source reference retained on output instances
    (distinct from deferred descriptor provenance), root/successor input rules,
    and continuation after Project.
@@ -407,10 +413,11 @@ absence policy, rather than allowing attachment to fill missing projected values
 Defaults used to initialize generated descriptor metadata remain ordinary
 construction behavior.
 
-Transient structural validation and configured-value validation already have
-distinct facilities. Ground their reuse and any needed service boundary against
-the current dependency graph; do not add a holons_core -> holons_validation cycle
-or equate structural checks with full configured-value validation.
+Use existing schema/structural validation facilities in constructor tests to
+establish correct generation. Production projection uses ordinary descriptor
+preparation and caller-definition/presence checks, not a general validation
+service round trip for every generated artifact. Do not introduce a
+holons_core -> holons_validation dependency cycle.
 
 
 Resolve property-name selections at execution time through shared descriptor
@@ -430,7 +437,7 @@ ordering; do not copy source property maps into intermediate query state.
 The helper returns selected present values as a `PropertyMap`, omits absent
 properties and propagates ordinary property-read errors. It neither creates an
 output holon nor implements `Project` or correlated composition. QRY4c still owns
-output construction, type/descriptor and missing-value validation; omission by
+correct-by-construction output shape, descriptor selection and missing-value checks; omission by
 the helper does not override that contract. Projection output holons remain
 accessed through references in the existing collection-based result contract.
 No bulk-read, snapshot-atomicity or fewer-read guarantee is implied.

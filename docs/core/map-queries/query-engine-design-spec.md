@@ -897,10 +897,10 @@ with an explicit projection override. An absent override and an explicit false
 override are distinct; the field representation must preserve that distinction.
 
 Source values are read through ordinary bound Reference Layer operations.
-Output requiredness does not weaken source-read validity: access/retrieval errors,
-invalid runtime representations, and missing required source values retain their
-ordinary error behavior. Making an output optional does not excuse a missing
-required source value.
+Output requiredness does not weaken source-read validity: ordinary access/retrieval
+errors and missing required source values retain their error behavior. Projection
+does not add a new value-conformance pass when copying unchanged values. Making
+an output optional does not excuse a missing required source value.
 
 An optional source selected into an explicitly required output must supply a value
 for each constructed output occurrence; absence fails construction. An absent
@@ -924,9 +924,10 @@ PropertyTypes do not synthesize projection-specific defaults.
 | Optional | Optional | Omit the output property. |
 | Optional | Required by override | Fail required-output construction. |
 
-Read/access failures, invalid representations and invalid present values are
-errors; they never select a default. No null value, dropped occurrence or
-successful partial result substitutes for a failure.
+Ordinary source-read/access failures and source/output presence errors never
+select a default. Projection does not add value-conformance evaluation to
+unchanged copies. No null value, dropped occurrence or successful partial result
+substitutes for a failure.
 
 Defaults used in ordinary construction of descriptor metadata are distinct from
 projected-data defaults. This policy does not change descriptor construction or
@@ -937,36 +938,42 @@ errors. It neither establishes nor overrides the output contract.
 
 #### Construction validation
 
-Projection has two validation boundaries.
+Validate the caller-authored projection definition before reading any input
+member. Check specification shape, field types/cardinalities, source selectors,
+resolved output names and collisions, requiredness overrides and the supported
+selector context. Determine the output contract from these declarations even
+for empty input.
 
-Before any member is read, validate the projection definition and determine its
-complete output contract. This includes specification shape, field
-types/cardinalities, source selectors, resolved output names and collisions,
-requiredness overrides, and the structure, ownership and dependencies of generated
-descriptors. Prepare the contract through ordinary descriptor facilities. Run
-this boundary for empty input too. Preparing an effective descriptor does not by
-itself establish descriptor validity.
+Generated Schemas, descriptors and output shapes are produced through trusted
+construction routines and must be correct by construction. Constructor tests
+exercise ordinary schema and structural conformance, ownership/dependencies,
+descriptor reuse and output construction. A defect in the generated graph is a
+constructor bug to fix, not an expected input condition requiring a defensive
+validation traversal on every query execution.
 
-For each input occurrence, preserve source-read errors, enforce source/output
-requiredness, and validate values placed in the newly constructed output under
-the applicable PropertyType and ValueType contracts. Use ordinary value validation,
-including applicable configured constraints. Required validation that is unavailable
-fails explicitly; it is never silently skipped.
+Prepare descriptors where ordinary resolution needs their effective products.
+Preparation is useful computation, distinct from a separate validation pass over
+our generated graph. Reused definitions follow the existing descriptor trust and
+resolution policy rather than triggering unrestricted schema revalidation.
 
-The output field uses the selected source ValueType unchanged. Output ValueType
-overrides, conversions and additional projection-specific constraints are not
-part of this increment. Existing constraints of reused definitions still apply.
+For each input occurrence, propagate ordinary source-read/access errors and
+enforce the agreed source/output requiredness rules. Values are copied unchanged
+under the same selected source ValueType. Trust their existing value conformance:
+do not repeat enum-membership, range, length or other configured-constraint
+evaluation merely because a value is copied into a projection. No separate
+output-holon conformance scan or whole-source conformance scan is required.
 
-This validates constructed descriptors and outputs, not the entire source holon's
-conformance. It neither stages/commits artifacts nor executes Commit's persistence
-workflow. Use existing validation semantics rather than introducing a separate
-projection constraint evaluator.
+Output ValueType overrides, conversions, computed values and additional
+projection-specific constraints are deferred. An extension that changes values
+or their governing contracts must define its own construction guarantees; it
+cannot inherit the unchanged-copy assumption.
 
-Publish a successful result collection only after all output occurrences have
-been constructed and validated. A failed execution may leave ordinary
-transaction-owned temporary artifacts, but has no successful partial Result or
-ExecutionResult; completed predecessor results remain inspectable.
-
+Projection neither stages/commits artifacts nor executes Commit's persistence
+workflow. Publish a successful result only after all output occurrences have
+been constructed and required source/output presence has been established.
+Failed execution may leave transaction-owned temporary artifacts, but exposes no
+successful partial Result or ExecutionResult. Completed predecessor results
+remain inspectable.
 
 #### Binding-source extension
 
