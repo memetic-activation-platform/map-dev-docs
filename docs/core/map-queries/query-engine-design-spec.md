@@ -287,6 +287,42 @@ holons, not the source holons. It has the same meaning as filtering the expanded
 collection with that Predicate. It does not filter relationship descriptors or
 SmartLink payloads as though they were candidate holons.
 
+### Relationship target-version resolution
+
+SeedHolons and Expand consume [ordinary Reference Layer
+results](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads). For
+known-unaffiliated saved lineages, the [Holon Evolution
+resolver](../architecture/holon-evolution-design-spec.md) supplies LatestSettled: selected exact
+versions contribute members, successful absence omits them, and errors fail the operation. A
+query neither picks an active branch nor carries unresolved lineage references as ordinary
+HolonCollection members.
+
+Explicit LineageReference root-addressed inverse discovery retrieves one normalized target-root
+bucket. It checks inverse direction/paired-forward Lineage metadata from SmartLinks, then applies
+the inverse target's existing selection/participation contract. It does not broaden an ordinary
+exact-version query to all versions or infer descriptor validity from empty evidence.
+
+Forward Version-bound navigation remains exact. Ordinary effective Version-bound inverse
+navigation selects across each entire source lineage before testing its materialized membership;
+raw historical/topology operations remain exact. Membership requires a matching exact
+materialized occurrence, not merely a successful lineage selection. Seed's Owns candidates are Lineage-bound memberships with fixed Home Space. Additional historical
+key rows do not add members; deduplicate roots and resolve before predicates inspect selected-version
+properties. The initial keyed membership also supports discovery. IsInteriorOf and HasSpaceProfile
+use the same generic fixed-association projection, with their own cardinality and history contracts. Schema Components/Rules do not
+thereby acquire an implicit current roster.
+
+Query consumers reuse compatible determinations within an operation/context through the shared
+registry rather than a query-specific successor walker. A permitted relationship-cache hit may
+retain an older exact collection after registry invalidation. Retrieval/re-resolution consults
+the registry; RequireFresh bypasses collection and resolution reuse. Repeated resolutions
+requiring consistent operation-local inputs must capture them explicitly. This does not provide
+a global snapshot or retarget previously returned references.
+
+Staged/transient input references, semantic Extends inheritance, occurrence ordering, duplicate
+policy and explicit historical exploration retain their own contracts. EU-affiliated lineages
+require their applicable configuration rather than independent fallback. No new Query schema
+freshness parameter or saved-key selection policy is introduced.
+
 ### Shared Predicate model and schema contract
 
 **Predicate semantics are standardized; Predicate authoring experiences are

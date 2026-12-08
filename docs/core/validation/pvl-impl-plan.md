@@ -490,3 +490,20 @@ The storage plan owns the SmartLink byte format, codec, storage algebra, and sto
 This plan deliberately does not consume the layered validation framework (validator frameworks, rule traits, contexts) defined in the Validation Implementation Plan. The kernel is a small fixed set of pure functions; introducing rule-dispatch indirection for ~30 permanent checks would put an unbuilt framework on the kernel's critical path without benefit.
 
 If descriptor-aware validation materializes, that framework may wrap or absorb these pure functions. Descriptor-aware validation, descriptor orchestration, and dynamic validation rule dispatch remain the responsibility of the Validation Implementation Plan and are explicitly out of scope here.
+
+## Compact SmartLink navigation metadata
+
+The [Holon Evolution Implementation Plan](../architecture/holon-evolution-impl-plan.md)
+owns the coordinated delivery and verification of required `target_lineage_root`
+metadata together with declared/inverse direction and target binding. Preserve existing
+relationship/key prefixes. Share PayloadFlags bits 2–4 for direction, own binding and explicit
+root presence, plus bit 5 for the inverse's paired forward binding (0 Version / 1 Lineage);
+require declared bit 5 zero and reserve bits 6–7; omit the root hash exactly when it equals the target, and always populate
+the decoded root. Keep this metadata outside optional cache packing. Reuse Commit publication metadata, validate local target roots
+through one valid target-record dependency in PVL, and update authoritative replay
+comparisons for direction, own binding, inverse paired-forward binding and decoded root. Reuse existing Commit descriptor validation to enforce
+name/direction/own-binding/paired-forward-binding and inverse agreement; descriptor-aware peer validation is not part of the design.
+PVL checks intrinsic flags/root consistency, including Lineage target=root and canonical
+conditional encoding, without descriptor lookup. Earlier dependency-free SmartLink create and unchanged-format statements
+describe the delivered baseline, not this pending extension. Lazy registry behavior
+is unchanged; persistence remains deferred.

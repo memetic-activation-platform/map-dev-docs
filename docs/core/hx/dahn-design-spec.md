@@ -1472,14 +1472,15 @@ subordinate-Usage hierarchy. VisualizerPreference is the canonical general
 preference type, not a Value-specific preference or a subtype of the old
 Slot-preference definition.
 
-The new relationship pairs use lineage target binding: personal records identify
-the PersonAgent lineage, and the inverse collections identify personal-record
-lineages. Ordinary successors remain the same personal principal or record;
-multiple versions of one record are not distinct personal choices. Target binding
-does not by itself supply source-version carry-forward, inverse maintenance,
-authorization, or historical immutability. Those remain responsibilities of the
-shared relationship/reference and execution contracts. This model establishes
-no sovereign-style historical immutability rule for personal associations.
+The personal Agent pairs use Lineage binding in the declared direction and Version
+binding in the inverse. Personal records identify the continuing PersonAgent; inverse
+occurrences retain exact personal-record versions at the Agent root anchor. Ordinary saved
+navigation from an authorized Agent version includes that root evidence; explicit discovery
+through its LineageReference remains available. Resolve each complete record lineage,
+and intersect selected exact participation before cardinality. Agent succession does
+not require rewriting personal records. Compare Agent identity by lineage, not exact
+version equality; authorization remains independent. This establishes no sovereign-style
+historical immutability rule for personal associations.
 
 These associations identify whose personal state is accessed. `OwnedBy` continues
 to identify the persistent HolonSpace, not PersonAgent. `UsesVisualizer` and
@@ -1508,6 +1509,46 @@ The general preference contract below supplies that scope explicitly. Experience
 Upgrade Session interaction and new subordinate-configuration relationships remain
 separate design concerns.
 
+### DAHN target-binding contract
+
+| Declared source / relationship | Declared binding | Derived inverse | Inverse binding |
+| --- | --- | --- | --- |
+| VisualizerPreference / PreferenceForAgent | Lineage | HasPersonalVisualizerPreference | Version |
+| VisualizerUsage / UsageForAgent | Lineage | HasPersonalVisualizerUsage | Version |
+| VisualizerPreference / PreferenceForSlot | Lineage | HasScopedVisualizerPreference | Version |
+| VisualizerPreference / PreferenceForSubjectType | Version | HasSubjectVisualizerPreference | Version |
+| VisualizerPreference / PreferredVisualizer | Version | ChosenByVisualizerPreference | Version |
+| VisualizerPreference / PreferredUsage | Lineage | PreferredByVisualizerPreference | Version |
+| VisualizerSlotDefault / DefaultForSlot | Lineage | HasDefaultDeclaration | Version |
+| VisualizerSlotDefault / RecommendsVisualizer | Version | RecommendedBySlotDefault | Version |
+| VisualizerSlotDefault / DefaultForSubjectType | Version | HasConditionalSlotDefault | Version |
+
+Lineage-bound declared targets identify continuing Agents, Slots or shared Usage configuration.
+Ordinary saved forward navigation resolves them automatically under the utilization context and
+returns pinned exact references: LatestSettled for confirmed unaffiliated lineages, adopted EU
+configuration for affiliated ones. Version-bound Visualizer and subject targets retain adopted
+exact definitions. Extends applicability is not evolutionary succession; a preference for subject
+T1 does not silently extend to successor T2. Replacement Slot lineages do not inherit the old scope.
+
+Ordinary saved inverse navigation includes applicable root-addressed evidence through combined
+exact-version/root retrieval; explicit LineageReference discovery remains available. Commit anchors each inverse
+at the normalized persisted forward target: root for Lineage, exact version for Version. Inverses
+in this table retain exact source-record versions, not shared root participation; select the complete
+record lineage before intersecting actual evidence. A selected record that no longer participates
+contributes nothing. Root identity alone does not prove participation or authorization.
+
+Agent/Slot scope comparisons use lineage identity, while UsesVisualizer and subject-definition
+comparisons preserve exact adoption. A Slot's applicable current contract still governs owner
+membership, eligibility, Theme/runtime and authority. The selected Usage must identify the authorized
+Agent lineage, configure the chosen exact Visualizer and cover the preference's subject scope.
+None/default behavior and explicit open-view application follow their existing contracts below.
+Transient reads and staged stored reads preserve authored references. Ordinary staged reads
+resolve saved Lineage-bound targets while retaining unsaved targets as authored; matching uses
+lineage identity under Lineage binding and exact identity under Version binding. Stored anchors
+and occurrence identity survive selection, None and read errors; publication retains declared
+binding, not accidental exact adoption of a selected target version. Staging does not populate
+inverses or add prospective selection to ordinary navigation.
+
 ### General VisualizerPreference
 
 `VisualizerPreference.HolonType` is one DAHN personal-choice record for both
@@ -1517,22 +1558,22 @@ cross-cutting Value case, not a separate preference ontology.
 
 All following declared occurrences originate on VisualizerPreference. DAHN owns
 the paired descriptors and Commit maintains their inverse collections. Every
-inverse permits zero or more preferences and binds preference lineages.
+inverse permits zero or more effective preferences and stores exact preference-version evidence.
 
-| Declared relationship | Cardinality for an active personal preference | Derived inverse | Declared target binding |
+| Declared relationship | Cardinality for an active personal preference | Derived inverse | Declared / inverse binding |
 | --- | --- | --- | --- |
-| `PreferenceForAgent` → PersonAgent | Exactly one | `HasPersonalVisualizerPreference` | Lineage |
-| `PreferenceForSubjectType` → TypeDescriptor | Exactly one | `HasSubjectVisualizerPreference` | Version |
-| `PreferenceForSlot` → VisualizerSlot | Zero or one | `HasScopedVisualizerPreference` | Lineage |
-| `PreferredVisualizer` → Visualizer | Exactly one | `ChosenByVisualizerPreference` | Version |
-| `PreferredUsage` → VisualizerUsage | Zero or one | `PreferredByVisualizerPreference` | Lineage |
+| `PreferenceForAgent` → PersonAgent | Exactly one | `HasPersonalVisualizerPreference` | Lineage / Version |
+| `PreferenceForSubjectType` → TypeDescriptor | Exactly one | `HasSubjectVisualizerPreference` | Version / Version |
+| `PreferenceForSlot` → VisualizerSlot | Zero or one | `HasScopedVisualizerPreference` | Lineage / Version |
+| `PreferredVisualizer` → Visualizer | Exactly one | `ChosenByVisualizerPreference` | Version / Version |
+| `PreferredUsage` → VisualizerUsage | Zero or one | `PreferredByVisualizerPreference` | Lineage / Version |
 
 Version-bound subject and Visualizer targets identify the schema/Visualizer
 definitions the choice governs; changed versions are not silently substituted.
-Lineage-bound Agent/Slot targets preserve personal identity and Slot scope across
-ordinary successors. An optional Usage follows its configuration lineage subject
-to current validation. Binding does not substitute for shared successor/inverse
-handling, authorization, or applicability checks.
+Agent/Slot/Usage continuity uses lineage identity. Ordinary saved Lineage-bound traversal
+selects applicable content through the shared resolver; exact references already returned remain
+pinned. Explicit LineageReference operations remain available, not a prerequisite at every call site. Inverse preferences select whole source lineages before filtering exact
+participation. Authorization and applicability retain their independent contracts.
 
 A new-contract record with a deliberately absent Slot is cross-cutting across
 compatible Slots. A populated Slot makes the choice Slot-specific. Complete
@@ -1540,16 +1581,22 @@ loading and successful validation of the new type distinguish intentional absenc
 from incomplete data; a failed/incomplete lookup never broadens scope. Runtime
 identity comes from the authorized PersonAgent/context, not a supplied Agent ID.
 
-`PreferredVisualizer` permits a remembered choice with no Usage creation. When
-`PreferredUsage` is present, it must belong to the same PersonAgent, configure
-that same version-bound Visualizer through `UsesVisualizer`, and cover the
-preference's declared subject scope through `ForSubjectType`. Configuration may
-have broader applicability than the preference, including an ancestor descriptor;
-that does not broaden the preference. Missing configuration, wrong ownership,
-wrong Visualizer, or insufficient configuration scope is an explicit invalid-record
-or loading diagnostic, not a valid cross-cutting absence. Shared descriptor/Commit
-assessment enforces the applicable record invariants; selection must not invent
-an Agent-specific validator or trust malformed saved state.
+`PreferredVisualizer` permits a remembered choice with no Usage creation. For ordinary rendering,
+an absent PreferredUsage association and a populated association whose Usage lineage successfully
+resolves to None have the same result: no applicable personal Usage is available. Use the selected
+Visualizer's effective default configuration without creating a Usage. This fallback requires no
+unavailable-configuration diagnostic or separate approval, and never clears or rewrites the stored
+association. Existing not-retrieved versus retrieved-empty relationship-cache behavior is unchanged;
+no additional relationship-cache state or authored-association probe is required for this decision.
+
+When resolution returns a Usage, validate and use it: it must belong to the same Agent identity,
+configure the chosen exact Visualizer through UsesVisualizer, and cover the preference's subject
+scope through ForSubjectType. Configuration may have broader applicability, including an ancestor
+descriptor, without broadening the preference. A resolved Usage with wrong ownership, wrong
+Visualizer, insufficient scope or invalid configuration retains its validation diagnostic. Retrieval
+or resolution failures remain errors, never absence or permission to use defaults. Shared descriptor/
+Commit assessment retains the record invariants; selection must not introduce an Agent-specific
+validator. Successful None is not such a failure or incompatibility.
 
 #### Matching, replacement, and validity
 
@@ -1681,8 +1728,8 @@ VisualizerPreference contract and §14.5.2 precedence before discovering the bro
 candidate population. `SelectedForSlot` / `HasSelectedUsage` retain established
 Usage associations, but history alone neither creates a remembered preference nor
 outranks one. A governing preference's optional PreferredUsage identifies its
-configuration. With no Usage reference, realize the selected Visualizer's effective
-default configuration; do not invent a Usage or adopt an unrelated historical
+configuration. With no applicable Usage, including successful lineage resolution to None, realize
+the selected Visualizer's effective default configuration; do not invent a Usage or adopt an unrelated historical
 configuration merely because it was used in the Slot. Rust validates the actual owner/Slot membership and agent context,
 subject applicability, accepted Visualizer types, required/offered Operators,
 Theme, declared runtime compatibility, and authorization for reuse. An association never
@@ -1691,8 +1738,9 @@ waives current eligibility.
 | Governing preference/configuration state | Ordinary resolution |
 | --- | --- |
 | No governing local preference | Apply the most specific eligible cross-cutting preference, then the developer default/discovery contract as appropriate. |
-| Valid preference, no PreferredUsage | Reuse PreferredVisualizer with effective default configuration; no Usage is required. |
-| Valid preference with PreferredUsage | Reuse the validated Visualizer/configuration without reconstructing the candidate population. |
+| Valid preference, absent PreferredUsage or successful Usage-lineage resolution to None | Reuse PreferredVisualizer with effective default configuration; create no Usage and leave any stored association unchanged. |
+| Valid preference with a resolved compatible Usage | Reuse the validated Visualizer/configuration without reconstructing the candidate population. |
+| PreferredUsage retrieval or resolution fails | Report the error; do not treat it as absence or default fallback. |
 | Conflicting remembered choices at the same scope or inconsistent configuration | Diagnose explicitly; no storage-order choice, invented record, or broad discovery to conceal the conflict. |
 
 A set of raw associations whose members are all inapplicable or ineligible is a
@@ -2603,13 +2651,13 @@ on the default record; Commit materializes the inverse occurrences. The Slot's
 `HasDefaultDeclaration` collection is therefore its steward-authored default
 vocabulary, not a separately authored inverse map.
 
-| Declared relationship | Cardinality per declaration | Derived inverse | Inverse cardinality per target | Declared target binding |
+| Declared relationship | Cardinality per declaration | Derived inverse | Inverse cardinality per target | Declared / inverse binding |
 | --- | --- | --- | --- | --- |
-| `VisualizerSlotDefault —DefaultForSlot→ VisualizerSlot` | Exactly one | `HasDefaultDeclaration` | Zero or more | Lineage |
-| `VisualizerSlotDefault —RecommendsVisualizer→ Visualizer` | Exactly one | `RecommendedBySlotDefault` | Zero or more | Version |
-| `VisualizerSlotDefault —DefaultForSubjectType→ TypeDescriptor` | Zero or one | `HasConditionalSlotDefault` | Zero or more | Version |
+| `VisualizerSlotDefault —DefaultForSlot→ VisualizerSlot` | Exactly one | `HasDefaultDeclaration` | Zero or more | Lineage / Version |
+| `VisualizerSlotDefault —RecommendsVisualizer→ Visualizer` | Exactly one | `RecommendedBySlotDefault` | Zero or more | Version / Version |
+| `VisualizerSlotDefault —DefaultForSubjectType→ TypeDescriptor` | Zero or one | `HasConditionalSlotDefault` | Zero or more | Version / Version |
 
-Inverse targets identify declaration lineages. Binding the owning Slot by lineage
+Inverse targets identify exact declaration versions; resolve and intersect participation. Binding the owning Slot by lineage
 keeps a declaration attached to that Slot across ordinary version evolution; a
 replacement Slot lineage is a different owner. The recommended Visualizer and
 optional condition identify explicit versioned definitions. A new definition
@@ -2623,8 +2671,9 @@ declaration for each subject-type condition and at most one unconditional genera
 default. Absence of `DefaultForSubjectType` denotes that general default. Compare
 conditions using the existing descriptor definition identity for the bound schema,
 not display names or storage order. Multiple versions of one declaration are not
-independent defaults; unresolved competing versions or duplicate conditions are
-explicit diagnostics. Cardinality alone does not enforce uniqueness across records.
+independent defaults; shared selection precedes condition uniqueness. Branching uses the shared
+LatestSettled/configuration contract rather than a DAHN-specific winner or ambiguity policy.
+Required resolution failures and duplicate conditions across selected records retain diagnostics. Cardinality alone does not enforce uniqueness across records.
 No `MatchDescriptor`, condition-expression language, or general decision-rule engine
 is introduced.
 
@@ -2909,6 +2958,15 @@ transient pixel allocation a renderer lookup table.
 Persistent adaptive interpretation belongs to Rust as described in
 [architecture adaptation](dahn-arch.md#19-personal-and-collective-adaptation).
 Immediate presentation adjustments remain local to the authorized owner.
+
+#### Usage succession and established experiences
+
+Successful lineage resolution may supply a newer applicable Usage to a subsequent resolution,
+but it does not change an already retained exact Usage reference or replace foreground state.
+Ordinary rerenders reuse established occurrence bindings. Usage publication, Lineage Registry
+invalidation and prepared-result invalidation do not authorize a remount or overwrite newer
+foreground edits with a completed background snapshot. Application follows the explicit
+open-view contract below; lineage resolution introduces no additional adoption policy.
 
 ### Session choice and application to open views
 
@@ -4296,7 +4354,8 @@ required DesignToken set is a subset of the effective MDS's guaranteed set.
 A Theme realizes exactly one MDS through `ForMetaDesignSystem`. Its
 `HasThemeTokenAssignment` occurrences are definitional and Version-bound.
 Each selects an exact `ThemeTokenAssignment` version. The derived
-`AssignedForTheme` inverse is Lineage-bound with `ExactlyOne` cardinality.
+`AssignedForTheme` inverse is Version-bound with ExactlyOne assessed after applicable lineage
+selection and exact participation filtering. Raw evidence still identifies every exact owner version.
 `ForDesignToken` is Version-bound. The assignment's logical pair consists of
 the Theme and DesignToken lineages, and each pair admits at most one assignment
 lineage.

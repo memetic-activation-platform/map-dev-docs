@@ -585,3 +585,14 @@ owned. VC-1 adopts a selected Title Bar slot, shared geometry and coherent downw
 Node assignment while retaining specialized reference and outcome bindings. The
 Title Bar pilot coordinates with Issue #807 without requiring its full migration
 or redesigning loader execution. Count this remaining delta only in VC-1.
+
+
+## Contextual loading Space handoff
+
+The loading_space target is the #834 TDL/loader/provisioning extension described in the
+[canonical loader contract](../../holon-data-loader-design-spec.md#contextual-target-loading_space).
+Preserve the action's captured runtime-designated Space and existing retained transaction/retry
+lifecycle. The parser presents a contextual marker; guest loading uses that designated reference,
+including a staged keyless bootstrap Space. Missing designation is an operational resolution error,
+not a prompt to select by key or provision another Space. No DAHN-specific resolution path, new
+UI choice, new DL implementation unit or completed-delivery claim is introduced by this handoff.
