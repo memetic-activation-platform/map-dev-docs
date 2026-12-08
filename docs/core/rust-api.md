@@ -602,42 +602,44 @@ WritableHolon methods make it easy to set, update, and link holons safely, with 
 
 ---
 
-# Part IV – Collections (HolonCollectionApi)
+# Part IV – Collections
 
 ## 9. Working with collections of holons
 
-A `HolonCollection` represents an unordered set of holon references—often returned when traversing relationships.
+`HolonCollection` is the common runtime representation of relationship
+membership and inflated query collection views. It stores target references,
+conditional parallel occurrence IDs, lifecycle state, and a key index. Semantic
+order and duplicate policy come from the governing relationship descriptor.
 
-### Access and iteration
+Reads are inherent methods on `HolonCollection`; the target API removes the
+`HolonCollectionApi` trait and the standalone Rust `TransientCollection` struct.
+A transient collection holon still uses `HolonCollection` for its members.
+Public Reference Layer relationship reads expose `HolonCollectionHandle` and
+its restricted read guard; direct collection storage remains internal. Public
+`RelationshipMap` lookup and iteration return those same handles, with no raw
+write-lock or `Deref` escape. Explicit snapshots are detached collection values.
+See the [restricted read contract](architecture/holons-shared-objects-layer-design-spec.md#restricted-reference-layer-collection-reads).
+
 ```rust, no_run
-let count   = tasks.len();
-let first   = tasks.first();
-let by_index  = tasks.get(2);
-for holon_ref in &tasks {
-    println!("{:?}", holon_ref.key(context)?);
+let tasks = parent_ref.related_holons(R::HasTask)?;
+let view = tasks.read()?;
+let count = view.get_count();
+let first = view.get_by_index(0)?;
+let by_key = view.get_by_key(&MapString("task-42".into()))?;
+for holon_ref in view.get_members() {
+    println!("{:?}", holon_ref.key()?);
 }
 ```
 
-### Membership and lookup
-```rust, no_run
-if tasks.contains(&some_ref) {
-    println!("Already linked!");
-}
-```
+Relationship writes use the source's bound `WritableHolon` operations so
+access checks, descriptor policy, lifecycle classification, and mutation intent
+are applied together. Ordered insertion and movement use opaque occurrence
+handles and relative placement. A scoped `OrderedCollection` adapter borrows
+an existing collection internally; it does not replace collection return types
+or create a second member store.
 
-```rust, no_run
-if let Some(found) = tasks.get_by_key(&MapString("task-42".into())) {
-    println!("Found task 42: {:?}", found.key(context)?);
-}
-```
-
-### Mutation
-Available only for transient and staged holons.
-
-```rust, no_run
-tasks.add(context, HolonReference::Transient(new_task_ref))?;
-tasks.remove(context, HolonReference::Smart(old_task_ref))?;
-```
+See the [collection representation and adapter contract](architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation)
+and [ordered WritableHolon operations](architecture/holon-layered-representation-design-spec.md#ordered-relationship-mutation-on-writableholon).
 
 ---
 
@@ -884,27 +886,20 @@ fn with_predecessor(
 
 ---
 
-## HolonCollectionApi
+## HolonCollection inherent reads
 
 ```rust, no_run
-fn len(&self) -> usize;
-fn is_empty(&self) -> bool;
-fn first(&self) -> Option<&HolonReference>;
-fn get(&self, index: usize) -> Option<&HolonReference>;
-fn get_by_key(&self, key: &MapString) -> Option<&HolonReference>;
-fn contains(&self, target: &HolonReference) -> bool;
-fn to_vec(&self) -> Vec<HolonReference>;
-fn add(
-    &self,
-    context: &dyn HolonsContextBehavior,
-    target: HolonReference,
-) -> Result<(), HolonError>;
-fn remove(
-    &self,
-    context: &dyn HolonsContextBehavior,
-    target: HolonReference,
-) -> Result<(), HolonError>;
+fn get_count(&self) -> MapInteger;
+fn get_by_index(&self, index: usize) -> Result<HolonReference, HolonError>;
+fn get_by_key(&self, key: &MapString) -> Result<Option<HolonReference>, HolonError>;
+fn get_members(&self) -> &Vec<HolonReference>;
 ```
+
+Collection-owned occurrence identity supplements these target reads. Structural
+mutation uses checked primitives through the source-bound reference API; raw
+mutable target iteration is not a supported public mutation path. The
+[scoped ordered adapter](architecture/holons-shared-objects-layer-design-spec.md#scoped-orderedcollection-adapter)
+is internal to that path.
 
 ---
 

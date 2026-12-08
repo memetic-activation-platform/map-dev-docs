@@ -1,0 +1,227 @@
+// Retained exploratory context-overlay sketch, not the accepted Query contract.
+// Reconcile with explicit Bind/ExtendBindings before implementation or publication.
+// See participation-pattern-concept.md section 12.3.
+schema "Playlist Membership Proposal-v0.1.0" {
+  depends_on "MAP Core Schema-v0.0.12"
+  depends_on "MAP Ordered Membership Proposal-v0.1.0"
+  depends_on "MAP Query Schema-v0.0.6"
+  header {
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Non-normative template expansion with concrete Song endpoints. Replaces the former generic-inheritance example; no Participation or ParticipantRole inheritance. Tracks is computed and read-only. The separate configured-affordance examples consume Command Affordance Bindings to offer shared mutation Commands. This is a design proposal, not an executable ordering feature."
+  }
+}
+
+holon Song.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  header {
+    description: "An independently identifiable Song target."
+    display_name: "Song"
+    display_plural: "Songs"
+    plural: "Songs"
+  }
+}
+
+holon Playlist.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  header {
+    description: "Source of the concrete backing collection; no separate collection-context holon or generic Participation supertype."
+    display_name: "Playlist"
+    display_plural: "Playlists"
+    plural: "Playlists"
+  }
+  relationships {
+    InstanceRelationships -> (Playlist.HolonType)-[TrackMemberships]->(TrackMembership.HolonType)
+  }
+}
+
+holon TrackMembership.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  header {
+    description: "A concrete membership type with Song-only players declared directly; no inherited member refinement."
+    display_name: "TrackMembership"
+    display_plural: "TrackMemberships"
+    plural: "TrackMemberships"
+  }
+  relationships {
+    InstanceProperties -> SequencePosition.PropertyType
+    InstanceRelationships -> (TrackMembership.HolonType)-[PlayedBy]->(Song.HolonType)
+  }
+}
+
+relationship (Playlist.HolonType)-[TrackMemberships]->(TrackMembership.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source Playlist.HolonType
+  target TrackMembership.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed declared TrackMemberships contract; Block deletion is provisional."
+    display_name: "TrackMemberships"
+    display_plural: "TrackMemberships"
+    plural: "TrackMemberships"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+    HasInverse -> (TrackMembership.HolonType)-[MembershipInPlaylist]->(Playlist.HolonType)
+  }
+}
+
+inverse relationship (TrackMembership.HolonType)-[MembershipInPlaylist]->(Playlist.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source TrackMembership.HolonType
+  target Playlist.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived exact inverse of TrackMemberships."
+    display_name: "MembershipInPlaylist"
+    display_plural: "MembershipInPlaylists"
+    plural: "MembershipInPlaylists"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (TrackMembership.HolonType)-[PlayedBy]->(Song.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source TrackMembership.HolonType
+  target Song.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed declared PlayedBy contract; Block deletion is provisional."
+    display_name: "PlayedBy"
+    display_plural: "PlayedBys"
+    plural: "PlayedBys"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (Song.HolonType)-[SongMemberships]->(TrackMembership.HolonType)
+  }
+}
+
+inverse relationship (Song.HolonType)-[SongMemberships]->(TrackMembership.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source Song.HolonType
+  target TrackMembership.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived exact inverse of PlayedBy."
+    display_name: "SongMemberships"
+    display_plural: "SongMemberships"
+    plural: "SongMemberships"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+holon Tracks.ComputedRelationshipType {
+  type MetaComputedRelationshipType.MetaRelationshipType
+  extends ComputedRelationshipType.RelationshipType
+  IsDefinitional true
+  IsOrdered true
+  AllowsDuplicates true
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Read-only computed ordered Song occurrences. Repeated Songs are allowed through different membership holons; no Tracks SmartLinks are authored."
+    display_name: "Tracks"
+    display_plural: "Tracks"
+    plural: "Tracks"
+  }
+  relationships {
+    SourceType -> Playlist.HolonType
+    TargetType -> Song.HolonType
+    Constraints -> ZeroOrMore.CardinalityConstraint
+    ComputedBy -> PlaylistTracks.Query
+  }
+}
+
+instance PlaylistTracks.OrderedMembershipBinding {
+  type OrderedMembershipBinding.HolonType
+  relationships {
+    LogicalRelationship -> Tracks.ComputedRelationshipType
+    MembershipRelationship -> (Playlist.HolonType)-[TrackMemberships]->(TrackMembership.HolonType)
+    ParticipantRelationship -> (TrackMembership.HolonType)-[PlayedBy]->(Song.HolonType)
+    PositionProperty -> SequencePosition.PropertyType
+  }
+}
+
+instance PlaylistTracks.Query {
+  type Query.HolonType
+  QueryName "PlaylistTracks"
+  QueryDescription "Order exact selected memberships by SequencePosition and project Songs while retaining membership support for every occurrence."
+  relationships {
+    RootExpression -> PlaylistTracks.ExpandMemberships
+    ResultContextBindings -> [PlaylistTracks.SourceContext, PlaylistTracks.MembershipContext]
+  }
+}
+
+instance PlaylistTracks.SourceContext {
+  type ContextSlot.HolonType
+  ContextName "source"
+}
+
+instance PlaylistTracks.MembershipContext {
+  type ContextSlot.HolonType
+  ContextName "membership"
+}
+
+instance PlaylistTracks.TargetContext {
+  type ContextSlot.HolonType
+  ContextName "target"
+}
+
+instance PlaylistTracks.ExpandMemberships {
+  type Expand.HolonType
+  ExpansionRelationshipName "TrackMemberships"
+  relationships {
+    BindInputContext -> PlaylistTracks.SourceContext
+    BindOutputContext -> PlaylistTracks.MembershipContext
+    Next -> PlaylistTracks.OrderMemberships
+  }
+}
+
+instance PlaylistTracks.OrderMemberships {
+  type OrderBy.HolonType
+  relationships {
+    OrderBySpecs -> PlaylistTracks.PositionOrder
+    Next -> PlaylistTracks.ExpandSongs
+  }
+}
+
+instance PlaylistTracks.PositionOrder {
+  type OrderBySpec.HolonType
+  PropertyName "SequencePosition"
+  SortDirection Ascending
+  NullPlacement Missing-Last
+}
+
+instance PlaylistTracks.ExpandSongs {
+  type Expand.HolonType
+  ExpansionRelationshipName "PlayedBy"
+  relationships {
+    BindOutputContext -> PlaylistTracks.TargetContext
+  }
+}

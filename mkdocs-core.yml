@@ -52,6 +52,7 @@ nav:
       - Deployment Architecture: architecture/deployment-arch.md
       - Holon Layered Representation Design Spec: architecture/holon-layered-representation-design-spec.md
       - Holons Shared Objects Layer Design Spec: architecture/holons-shared-objects-layer-design-spec.md
+      - Relationship Collections Implementation Plan: architecture/relationship-collections-impl-plan.md
       - Internationalization Design Spec: architecture/i18n-design-spec.md
       - Tiered AI Trust Model in the MAP: architecture/ai-architecture/3-tiered-ai-assistant-model.md
       - Knowledge Evolution Architecture: architecture/knowledge-evolution-architecture.md
@@ -93,6 +94,8 @@ nav:
     - Value Constraints Design Spec: type-system/value-constraints-design-spec.md
     - Positional String Template Spec: type-system/positional-string-template-spec.md
     - Relationship Constraints Design Spec: type-system/relationship-constraints-design-spec.md
+    - Participation Pattern Concept: type-system/participation-pattern-concept.md
+    - Command Affordance Bindings Concept: type-system/command-affordance-bindings-concept.md
     - Extension Schema Design (WIP): type-system/extension-schema-design.md
     - Schema Ripple Design Spec: type-system/schema-ripple-design-spec.md
     - Type Definition Language (TDL): type-system/tdl/tdl-spec.md

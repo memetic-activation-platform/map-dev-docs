@@ -1,0 +1,68 @@
+schema "MAP Ordered Membership Affordances Proposal-v0.1.0" {
+  depends_on "MAP Core Schema-v0.0.12"
+  depends_on "MAP Configured Command Affordances Proposal-v0.1.0"
+  depends_on "MAP Ordered Membership Proposal-v0.1.0"
+  header {
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Consumes the reusable Command Affordance Bindings capability (docs/core/type-system/command-affordance-bindings-concept.md). Reusable pattern-specific binding type. Adds a typed fixed configuration without refining any inherited member or introducing per-domain Command types."
+    display_name: "Ordered Membership Affordances Proposal"
+    display_plural: "Ordered Membership Affordances Proposals"
+    plural: "OrderedMembershipAffordancesProposals"
+  }
+}
+
+holon OrderedMembershipAffordance.CommandAffordanceBinding {
+  type MetaHolonType.MetaTypeDescriptor
+  extends CommandAffordanceBinding.HolonType
+  header {
+    description: "One configured affordance selecting a shared ordered-membership Command and fixed membership binding. Inherited InvokesCommand, AffordedOn and names remain unchanged."
+    display_name: "Ordered Membership Affordance"
+    display_plural: "Ordered Membership Affordances"
+    plural: "OrderedMembershipAffordances"
+  }
+  relationships {
+    InstanceRelationships -> (OrderedMembershipAffordance.CommandAffordanceBinding)-[UsesMembershipBinding]->(OrderedMembershipBinding.HolonType)
+  }
+}
+
+relationship (OrderedMembershipAffordance.CommandAffordanceBinding)-[UsesMembershipBinding]->(OrderedMembershipBinding.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source OrderedMembershipAffordance.CommandAffordanceBinding
+  target OrderedMembershipBinding.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed configured-affordance metadata. Block deletion is provisional."
+    display_name: "UsesMembershipBinding"
+    display_plural: "UsesMembershipBindings"
+    plural: "UsesMembershipBindings"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (OrderedMembershipBinding.HolonType)-[UsedByConfiguredAffordance]->(OrderedMembershipAffordance.CommandAffordanceBinding)
+  }
+}
+
+inverse relationship (OrderedMembershipBinding.HolonType)-[UsedByConfiguredAffordance]->(OrderedMembershipAffordance.CommandAffordanceBinding) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source OrderedMembershipBinding.HolonType
+  target OrderedMembershipAffordance.CommandAffordanceBinding
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived inverse of UsesMembershipBinding."
+    display_name: "UsedByConfiguredAffordance"
+    display_plural: "UsedByConfiguredAffordances"
+    plural: "UsedByConfiguredAffordances"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}

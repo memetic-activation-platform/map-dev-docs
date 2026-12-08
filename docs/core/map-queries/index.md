@@ -105,7 +105,7 @@ This document defines:
 - the storage/coordinator boundary
 - the minimal `HolonNode` and SmartLink read algebra
 - idempotent SmartLink insertion and exact deletion
-- occurrence identity for duplicate-allowing relationships
+- occurrence identity for ordered or duplicate-allowing relationships and their paired realizations
 - the canonical version 1 SmartLink tag format
 - exact and prefix canonical-key access paths
 - authoritative relationship properties and best-effort target-property caches

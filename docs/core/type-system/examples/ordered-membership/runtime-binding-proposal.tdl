@@ -1,0 +1,324 @@
+schema "MAP Ordered Membership Proposal-v0.1.0" {
+  depends_on "MAP Core Schema-v0.0.12"
+  depends_on "MAP Query Schema-v0.0.6"
+  depends_on "MAP Commands Schema-v0.1.4"
+  header {
+    description: "Future domain-modeling example; core ordering and duplicates use SmartLinks and do not depend on these capabilities. Non-normative template-pattern runtime proposal. All new types, metadata relations, computed descriptor support, general query context propagation require implementation. Configured invocation is owned by the independent Command Affordance Bindings concept and its adapter examples. Compiling to JSON does not establish semantic or runtime support. Core has no dependency on this extension. Block deletion is provisional. SafeInteger is the separately specified proposed Core value type."
+  }
+}
+
+holon MetaComputedRelationshipType.MetaRelationshipType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends MetaRelationshipType.MetaTypeDescriptor
+  header {
+    description: "Proposed metatype for computed relationship descriptors; extends the common metatype and adds ComputedBy. MetaDeclaredRelationshipType is a sibling; no inherited member is removed."
+    display_name: "MetaComputedRelationshipType"
+    display_plural: "MetaComputedRelationshipTypes"
+    plural: "MetaComputedRelationshipTypes"
+  }
+  relationships {
+    InstanceRelationships -> (ComputedRelationshipType.RelationshipType)-[ComputedBy]->(Query.HolonType)
+  }
+}
+
+abstract holon ComputedRelationshipType.RelationshipType {
+  type MetaComputedRelationshipType.MetaRelationshipType
+  extends RelationshipType.TypeDescriptor
+  header {
+    description: "Proposed third relationship descriptor family; instances are descriptor holons rather than persisted computed edges."
+    display_name: "ComputedRelationshipType"
+    display_plural: "ComputedRelationshipTypes"
+    plural: "ComputedRelationshipTypes"
+  }
+}
+
+holon OrderedMembershipBinding.HolonType {
+  type MetaHolonType.MetaTypeDescriptor
+  extends HolonType.TypeDescriptor
+  header {
+    description: "A static schema binding for shared mutation Commands; ordinary query reads name their concrete channels directly. Source, membership and target types are derived from the referenced descriptors; policies come from LogicalRelationship."
+    display_name: "OrderedMembershipBinding"
+    display_plural: "OrderedMembershipBindings"
+    plural: "OrderedMembershipBindings"
+  }
+  relationships {
+    InstanceRelationships -> [
+      (OrderedMembershipBinding.HolonType)-[LogicalRelationship]->(ComputedRelationshipType.RelationshipType),
+      (OrderedMembershipBinding.HolonType)-[MembershipRelationship]->(DeclaredRelationshipType.RelationshipType),
+      (OrderedMembershipBinding.HolonType)-[ParticipantRelationship]->(DeclaredRelationshipType.RelationshipType),
+      (OrderedMembershipBinding.HolonType)-[PositionProperty]->(PropertyType.TypeDescriptor)
+    ]
+  }
+}
+
+holon AddOrderedMembers.CommandType {
+  type MetaCommandType.MetaHolonType
+  extends CommandType.HolonType
+  header {
+    description: "Proposed shared native handler. Configured affordance invocation supplies the source, fixed membership configuration and operation arguments; see command-affordance-bindings-concept.md. No application-specific native handler is required."
+    display_name: "AddOrderedMembers"
+    display_plural: "Add Ordered Members Commands"
+    plural: "AddOrderedMembersCommands"
+  }
+}
+
+holon InsertOrderedMember.CommandType {
+  type MetaCommandType.MetaHolonType
+  extends CommandType.HolonType
+  header {
+    description: "Proposed shared native handler. Configured affordance invocation supplies the source, fixed membership configuration and operation arguments; see command-affordance-bindings-concept.md. No application-specific native handler is required."
+    display_name: "InsertOrderedMember"
+    display_plural: "InsertOrderedMembers"
+    plural: "InsertOrderedMembers"
+  }
+}
+
+holon MoveOrderedMember.CommandType {
+  type MetaCommandType.MetaHolonType
+  extends CommandType.HolonType
+  header {
+    description: "Proposed shared native handler. Configured affordance invocation supplies the source, fixed membership configuration and operation arguments; see command-affordance-bindings-concept.md. No application-specific native handler is required."
+    display_name: "MoveOrderedMember"
+    display_plural: "MoveOrderedMembers"
+    plural: "MoveOrderedMembers"
+  }
+}
+
+holon RemoveOrderedMember.CommandType {
+  type MetaCommandType.MetaHolonType
+  extends CommandType.HolonType
+  header {
+    description: "Proposed shared native handler. Configured affordance invocation supplies the source, fixed membership configuration and operation arguments; see command-affordance-bindings-concept.md. No application-specific native handler is required."
+    display_name: "RemoveOrderedMember"
+    display_plural: "RemoveOrderedMembers"
+    plural: "RemoveOrderedMembers"
+  }
+}
+
+property SequencePosition.PropertyType {
+  type MetaPropertyType.MetaTypeDescriptor
+  extends PropertyType.TypeDescriptor
+  value SafeInteger.IntegerValueType
+  IsValueRequired true
+  header {
+    description: "An ordinary property on a membership holon; never authoritative SmartLink metadata."
+    display_name: "SequencePosition"
+    display_plural: "SequencePositions"
+    plural: "SequencePositions"
+  }
+}
+
+relationship (ComputedRelationshipType.RelationshipType)-[ComputedBy]->(Query.HolonType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source ComputedRelationshipType.RelationshipType
+  target Query.HolonType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed declared ComputedBy contract; Block deletion is provisional."
+    display_name: "ComputedBy"
+    display_plural: "ComputedBys"
+    plural: "ComputedBys"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (Query.HolonType)-[ComputesRelationship]->(ComputedRelationshipType.RelationshipType)
+  }
+}
+
+inverse relationship (Query.HolonType)-[ComputesRelationship]->(ComputedRelationshipType.RelationshipType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source Query.HolonType
+  target ComputedRelationshipType.RelationshipType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived exact inverse of ComputedBy."
+    display_name: "ComputesRelationship"
+    display_plural: "ComputesRelationships"
+    plural: "ComputesRelationships"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (OrderedMembershipBinding.HolonType)-[LogicalRelationship]->(ComputedRelationshipType.RelationshipType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source OrderedMembershipBinding.HolonType
+  target ComputedRelationshipType.RelationshipType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed declared LogicalRelationship contract; Block deletion is provisional."
+    display_name: "LogicalRelationship"
+    display_plural: "LogicalRelationships"
+    plural: "LogicalRelationships"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (ComputedRelationshipType.RelationshipType)-[HasMembershipBinding]->(OrderedMembershipBinding.HolonType)
+  }
+}
+
+inverse relationship (ComputedRelationshipType.RelationshipType)-[HasMembershipBinding]->(OrderedMembershipBinding.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source ComputedRelationshipType.RelationshipType
+  target OrderedMembershipBinding.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived exact inverse of LogicalRelationship."
+    display_name: "HasMembershipBinding"
+    display_plural: "HasMembershipBindings"
+    plural: "HasMembershipBindings"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (OrderedMembershipBinding.HolonType)-[MembershipRelationship]->(DeclaredRelationshipType.RelationshipType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source OrderedMembershipBinding.HolonType
+  target DeclaredRelationshipType.RelationshipType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed declared MembershipRelationship contract; Block deletion is provisional."
+    display_name: "MembershipRelationship"
+    display_plural: "MembershipRelationships"
+    plural: "MembershipRelationships"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (DeclaredRelationshipType.RelationshipType)-[MembershipChannelFor]->(OrderedMembershipBinding.HolonType)
+  }
+}
+
+inverse relationship (DeclaredRelationshipType.RelationshipType)-[MembershipChannelFor]->(OrderedMembershipBinding.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source DeclaredRelationshipType.RelationshipType
+  target OrderedMembershipBinding.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived exact inverse of MembershipRelationship."
+    display_name: "MembershipChannelFor"
+    display_plural: "MembershipChannelFors"
+    plural: "MembershipChannelFors"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (OrderedMembershipBinding.HolonType)-[ParticipantRelationship]->(DeclaredRelationshipType.RelationshipType) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source OrderedMembershipBinding.HolonType
+  target DeclaredRelationshipType.RelationshipType
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed declared ParticipantRelationship contract; Block deletion is provisional."
+    display_name: "ParticipantRelationship"
+    display_plural: "ParticipantRelationships"
+    plural: "ParticipantRelationships"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (DeclaredRelationshipType.RelationshipType)-[ParticipantChannelFor]->(OrderedMembershipBinding.HolonType)
+  }
+}
+
+inverse relationship (DeclaredRelationshipType.RelationshipType)-[ParticipantChannelFor]->(OrderedMembershipBinding.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source DeclaredRelationshipType.RelationshipType
+  target OrderedMembershipBinding.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived exact inverse of ParticipantRelationship."
+    display_name: "ParticipantChannelFor"
+    display_plural: "ParticipantChannelFors"
+    plural: "ParticipantChannelFors"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}
+
+relationship (OrderedMembershipBinding.HolonType)-[PositionProperty]->(PropertyType.TypeDescriptor) {
+  type MetaDeclaredRelationshipType.MetaRelationshipType
+  extends DeclaredRelationshipType.RelationshipType
+  source OrderedMembershipBinding.HolonType
+  target PropertyType.TypeDescriptor
+  IsDefinitional true
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Proposed declared PositionProperty contract; Block deletion is provisional."
+    display_name: "PositionProperty"
+    display_plural: "PositionPropertys"
+    plural: "PositionPropertys"
+  }
+  relationships {
+    Constraints -> ExactlyOne.CardinalityConstraint
+    HasInverse -> (PropertyType.TypeDescriptor)-[PositionPropertyFor]->(OrderedMembershipBinding.HolonType)
+  }
+}
+
+inverse relationship (PropertyType.TypeDescriptor)-[PositionPropertyFor]->(OrderedMembershipBinding.HolonType) {
+  type MetaInverseRelationshipType.MetaRelationshipType
+  extends InverseRelationshipType.RelationshipType
+  source PropertyType.TypeDescriptor
+  target OrderedMembershipBinding.HolonType
+  IsDefinitional false
+  IsOrdered false
+  AllowsDuplicates false
+  TargetBinding Version
+  deletion_semantic Block
+  header {
+    description: "Derived exact inverse of PositionProperty."
+    display_name: "PositionPropertyFor"
+    display_plural: "PositionPropertyFors"
+    plural: "PositionPropertyFors"
+  }
+  relationships {
+    Constraints -> ZeroOrMore.CardinalityConstraint
+  }
+}

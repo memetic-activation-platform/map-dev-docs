@@ -171,6 +171,21 @@ inverses retain per-version evidence and paired occurrence identity. Fixed Linea
 share root membership across source versions; invalid removal/transfer is rejected by descriptor-level
 validation before writes. Genuine duplicate occurrences remain distinct from historical key rows.
 
+Directional occurrence identity uses the exact source anchor, relationship,
+binding-governed target anchor and optional OccurrenceId together. A Version-bound
+target anchor is exact; a Lineage-bound target anchor is the normalized lineage
+root. The discriminator is never a standalone identifier. Runtime selection of a
+new applicable version does not change a stored Lineage-bound occurrence's identity.
+Surviving discriminators persist through phase transfer, successor publication,
+position relabeling and retries; independent source clones allocate fresh ones.
+Version-bound inverse evidence distinguishes historical source versions by exact
+target. Approved fixed Lineage-bound inverses instead retain shared root membership
+under their required fixed-association contract. Forbidden association changes reject before
+writes without historical support scans; no generic mutable Lineage-inverse removal is authorized.
+Neither case requires global ID uniqueness or an extra aggregate identity payload. Handles and retained mutation
+anchors preserve authored binding/target scope rather than an ID-only lookup or
+only the currently selected runtime version.
+
 ### 5.1 Target-binding materialization
 
 OwnedBy/Owns, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile and DescribedBy/Instances
@@ -245,6 +260,70 @@ outcomes are alternative dispositions of the same candidate, not coexisting sibl
 
 Delivery status and temporary enforcement limits remain in the
 [Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
+
+### 5.3 Incremental ordered graph persistence
+
+Core occurrence ordering is persisted on direct SmartLinks. Replacing position
+metadata does not create a membership or target holon successor. Numeric relabeling
+alone is representation maintenance, not an independent source-version trigger;
+semantic relationship changes continue to follow descriptor-backed IsDefinitional.
+
+For a non-definitional ordered relationship whose candidate remains graph-only,
+Commit prepares an occurrence-aware delta against the exact saved source rather
+than writing the complete runtime collection as newly numbered links. Its inputs
+are the final aligned member/occurrence-ID vectors, pending insertion/removal/move
+intent, and the authoritative saved basis associating each occurrence with its
+`SequencePosition` and physical `SmartLinkId`. The basis may be read during
+preparation; it does not require another parallel position vector in
+`HolonCollection` or occurrence metadata on target references.
+
+Pending intent is the source-owned
+[canonical relationship operation log](../architecture/holons-shared-objects-layer-design-spec.md#canonical-relationship-mutation-intent).
+It replaces independently maintained touched-name and target-delta trackers;
+net summaries and prepared storage plans are derived. Accepted operation order,
+assigned occurrence IDs, semantic basis, and recognized partial execution effects
+survive transport and resubmission. The ordered adapter owns no second log.
+
+Retain existing positions wherever the mutation permits. Insertions into an
+available gap create only the new directional link; a move into an available
+gap replaces only the moved occurrence's directional link. Removal deletes the
+identified occurrence's link without renumbering surviving neighbors.
+Membership changes still require the applicable inverse maintenance under
+Section 5; these write descriptions concern the declared direction.
+
+When spacing is exhausted, prepare a locally expanding redistribution under the
+[relationship renormalization contract](../type-system/relationship-constraints-design-spec.md#local-renormalization).
+Selection searches increasing existing-neighbor counts and uses the contract's
+replacement-count, spacing, and leftmost tie-breaks. A whole-collection capacity
+failure produces `SequencePositionCapacityExceeded` during preparation before
+the affected candidate's relationship writes; it is not a persistence retry
+that may be solved by repeatedly using the same exhausted numeric interval.
+Compare the prepared final state with the saved basis. Preserve physical links
+whose identity and authoritative content remain unchanged; replace only links
+whose authoritative content changes, and insert or delete genuinely added or
+removed occurrences. Replacements preserve `OccurrenceId`, use exact physical
+deletion plus insertion, and acquire new `SmartLinkId` values. Cache differences
+alone do not require replacement. A change only to declared-side position
+labels does not by itself require replacing an unchanged inverse realization.
+
+This policy avoids unnecessary replacements; it does not claim a globally
+optimal relabeling algorithm. Candidate-local intermediate edits need not be
+persisted as separate SmartLink changes. The prospective-bucket validation,
+write-authority, partial-outcome, and conflict/retry contracts still apply.
+After a source-chain conflict, rebuild the prepared delta from a refreshed
+authoritative basis rather than retaining stale positions or physical link IDs.
+
+Conservative replay rejects unexplained membership or relative-order changes
+in a touched collection instead of silently rebasing the caller's intent.
+Numeric position relabeling alone is not a semantic conflict. Effects recognized
+as belonging to this same partially completed Commit remain resumable using
+retained execution progress; target equality alone cannot establish that fact.
+The normal prospective-bucket rules still validate the resulting workset.
+
+A version-producing candidate follows the existing new-source contract instead:
+it publishes outgoing relationships from the new source identity while retaining
+historical links on the predecessor. The graph-only write counts above are not
+a claim that a successor can reuse its predecessor's physical outgoing links.
 
 ## 6. Deferred cross-space inverse materialization
 
