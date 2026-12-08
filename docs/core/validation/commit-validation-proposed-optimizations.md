@@ -79,8 +79,8 @@ gives each item's current placement; the notes below it give the detail.
 | O7 | Target table | Revised | Key inputs in VAL-C3f; endpoints in Capability 4 |
 | O8 | Per-governor vocabulary | Not tracked separately | Do it when changing `assess_holon` |
 | O9 | Persistence reuses facts from the same Commit | (a)–(c) specified; (d) revised | (a)–(c) in #892; (d) in Capability 4 |
-| O10 | Navigation reads | (a) new; (b) undecided | (a) in the validation-reads issue; (b) after measuring (a) |
-| O11 | Space `Owns` reads | No longer waiting for an index design | (a)–(c) in #892; (d) in the validation-reads issue |
+| O10 | Navigation reads | (a) new; (b) undecided | (a) in #903; (b) after measuring (a) |
+| O11 | Space `Owns` reads | No longer waiting for an index design | (a)–(c) in #892; (d) in #903 |
 
 ### O1 — Candidate table
 
@@ -192,7 +192,7 @@ It needs no startup index, so these changes no longer wait for one.
 | Group | Contents | Delivery |
 | --- | --- | --- |
 | A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892), before #897 |
-| B | O10 (a), O11 (d) | New map-holons issue, drafted: "Remove redundant navigation and key-lookup reads from Commit validation" |
+| B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) |
 | C | O5, O6, the key-input part of O7 | Consider within [VAL-C3f](commit-validation-impl-plan.md#val-c3f--key-conformance-in-commit-and-capability-exit) |
 | D | O3, the rest of O4 and O7, O9 (d) | Consider within [Capability 4](commit-validation-impl-plan.md#capability-4--relationship-conformance) |
 | E | O1 and the first part of O4 | [map-holons #834](https://github.com/evomimic/map-holons/issues/834) |
