@@ -728,8 +728,23 @@ definition state. Output HolonTypes, independently generated PropertyTypes and
 their owning transient Schema are runtime artifacts, recorded on the generating
 QueryExpressionExecution under the
 [generated-schema ownership contract](query-engine-design-spec.md#result-descriptions-and-generated-schemas).
-The execution relationship's exact declaration remains to be settled; these
-definition relationships do not substitute for it.
+The runtime recording relationship is separate from these definition relationships:
+
+| Source | Declared member | Target | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- | --- | --- |
+| QueryExpressionExecution | GeneratedSchema | Schema | 0..1 | GeneratedSchemaOf | 0..1 |
+
+Both descriptors belong to Query; Schema remains a Core type and does not acquire
+a dependency on Query. A generating execution uses at most one Schema, which holds
+all its generated components. Ordinary Schemas need no generator, and steps that
+reuse an existing contract do not record generation.
+
+Populate GeneratedSchema after construction and necessary preparation complete.
+Retain it on a subsequent member-read/materialization failure, without publishing
+Result. A failure before completion of schema construction/preparation leaves the
+recording relationship absent. Empty successful results record a generated Schema
+normally. The inverse declaration does not imply automatic transient inverse
+population. Transaction ownership, ElementType and DescribedBy remain unchanged.
 
 ---
 

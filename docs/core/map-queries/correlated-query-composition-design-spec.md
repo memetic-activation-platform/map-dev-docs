@@ -319,8 +319,10 @@ sees a binding collection.
 [engine's Project contract](query-engine-design-spec.md#project). Output
 descriptors may be generated as transient Schema components, reusing existing
 descriptors where their contracts fit. The generating QueryExpressionExecution
-retains the Schema reference; the transaction supplies lifetime, and
-ElementType/DescribedBy expose the output contract through ordinary references.
+retains the Schema reference through GeneratedSchema (inverse GeneratedSchemaOf,
+both 0..1). Record a completed schema after construction/preparation and retain it
+on a later failure without publishing Result. The transaction supplies lifetime;
+ElementType/DescribedBy expose output contracts through ordinary references.
 
 Output requiredness defaults to source-property requiredness with an explicit
 projection override, while ordinary source-read errors are preserved. The adopted
@@ -333,7 +335,7 @@ definitions and source/output presence are checked at execution; unchanged copie
 values retain their source ValueTypes and trusted conformance without another
 configured-constraint or value-conformance pass.
 
-Remaining generated-schema recording, descriptor construction and execution
+Remaining descriptor construction and execution
 details are tracked by the
 [implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization).
 The binding-source form uses the same general output contract.
@@ -798,8 +800,7 @@ records, occurrences, and order.
    binding-source projection field to select its variable. Share the engine's
    transient output-descriptor/reuse model and source-derived output requiredness
    with explicit override. The field model, absence-preserving defaults policy and
-   construction-validation boundaries are shared. Remaining generated-schema
-   recording, descriptor construction and execution details remain with QRY4c.
+   construction-validation boundaries are shared. Remaining descriptor construction and execution details remain with QRY4c.
    Binding-source Project cannot be delivered before that contract and its
    implementation.
 4. **Naming — accepted.** Retain the proposed binding names. Distinguish

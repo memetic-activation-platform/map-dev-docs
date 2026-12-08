@@ -181,9 +181,36 @@ ComponentOf to its transient Schema; cross-schema references obey ordinary
 dependency rules. Reused descriptors retain their existing ownership.
 
 The generating QueryExpressionExecution retains the Schema's HolonReference
-through a runtime relationship. This makes the artifact inspectable without
-putting runtime state on a reusable Query or QueryExpression. The relationship
-records a generated artifact; it does not create another lifetime owner.
+through GeneratedSchema. Its inverse is GeneratedSchemaOf. Both relationship
+descriptors belong to Query.
+
+| Source | Declared relationship | Target | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- | --- | --- |
+| QueryExpressionExecution | GeneratedSchema | Schema | 0..1 | GeneratedSchemaOf | 0..1 |
+
+A step that generates descriptors places its generated components in one Schema.
+Most expressions generate none. An ordinary Schema has no generating query
+execution; a generated Schema has one generator. A successor reusing an output
+contract follows ElementType and does not claim generation by attaching its own
+GeneratedSchema relationship.
+
+Record GeneratedSchema after schema construction and necessary preparation have
+completed. Retain that relationship if later member reads or projection work
+fail: it records a completed artifact, not successful result publication.
+Definition rejection before generation or failure during schema construction/
+preparation leaves no GeneratedSchema relationship. Partial temporary artifacts
+may remain owned by the transaction without being recorded as a completed schema.
+
+A successful empty projection records GeneratedSchema if it generated a contract,
+and publishes its empty Result normally. An execution reusing existing descriptors
+without generating a Schema records no GeneratedSchema. Result remains absent
+on failure even when GeneratedSchema is present.
+
+The declared inverse supplies schema pairing and cardinality; it does not require
+automatic transient inverse population. Ordinary execution follows the populated
+forward relationship. The relationship provides discoverability without placing
+runtime state on reusable Query/QueryExpression definitions or creating another
+lifetime owner.
 
 The result collection's ElementType identifies the output HolonType. Output
 holons identify their describing type through DescribedBy. Successors obtain

@@ -377,21 +377,21 @@ details below must be settled before grounding the implementation issue.
   contract generate a schema; the other expressions preserve or derive ElementType.
 - Use the Transient Holon Manager and ordinary references. Connect generated
   components through ComponentOf and declare ordinary schema dependencies.
-- Retain the generated Schema reference on its generating QueryExpressionExecution.
-  ElementType and DescribedBy provide ordinary access to output contracts.
-  The runtime relationship supplies discoverability; the transaction supplies lifetime.
+- Retain the generated Schema through QueryExpressionExecution.GeneratedSchema;
+  inverse GeneratedSchemaOf, with 0..1 cardinalities on both sides. Each generating
+  step uses one Schema. Attach after construction/preparation completes and retain
+  it on a later failure, while withholding Result. Reusing steps do not claim
+  generation. ElementType/DescribedBy expose contracts; the transaction supplies lifetime.
 - Use existing descriptor preparation/resolution. No query-specific registry,
   general descriptor pinning system, automatic freezing of caller-owned
   dependencies, or separate lifetime manager is required.
 
 #### Decisions still required before issue grounding
 
-1. **Generated-schema recording:** exact execution relationship name, inverse,
-   cardinality, and successful/failed publication rules. Its location is settled.
-2. **Descriptor construction details:** generated Schema/descriptor names and keys,
+1. **Descriptor construction details:** generated Schema/descriptor names and keys,
    describing meta-types/base types, reuse criteria, and concrete preparation/
    construction-test support needed under existing identity and schema rules.
-3. **Expression behavior:** any source reference retained on output instances
+2. **Expression behavior:** any source reference retained on output instances
    (distinct from deferred descriptor provenance), root/successor input rules,
    and continuation after Project.
 
@@ -889,7 +889,7 @@ qualifiers. The general Project output contract remains with QRY4c:
 | Binding vocabulary — accepted | Retain the proposed names; distinguish variable binding from invocation parameter binding in prose | No remaining naming gate |
 | Query-owned inverse surface — accepted | Retain BoundInEntry for descriptor pairing; no transient inverse population or reverse index; preserve original bound references | No remaining inverse-surface gate |
 | Shared predicate qualifier — accepted | Optional leaf-level SourceBindingName resolves a variable in execution-supplied context; reject qualified leaves where no binding context is supported | No remaining predicate-qualifier gate |
-| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle generated-schema recording, descriptor construction and execution details in QRY4c | C3 |
+| General Project contract — partially settled | Transient descriptor construction/reuse, ownership, field graph, names and requiredness overrides are accepted; settle descriptor construction and execution details in QRY4c | C3 |
 | Qualified projection fields — accepted | SourceBindingName selects each field's bound variable; general output semantics remain with QRY4c | No remaining qualifier gate; QRY4c still gates C3 |
 
 Implement the accepted contracts without substituting alternative semantics.
@@ -1081,8 +1081,8 @@ without such context. Metadata presence alone must not enable a new capability.
 **Depends on:** C1, C2, and the general QRY4c Project contract and implementation.
 Do not treat the existing property helper as completion of QRY4c.
 
-Before grounding this slice, QRY4c must settle remaining generated-schema recording,
-descriptor construction and execution details.
+Before grounding this slice, QRY4c must settle remaining descriptor construction
+and execution details.
 Its accepted model permits generated transient descriptors with ordinary Schema
 ownership and the adopted fields, defaults and validation policy; the remaining
 execution/construction details must still be grounded. Do not
