@@ -132,6 +132,7 @@ holon QueryExpressionExecution {
     ExecutesExpression
     Input
     Result
+    ResultBindingSchema
     RuntimeParameters
   }
 }
@@ -147,12 +148,10 @@ context, not saved query-definition state and not `ExecutionDomain`.
 `QueryExpression`. This is where runtime `Input`, runtime `Result`, and resolved
 runtime parameter bindings live.
 
-The [correlated query composition specification](correlated-query-composition-design-spec.md#data-model)
-adds planned Query types, `BindingRecord`, `BindingEntry`, `BindingSchema`, and
-`BindingVariable`, and a runtime `ResultBindingSchema` relationship on
-`QueryExpressionExecution`. Their exact declarations belong in
-`map-holons/schema-src/query/schema.tdl` when they are implemented; this
-companion does not yet declare them.
+`QueryExpressionExecution` also carries the runtime `ResultBindingSchema` of a
+binding-collection result. The binding types it describes are declared under
+[Correlated Composition Schema](#correlated-composition-schema), following the
+[correlated query composition specification](correlated-query-composition-design-spec.md#data-model).
 
 ---
 
@@ -452,6 +451,12 @@ Non-root `Expand` receives its predecessor result. A direct-call helper may
 normalize one holon reference into a transient singleton collection before
 dispatch; the schema itself has no singular-or-collection input union.
 
+A root `Bind` requires exactly one `HolonCollectionReference`, and its input
+must not be a binding collection. `ExtendBindings` is successor-only: a root
+has no input binding schema, so a root `ExtendBindings` is an error with or
+without input. A caller-supplied collection of `BindingRecord`s cannot import
+binding scope.
+
 Concrete expression types should be introduced as holon types that extend
 `QueryExpression`, such as future `Expand`, `Filter`, or storage-specific
 expression types. Parameter typing belongs to those concrete expression type
@@ -513,8 +518,9 @@ constraint types for later support is permitted. Shared authored-literal validat
 [the value-constraints contract](../type-system/value-constraints-design-spec.md#authored-literal-validation).
 
 Filter extends QueryExpression and declares exactly one Predicate relationship.
-SeedHolons.SeedPredicate and Expand.ExpansionPredicate remain optional singleton
-relationships to the same QueryPredicate anchor. They are definition payloads,
+SeedHolons.SeedPredicate, Expand.ExpansionPredicate and
+ExtendBindings.ExpansionPredicate remain optional singleton relationships to the
+same QueryPredicate anchor. They are definition payloads,
 not collection operands or Next links.
 
 The HolonCollection-afforded Search Dance constructs an ordinary Filter with
@@ -684,6 +690,169 @@ collections and may produce different result collections.
 
 ---
 
+## Correlated Composition Schema
+
+`Bind` and `ExtendBindings` are concrete `QueryExpression` types. The four binding
+types are fixed, runtime-only holon types: no descriptor is generated per query or
+per step, and their instances are transient, never staged or committed.
+
+```tdl
+holon Bind extends QueryExpression {
+  properties {
+    BindingName
+  }
+}
+
+holon ExtendBindings extends QueryExpression {
+  properties {
+    SourceBindingName
+    ExpansionRelationshipName
+    TargetBindingName
+  }
+
+  relationships {
+    ExpansionPredicate
+  }
+}
+
+holon BindingRecord {
+  relationships {
+    Bindings
+  }
+}
+
+holon BindingEntry {
+  properties {
+    VariableName
+  }
+
+  relationships {
+    BoundHolon
+  }
+}
+
+holon BindingSchema {
+  relationships {
+    BindingVariables
+  }
+}
+
+holon BindingVariable {
+  properties {
+    VariableName
+  }
+
+  relationships {
+    VariableType
+  }
+}
+```
+
+`BindingName`, `SourceBindingName`, `TargetBindingName`, and `VariableName` are
+required `MapStringValueType` properties. `ExtendBindings` reuses
+`ExpansionRelationshipName`, the property `Expand` declares.
+
+```tdl
+def relationship Bindings {
+  source BindingRecord
+  target BindingEntry
+  cardinality 1..*
+  ordered
+}
+
+inverse relationship BindingEntryOf {
+  source BindingEntry
+  target BindingRecord
+  inverse Bindings
+  cardinality 1..1
+}
+
+def relationship BoundHolon {
+  source BindingEntry
+  target HolonType
+  cardinality 1..1
+}
+
+inverse relationship BoundInEntry {
+  source HolonType
+  target BindingEntry
+  inverse BoundHolon
+  cardinality 0..*
+}
+
+def relationship BindingVariables {
+  source BindingSchema
+  target BindingVariable
+  cardinality 1..*
+  ordered
+}
+
+inverse relationship BindingVariableOf {
+  source BindingVariable
+  target BindingSchema
+  inverse BindingVariables
+  cardinality 1..1
+}
+
+def relationship VariableType {
+  source BindingVariable
+  target HolonType
+  cardinality 1..1
+}
+
+inverse relationship VariableTypeFor {
+  source HolonType
+  target BindingVariable
+  inverse VariableType
+  cardinality 0..*
+}
+
+def relationship ResultBindingSchema {
+  source QueryExpressionExecution
+  target BindingSchema
+  cardinality 0..1
+}
+
+inverse relationship ResultBindingSchemaOf {
+  source BindingSchema
+  target QueryExpressionExecution
+  inverse ResultBindingSchema
+  cardinality 0..*
+}
+
+def relationship ExpansionPredicate {
+  source ExtendBindings
+  target QueryPredicate
+  cardinality 0..1
+}
+
+inverse relationship ExpansionPredicateForExtendBindings {
+  source QueryPredicate
+  target ExtendBindings
+  inverse ExpansionPredicate
+  cardinality 0..*
+}
+```
+
+`BoundHolon` follows Core's `CollectionMembers`: its `HolonType` target admits a
+holon of any type and phase. Both `BoundHolon` and `BoundInEntry` use `Allow`
+deletion semantics. All other relationships introduced in this section use `Block`.
+`BoundInEntry` and `VariableTypeFor` are Query-owned inverses on the general holon
+surface. Because binding entries and variables are never committed, their
+occurrences are never materialized on bound holons or on type descriptors.
+
+`ExtendBindings.ExpansionPredicate` is a separate declaration from
+`Expand.ExpansionPredicate`, with its own inverse. This follows the precedent of
+`Filter.Predicate` and `Not.Predicate`. Expand's lineage is unchanged, and the name
+on each source resolves through that source's own declaration. Both attachments have
+the same target-local contract.
+
+`ResultBindingSchema` is runtime state, like `Input` and `Result`. Bind and
+ExtendBindings record a new schema. Filter, OrderBy, Skip, Limit, and Distinct
+record their input schema by identity. Every other expression records none.
+
+---
+
 ## Projection Field Specification
 
 Project, ProjectionSpecification, and ProjectionField are Query-owned holon
@@ -817,3 +986,4 @@ same direct query-execution contract.
 `HasImplementation` is owned by Dance infrastructure as the inverse of
 `DanceImplementation.ForDance`; it is not a Query-to-Core or Query-to-Dance
 binding.
+
