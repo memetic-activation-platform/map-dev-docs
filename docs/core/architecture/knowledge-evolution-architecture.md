@@ -375,8 +375,8 @@ Branching alone is not an ordinary ambiguity error and does not select a winning
 
 A shared derived Lineage Resolution Registry retains successful exact selections and successful
 absence; errors remain errors. Local evolutionary evidence invalidates its lineage
-determination, using existing Commit response evidence for targeted host invalidation even
-after partial persistence. The Space retains the transient registry holon in its own long-lived
+determination, using successful Commit response evidence for targeted host invalidation.
+Confirmed rollback publishes nothing; unknown outcomes require conservative handling. The Space retains the transient registry holon in its own long-lived
 transaction, separate from domain and Session-registry transactions. Existing multi-owner
 transport returns updates to that owner across requests; domain completion does not dispose it.
 Unaffected entries remain reusable, and maintaining the registry does not publish to the DHT.

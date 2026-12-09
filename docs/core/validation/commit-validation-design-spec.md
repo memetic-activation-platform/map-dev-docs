@@ -49,8 +49,8 @@ Consumers such as Agent Spaces own their declarative domain commitments, includi
 - The Nursery and its `StagedHolon` states are the authoritative Commit workset. Commit may derive
   ephemeral inputs from that workset as needed; no separate Commit-plan representation is
   required. `Abandoned` and already `Committed` entries remain observable lifecycle records in the
-  Nursery and are not live validation or node-persistence candidates. Already committed entries
-  may remain eligible for relationship persistence retry.
+  Nursery and are not live validation or node-persistence candidates. After confirmed rollback,
+  retry uses the host's pre-attempt editable candidates rather than guest Committed state.
 - [Core Schema bootstrap](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#first-space-bootstrap)
   stages the described `CoreSchemaSpace` and Core Schema graph through the ordinary loader and
   persists them through Commit. The
@@ -865,7 +865,7 @@ binding anchors an occurrence to a lineage; it does not imply selection of an un
 Pending collection preparation does not rewrite stored references or stage additional definitions.
 Each assessment attempt prepares fresh inputs before evaluation and permits no intervening mutation.
 
-Distinct candidates derived from one exact saved source reject before persistence,
+Distinct non-abandoned candidates derived from one exact saved source reject before persistence,
 even if their edits are disjoint or cancel to empty deltas. A graph-only candidate
 and a version-producing candidate from that source are not a supported sibling
 pair. Multiple edits and retained retries use the one registered candidate; do not
@@ -934,14 +934,15 @@ Prepare authoritative saved-source and descriptor-ancestry evidence through the 
 assessment path. Versioning uses restrictive AND with local default true; fixed membership uses
 restrictive OR with local default false. Neither changes the kernel's Local rule. Defaults do
 not conceal missing/unreadable evidence. A candidate's proposed weaker governor cannot select
-the policy used to assess its own continuity. Reconstructed inputs and retained Incomplete work
+the policy used to assess its own continuity. Reconstructed inputs and retained host work
 receive the same checks; permitted no-op, graph-only and first-create paths retain their semantics.
 
-For initial publication that persisted the node before required association links
-finished, prepare the original admitted fixed membership and exact governor under
-their owning contracts. A missing physical link does not establish an unfixed
-empty slot. Reject changed-association/governor retry before further writes;
-missing required evidence retains the ordinary preparation-failure outcome.
+Fixed membership and exact governor become durable with successful atomic publication of the
+whole local Commit write set. If persistence fails, propagate a real outer zome error and retain
+host pre-attempt work. Retry validates that editable workset again; do not require a new admission
+record, trust an adopted provisional saved ID, or invent relationship-only continuation for a
+rolled-back candidate. Existing governor continuity checks against saved sources remain required.
+A missing response does not prove rollback or establish permission to choose another association.
 
 Violations are blocking descriptor-level candidate findings, not new PVL rules or a
 relationship-name-specific validator. Shared Lineage-bound fixed inverses rely on this enforcement,
@@ -954,7 +955,7 @@ independently of caller construction. Group update candidates by Space-qualified
 source identity, not by key or common lineage root. Distinct candidates from the same exact
 source within this transaction produce blocking candidate findings before any node/link write.
 Reject even apparently compatible/disjoint edits, empty deltas, NoAction candidates and mixed
-graph-only/successor dispositions; retained Incomplete or reconstructed inputs do not bypass it.
+graph-only/successor dispositions; retained host work or reconstructed inputs do not bypass it.
 Repeated appearances of the same candidate identity do not create a second distinct candidate.
 
 Common ancestry alone does not make candidates from different exact saved sources conflicting
@@ -1518,8 +1519,8 @@ configuration selection cannot silently use independent resolution.
 
 Publication must establish that every authored Predecessor and required materialized Successor
 stays in the native lineage. The read resolver trusts this membership invariant, while actual
-required reads and malformed evidence retain their errors. Existing Complete/Rejected/Incomplete
-and retry boundaries remain unchanged.
+required reads and malformed evidence retain their errors. Persistence follows the atomic Commit outcome contract: Complete or Rejected responses,
+confirmed rollback with retained host work, and separately classified unknown outcomes.
 
 Cardinality refers to the number of holons after shared version selection has narrowed each
 lineage to zero or one selected version. Ordinary saved related-holon retrieval performs that
@@ -1689,11 +1690,14 @@ lower-level validator; lower-level validators do not retrieve that provenance th
 No rejected report may be persisted. After a completed assessment, Commit replaces—not indefinitely
 accumulates—each staged holon's validation state and identity-only findings together, while
 preserving operational errors separately. Assessment failure must not install a partial outcome;
-collection-wide atomic persistence or rollback is not implied. The validation state and findings
+validation alone does not implement persistence atomicity; the transaction contract separately
+requires outer-call rollback for persistence errors. The validation state and findings
 remain transient Commit runtime state, separate from immutable holon content.
 
-The public Commit response distinguishes semantic rejection, operational persistence failure, and
-success. Its wire projection includes:
+The public Commit path distinguishes semantic rejection, successful atomic persistence,
+confirmed rollback and unknown transport outcome. Rejected/Complete use normal responses;
+persistence failure escapes the outer extern rather than returning a successful Incomplete
+payload. Rejected's wire projection includes:
 
 - `Rejected` when assessment completed and the report decision is rejection;
 - `RejectedHolons`, containing the staged holon identities associated with findings;
@@ -1701,7 +1705,7 @@ success. Its wire projection includes:
 - `HasValidationFinding`, containing one transient projection per report finding without a staged
   subject carrier, such as findings against a Commit-local relationship bucket or other aggregate.
 
-Per-holon findings travel with the staged pool that every dance response exports as session state.
+Per-holon findings travel with the staged pool exported by a normal validation-rejection response.
 A client reads them from the rejected staged holon. Unattached findings travel in the response
 carrier. Each carrier preserves the existing violation kind, optional rule identity and rule code,
 optional constraint and constraint-type identities, severity, subject kind and identities, message,
@@ -1718,11 +1722,13 @@ remain live staged candidates with errors and are never reclassified as abandone
 means assessment or persistence could not complete reliably; neither abandonment nor an operational
 error is projected as `Rejected`.
 
-Already committed entries are excluded from validation, node persistence, and `CommitsAttempted`,
-but may be replayed through relationship persistence after an incomplete prior attempt. Replaying an
-identical relationship occurrence is an idempotent success; a replay that conflicts with the
-persisted canonical key or authoritative relationship properties is an operational failure and
-remains `Incomplete`.
+Already Committed entries from successful publication remain excluded from validation and node
+persistence. Provisional guest Committed entries from an aborted call are discarded; the host's
+pre-attempt candidates remain available for validation and retry. Idempotent identical SmartLink
+insertion and exact deletion stay useful within successful operations, but are not a requirement
+to resume a persisted prefix after confirmed rollback. A genuine zome abort is distinct from a
+network timeout or undecodable response; only confirmed rollback establishes that no attempt
+writes survived.
 
 ## 14. Non-goals and deferred work
 

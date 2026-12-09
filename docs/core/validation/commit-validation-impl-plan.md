@@ -414,8 +414,8 @@ the delivery-status evidence.
   `CommitsAttempted` counts live validation and node-persistence candidates and excludes
   `Abandoned` and already `Committed` entries.
   Regenerate `generated/json-imports/dance/schema.json` from TDL rather than hand-editing it.
-  `Rejected` remains distinct from `Incomplete`; the latter retains its operational persistence
-  failure meaning.
+  `Rejected` remains a semantic no-write response. The atomic rollback follow-up below supersedes
+  the delivered `Incomplete` persistence-failure behavior.
 - Add `Rejected` to `LoadCommitStatus.MapEnumValueType` and its Rust status representation, then
   update the transaction, loader, and Sweettest status consumers. Rejection means attempted and
   refused, not skipped.
@@ -435,14 +435,14 @@ the delivery-status evidence.
   capability introduces no separate Commit-plan representation. Rejection performs zero writes,
   leaves the transaction open with its staged candidates and replacement findings, and returns
   `Rejected`; acceptance continues through existing Commit behavior. Operational persistence
-  failure remains `Incomplete` and retains its distinct partial-write semantics.
+  failure must escape the outer zome call under the atomic rollback follow-up below.
   Classify live candidates through a reference-layer helper. Use that set for validation, response
-  accounting, and node persistence, but retain the existing complete Pass 2 scan so already
-  committed staged entries can retry relationship persistence. Do not let an empty live-candidate
-  set bypass pending Pass 2 work. Identical SmartLink replay remains an idempotent success;
+  accounting, and node persistence. Cover the complete required Pass 2 workset within the same
+  atomic attempt; do not depend on Committed failed candidates surviving a rollback. Identical
+  SmartLink replay against existing identities remains an idempotent success;
   conflicting canonical keys or authoritative relationship properties remain operational failures.
-  Record Pass 1 and Pass 2 failures on `StagedHolon.errors` without changing their staged state to
-  `Abandoned`.
+  Abort on Pass 1 or Pass 2 persistence failure without importing guest progress. Report the
+  call error; preserve the host pre-call work rather than adopting failed guest staged states.
 - Assess all candidates before installing outcomes. If assessment fails operationally, install no
   partial validation outcomes. After a completed assessment, replace state and findings together
   per staged holon while preserving operational errors; this does not require transaction-wide
@@ -450,7 +450,7 @@ the delivery-status evidence.
 - Add end-to-end public Commit fixtures for an accepted Commit; inherited required-property
   rejection; zero node and SmartLink writes; rejection status, count, and `RejectedHolons`;
   staged-pool finding projection; corrected retry; abandoned and committed workset behavior;
-  operational `Incomplete`; loader rejection accounting; and clean Core bootstrap. VAL-C1a's rule,
+  confirmed atomic rollback and separately classified unknown outcomes; loader rejection accounting; and clean Core bootstrap. VAL-C1a's rule,
   registry, unsupported-handler, and corpus tests remain the proof of cohort-wide validator
   coverage; duplicating every rule through public Commit is not required here.
 - Migrate existing Sweettest fixtures that commit undescribed holons. Describe fixtures whose
@@ -711,8 +711,8 @@ the C3 portion of `DS-CONTRACT-003` deferred by C2.
 Descriptor Runtime supplies one key-rule resolver and read-only composer for staging, loading,
 schema tooling, and Commit. At capability exit, public Commit rejects C3 semantic violations
 before any node or SmartLink write. Descriptor-independent PVL checks still run during
-persistence, so a PVL failure can still leave a partial write; Capability 4 moves them ahead of
-writes.
+persistence. The audited baseline catches failures and can persist a prefix; the #834 atomic
+rollback follow-up removes that behavior. Capability 4 additionally moves those checks ahead of writes.
 Acceptance establishes the narrower key guarantee that every create and new-version key claim in
 this Commit was checked against locally visible key associations (`DS-KEY-006`); it does not
 certify that every saved key is already collision-free.
@@ -1677,7 +1677,7 @@ are deferred. Module architecture is coordinated in DevDocs #52.
 universal replacement index. The target contracts are defined in
 [Commit reference semantics](commit-validation-design-spec.md#prospective-reference-semantics),
 [transaction staging](../transactions/transactions-design-spec.md#81-candidate-ancestry-and-lifecycle),
-and [relationship persistence](../transactions/relationship-persistence-design-spec.md#52-multiple-candidates-against-a-saved-source).
+and [relationship persistence](../transactions/relationship-persistence-design-spec.md#52-one-candidate-against-an-exact-saved-source).
 This correction was delivered in [PR #837](https://github.com/evomimic/map-holons/pull/837).
 The requirements below retain that delivery history while applying the current
 one-candidate-per-exact-saved-source target contract. Older same-source sibling
@@ -1709,12 +1709,48 @@ reviewed against current main; the former PR #101 merge hold no longer applies.
 
 | Remaining concern | Delivery and observable evidence |
 | --- | --- |
-| Two candidates from one exact saved source | Repeated staging preserves/reuses the registered work or exposes it for recovery. Reconstructed duplicates reject before writes, including disjoint/net-empty edits and graph-only/successor pairs, in either processing order. NoAction, completion and abandonment do not implicitly free the source slot. |
+| Two candidates from one exact saved source | Repeated staging preserves/reuses the registered work or exposes it for recovery. Reconstructed duplicates reject before writes, including disjoint/net-empty edits and graph-only/successor pairs, in either processing order. Explicit abandonment of an uncommitted candidate frees the source slot; retained abandoned entries do not participate in duplicate-source checks. NoAction/completion alone do not free it, and Committed work cannot be abandoned. |
 | Distinct sources contribute to one inverse | Keep different exact versions and independent sources eligible. Version-bound inverses retain separate exact effects. Approved fixed Lineage-bound inverses retain shared historical roots; forbidden association removal/reassignment rejects before writes, without historical support scans or generic mutable-Lineage removal. Capability 4 owns general prospective cardinality. |
 | A target summary matches several physical links | Establish an exact supported effect or refuse before writes. Preserve repeated-occurrence warnings until the decision; retain known set-style no-ops. Never infer remove-all, arbitrary occurrence selection or a general ordered editor from a target-only request. |
 | Cleanup threatens ownership or historical keys | Reject forbidden Home Space edits under fixed membership and exact governor continuity before writes. Other supported cleanup preserves initial Owns/key discovery and additional historical key rows. Test reconstructed inputs and updates while a different Space is current. |
-| Partial replacement deletes the forward before inverse work finishes | Observe real guest Incomplete, retain the same identities and accepted intent, then resume required inverse/replacement work exactly once. An absent forward is not proof of completed cleanup; compare warm and fresh reads. |
-| Initial node is published before required fixed-association links finish | Exercise real Incomplete, then resubmit the same retained candidate to finish its original association and governor without new node identity or duplicate effects. Reject changed-association/governor retries before further writes; missing physical links do not create an unlocked empty slot. |
+| Failure after forward deletion, before inverse/replacement completion | Abort the actual outer zome call. A fresh read must show the entire pre-attempt graph, with no half-deleted pair. Retain host pre-call staged work and resubmit Commit. |
+| Failure after provisional node creation, before required links finish | Confirm rollback leaves neither node nor links. Do not hydrate provisional guest IDs or Committed markers. Retry validates the host’s pre-attempt candidate; fixed membership and governor become durable only with successful whole-call publication. |
+
+### Atomic Commit rollback and LoadHolons rerun (#834)
+
+This is a target change from the audited runtime, which catches persistence errors, returns
+Incomplete, and can persist a prefix through a successful outer envelope. The following work
+supersedes partial-persistence continuation requirements here and in the published #834 body;
+the accompanying #834 body revision uses the same boundary. Historical delivery evidence is unchanged.
+
+- Propagate node, relationship, inverse and index persistence failures out of Commit. Both legacy
+  and canonical dance ingress must return a real outer ExternResult error, including LoadHolons'
+  nested Commit; an error inside an Ok response envelope does not request rollback.
+- Preserve normal Rejected findings/pool transport and Complete state adoption. Host response
+  handling must distinguish confirmed call rollback from lost/undecodable/unknown responses.
+  A confirmed abort imports no guest pools, saved IDs, registry entries or cache products. Existing
+  host pre-call pools remain the retry workset; no host undo journal is needed.
+- Retry ordinary Commit from retained host work, validating again. On confirmed LoadHolons rollback,
+  rerun the same prepared input and host-designated Space, including the already staged keyless
+  bootstrap Space. Keep built-in Commit; do not transport an error-path pre-persistence Nursery
+  snapshot merely for retry. Temporary guest identities need not survive an unpublished attempt.
+- Test both ingress paths, no-write Rejected, successful Complete, failures during both persistence
+  passes, final Holochain validation failure, and retry after confirmed rollback. Verify actual
+  source-chain rollback through fresh reads, not only application status or mock return values.
+  Test a lost response separately: it must not authorize blind re-creation or claim no writes.
+- The existing `graph_overlap_retry_fixture` in `commit_incomplete_fixture.rs` is superseded
+  where it composes two candidates from the same exact source. Replace that expectation with
+  repeated staging, duplicate-source rejection in either order, and successful retry of the
+  original candidate alone.
+- Remove failed-call persisted-prefix recovery tests as acceptance requirements: partially deleted
+  pairs, a published node missing its required links, cross-attempt deletion journals, and immutable
+  Committed snapshots used to finish such prefixes. Keep per-attempt exact action/occurrence
+  selection, paired-effect correctness, existing-identity idempotence and historical-key protection.
+
+Atomicity covers this local call's normal-order source-chain writes, not earlier successful calls,
+remote operations or simultaneous DHT observation. Confirmed rollback produces no durable cache
+or lineage effects. Successful calls retain targeted invalidation; unknown outcomes retain the
+conservative missing-response fallback. No runtime implementation or new executed test is claimed.
 
 **Bounded editing profile.** This unit hardens local unordered,
 duplicate-disallowing set-style removal/replacement and supported paired effects.
@@ -1776,11 +1812,15 @@ Before reporting #834 complete, record:
   or unsupported removal, including reconstructed/retained inputs.
 - Exact paired effects, preserved predecessor/key history and current-workset
   contribution support for permitted different sources.
-- Actual guest Incomplete at the delete/inverse/replacement boundary and retained
-  resubmission, preserving IDs, pending work and replacement multiplicity.
-- Initial node publication followed by Incomplete required-link persistence,
-  retained original association/governor on retry, and no-write refusal of a
-  changed association/governor. Verify stable node identity and no duplicate effects.
+- Actual conductor rollback after provisional node creation and after forward deletion, including
+  final Holochain validation failure. Fresh reads show no attempted writes; host pools retain their
+  pre-call state. Resubmitted Commit validates again and completes without duplicate effects.
+- Fixed membership/governor continuity rejects invalid editable candidates before writes. Successful
+  committed work remains immutable; no first-publication admission journal or retained partial-node
+  repair evidence is required for a confirmed rollback.
+- Explicit abandonment after a rejected, uncommitted candidate releases its exact-source slot;
+  repeat staging creates fresh editable work and Commit ignores the retained abandoned entry.
+  NoAction/completion alone do not free registration; Committed work is not abandonable.
 - Strict bootstrap, keyless Space/optional profile and generated/package resource
   checks, coordinated with the owning producers before activation.
 - A concrete #870/#898 profile-enablement handoff requiring effective selection
@@ -1790,7 +1830,7 @@ Before reporting #834 complete, record:
   anchors and occurrence IDs. Ordered/duplicate editor delivery remains RC2/RC3;
   #898 integrates ordinary staged saved-Lineage target resolution and loader matching.
 - Generic required/fixed DescribedBy facts and loading_space TDL/JSON round trips,
-  saved/staged keyless designation, relocation and Incomplete resubmission preserve
+  saved/staged keyless designation, relocation and rerunning LoadHolons after confirmed rollback preserve
   their owning schema/provisioning contracts. No key or new Space is invented.
 - RC1 read/identity/transport integration without raw-lock escape or discriminator
   loss; unsupported occurrence editing remains explicitly refused until its owner
@@ -1798,9 +1838,9 @@ Before reporting #834 complete, record:
 - Separate instance/schema read counts; no extra removal preparation for Commits
   without removals. Record unavailable checks rather than claiming runtime delivery.
 
-The canonical prepared-load admission restriction on later Commit resubmission is
-an independently bounded loader issue; it does not establish a need to redesign
-Commit retries. Full inverse-cardinality activation, security admission and
+Rerunning LoadHolons after confirmed rollback reuses its prepared-input admission path; it
+does not require a later standalone Commit on a guest-only load Nursery. Prepared-load admission
+for other correction/resubmission paths remains independently bounded. Full inverse-cardinality activation, security admission and
 Welcome UI delivery remain with their owning workstreams.
 
 ### Required implementation boundary
@@ -1825,7 +1865,7 @@ Welcome UI delivery remain with their owning workstreams.
 - Preserve graph-only removal intent through transport and retry. PR #880 delivered
   ordinary replacement, last-member removal and inverse cleanup; do not reimplement
   it under the stale claim that graph-only removals are never persisted. Remaining
-  exact-effect, ambiguity and partial-retry work belongs to the
+  exact-effect, ambiguity and atomic rollback/retry work belongs to the
   [#834 follow-up](#relationship-removal-correctness-follow-up-834). Source uniqueness
   is independent of whether pending deltas are empty; no copied snapshot may restore
   membership removed by accepted intent. No-removal Commits add no removal-only reads.
@@ -1893,21 +1933,20 @@ rekeys, rather than preserving the prohibition. No general Core upgrade protocol
   Book v2 → staged Title v2 assesses and persists that exact contract. Invalid Title v2 remains its
   own subject, not an ancestry-only prerequisite of Book v1.
 - Cover exact inheritance, ValueTypes, constraints/types, rule families, provenance, split bootstrap,
-  operational and foreign-reference failures, distinct same-key/source candidates, and supported
-  sibling publication. Confirm pool collisions never overwrite candidates.
+  operational and foreign-reference failures, distinct same-key/source candidates, and publication from distinct exact sources. Confirm pool collisions never overwrite candidates.
 - Staging from a non-root version exposes that exact predecessor. No-op staging remains no-op;
   graph-only persistence leaves saved ancestry unchanged; publication and full/touched-only retry
   preserve the correct edge and scope.
 - Test disjoint graph-only deltas, same-occurrence conflicts, repeated/idempotent operations,
-  same-target distinct occurrences, explicit unsupported cases, and graph-only/new-version siblings
-  in both processing orders. Inspect persisted results from a fresh transaction.
+  same-target distinct occurrences and explicit unsupported cases. Reject competing graph-only/new-version
+  candidates from the same exact source in both processing orders. Inspect results from a fresh transaction.
 - Verify exact inverse evidence, lineage-derived logical ownership, explicit new-Schema membership,
   and preserved ownership history. Assert DS-SCHEMA-001 without member scans and DS-SCHEMA-002
   unbound/inactive with an accurately reported gap.
 - Test uniqueness against saved and live claims, same-key continuations colliding with another
   lineage, rekeys and historical-key reuse attempts, cross-lineage swaps, new lineages cloned with
-  matching keys, intermediate/abandoned keys, multiple keyed entries for one lineage, and partial
-  retries. Preserve read-time head-selection behavior; assert bounded evidence without Space scans.
+  matching keys, intermediate/abandoned keys, multiple keyed entries for one lineage, and retries
+  after confirmed rollback. Preserve read-time head-selection behavior; assert bounded evidence without Space scans.
 - Preserve bootstrap, no-op/graph-only Core candidates, independent findings, corrected retries,
   and all retained checks. The successor prohibition is superseded by the #831 acceptance criteria.
 - Preserve complete Nursery coverage, deterministic candidate findings, prior outcomes on operational
@@ -2537,7 +2576,7 @@ owns sequencing and acceptance.
 
 Consume saved effective collections under the shared design while preserving prospective
 nursery/affected-bucket inputs, staged successors, semantic inheritance and
-Complete/Rejected/Incomplete behavior. Cover configured minima/maxima, successful absence,
+atomic Complete/Rejected/confirmed-rollback behavior. Cover configured minima/maxima, successful absence,
 settled branching and Version-bound inverse filtering without an independent availability
 evaluator or forced refresh. Audit write-path native lineage membership and topology gates
 before removing read-time membership revalidation. Existing Issue 885 comparison/adoption

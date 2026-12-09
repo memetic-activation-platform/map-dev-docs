@@ -50,13 +50,14 @@ explicit evidence that the completed persistence effects cannot change prepared
 descriptor products. The verdict is produced by persistence orchestration, not a
 caller-selected exemption. Missing or malformed evidence requires reset whenever
 persistence may have occurred. A demonstrably empty attempt and semantic rejection
-before persistence preserve the Session. Incomplete or uncertain persistence
-conservatively resets: successfully written nodes or relationships are not rolled
-back. A relationship-only retry can have effects without adding a SavedHolons member.
+before persistence preserve the Session. Confirmed whole-call rollback also preserves it and
+adopts no provisional guest products. An unknown persistence outcome conservatively resets;
+a lost response is not proof of rollback. A successful relationship-only Commit can have
+effects without adding a SavedHolons member.
 
 Descriptor semantics owns the relationship-input inventory used by this verdict.
 Effect accounting covers both physical SmartLink directions and the complete
-Nursery persistence scope, including previously committed retry participants.
+Nursery persistence scope, including all participants in the successful call.
 Any potentially affecting write can reset the whole Session without inspecting
 which registry entries depend on it. The predicate adds no descriptor acquisition,
 storage read, or inheritance traversal.
@@ -209,8 +210,8 @@ lifetime without rejuvenation. Echoes retain their original observation basis; g
 or new guest results are conservatively dated from host dispatch. Host adoption must pass both
 age and per-entry revision checks. A long request may return valid exact results while expired
 registry returns are discarded without read retry or Commit replay. Commit's affected physical
-relationship-bucket list separately drives targeted membership invalidation, including partial
-outcomes. If a response/effect list is unavailable after possible writes, clear retained membership
+relationship-bucket list separately drives targeted membership invalidation after successful writes.
+Confirmed rollback imports no provisional effects and requires no write-driven invalidation. If a response/effect list is unavailable after possible writes, clear retained membership
 for that Space and fence older fetches; do not infer no writes or replay Commit. This does not
 replace targeted Lineage Registry invalidation or the descriptor Session reset contract. See
 [registry freshness](../architecture/holon-evolution-design-spec.md#62-remote-activity-and-freshness).

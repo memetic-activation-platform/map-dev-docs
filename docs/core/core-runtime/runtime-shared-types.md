@@ -293,7 +293,8 @@ the Space. References preserve that owning context. Existing multi-owner transpo
 registry-owner pools alongside domain/read pools, and returns them to the same host owner;
 registry holons do not move into the executing transaction's pools. Domain transaction completion
 and descriptor Session retirement do not dispose it. Existing Commit responses drive targeted
-lineage invalidation, including Incomplete; unaffected entries survive. No registry Commit,
+lineage invalidation after successful publication; unaffected entries survive. Confirmed rollback
+adopts no guest registry state; unknown outcomes retain conservative invalidation. No registry Commit,
 whole-registry reset, new invalidation manifest or separate snapshot protocol is introduced.
 Local persistence remains deferred.
 

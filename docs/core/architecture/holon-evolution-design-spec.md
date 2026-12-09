@@ -460,15 +460,15 @@ Integrate with existing successful publication/commit and Delete completion path
 | Unpersisted staged edit or abandonment without persistence | No committed-state selection change |
 | Exact-version read | No resolution required |
 
-Invalidate when new evolutionary evidence becomes visible to the runtime. If an operation
-reports failure after partial persistence, use existing recovery/publication semantics and
-invalidate any lineage whose evidence may have changed. Do not assume every failed transaction
-leaves storage unchanged.
+Invalidate when new evolutionary evidence becomes visible to the runtime. A confirmed atomic
+Commit rollback leaves no new saved evidence and adopts no provisional guest registry state.
+An unknown outcome may have persisted: conservatively invalidate potentially affected lineages.
+Earlier successful calls remain published; rollback covers only the failed local attempt.
 
 Existing domain Commit responses supply the evidence for assessing impacted lineages.
 Guest publication paths invalidate affected entries while executing; host outcome handling
 uses those responses to invalidate the same affected entries in the Space-owned registry,
-including Incomplete outcomes and retained resubmission. LoadHolons' built-in Commit follows
+for successful calls and uncertain outcomes. LoadHolons' built-in Commit follows
 the same contract. Invalidation is targeted: no whole-registry reset and no new invalidation
 manifest is required. Staged edits alone are not evidence of saved-state change; ordinary
 non-evolutionary relationship mutations do not invalidate LatestSettled solely for that change.
@@ -561,21 +561,21 @@ Physical occurrence changes have a separate coherence requirement: local writes 
 invalidate affected membership buckets, including materialized inverses and historical key rows
 where written. P2 publication can add O1 OrderedBy P2; retaining only cached P1 evidence would
 incorrectly omit the Person lineage when selection chooses P2. Registry invalidation alone is
-insufficient. Completion/partial-outcome handling must account for persisted or uncertain effects;
+insufficient. Completion handling must account for persisted or uncertain effects;
 a proven no-write Rejected outcome does not require a write-driven membership invalidation.
 Prevent an in-flight older fetch from reinstalling stale evidence after local-write invalidation.
 
 Commit returns a deduplicated affected-bucket list identifying physical (source holon, relationship
 name) scopes within the executing Space. Accumulate potentially affected buckets before link
 write/removal attempts, including declared, paired inverse, shared-root and ownership-index paths.
-Complete and Incomplete outcomes carry the accumulated list; conservative entries for idempotent
+Complete outcomes carry the accumulated list; conservative entries for idempotent
 attempts are permitted. The host invalidates those membership buckets before exposing completion,
 leaving unrelated memberships and their TTL/Reuse/Fresh policies intact. This is not a flush of all
 maximum-age memberships on every Commit and does not replace targeted lineage-selection invalidation.
 
 If persistence may have occurred but the response or complete affected-bucket information is missing
 or unusable, conservatively clear relationship membership for the affected Space and fence older
-fetches. Missing information is not an empty list. A demonstrated no-write rejection needs no
+fetches. Missing information is not an empty list. A demonstrated no-write rejection or confirmed atomic rollback needs no
 write-driven flush. Cache reconciliation must not replay Commit, change its authoritative outcome,
 mutate already returned collections or retarget references. Guest consumers reading after writes
 use the same effect information for request-local coherence; a host return-time invalidation alone

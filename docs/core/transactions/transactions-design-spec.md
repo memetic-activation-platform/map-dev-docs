@@ -160,7 +160,7 @@ mixing pools. Domain completion, archival and descriptor Session reset do not en
 Space runtime teardown does. Registry maintenance does not invoke Commit or publish this state.
 
 Domain Commit responses already supply evidence for targeted invalidation of impacted lineages,
-including partial persistence/Incomplete. Unaffected entries survive. Lazy resolution, freshness
+after successful persistence. Confirmed rollback adds no persisted effects; unknown outcomes require conservative handling. Unaffected entries survive. Lazy resolution, freshness
 and guarded concurrent updates follow the [Holon Evolution contract](../architecture/holon-evolution-design-spec.md).
 No additional public lifecycle, invalidation manifest or whole-registry reset is introduced.
 
@@ -237,9 +237,34 @@ Space-owned read capability.
 
 ### Commit outcomes and resubmission
 
-Commit assesses the prospective candidates before persistence. Blocking semantic findings produce Rejected without entering persistence. Complete indicates that the required persistence work succeeded. Incomplete is an accepted partial-persistence outcome: successful writes remain saved, staged work and diagnostics are retained, and the caller can remediate correctable failures and resubmit. Resubmission reuses saved identities and completes remaining work; it must not recreate already saved holons merely because an earlier attempt was incomplete.
+Each local Commit persistence attempt uses one normal-order Holochain zome call. After semantic
+validation, all node, relationship, paired local inverse and index writes succeed together or the
+call aborts and none of that attempt's writes persist. Earlier successful calls are unaffected;
+this is neither distributed atomicity nor atomic DHT observation.
 
-A successful coordinator call carrying Incomplete is not an aborted zome call. Source-chain rollback on an aborted call does not make every MAP Commit attempt all-or-nothing. Lifecycle consumers must distinguish transport success, persistence progress, domain completion and current authorization. They use the existing saved-state and retry mechanisms; no new transaction journal or rollback subsystem is implied.
+| Outcome | Persistence and retained work |
+| --- | --- |
+| Rejected | Blocking semantic findings; no persistence. Return findings and staged work for correction. |
+| Complete | The local call's full write set passed final Holochain validation and persisted. Adopt returned state. |
+| Confirmed rollback | Propagate persistence failure through the outer ExternResult error boundary. Retain the host's pre-attempt Nursery and transient pools; resubmit Commit in the same open transaction. |
+| Unknown outcome | A lost/unusable response does not prove rollback. Preserve pre-call work but reconcile persistence evidence before retrying an operation that could create new identities. |
+
+Do not catch persistence failures and return a successful envelope carrying Incomplete or another
+error payload: that permits Holochain to commit the actions already assembled. Provisional guest
+Committed markers and saved IDs do not establish publication before the whole call succeeds.
+A confirmed abort adopts no guest pools, provisional IDs, Commit progress or cache products.
+Typed operational errors must preserve confirmed rollback versus transport uncertainty. The old
+successful Incomplete response with a persisted prefix is superseded intended behavior, not a
+second retry protocol; its runtime replacement is tracked in the implementation plan.
+
+LoadHolons retains its built-in Commit in the same call. After confirmed rollback, rerun the load
+from the same prepared input and host pre-call context, including the same designated Space.
+No pre-persistence guest Nursery snapshot is shipped back merely to resume failed persistence.
+Guest-local temporary/provisional IDs may change because the failed attempt published nothing.
+Validation rejection still returns staged findings for correction; a successful load adopts its
+returned state. Never rerun automatically on an unknown outcome or provision another bootstrap
+Space as part of retry. The existing host's staged keyless Space remains designated.
+
 
 The host commit-ingress guard prevents external request mutations from racing in-flight commit ingress. It is a host-concurrency guard, not a general distributed-isolation mechanism.
 
@@ -301,18 +326,19 @@ produce NoAction, a graph-only update or a new saved successor. A candidate may 
 prospective disposition as it is edited without becoming a second candidate.
 
 Commit independently enforces this invariant before any persistence, including reconstructed
-worksets and work retained after Incomplete. Two distinct candidates derived from the same
+worksets and host work retained after confirmed rollback. Two distinct non-abandoned candidates derived from the same
 exact saved source reject even if their deltas are empty, disjoint or apparently compatible.
 Repeating the same candidate reference is not evidence of two distinct candidates. Distinct
 candidates retain distinct temporary identities; pool/key-index behavior must not hide them.
 
-A NoAction, completed or abandoned candidate does not implicitly release its
-exact-source registration for another distinct candidate in the same transaction.
-If an attempt has already persisted work, use the retained resubmission contract
-rather than expose another editable snapshot. Releasing or replacing a registered
-candidate requires a separately defined lifecycle operation; abandonment alone
-does not authorize it. This preserves existing work without requiring staging to
-make an immutable completed/abandoned candidate editable again.
+Explicit abandonment of an uncommitted candidate releases its exact-source registration,
+allowing a fresh candidate in the same transaction. The abandoned entry may remain enumerable
+for diagnostics but is excluded from duplicate-source validation and persistence. This does not
+reconcile two competing candidates: staging still prevents a second registered non-abandoned
+candidate. NoAction or completion alone does not release registration. Committed candidates
+cannot be edited or abandoned. Confirmed rollback retains the host pre-attempt candidate,
+without adopting provisional guest Committed markers. An unknown outcome requires reconciliation
+before any replacement or identity-creating retry.
 
 This is not a lineage-wide singleton or a distributed branch-prevention rule. Different
 transactions may stage the same saved version independently; one transaction may stage
@@ -378,31 +404,34 @@ Validate continuity against authoritative saved-source/predecessor evidence, not
 candidate's proposed governor, so retyping cannot disable lifecycle or membership restrictions.
 Do not silently adopt a newer descriptor or treat retyping as a permitted graph-only operation.
 Initial creation may attach/change its governor before first publication under normal validation;
-a retained partial-Commit retry must preserve a governor already established in saved state.
+a subsequent attempt must preserve any governor established by an earlier successful call.
 No descriptor migration/retyping mechanism is defined by this contract. Required read failure
 propagates rather than authorizing a weaker policy.
 
-Initial node publication followed by Incomplete relationship persistence does
-not reopen governor selection. Retain the first-publication candidate's admitted
-exact governor even when its DescribedBy link has not finished materializing.
-Resubmission completes that same association under the existing retained-work
-contract; missing link evidence is not permission to choose another governor.
-If the original governing evidence cannot be established, fail preparation rather
-than assess the retry against its own proposed replacement contract.
+The first successful atomic publication establishes the exact governor and fixed membership
+together. Guest to_committed/is_accessible guards remain useful during an attempt, but a provisional
+node ID followed by call failure publishes no governor or unfinished node. Retry uses the host's
+pre-attempt editable state and passes validation again. Existing saved-source governor continuity
+still prevents changing contracts to evade restrictions. No retained published-prefix admission
+snapshot, independent admission record or special first-publication repair protocol is required.
+Unknown outcomes and unsupported historical unfinished data do not authorize choosing a new
+governor; do not manufacture a recovery capability from missing links.
 
 InstanceVersioningAllowed and MembershipFixedAtFirstCommit are defined by their owning
 [descriptor semantics](../type-system/descriptor-semantics-rules.md#instance-versioning-policy) and
 [relationship constraints](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit).
-Staging supplies early refusal without losing existing edits; Commit revalidates transported and
-reconstructed candidates before any node/link write. Domain Commit completion and inverse
+Staging supplies early refusal without losing existing edits; Commit validates live editable
+candidates before any node/link write. Confirmed rollback retains the pre-attempt host candidates,
+not guest-side Committed markers for rolled-back actions. Successfully published candidates remain
+immutable; no relationship-only continuation of a failed local persistence call is required. Domain Commit completion and inverse
 materialization do not independently relax these lifecycle invariants.
 
 ### Commit relationship-cache effects
 
 The Commit outcome carries a deduplicated physical affected-bucket list scoped to the executing
 Space, accumulated before potential link additions/removals, including derived inverses and index
-writes. Complete and Incomplete responses support targeted membership invalidation; retries may
-conservatively report idempotent attempts. Missing/unusable responses or required effect information
+writes. Successful Complete responses support targeted membership invalidation; retries may
+conservatively report idempotent attempts. Confirmed rollback returns no durable effect list. Missing/unusable responses or required effect information
 after possible persistence require a conservative Space membership-cache flush, not Commit replay.
 A proven no-write outcome needs no write-driven invalidation. Fence older fetches and retain the
 separate lineage-selection and descriptor-reset contracts. See the

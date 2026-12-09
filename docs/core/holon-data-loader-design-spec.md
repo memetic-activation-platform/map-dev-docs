@@ -45,9 +45,15 @@ HolonSpace.HolonType, attach the Space's DescribedBy before LoadHolons invokes i
 Do not import a keyed MAP.CoreSchemaSpace instance or add a second provisioning flow. Ordinary
 loads reuse the designated saved Space. The same package can load unchanged into different Spaces;
 the marker does not become a new reference variant, a persistent property on domain holons or an
-extra relationship kind. Existing inverse materialization and Complete/Rejected/Incomplete retry
-semantics remain: preserve the transaction/Nursery and bound Space reference for resubmitting
-Commit after Incomplete, rather than rerunning the load or allocating another Space.
+extra relationship kind. Keep the built-in Commit inside the load call and make persistence
+failure abort that entire call. On confirmed rollback, rerun LoadHolons from the same prepared
+input and host pre-call transaction, preserving the already designated saved or staged keyless
+Space. Do not transport a guest pre-persistence Nursery snapshot merely for this retry, and do
+not allocate another bootstrap Space. Guest-local temporary/provisional identities may change;
+no new node/link/index from the aborted attempt persisted. Validation rejection still returns its
+staged findings for correction. Successful loading adopts returned state normally. A missing or
+unusable response is an unknown outcome, not permission to assume rollback and rerun. See the
+[atomic outcome contract](transactions/transactions-design-spec.md#commit-outcomes-and-resubmission).
 
 ---
 

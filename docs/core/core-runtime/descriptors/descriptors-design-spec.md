@@ -1034,10 +1034,11 @@ must not install a registry or publish products into the active host Session.
 
 Commit reconciliation first applies its authoritative persistence-effect verdict.
 Only a retained originating Session that remains current and active may adopt
-returned saved products. Descriptor-affecting Complete, Incomplete, uncertain
+returned saved products. Descriptor-affecting Complete, uncertain
 outcomes and retired originating Sessions discard the return. A Rejected response
 may contribute eligible saved products when reconciliation proves no persistence
-and retains the originating Session. Frozen candidate products remain excluded.
+and retains the originating Session. Confirmed atomic rollback imports no guest products and
+preserves the pre-call Session. Frozen candidate products remain excluded.
 
 Validate every selected result and its dependencies before publication, including
 sealed state, exact source identity, saved describing type and prepared metadata.
