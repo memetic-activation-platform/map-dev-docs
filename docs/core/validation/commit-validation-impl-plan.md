@@ -1841,9 +1841,10 @@ Before reporting #834 complete, record:
 - A concrete #870/#898 profile-enablement handoff requiring effective selection
   and Capability 4 prospective inverse-cardinality enforcement; schema fixtures
   alone do not establish production creation/replacement/revival readiness.
-- Stored-root versus selected-version membership matching retains accepted physical
-  anchors and occurrence IDs. Ordered/duplicate editor delivery remains RC2/RC3;
-  #898 integrates ordinary staged saved-Lineage target resolution and loader matching.
+- Preserve accepted physical anchors, occurrence IDs and existing supported binding behavior
+  in #834’s bounded removal paths; reject genuinely unsupported/ambiguous effects before writes.
+  Selected-version U1/U3 read/mutation/import matching acceptance belongs entirely to #898 and
+  is not a #834 completion gate. Ordered/duplicate editor delivery remains RC2/RC3.
 - Generic required/fixed DescribedBy facts and loading_space TDL/JSON round trips,
   saved/staged keyless designation, relocation and rerunning LoadHolons after confirmed rollback preserve
   their owning schema/provisioning contracts. No key or new Space is invented.

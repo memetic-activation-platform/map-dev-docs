@@ -153,6 +153,10 @@ remain supported. No second public API family, universal metadata bag or fabrica
 
 ## Staged reads and binding-aware matching integration
 
+#898 owns the complete selected-version matching acceptance matrix below. It is not a #834
+completion requirement. #834 preserves physical anchors/occurrence identity and hardens supported
+removals under existing bindings; #897 supplies normalized persistence anchors and binding metadata.
+
 
 
 - #898 integrates ordinary staged reads that resolve saved Lineage-bound targets; stored reads
