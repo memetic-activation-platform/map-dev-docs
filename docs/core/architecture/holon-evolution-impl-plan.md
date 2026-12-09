@@ -332,8 +332,14 @@ and [loader contract](../holon-data-loader-design-spec.md#contextual-target-load
 
 ### Lifecycle authority consumed by #834
 
-#834 owns declaring MembershipFixedAtFirstCommit true on DescribedBy and enforcing it through
-existing staging/Commit lifecycle validation. Keep Version-bound exact governor identity, initial
+#834 owns explicitly declaring MembershipFixedAtFirstCommit true on DescribedBy and HasInterior,
+including the Agent Spaces HasInterior TDL and regenerated canonical/bootstrap/package artifacts,
+and enforcing it through existing staging/Commit lifecycle validation. HasInterior remains
+Version-bound ExactlyOne to the stable Space: initial creation establishes the association, and
+graph-only updates and successors retain that exact Space after successful atomic publication.
+Verify removal/reassignment refusal before writes and restrictive inheritance; definitional status
+alone does not establish fixed membership. #897 consumes this invariant for Lineage-bound
+IsInteriorOf persistence; #870 owns constitution/bootstrap consumer orchestration. Keep Version-bound exact governor identity, initial
 pre-publication construction, graph-only/successor/NoAction candidates and retained retry behavior.
 Retain authoritative saved-governor continuity to prevent policy evasion through retyping; an
 independent new lineage may choose its own valid governor. Verify specialization cannot relax

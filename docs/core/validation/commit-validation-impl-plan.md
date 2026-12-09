@@ -1774,8 +1774,12 @@ nor waits for RC2/RC3 to harden its supported set-style paths.
 
 **Lifecycle and stable-Space handoff.** #834 implements the existing generic
 versionability, fixed-membership, governor and staging contracts. Explicitly set
-MembershipFixedAtFirstCommit true on Version-bound DescribedBy and retain exact
-saved-governor continuity; #897 consumes those facts for generic Lineage-bound
+MembershipFixedAtFirstCommit true on Version-bound DescribedBy and HasInterior, including the
+Agent Spaces declaration and regenerated artifacts. HasInterior remains ExactlyOne: creation
+establishes its Space association, and graph-only edits/successors cannot remove or change that
+exact Space after successful publication. Test restrictive inheritance and no-write refusal;
+definitional status alone is not the lock. #897 consumes this policy for IsInteriorOf persistence;
+#870 owns constitution/bootstrap orchestration. Retain exact saved-governor continuity; #897 consumes those facts for generic Lineage-bound
 Instances eligibility without a name-based exception. Consume the
 hybrid plan's stable keyless/domain-property-free HolonSpace and minimal optional
 Core SpaceProfile scope. Reuse required DisplayName/Description and Canonical.NoneRule;
@@ -1845,6 +1849,8 @@ Before reporting #834 complete, record:
   in #834’s bounded removal paths; reject genuinely unsupported/ambiguous effects before writes.
   Selected-version U1/U3 read/mutation/import matching acceptance belongs entirely to #898 and
   is not a #834 completion gate. Ordered/duplicate editor delivery remains RC2/RC3.
+- Explicit required/fixed HasInterior declaration, generated Agent Spaces artifacts, valid initial
+  association, graph-only/successor removal/reassignment refusal and specialization non-relaxation.
 - Generic required/fixed DescribedBy facts and loading_space TDL/JSON round trips,
   saved/staged keyless designation, relocation and rerunning LoadHolons after confirmed rollback preserve
   their owning schema/provisioning contracts. No key or new Space is invented.
