@@ -1710,7 +1710,7 @@ reviewed against current main; the former PR #101 merge hold no longer applies.
 | Remaining concern | Delivery and observable evidence |
 | --- | --- |
 | Two candidates from one exact saved source | Repeated staging preserves/reuses the registered work or exposes it for recovery. Reconstructed duplicates reject before writes, including disjoint/net-empty edits and graph-only/successor pairs, in either processing order. Explicit abandonment of an uncommitted candidate frees the source slot; retained abandoned entries do not participate in duplicate-source checks. NoAction/completion alone do not free it, and Committed work cannot be abandoned. |
-| Distinct sources contribute to one inverse | Keep different exact versions and independent sources eligible. Version-bound inverses retain separate exact effects. Approved fixed Lineage-bound inverses retain shared historical roots; forbidden association removal/reassignment rejects before writes, without historical support scans or generic mutable-Lineage removal. Capability 4 owns general prospective cardinality. |
+| Distinct sources contribute to one inverse | Keep different exact versions and independent sources eligible. Version-bound inverses retain separate exact effects. Approved fixed Lineage-bound inverses retain shared historical roots; forbidden fixed-association removal/reassignment rejects before writes rather than using historical support to authorize it. Preserve existing support scans for remaining supported mutable Lineage-bound inverses until their declarations change; do not remove the generic mechanism. Capability 4 owns general prospective cardinality. |
 | A target summary matches several physical links | Establish an exact supported effect or refuse before writes. Preserve repeated-occurrence warnings until the decision; retain known set-style no-ops. Never infer remove-all, arbitrary occurrence selection or a general ordered editor from a target-only request. |
 | Cleanup threatens ownership or historical keys | Reject forbidden Home Space edits under fixed membership and exact governor continuity before writes. Other supported cleanup preserves initial Owns/key discovery and additional historical key rows. Test reconstructed inputs and updates while a different Space is current. |
 | Failure after forward deletion, before inverse/replacement completion | Abort the actual outer zome call. A fresh read must show the entire pre-attempt graph, with no half-deleted pair. Retain host pre-call staged work and resubmit Commit. |
@@ -1789,12 +1789,22 @@ source conversion and actual Space identity. Missing designation fails without k
 fallback. TDL/loader/provisioning changes remain in #834. Do not introduce persisted
 Space aliases, a second retry protocol or legacy-data migration.
 
-#870 owns Welcome/constitution/Open presentation and orchestration. #897 owns the
-coordinated hybrid declarations and compact metadata; #898 owns general navigation
-activation. Do not convert DAHN pairs inside #834 merely for fixture convenience.
-Use the existing Version-bound ReferencesProperty/ReferencedByBook fixture for
-independent removal/retry evidence; preserve supported current DAHN behavior and
-refuse unsupported effects explicitly. Approved fixed associations reject ordinary
+#870 owns Welcome/constitution/Open presentation and orchestration. #834 additionally converts
+ChosenByVisualizerPreference and PreferredByVisualizerPreference to Version binding, as already
+required by the accepted DAHN contract. PreferredVisualizer remains Version-bound and PreferredUsage
+remains Lineage-bound. Regenerate canonical imports and bootstrap/package artifacts together; this
+is a bounded declaration conversion, not delivery of effective inverse selection or root-placement
+changes. Update root-valued inverse test expectations to exact preference-version evidence and
+verify preference replacement/Usage clearing, predecessor history and atomic rollback/retry.
+The source audit at map-holons 541861dd found no direct production consumers of these two inverse
+names; current production preference selection uses Agent discovery and forward associations.
+Verify that remains true on the implementation branch. Retain support scans for all remaining
+currently supported mutable Lineage-bound inverses, including production discovery paths. Do not
+blanket-refuse existing supported DAHN operations or infer those other declarations have changed.
+#897 consumes the two converted declarations and owns the remaining coordinated hybrid declaration,
+root-placement and compact metadata work; #898 owns general navigation activation. Keep the
+Version-bound ReferencesProperty/ReferencedByBook fixture for independent removal/retry evidence;
+refuse genuinely unsupported effects explicitly. Approved fixed associations reject ordinary
 removal/transfer; effective absence after retraction does not authorize erasing
 historical support. Minimal profile schema/persistence tests are not proof of full
 prospective replacement/revival cardinality or navigation delivery.
@@ -1821,6 +1831,11 @@ Before reporting #834 complete, record:
 - Explicit abandonment after a rejected, uncommitted candidate releases its exact-source slot;
   repeat staging creates fresh editable work and Commit ignores the retained abandoned entry.
   NoAction/completion alone do not free registration; Committed work is not abandonable.
+- Both preference inverse conversions preserve exact source-version evidence: removing one
+  version’s association leaves other versions’ exact inverses intact. PreferredUsage remains
+  Lineage-forward with current placement until #897; do not claim root-addressed navigation.
+  Regenerate and verify schema artifacts, preference replacement/Usage clearing and rollback/retry.
+  Retain regression coverage for shared inverse support among the remaining Lineage-bound inverses.
 - Strict bootstrap, keyless Space/optional profile and generated/package resource
   checks, coordinated with the owning producers before activation.
 - A concrete #870/#898 profile-enablement handoff requiring effective selection

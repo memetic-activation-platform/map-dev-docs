@@ -1033,11 +1033,16 @@ baseline, not an outstanding design choice. Continuing Agent/Slot/shared Usage t
 Lineage-bound; adopted Visualizer/subject definitions are Version-bound; all nine listed inverses
 retain exact Version-bound source evidence. Do not reinstate all-Version or all-Lineage defaults.
 
-- #834 owns lifecycle/staging/removal/retry safety. Use already suitable exact fixtures and preserve
-  supported existing binding behavior or explicitly reject unsupported operations before writes.
-  Do not convert DAHN declarations merely to simplify tests or make #834 depend on #897 activation.
-- #897 owns these DAHN declarations, normalized forward/inverse placement, exact mutable inverse
-  evidence, compact metadata and regenerated canonical/bootstrap/package artifacts. Change readers,
+- #834 owns lifecycle/staging/removal/retry safety and the bounded Version-binding conversions of
+  ChosenByVisualizerPreference and PreferredByVisualizerPreference, with regenerated canonical,
+  bootstrap and packaged artifacts. Their forwards retain Version and Lineage binding respectively.
+  Update exact-inverse tests and cover preference replacement/Usage clearing and atomic retry.
+  The 541861dd source audit found no direct production reads of these inverse names; verify on the
+  implementation branch. Keep existing support scans and supported behavior for all remaining
+  mutable Lineage-bound inverses. Use suitable exact fixtures for independent removal evidence.
+- #897 consumes those two conversions and owns the remaining DAHN declarations, normalized
+  forward/inverse placement, exact mutable inverse evidence, compact metadata and corresponding
+  regenerated canonical/bootstrap/package artifacts. Change readers,
   writers and retry/removal addressing coherently; do not activate declarations alone.
 - #898 and DAHN consumers own integrated navigation, lineage identity comparisons, configuration
   compatibility and personal-index/prepared-product invalidation, with coordinated activation evidence.
@@ -1045,7 +1050,7 @@ retain exact Version-bound source evidence. Do not reinstate all-Version or all-
 ### Implementation checks and cost evidence
 
 1. Prove identical root anchoring when authoring against different versions of the same target:
-   creation, deduplication, removal and retained Incomplete retry use the normalized persisted target.
+   creation, deduplication, removal and retry after confirmed atomic rollback use the normalized persisted target.
    Test exact inverse targets and whole-source selection/intersection; no DAHN successor walker.
 2. Audit exact-reference comparisons: Agent/Slot continuity uses Space-qualified lineage identity;
    Visualizer and subject adoption stays exact. Test Agent succession without lost personal records,

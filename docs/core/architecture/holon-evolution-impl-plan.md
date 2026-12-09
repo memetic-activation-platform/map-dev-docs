@@ -8,8 +8,11 @@
 The [DAHN binding table](../hx/dahn-design-spec.md#dahn-target-binding-contract), root-addressed
 inverse discovery, automatic saved Lineage-forward traversal, successful-None defaults and existing
 open-experience behavior are accepted. Reconcile implementation against those contracts rather than
-reopening their allocation. #834 supplies the safety/lifecycle/profile foundation; #897 owns
-DAHN declaration/materialization changes and #898/DAHN consumers own integrated navigation activation.
+reopening their allocation. #834 supplies the safety/lifecycle/profile foundation and converts
+ChosenByVisualizerPreference and PreferredByVisualizerPreference to Version binding, with generated
+artifacts and exact-inverse regression coverage. #897 consumes those conversions and owns the
+remaining DAHN declaration/materialization changes; #898/DAHN consumers own integrated navigation
+activation. Preserve support scans for remaining current mutable Lineage-bound inverses.
 This plan does not claim implementation delivery or authorize PR merge.
 
 ## Approved hybrid binding
@@ -566,8 +569,9 @@ registry lookup. This is planned enforcement, not a claim that current Commit al
   Check an inverse with paired-forward Lineage / own Version and non-root exact target is valid.
 - DAHN consumes automatic combined retrieval and lineage identity comparisons under its accepted
   binding table; the explicit lineage operation remains available. Do not globally root-normalize
-  exact Agent reads. This is #897/#898 integration scope,
-  not a requirement to change DAHN declarations just to complete #834 removal fixtures.
+  exact Agent reads. This is #897/#898 integration scope. #834’s two preference inverse conversions
+  do not include root-placement or selected-version navigation; #897 consumes them rather than
+  reimplementing their declaration change.
 
 ### Combined bucket retrieval and prospective scope (IE2–IE5)
 
