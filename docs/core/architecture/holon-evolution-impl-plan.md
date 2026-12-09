@@ -765,6 +765,11 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
 
 ## Ordinary saved-key lookup: resolve before matching
 
+#834 owns the independent unsaved-Space guard and zero-storage-read test: an unsaved designated
+Space has no saved-key index, so discovery returns no roots and single saved lookup reports
+not-found. Preserve staged lookup and direct loading_space resolution; saved-backed staged
+Spaces still use their persisted scope. #898 owns the selected-version lookup cutover below.
+
 Implement the approved §7.3 policy in the existing saved-holon lookup service/Dance path, not
 inside the key composer. At the audited baseline, get_saved_holon_by_key_internal calls
 get_lineage_heads_by_key and chooses matching active heads. Replace that selection path with:

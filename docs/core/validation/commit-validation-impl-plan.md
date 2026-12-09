@@ -1793,6 +1793,12 @@ source conversion and actual Space identity. Missing designation fails without k
 fallback. TDL/loader/provisioning changes remain in #834. Do not introduce persisted
 Space aliases, a second retry protocol or legacy-data migration.
 
+#834 owns the saved-key discovery guard for an unsaved runtime-designated Space: return no
+lineage roots before asking for a saved ID, traversing ownership or reading storage. Single
+saved-holon lookup retains ordinary not-found behavior. Keep staged/Nursery lookup and direct
+loading_space resolution available. Check saved identity rather than rejecting all staged
+references; a staged reference backed by a saved Space retains its persisted scope.
+
 #870 owns Welcome/constitution/Open presentation and orchestration. #834 additionally converts
 ChosenByVisualizerPreference and PreferredByVisualizerPreference to Version binding, as already
 required by the accepted DAHN contract. PreferredVisualizer remains Version-bound and PreferredUsage
@@ -1854,6 +1860,9 @@ Before reporting #834 complete, record:
 - Generic required/fixed DescribedBy facts and loading_space TDL/JSON round trips,
   saved/staged keyless designation, relocation and rerunning LoadHolons after confirmed rollback preserve
   their owning schema/provisioning contracts. No key or new Space is invented.
+- An unsaved designated Space yields empty saved-key roots/ordinary saved not-found with zero
+  storage reads, while staged lookup and loading_space still work. Verify a saved-backed staged
+  Space and the same Space after successful publication take the normal saved lookup path.
 - RC1 read/identity/transport integration without raw-lock escape or discriminator
   loss; unsupported occurrence editing remains explicitly refused until its owner
   delivers it.

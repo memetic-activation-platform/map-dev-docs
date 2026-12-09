@@ -934,6 +934,13 @@ links on every target successor.
 
 ### 7.3 Saved-key lookup and query extent
 
+When the runtime-designated Space has no saved identity yet, saved-key candidate discovery
+returns no lineage roots without storage reads. Single saved-holon lookup consequently reports
+ordinary not-found. Staged/Nursery lookup remains independent, and contextual loading_space
+resolution uses the designated reference directly. This guard tests absence of a saved identity,
+not the reference variant: a staged reference backed by an existing saved Space retains its
+persisted lookup scope. Once the Space is successfully published, ordinary saved lookup applies.
+
 Ordinary saved-key lookup MUST resolve candidate lineages before matching the requested key.
 The historical keyed Owns index discovers candidates; it neither asserts the current key nor
 selects a branch. The lookup protocol is:
