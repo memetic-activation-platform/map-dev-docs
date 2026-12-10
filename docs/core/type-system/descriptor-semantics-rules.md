@@ -692,6 +692,15 @@ populated value of the carrying PropertyType.
 This rule validates the declaration of a default. It does not authorize the kernel to materialize
 that default into another holon.
 
+Array-valued properties and defaults obey the
+[Value Array contract](value-array-design-spec.md): omission expresses no values;
+a present array must be non-empty. Required array properties require a non-empty
+value, possibly supplied by ordinary producer default population. Explicit empty
+arrays are invalid and are never normalized to absence. Element typing, array
+constraints, and indexed findings use the same shared value semantics.
+BaseValueValueType includes arrays; the contextual default rule above still selects
+the holding property's exact ValueType rather than the broad representation type.
+
 ### 2.7 Relationship-Descriptor Integrity
 
 #### DS-REL-001: Bijective inverse pairing

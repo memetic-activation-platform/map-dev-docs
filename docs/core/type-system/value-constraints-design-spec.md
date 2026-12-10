@@ -171,6 +171,17 @@ A valid constraint declaration satisfies all of the following:
 Invalid constraint declarations make the owning value-type contract invalid.
 They are not silently ignored or treated as advisory.
 
+## Value arrays
+
+The [Value Array Design Specification](value-array-design-spec.md) defines typed
+flat scalar arrays, serialization, source completion, equality, and indexed findings.
+Array property values must be non-empty; optional values are omitted when unpopulated.
+Scalar-specific descriptors reject arrays, while BaseValueValueType includes them.
+Reuse shared preparation and scalar element semantics for enum membership and every
+effective element constraint. Execute ItemCountConstraint and UniqueItemsConstraint
+through the same pure capability used by Commit and authored-literal validation.
+Array-level findings use the value location; element findings carry a structured index.
+
 ## Value conformance
 
 For a value `V` declared by value type `T`, conformance is evaluated against
@@ -243,8 +254,8 @@ Equals. This does not relax authored-literal validation or stored-data validatio
 
 ## Authored literal validation
 
-ValueDescriptor exposes a shared validate_literal capability taking a scalar
-BaseValue and returning Result<(), HolonError>. It validates representation,
+ValueDescriptor exposes a shared validate_literal capability taking a supported
+BaseValue, including an array, and returning Result<(), HolonError>. It validates representation,
 applicable effective value constraints and executable value validation semantics,
 including enum membership where relevant. It does not stage, mutate, commit,
 construct a dummy holon, or validate unrelated collection members. Missing or

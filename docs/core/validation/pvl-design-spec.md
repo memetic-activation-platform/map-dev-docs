@@ -426,11 +426,19 @@ Violation:
 
 ## 6.6 Collection Values
 
-Where native property arrays or collections are supported:
+The target native representation is BaseValue::ArrayValue(ValueArray), with
+homogeneous typed vectors of string, Boolean, integer, enum-token, or bytes scalars.
+PropertyValue remains an alias for BaseValue. See the
+[Value Array contract](../type-system/value-array-design-spec.md).
+
+For native property arrays:
 
     MAX_COLLECTION_ITEMS = 1_024
 
-A collection must not contain more than 1,024 elements.
+A populated property array must be non-empty and must not contain more than 1,024
+elements. Empty arrays may decode structurally but are invalid property values;
+PVL does not silently omit them or mutate the property map. Requiredness of absent
+properties remains descriptor-dependent.
 
 Each element must independently satisfy its scalar or byte-value limit.
 
@@ -453,7 +461,11 @@ Violations:
         item_index,
     }
 
-Grounding note (v0.2): the current `PropertyValue` (`BaseValue`) has no collection variant, so these rules are satisfied by construction and require only regression tests until a collection representation is introduced.
+The typed native variants exclude heterogeneous arrays by construction. Malformed
+wire/input shapes must fail explicitly; scalar limits and collection-count checks
+still execute over every actual array. Reuse the stable native diagnostic registry,
+with element indexes where applicable. Array constraint evaluation remains separate
+from these representation checks.
 
 ---
 
@@ -478,7 +490,9 @@ Violation:
 
 If the current `PropertyValue` model cannot represent nested values, this limit is satisfied by construction and requires only a regression test.
 
-Grounding note (v0.2): verified — `BaseValue` is scalar-only, so value depth is fixed at 1 today. The depth-2 allowance is reserved headroom for a future collection representation.
+The native ValueArray variants contain scalar wrappers and cannot contain another
+ValueArray. A bytes scalar's byte vector does not add a value-nesting level.
+Validate malformed external representations before accepting a native value.
 
 ---
 
@@ -1498,9 +1512,12 @@ Status of the pre-implementation decisions, updated for v0.7 after integration r
 1. Confirm the proposed numeric limits against real serialized fixtures.
    **Initially measured** (Section 12.4). Entry-level limits pass the acceptance rule against the core-schema corpus. Tag measurements used the superseded encoding; ratification requires re-measurement with the shared Tag v1 encoder, published as a committed reproducible artifact, and coverage of representative content holons.
 2. Confirm whether property collections currently exist in `PropertyValue`.
-   **Resolved.** They do not: `PropertyValue = BaseValue` has five scalar variants. Section 6.6 is satisfied by construction.
+   **Resolved target.** PropertyValue remains BaseValue and adds a typed ValueArray
+   variant. Section 6.6 applies to populated arrays; implementation delivery is
+   tracked separately in the Commit Validation implementation plan.
 3. Confirm whether nested values are representable at all.
-   **Resolved.** They are not. Section 6.7 is satisfied by construction.
+   **Resolved target.** Nested value arrays remain unrepresentable because ValueArray
+   contains only scalar wrappers. Section 6.7 retains its structural boundary.
 4. Confirm the exact canonical property-name validation already provided by `PropertyName`.
    **Resolved.** `PropertyName(pub MapString)` is a thin wrapper with no validating constructor; PVL implements the Section 5.3 rules itself. Fixtures must confirm that existing core-schema names pass them.
 5. Confirm the current SmartLink tag fields and serialized size.
