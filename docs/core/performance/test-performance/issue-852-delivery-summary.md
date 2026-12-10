@@ -6,6 +6,10 @@ PRs 855 and 854. Issue 852 is closed. This summary records the final test-side
 countermeasures; earlier captures in this directory remain historical evidence
 for their named code checkpoints, not measurements of the final merged state.
 
+**Historical outcome model:** Incomplete/relationship-retry coverage below records the named
+delivered revision. It is superseded as intended behavior by the [atomic Commit contract](../../transactions/transactions-design-spec.md#commit-outcomes-and-resubmission);
+no new runtime test or unknown-outcome recovery delivery is claimed.
+
 ## Countermeasures and coverage
 
 - Replace standalone persisted-graph verification in 14 graph/lineage/retry fixtures

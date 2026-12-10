@@ -22,6 +22,45 @@
 > [#888](https://github.com/evomimic/map-holons/issues/888). The other capabilities retain their
 > separately recorded delivery status.
 
+## Populated scalar arrays (#866)
+
+[Issue #866](https://github.com/evomimic/map-holons/issues/866) is the separately owned
+end-to-end delivery unit for the
+[Value Array contract](../type-system/value-array-design-spec.md). The December 9,
+2026 representation, source-completion, presence, equality/compatibility, and indexed
+finding decisions close its design-reconciliation gate. This records accepted target
+design, not delivered implementation. #811 and #812 were delivered by PR #869;
+existing preparation-demand and descriptor-product foundations are available.
+
+Extend BaseValue with ArrayValue(ValueArray), retain PropertyValue = BaseValue and
+all scalar encodings, and implement the agreed typed runtime wire shape. Author plain
+arrays in TDL/JSON; use LoaderHolon's property map and existing final enum/default
+completion rather than an added source-literal property or transport pool. Optional
+array properties are omitted when unpopulated; explicit empty arrays are invalid,
+and required arrays need non-empty assignments. Defaults retain contextual typing
+and existing producer ownership. ArrayElement paths preserve property/index and
+constraint provenance across Rust, wire, and SDK.
+
+Extend consumer-declared preparation to exact scalar element descriptors, constraints,
+and enum members, retaining zero backend acquisition/derivation during evaluation.
+Activate ItemCountConstraint and UniqueItemsConstraint through shared semantics;
+retain mandatory attachment checks, interpretation guards, and exact identities.
+Update native PVL and canonical encoding paths through their existing shared owners.
+
+Acceptance requires scalar encoding compatibility, each array kind, empty assignment
+rejection and ordinary absence/requiredness behavior, enum-array defaults, indexed
+invalid enum/element findings, bytes-scalar versus array distinctions, TDL/import
+round trips, prepared-read bounds, and public loader/Commit/fresh-readback evidence
+for both string and enum arrays. Use client-visible dance fixtures and separate
+Integrity/conductor evidence where substrate rejection is claimed. Keep implementation
+WASM-safe. General array query operators, semantic-key interpolation, historical
+string migration, Examples, and Dance transport declarations remain separate work.
+DevDocs #87 already defers Examples and cites #866; it is not an array dependency gate.
+
+The C3a/C3b array deferrals below describe their delivered baseline. #866 supersedes
+that deferral for its stated array scope when its implementation lands; do not report
+partial representation-only changes as complete array support.
+
 ## Purpose
 
 This plan delivers Descriptor-Aware Holon Validation as a sequence of usable capabilities rather
@@ -414,8 +453,8 @@ the delivery-status evidence.
   `CommitsAttempted` counts live validation and node-persistence candidates and excludes
   `Abandoned` and already `Committed` entries.
   Regenerate `generated/json-imports/dance/schema.json` from TDL rather than hand-editing it.
-  `Rejected` remains distinct from `Incomplete`; the latter retains its operational persistence
-  failure meaning.
+  `Rejected` remains a semantic no-write response. The atomic rollback follow-up below supersedes
+  the delivered `Incomplete` persistence-failure behavior.
 - Add `Rejected` to `LoadCommitStatus.MapEnumValueType` and its Rust status representation, then
   update the transaction, loader, and Sweettest status consumers. Rejection means attempted and
   refused, not skipped.
@@ -435,14 +474,14 @@ the delivery-status evidence.
   capability introduces no separate Commit-plan representation. Rejection performs zero writes,
   leaves the transaction open with its staged candidates and replacement findings, and returns
   `Rejected`; acceptance continues through existing Commit behavior. Operational persistence
-  failure remains `Incomplete` and retains its distinct partial-write semantics.
+  failure must escape the outer zome call under the atomic rollback follow-up below.
   Classify live candidates through a reference-layer helper. Use that set for validation, response
-  accounting, and node persistence, but retain the existing complete Pass 2 scan so already
-  committed staged entries can retry relationship persistence. Do not let an empty live-candidate
-  set bypass pending Pass 2 work. Identical SmartLink replay remains an idempotent success;
+  accounting, and node persistence. Cover the complete required Pass 2 workset within the same
+  atomic attempt; do not depend on Committed failed candidates surviving a rollback. Identical
+  SmartLink replay against existing identities remains an idempotent success;
   conflicting canonical keys or authoritative relationship properties remain operational failures.
-  Record Pass 1 and Pass 2 failures on `StagedHolon.errors` without changing their staged state to
-  `Abandoned`.
+  Abort on Pass 1 or Pass 2 persistence failure without importing guest progress. Report the
+  call error; preserve the host pre-call work rather than adopting failed guest staged states.
 - Assess all candidates before installing outcomes. If assessment fails operationally, install no
   partial validation outcomes. After a completed assessment, replace state and findings together
   per staged holon while preserving operational errors; this does not require transaction-wide
@@ -450,7 +489,7 @@ the delivery-status evidence.
 - Add end-to-end public Commit fixtures for an accepted Commit; inherited required-property
   rejection; zero node and SmartLink writes; rejection status, count, and `RejectedHolons`;
   staged-pool finding projection; corrected retry; abandoned and committed workset behavior;
-  operational `Incomplete`; loader rejection accounting; and clean Core bootstrap. VAL-C1a's rule,
+  confirmed atomic rollback and separately classified unknown outcomes; loader rejection accounting; and clean Core bootstrap. VAL-C1a's rule,
   registry, unsupported-handler, and corpus tests remain the proof of cohort-wide validator
   coverage; duplicating every rule through public Commit is not required here.
 - Migrate existing Sweettest fixtures that commit undescribed holons. Describe fixtures whose
@@ -711,8 +750,8 @@ the C3 portion of `DS-CONTRACT-003` deferred by C2.
 Descriptor Runtime supplies one key-rule resolver and read-only composer for staging, loading,
 schema tooling, and Commit. At capability exit, public Commit rejects C3 semantic violations
 before any node or SmartLink write. Descriptor-independent PVL checks still run during
-persistence, so a PVL failure can still leave a partial write; Capability 4 moves them ahead of
-writes.
+persistence. The audited baseline catches failures and can persist a prefix; the #834 atomic
+rollback follow-up removes that behavior. Capability 4 additionally moves those checks ahead of writes.
 Acceptance establishes the narrower key guarantee that every create and new-version key claim in
 this Commit was checked against locally visible key associations (`DS-KEY-006`); it does not
 certify that every saved key is already collision-free.
@@ -783,8 +822,9 @@ implemented by Capability 3; delivery tasks and evidence remain in the units bel
 | Key uniqueness | [Key uniqueness evidence](commit-validation-design-spec.md#key-uniqueness-evidence) |
 | Source-scope binding | [Key composition and identity contract](../type-system/schema-design-spec.md#96-key-composition-and-identity-contract) |
 
-Migration controls: array types remain declarable, but populated array values are unsupported
-until runtime representation and evaluators are delivered. Reached unsupported attachments fail
+Migration controls: the delivered C3a/C3b baseline declares array types but does not
+support populated array values. The accepted target and separate activation unit are
+[Populated scalar arrays (#866)](#populated-scalar-arrays-866). Reached unsupported attachments fail
 closed. Declaration assessment alone requires no evaluator. #868 replaces `$0` templates and
 activates template syntax validation. Verify keyless persistence and reads before key activation.
 C3 reuses `DS-KEY-006` from #829. Pin Unicode segmentation exactly and test official
@@ -862,9 +902,9 @@ may start once the gates it depends on are closed.
 | 1. Semantic-name delivery | Closed. The TDL local name contract scopes the compiler, emitter, and anchor corrections. | VAL-C3c-2 implements |
 | 2. Key-policy placement | Closed for the canonical inventory and Core family selections in Schema Design §9.1–9.5. Per-population placement remains corpus alignment work. | VAL-C3d maps populations |
 | 3. Test boundaries and source binding | Test boundaries are closed: Sweettest bootstrap and `LoadHolons` diagnostics for assembly and Commit, focused Descriptor Runtime tests before enforcement. Source binding has a gap. No existing check establishes per-package source binding: `map-schema` verification deliberately resolves no references, and no component consumes the emitted `load_with` dependency lists. A dependency-based loader can host the check, but loading every dependency into one Space does not by itself prove that each authored reference binds to one version within its own package's dependency closure. The component that retains package provenance and performs the check is undecided. | Decide before VAL-C3d is specified |
-| 4. Declaring-owner preparation | Closed. VAL-C3c-2 prepares evidence from exact authored, Version-bound forward occurrences selected by strategy and relationship descriptor identities, and tests it through standalone composition and `assess_commit_candidates`. It does not traverse Lineage-bound inverses. | VAL-C3c-2 implements |
+| 4. Declaring-owner preparation | Closed. VAL-C3c-2 prepares evidence from exact authored, Version-bound forward occurrences selected by strategy and relationship descriptor identities, and tests it through standalone composition and `assess_commit_candidates`. Owner lineage is derived from exact authored occurrences in the complete live publication cohort, not from inverse traversal, independently of inverse binding. | VAL-C3c-2 implements |
 | 5. Execution map | Open for configured key-rule assessment and `DS-KEY-003`. The seeded inventory has no rule identity for assessing staged configured key-rule instances, and the `DS-KEY-003` route is unrecorded. VAL-C3c-2 configuration checks do not depend on either decision. | Decide before VAL-C3f is specified |
-| 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. `HolonSpace` keeps `HolonSpaceNameRule.FormatRule` until the Space identity work in [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles its key policy. | VAL-C3c-2 implements |
+| 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. C3c-2 temporarily preserves `HolonSpaceNameRule.FormatRule`; [map-holons #834](https://github.com/evomimic/map-holons/issues/834) implements the approved keyless, domain-property-free, non-versionable HolonSpace contract together with the required bootstrap and producer changes. The Space key policy is settled. | VAL-C3c-2 implements selection migration; #834 implements the Space transition |
 
 ## Specification corrections and plan reconciliation
 
@@ -986,7 +1026,9 @@ attribution in `constraints/values.rs` under the [target layout](commit-validati
   `MapStringValueType.StringValueType -[Constraints]-> Length16k.StringLengthConstraint`
   in `schema-src/core/concrete-value-types.tdl`. Regenerate its JSON, bootstrap bundle, and
   resource projections through the established tooling.
-- Keep arrays without a runtime representation or handler. Prove that declaration checking alone
+- For the C3a delivery baseline, keep arrays without a runtime representation or handler;
+  [#866](#populated-scalar-arrays-866) owns activation under the accepted Value Array contract.
+  Prove that declaration checking alone
   accepts a valid deferred array constraint, but reaching its attachment in subject evaluation
   rejects with `UnsupportedConstraintType`.
 
@@ -1010,7 +1052,8 @@ has zero findings for the activated cohort. Validate shared-crate WASM reachabil
 ## VAL-C3b — Enums, Defaults, and Remaining Property Conformance
 
 - Use the enum ownership decision in [DevDocs #87, item 2](https://github.com/memetic-activation-platform/map-dev-docs/issues/87#issuecomment-6783859098):
-  declare `VariantOf` Lineage-bound with `ExactlyOne`; keep `Variants` Version-bound and Local.
+  declare VariantOf Version-bound with ExactlyOne after effective selection/filtering; keep Variants
+  exact and Local. Derive owner-lineage continuity from exact publication-cohort evidence.
   Demonstrate multi-variant evolution with a changed variant successor and reused sibling,
   including an enum rekey, retained sibling key, and one inverse link to the enum lineage root.
   Exact declaring-owner key derivation belongs to key composition; cross-lineage ownership
@@ -1080,9 +1123,11 @@ instances, the selection migration, and the Core vocabulary that the strategies 
   select `Canonical.DescribedTypeRule` there. Remove `FormatRule.KeyRuleType`'s redundant local
   selection and `TypeName` licensing. Migrate every descriptor-form selection, in Core and
   extension packages, to its canonical instance reference, and check the selection cycle through
-  ordinary Core bootstrap. Configured selections keep their instances. `HolonSpace` keeps
-  `HolonSpaceNameRule.FormatRule` until the Space identity work in
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles its key policy.
+  ordinary Core bootstrap. Configured selections keep their instances. C3c-2 temporarily
+  preserves `HolonSpaceNameRule.FormatRule`.
+  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) implements the approved
+  keyless, domain-property-free, non-versionable HolonSpace contract together with the required
+  bootstrap and producer changes; it does not reopen the Space key policy.
 - Move `RelationshipPairRule.KeyRuleType` from the Theme schema into Core key rules with the
   other strategy types. Declare `FirstKeyRelationship` and `SecondKeyRelationship` as required
   singular selectors targeting `MetaRelationshipType.MetaTypeDescriptor`, and license them and
@@ -1093,8 +1138,10 @@ instances, the selection migration, and the Core vocabulary that the strategies 
   template. Its selector occurrences, the Theme relationship bindings, and assignment-key
   alignment remain VAL-C3d work.
 - Prepare declaring-owner evidence from exact authored, Version-bound forward occurrences
-  identified by strategy and relationship descriptor identities. Do not traverse Lineage-bound
-  inverses such as `VariantOf` or `AssignedForTheme`. Establish the Theme case with a focused
+  identified by strategy and relationship descriptor identities in the complete live publication
+  cohort. Derive logical owner identity from that exact evidence; do not use VariantOf or
+  AssignedForTheme inverse traversal as a substitute, independently of inverse binding.
+  Establish the Theme case with a focused
   fixture whose declaring relationship is definitional, rather than through the current Theme
   TDL, where `HasThemeTokenAssignment` is not yet definitional.
 - Extend the existing `EffectiveHolonDescriptor::effective_key_rule` and `KeyRuleDescriptor`
@@ -1166,23 +1213,30 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
   historical key collisions, and affected consumers. Record canonical and configured key-rule
   instances as one key-policy population. Validate fresh imports.
   Existing-Space migration is outside this delivery because there are no long-running Spaces.
-- Apply the family-policy map. Every imported population must have an effective keyed rule
-  and the explicit name or stable-identifier inputs its strategy requires. Cover Validation Rules, design tokens, visualizers/dancers/canvases, themes,
+- Apply the family-policy map. Every imported population must have an effective key policy:
+  either a keyed strategy with the explicit name or stable-identifier inputs it requires,
+  or explicit `NoneRule` with no semantic `Key`. Cover Validation Rules, design tokens, visualizers/dancers/canvases, themes,
   meta-design-system instances, and theme assignments. Give the six specialized visualizer
   descriptors distinct semantic names.
 - Preserve code-referenced keys unless deliberately changed with all consumers. Correct
   mismatches and references. Align relationship-derived key inputs with each strategy's
   authoring and lifecycle contract.
 - Build on the canonical instances, instance-only selections, and Core `RelationshipPairRule`
-  vocabulary delivered by VAL-C3c-2. Record the `HolonSpace` key policy once
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834) settles Space identity.
+  vocabulary delivered by VAL-C3c-2. Record the approved keyless HolonSpace policy in the
+  family-policy map and coordinate its activation with
+  [map-holons #834](https://github.com/evomimic/map-holons/issues/834), which owns the
+  domain-property-free, non-versionable Space transition and required bootstrap/producer changes.
 - Reconcile PersonAgent with [Agent Spaces Design §2.2.2](../agent-spaces/agent-spaces-design-spec.md#222-approved-personagent-name-and-key-contract),
   which specifies `NoneRule` and no `Key`. The authored schema still selects
   `PersonAgentName.FormatRule` and the personal-setup producer composes a name key. Coordinate the
   schema and producer change with Agent Spaces before VAL-C3f enforcement.
 - Complete the `ThemeTokenAssignmentPairRule` configuration with `AssignedForTheme` in
   position 0 and `ForDesignToken` in position 1. Align authored assignment keys and references. Make the authored `HasThemeTokenAssignment` direction definitional and
-  retain Version binding. Make the inverse `AssignedForTheme` Lineage-bound with `ExactlyOne`.
+  retain Version binding. Make AssignedForTheme Version-bound with ExactlyOne assessed after
+  whole-lineage selection and exact participation filtering. Coordinate schema activation with
+  the [Holon Evolution exact-inverse implementation](https://github.com/memetic-activation-platform/map-dev-docs/blob/100-introduce-holon-evolution-design-specification/docs/core/architecture/holon-evolution-impl-plan.md);
+  changing the declaration alone does not supply the required runtime behavior. Keep C3c-2
+  read-only composition independent of this later activation. Preserve logical Theme-owner continuity.
   Keep `ForDesignToken` Version-bound so an assignment retains the exact token it was authored
   against. Verify a Theme successor can reuse an unchanged assignment version without changing
   that assignment's stored key or token reference.
@@ -1224,8 +1278,12 @@ bootstrap still loads. Full corpus enforcement is verified in VAL-C3f.
   Keyed `Owns` index entries require a semantic key.
 - Support keyless saved holons in affected read/hydration paths, including relationship loading
   that currently expects every SmartLink to carry a key. Keep physical empty-key encoding
-  separate from semantic keylessness. Preserve loader authored keys; keyless loader input
-  remains unsupported because loader references are key-based.
+  separate from semantic keylessness. Preserve loader authored keys. General keyless
+  import-reference support is outside C3e; the existing key-based import-reference path is
+  unchanged by this unit. [map-holons #834](https://github.com/evomimic/map-holons/issues/834)
+  supplies the bounded bootstrap adaptation using the runtime-designated Space, including a
+  staged keyless Space. Loads remain relocatable without Space string lookup or new import
+  identifiers. `LoadHolons` retains its built-in Commit and existing Commit retry semantics.
 
 **Exit:** a caller explicitly composes and sets a key before public Commit. A programmatically
 staged `NoneRule` holon commits, appears in `SavedHolons`, and has correct ownership/relationships
@@ -1386,6 +1444,26 @@ Rules requiring a transaction or graph view run only when that view is supplied.
   applicable rule requires unavailable multi-cell aggregate authority. Do not treat DHT reads as a
   serializable cross-cell snapshot.
 - Add relationship-specific result provenance and fixtures alongside the shared result model.
+
+### Holon Evolution and RC3 activation handoff
+
+#896 supplies shared version-selection logic, including reuse by this capability's prospective
+assessment; committed registry entries are not a staged-state overlay. Capability 4 owns
+prospective affected-bucket construction, selected-post-Commit-target cardinality and rejection
+tests including same-Commit derived inverses and omitted predecessor targets. #898 owns correctly
+scoped saved navigation and key lookup, not another constraint evaluator. Move enforcement
+acceptance out of #898's activation DoD; read-level empty/count results remain there.
+
+#898/RC3 may activate supported reads/writes without completing all of Capability 4. Preserve
+#834 safety and #897 metadata agreement/intrinsic validation. RC3 still enforces its own occurrence
+identity, position/capacity, intent and retry contracts. General relationship conformance and
+whole-Commit PVL preflight remain this capability; position-specific preparation is not that
+preflight. Staged retraction is deferred independently, not a dependency of either activation.
+
+Production SpaceProfile creation/replacement/revival remains gated on shared effective selection
+and this capability's prospective inverse-cardinality enforcement. Basic #834 schema fixtures,
+ordinary navigation or RC3 completion do not satisfy that gate; profile absence remains valid.
+Do not turn this specific consumer gate into an implicit whole-Capability-4 dependency for RC3.
 
 ### Cardinality-constraint runtime handoff
 
@@ -1633,8 +1711,8 @@ Neither change is part of the reader removal. Materialized validation graphs are
 implementation plan; #822 introduces no persisted or cross-assessment cache.
 
 Regression coverage must assert zero schema-side backend relationship queries after
-construction, with instance reads distinguished. Cover saved/staged bootstrap, sibling candidates,
-corrected retry, malformed links, known-empty sets, mutual description, invalid cycles,
+construction, with instance reads distinguished. Cover saved/staged bootstrap,
+duplicate exact-source rejection, different-source candidates and corrected retry, malformed links, known-empty sets, mutual description, invalid cycles,
 independent findings, operational errors, and zero writes on rejection. Compare repeated
 import and commit-conflict runs, including sparse/high-fanout demand; report timing,
 backend calls, link volume, and memory where feasible without a fixed numerical target.
@@ -1650,41 +1728,281 @@ are deferred. Module architecture is coordinated in DevDocs #52.
 universal replacement index. The target contracts are defined in
 [Commit reference semantics](commit-validation-design-spec.md#prospective-reference-semantics),
 [transaction staging](../transactions/transactions-design-spec.md#81-candidate-ancestry-and-lifecycle),
-and [relationship persistence](../transactions/relationship-persistence-design-spec.md#52-multiple-candidates-against-a-saved-source).
+and [relationship persistence](../transactions/relationship-persistence-design-spec.md#52-one-candidate-against-an-exact-saved-source).
 This correction was delivered in [PR #837](https://github.com/evomimic/map-holons/pull/837).
-The requirements below record that baseline. The temporary required-anchor restriction introduced
-with it is superseded by the [readiness-context retirement unit](#readiness-context-retirement-831).
+The requirements below retain that delivery history while applying the current
+one-candidate-per-exact-saved-source target contract. Older same-source sibling
+composition permissions are superseded; this does not claim that the delivered
+code already enforces the replacement rule. The temporary required-anchor
+restriction is superseded by the [readiness-context retirement unit](#readiness-context-retirement-831).
+
+### Relationship-removal correctness follow-up (#834)
+
+PR #880 ([cae2f013](https://github.com/evomimic/map-holons/commit/cae2f013f16b7ded49b9573fbd7fd13b2937231c))
+delivered ordinary graph-only replacement, last-member removal and inverse cleanup.
+Its guest coverage includes retaining a shared Lineage-bound inverse while a
+saved contributor still supports it. This is recorded delivery evidence, not a
+new test run or delivery claim for #834.
+
+This follow-up consumes the settled [hybrid Holon Evolution plan](../architecture/holon-evolution-impl-plan.md#stable-space-and-spaceprofile-delivery-ownership),
+[versioning policy](../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
+[fixed membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
+[governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity),
+and [one-candidate staging](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source).
+The [removal/retry persistence contract](../transactions/relationship-persistence-design-spec.md#removal-effects-and-retained-retry)
+defines the physical-effect and resubmission invariants.
+These policies are already defined by their owning specs; do not publish competing
+copies or revive the superseded Version-only exploration. The
+[revised #834 issue body](https://github.com/evomimic/map-holons/issues/834)
+is published and reconciled with the [merged Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/pull/101).
+It defines implementation scope rather than runtime delivery. This follow-up is
+reviewed against current main; the former PR #101 merge hold no longer applies.
+
+| Remaining concern | Delivery and observable evidence |
+| --- | --- |
+| Two candidates from one exact saved source | Repeated staging preserves/reuses the registered work or exposes it for recovery. Reconstructed duplicates reject before writes, including disjoint/net-empty edits and graph-only/successor pairs, in either processing order. Explicit abandonment of an uncommitted candidate frees the source slot; retained abandoned entries do not participate in duplicate-source checks. NoAction/completion alone do not free it, and Committed work cannot be abandoned. |
+| Distinct sources contribute to one inverse | Keep different exact versions and independent sources eligible. Version-bound inverses retain separate exact effects. Approved fixed Lineage-bound inverses retain shared historical roots; forbidden fixed-association removal/reassignment rejects before writes rather than using historical support to authorize it. Preserve existing support scans for remaining supported mutable Lineage-bound inverses until their declarations change; do not remove the generic mechanism. Capability 4 owns general prospective cardinality. |
+| A target summary matches several physical links | Establish an exact supported effect or refuse before writes. Preserve repeated-occurrence warnings until the decision; retain known set-style no-ops. Never infer remove-all, arbitrary occurrence selection or a general ordered editor from a target-only request. |
+| Cleanup threatens ownership or historical keys | Reject forbidden Home Space edits under fixed membership and exact governor continuity before writes. Other supported cleanup preserves initial Owns/key discovery and additional historical key rows. Test reconstructed inputs and updates while a different Space is current. |
+| Failure after forward deletion, before inverse/replacement completion | Abort the actual outer zome call. A fresh read must show the entire pre-attempt graph, with no half-deleted pair. Retain host pre-call staged work and resubmit Commit. |
+| Failure after provisional node creation, before required links finish | Confirm rollback leaves neither node nor links. Do not hydrate provisional guest IDs or Committed markers. Retry validates the host’s pre-attempt candidate; fixed membership and governor become durable only with successful whole-call publication. |
+
+### Atomic Commit rollback and LoadHolons rerun (#834)
+
+This is a target change from the audited runtime, which catches persistence errors, returns
+Incomplete, and can persist a prefix through a successful outer envelope. The following work
+supersedes partial-persistence continuation requirements here and in the published #834 body;
+the accompanying #834 body revision uses the same boundary. Historical delivery evidence is unchanged.
+
+- Propagate node, relationship, inverse and index persistence failures out of Commit. Both legacy
+  and canonical dance ingress must return a real outer ExternResult error, including LoadHolons'
+  nested Commit; an error inside an Ok response envelope does not request rollback.
+- Preserve normal Rejected findings/pool transport and Complete state adoption. Host response
+  handling must distinguish confirmed call rollback from lost/undecodable/unknown responses.
+  A confirmed abort imports no guest pools, saved IDs, registry entries or cache products. Existing
+  host pre-call pools remain the retry workset; no host undo journal is needed.
+- Implement the narrow [error classification](../transactions/transactions-design-spec.md#confirmed-rollback-and-error-classification)
+  before map_conductor_error flattens typed client/wire errors. Distinguish demonstrably unsent or
+  rejected-before-Commit requests from confirmed rollback after execution. After execution, recognize
+  only the verified MAP abort payload; generic InternalError/RibosomeError, final-validation/conflict
+  text, socket close, timeout and unusable responses do not establish rollback.
+- Carry a versioned MAP abort discriminator, underlying HolonError and optional failing candidate
+  temporary ID through the outer error channel, correlated with the invocation. Preserve candidate
+  diagnostics without returning the Nursery. Unknown/malformed payloads fail classification closed.
+  Do not assume the conductor preserves RibosomeError: source tracing shows a workflow/cell/API
+  route to InternalError(String). Avoid substring recognition of arbitrary error prose.
+- Verify the actual conductor/client round trip on both ingress paths: recognized MAP abort and
+  no persisted writes; candidate/global diagnostics; malformed/unknown versions; known-unsent and
+  explicit admission rejection; final-validation failure; post-flush error; in-flight close/timeout;
+  and successful responses that cannot be bound. Final-validation rollback tests do not by themselves
+  prove the host can classify that wire error as rollback. Do not infer retry from generic errors.
+- Add OutcomeUnknown to the existing transaction lifecycle/access matrix. On a possibly executed
+  persistence attempt without established completion/abort evidence, preserve available pre-call
+  pools/diagnostics for inspection but refuse Commit, LoadHolons, direct durable mutation, staging
+  and equivalent generic dance ingress. Keep disposal available without implying saved rollback.
+  Do not mark Committed, automatically reopen, rebind as Open or hydrate late guest progress.
+  Fresh transactions do not authorize blind replay of unknown keyless creations.
+- Exercise unknown outcomes from lost/unusable conductor responses and from Tauri/host panic,
+  cancellation or IPC failure after possible dispatch. Verify ordinary references, command/dance
+  ingress and undo/redo cannot bypass the non-retryable state. Test known-not-executed and verified
+  MAP aborts remain distinct and preserve their retry work. Inspect/dispose behavior must remain
+  available while host state survives; do not claim persistence of pools across process death.
+- Retry ordinary Commit from retained host work, validating again. On confirmed LoadHolons rollback,
+  rerun the same prepared input and host-designated Space, including the already staged keyless
+  bootstrap Space. Keep built-in Commit; do not transport an error-path pre-persistence Nursery
+  snapshot merely for retry. Temporary guest identities need not survive an unpublished attempt.
+- Test both ingress paths, no-write Rejected, successful Complete, failures during both persistence
+  passes, final Holochain validation failure, and retry after confirmed rollback. Verify actual
+  source-chain rollback through fresh reads, not only application status or mock return values.
+  Test a lost response separately: it must not authorize blind re-creation or claim no writes.
+- Reconcile the shared fixture harness and authoring helpers with the updated
+  [Commit fixture contract](../testing/test-harness-design-spec.md#commit-semantics-fixture-time).
+  Remove failed-call saved-head advancement and ExpectedRetryParticipant continuation acceptance;
+  Complete alone binds saved results. Assert versioned abort diagnostics separately from disposition,
+  unchanged pre-attempt graph after confirmed abort, and non-retryable unknown-outcome safety.
+  Preserve the same fixture baselines across verified rollback and corrected retry; do not infer
+  no writes from generic errors or treat the state guard as completed user recovery.
+- The existing `graph_overlap_retry_fixture` in `commit_incomplete_fixture.rs` is superseded
+  where it composes two candidates from the same exact source. Replace that expectation with
+  repeated staging, duplicate-source rejection in either order, and successful retry of the
+  original candidate alone.
+- Remove failed-call persisted-prefix recovery tests as acceptance requirements: partially deleted
+  pairs, a published node missing its required links, cross-attempt deletion journals, and immutable
+  Committed snapshots used to finish such prefixes. Keep per-attempt exact action/occurrence
+  selection, paired-effect correctness, existing-identity idempotence and historical-key protection.
+
+Atomicity covers this local call's normal-order source-chain writes, not earlier successful calls,
+remote operations or simultaneous DHT observation. Confirmed rollback produces no durable cache
+or lineage effects. Successful calls retain targeted invalidation; unknown outcomes retain the
+conservative missing-response fallback. No runtime implementation or new executed test is claimed.
+
+**Open, deferred recovery follow-up.** Further recovery design and implementation are deferred
+for now; this concern remains unresolved and must not be reported as closed by #834 or PR #105.
+The agreed OutcomeUnknown safety boundary proceeds independently. No new issue or recovery
+mechanism is created by this note. OutcomeUnknown prevents unsafe replay but does not complete the
+person's recovery workflow. In the inspected Tauri dispatch path, normal Result errors are wrapped
+for IPC; no local panic-catching/recovery boundary was found around runtime execution. A command
+panic may bypass normal outcome handling, and host process loss removes in-memory pools/state.
+When this follow-up resumes, determine what completion evidence can be retained or recovered
+across the host/guest and Tauri
+boundaries, and how MAP guides the person to a resolved outcome. Do not equate a fresh transaction,
+manual saved-key search, caught panic or a lifecycle flag with recovery of unknown keyless writes.
+This concern is explicitly unresolved; no durable recovery record or new protocol is adopted here.
+
+**Bounded editing profile.** This unit hardens local unordered,
+duplicate-disallowing set-style removal/replacement and supported paired effects.
+It refuses actual ordered, occurrence-specific or ambiguous mutations whose
+editing semantics are not delivered. Those are temporary delivery limits, not
+restrictions on target conformance. Full ordered/duplicate editing is a separate
+[collection workstream](https://github.com/evomimic/map-holons/issues/890), reviewed
+in [DevDocs PR #104](https://github.com/memetic-activation-platform/map-dev-docs/pull/104);
+#834 does not depend on that entire capability or implement its operation journal.
+
+Consume the delivered [RC1 #893 / PR #899](https://github.com/evomimic/map-holons/pull/899)
+collection/read boundary (merge `d75e5f6c83420d4668261a62eade1602e1e32996`). Use
+restricted named/all-related read handles, checked construction and
+occurrence-preserving snapshots/transport instead of raw collection locks or
+lossy target-only reconstruction. Retain existing discriminators even when a
+mutation is outside this bounded editing profile and must be refused. The legacy
+target-only NodeCollection all-related response rejects identity-bearing data;
+that refusal is not a successful lossless transfer. RC2 owns the canonical
+mutation journal and positional editing; #834 neither duplicates those mechanisms
+nor waits for RC2/RC3 to harden its supported set-style paths.
+
+**Lifecycle and stable-Space handoff.** #834 implements the existing generic
+versionability, fixed-membership, governor and staging contracts. Explicitly set
+MembershipFixedAtFirstCommit true on Version-bound DescribedBy and HasInterior, including the
+Agent Spaces declaration and regenerated artifacts. HasInterior remains ExactlyOne: creation
+establishes its Space association, and graph-only edits/successors cannot remove or change that
+exact Space after successful publication. Test restrictive inheritance and no-write refusal;
+definitional status alone is not the lock. #897 consumes this policy for IsInteriorOf persistence;
+#870 owns constitution/bootstrap orchestration. Retain exact saved-governor continuity; #897 consumes those facts for generic Lineage-bound
+Instances eligibility without a name-based exception. Consume the
+hybrid plan's stable keyless/domain-property-free HolonSpace and minimal optional
+Core SpaceProfile scope. Reuse required DisplayName/Description and Canonical.NoneRule;
+ProfileOfSpace/HasSpaceProfile use Version/Lineage, with ordinary ownership and no
+profile-specific state machine. Keep bootstrap valid without a profile. Reuse the
+runtime-designated Space for keyless/relocatable loads, including a staged bootstrap
+Space, and keep LoadHolons' built-in Commit. Implement the adopted
+[loading_space contextual target](../type-system/tdl/tdl-spec.md#contextual-relationship-target-loading_space)
+and canonical JSON {"$context": "loading_space"} marker; preserve quoted/$ref keys,
+source conversion and actual Space identity. Missing designation fails without key
+fallback. TDL/loader/provisioning changes remain in #834. Do not introduce persisted
+Space aliases, a second retry protocol or legacy-data migration.
+
+#834 owns the saved-key discovery guard for an unsaved runtime-designated Space: return no
+lineage roots before asking for a saved ID, traversing ownership or reading storage. Single
+saved-holon lookup retains ordinary not-found behavior. Keep staged/Nursery lookup and direct
+loading_space resolution available. Check saved identity rather than rejecting all staged
+references; a staged reference backed by a saved Space retains its persisted scope.
+
+#870 owns Welcome/constitution/Open presentation and orchestration. #834 additionally converts
+ChosenByVisualizerPreference and PreferredByVisualizerPreference to Version binding, as already
+required by the accepted DAHN contract. PreferredVisualizer remains Version-bound and PreferredUsage
+remains Lineage-bound. Regenerate canonical imports and bootstrap/package artifacts together; this
+is a bounded declaration conversion, not delivery of effective inverse selection or root-placement
+changes. Update root-valued inverse test expectations to exact preference-version evidence and
+verify preference replacement/Usage clearing, predecessor history and atomic rollback/retry.
+The source audit at map-holons 541861dd found no direct production consumers of these two inverse
+names; current production preference selection uses Agent discovery and forward associations.
+Verify that remains true on the implementation branch. Retain support scans for all remaining
+currently supported mutable Lineage-bound inverses, including production discovery paths. Do not
+blanket-refuse existing supported DAHN operations or infer those other declarations have changed.
+#897 consumes the two converted declarations and owns the remaining coordinated hybrid declaration,
+root-placement and compact metadata work; #898 owns general navigation activation. Keep the
+Version-bound ReferencesProperty/ReferencedByBook fixture for independent removal/retry evidence;
+refuse genuinely unsupported effects explicitly. Approved fixed associations reject ordinary
+removal/transfer; effective absence after retraction does not authorize erasing
+historical support. Minimal profile schema/persistence tests are not proof of full
+prospective replacement/revival cardinality or navigation delivery.
+
+**Production profile activation gate.** Do not enable production SpaceProfile
+creation/replacement/revival flows as conforming until shared effective version selection
+and Capability 4 prospective inverse-cardinality enforcement are available. Coordinate that
+enablement with #870/#898; minimal schema/basic persistence fixtures in #834 do
+not waive the gate or move resolver/general cardinality delivery into this unit.
+Keyless Space bootstrap remains valid without a profile.
+
+Before reporting #834 complete, record:
+
+- No-write refusal for duplicate sources, prohibited lifecycle edits and ambiguous
+  or unsupported removal, including reconstructed/retained inputs.
+- Exact paired effects, preserved predecessor/key history and current-workset
+  contribution support for permitted different sources.
+- Actual conductor rollback after provisional node creation and after forward deletion, including
+  final Holochain validation failure. Fresh reads show no attempted writes; host pools retain their
+  pre-call state. Resubmitted Commit validates again and completes without duplicate effects.
+- Fixed membership/governor continuity rejects invalid editable candidates before writes. Successful
+  committed work remains immutable; no first-publication admission journal or retained partial-node
+  repair evidence is required for a confirmed rollback.
+- Explicit abandonment after a rejected, uncommitted candidate releases its exact-source slot;
+  repeat staging creates fresh editable work and Commit ignores the retained abandoned entry.
+  NoAction/completion alone do not free registration; Committed work is not abandonable.
+- Both preference inverse conversions preserve exact source-version evidence: removing one
+  version’s association leaves other versions’ exact inverses intact. PreferredUsage remains
+  Lineage-forward with current placement until #897; do not claim root-addressed navigation.
+  Regenerate and verify schema artifacts, preference replacement/Usage clearing and rollback/retry.
+  Retain regression coverage for shared inverse support among the remaining Lineage-bound inverses.
+- Strict bootstrap, keyless Space/optional profile and generated/package resource
+  checks, coordinated with the owning producers before activation.
+- A concrete #870/#898 profile-enablement handoff requiring effective selection
+  and Capability 4 prospective inverse-cardinality enforcement; schema fixtures
+  alone do not establish production creation/replacement/revival readiness.
+- Preserve accepted physical anchors, occurrence IDs and existing supported binding behavior
+  in #834’s bounded removal paths; reject genuinely unsupported/ambiguous effects before writes.
+  Selected-version U1/U3 read/mutation/import matching acceptance belongs entirely to #898 and
+  is not a #834 completion gate. Ordered/duplicate editor delivery remains RC2/RC3.
+- Explicit required/fixed HasInterior declaration, generated Agent Spaces artifacts, valid initial
+  association, graph-only/successor removal/reassignment refusal and specialization non-relaxation.
+- Generic required/fixed DescribedBy facts and loading_space TDL/JSON round trips,
+  saved/staged keyless designation, relocation and rerunning LoadHolons after confirmed rollback preserve
+  their owning schema/provisioning contracts. No key or new Space is invented.
+- An unsaved designated Space yields empty saved-key roots/ordinary saved not-found with zero
+  storage reads, while staged lookup and loading_space still work. Verify a saved-backed staged
+  Space and the same Space after successful publication take the normal saved lookup path.
+- RC1 read/identity/transport integration without raw-lock escape or discriminator
+  loss; unsupported occurrence editing remains explicitly refused until its owner
+  delivers it.
+- Separate instance/schema read counts; no extra removal preparation for Commits
+  without removals. Record unavailable checks rather than claiming runtime delivery.
+
+Rerunning LoadHolons after confirmed rollback reuses its prepared-input admission path; it
+does not require a later standalone Commit on a guest-only load Nursery. Prepared-load admission
+for other correction/resubmission paths remains independently bounded. Full inverse-cardinality activation, security admission and
+Welcome UI delivery remain with their owning workstreams.
 
 ### Required implementation boundary
 
 - Use ordinary bound references and one descriptor-kernel traversal. Exact saved definitions and
   explicitly referenced staged successors retain separate content, products, and declaring provenance.
-- Separate candidate, definition, lineage, and key identities. Every candidate keeps its temporary
-  ID; no-op/graph-only candidates share the source's definition identity without sharing mutable
-  pending snapshots. Pool insertion rejects repeated IDs and preserves complete enumeration of
-  distinct same-source/key candidates. Otherwise-valid sibling successors remain supported.
+- Separate candidate, definition, lineage and key identities. Every candidate keeps
+  its temporary ID. NoAction/graph-only definition equivalence does not license
+  competing editable snapshots. Preserve pool enumeration for diagnostics; reject
+  distinct candidates from the same Space-qualified exact saved source before
+  writes. Repeated staging preserves the registered candidate. Different exact
+  saved sources and independent clones remain eligible under their own contracts.
 - Immediately after cloning in `stage_new_version`, set `Predecessor` to the exact saved source,
   matching `versioned_source_id`. Do not mark an unchanged candidate version-producing merely for
   recording ancestry, or persist that edge onto a graph-only saved source. Preserve full versus
   touched-only relationship scope across retry.
-- Compose supported overlapping graph-only edits as deltas under existing occurrence semantics.
-  Add/remove of the same occurrence conflicts; disjoint and repeated operations require defined
-  composition/idempotence and passing active collection checks. Undefined combinations fail with
-  deterministic candidate findings. Do not add occurrence-editing APIs, a general merge framework,
-  or C4 checks. Graph-only and new-version siblings persist their separate explicitly staged effects
-  in either processing order.
-- Record graph-only removals at mutation time, netted against same-session additions and carried
-  with the staged holon's touched-relationship state across wire projection and retry. Conflict
-  detection uses these recorded deltas and adds no saved-collection reads. Any graph-only removal
-  that overlaps another candidate's change to the same source relationship fails as a candidate
-  finding. **Known gap:** graph-only Commit does not yet delete removed forward or inverse
-  occurrences (relationship persistence §5); a single-candidate removal is validated but not
-  persisted. This existing behavior is unchanged here, and the persistence fix is tracked in
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834).
-- Make `Components` and `Rules` Lineage-bound; leave `ComponentOf` and `RuleOf` Version-bound. Update
+- Replace same-exact-source sibling composition with the existing staging
+  invariant, including net-empty, disjoint and graph-only/successor pairs. Multiple
+  edits and retained retries use one candidate. Different saved versions may still
+  coexist and require combined prospective inverse support. Do not add a merge
+  framework, general occurrence editor or unrelated Capability 4 checks.
+- Preserve graph-only removal intent through transport and retry. PR #880 delivered
+  ordinary replacement, last-member removal and inverse cleanup; do not reimplement
+  it under the stale claim that graph-only removals are never persisted. Remaining
+  exact-effect, ambiguity and atomic rollback/retry work belongs to the
+  [#834 follow-up](#relationship-removal-correctness-follow-up-834). Source uniqueness
+  is independent of whether pending deltas are empty; no copied snapshot may restore
+  membership removed by accepted intent. No-removal Commits add no removal-only reads.
+- Make Components and Rules Version-bound, like ComponentOf and RuleOf. Preserve exact raw
+  Schema membership and gate any current roster on its explicit composition contract. Update
   TDL and regenerate canonical imports/projections. Do not select active heads or alter directional
   cardinality semantics. Preserve exact version ownership and historical membership; Schema
-  successors acquire no automatic inverse membership. Ownership changes remain supported.
+  successors acquire no automatic inverse membership. Supported exact Schema-membership
+  changes remain subject to their own contracts; this does not authorize Home Space transfer.
 - Retain DS-SCHEMA-001 as a Schema `DependsOn` cycle check. Remove the active
   `CrossSchemaDependenciesDeclared.ValidationRule` binding and preparation used solely by
   DS-SCHEMA-002, including the whole-Schema reference scan. Keep the unbound rule definition and
@@ -1725,7 +2043,8 @@ keyed `Owns` facts, including historical-key entries; reuse evidence per distinc
 Do not call storage directly from validation, introduce another persistent index, enumerate the
 Space, select heads, or use `GetSavedHolonByKey` success/failure as the uniqueness predicate.
 `MultipleLineageHeads` for one lineage is not a collision. Already committed entries cease being
-live claims but retain their persisted associations, including on an incomplete Commit retry.
+live claims but retain associations from successful calls. Confirmed rollback adds no saved
+claims and retries assess retained host candidates again; unknown publication is non-retryable.
 The guarantee is limited to locally visible evidence, not global serialization.
 
 ### Core-definition successors
@@ -1743,21 +2062,20 @@ rekeys, rather than preserving the prohibition. No general Core upgrade protocol
   Book v2 → staged Title v2 assesses and persists that exact contract. Invalid Title v2 remains its
   own subject, not an ancestry-only prerequisite of Book v1.
 - Cover exact inheritance, ValueTypes, constraints/types, rule families, provenance, split bootstrap,
-  operational and foreign-reference failures, distinct same-key/source candidates, and supported
-  sibling publication. Confirm pool collisions never overwrite candidates.
+  operational and foreign-reference failures, distinct same-key/source candidates, and publication from distinct exact sources. Confirm pool collisions never overwrite candidates.
 - Staging from a non-root version exposes that exact predecessor. No-op staging remains no-op;
   graph-only persistence leaves saved ancestry unchanged; publication and full/touched-only retry
   preserve the correct edge and scope.
 - Test disjoint graph-only deltas, same-occurrence conflicts, repeated/idempotent operations,
-  same-target distinct occurrences, explicit unsupported cases, and graph-only/new-version siblings
-  in both processing orders. Inspect persisted results from a fresh transaction.
-- Verify Lineage-bound inverse membership, exact forward ownership, explicit new-Schema membership,
+  same-target distinct occurrences and explicit unsupported cases. Reject competing graph-only/new-version
+  candidates from the same exact source in both processing orders. Inspect results from a fresh transaction.
+- Verify exact inverse evidence, lineage-derived logical ownership, explicit new-Schema membership,
   and preserved ownership history. Assert DS-SCHEMA-001 without member scans and DS-SCHEMA-002
   unbound/inactive with an accurately reported gap.
 - Test uniqueness against saved and live claims, same-key continuations colliding with another
   lineage, rekeys and historical-key reuse attempts, cross-lineage swaps, new lineages cloned with
-  matching keys, intermediate/abandoned keys, multiple keyed entries for one lineage, and partial
-  retries. Preserve read-time head-selection behavior; assert bounded evidence without Space scans.
+  matching keys, intermediate/abandoned keys, multiple keyed entries for one lineage, and retries
+  after confirmed rollback. Preserve read-time head-selection behavior; assert bounded evidence without Space scans.
 - Preserve bootstrap, no-op/graph-only Core candidates, independent findings, corrected retries,
   and all retained checks. The successor prohibition is superseded by the #831 acceptance criteria.
 - Preserve complete Nursery coverage, deterministic candidate findings, prior outcomes on operational
@@ -2379,3 +2697,38 @@ reported passing `npm run check` and `npm run test:unit:shared` in Nix. Sweettes
 and maintainer validation. Scalar/relationship modules in the target layout are delivered with
 their functionality, not as empty placeholders in #856. Delivery order remains
 #822 → #856 → #811 → #812; this structural change is not a semantic prerequisite for C3.
+
+## Holon Evolution validation integration
+
+The shared [Holon Evolution Implementation Plan](../architecture/holon-evolution-impl-plan.md)
+owns sequencing and acceptance.
+
+Consume saved effective collections under the shared design while preserving prospective
+nursery/affected-bucket inputs, staged successors, semantic inheritance and
+atomic Complete/Rejected/confirmed-rollback behavior. Cover configured minima/maxima, successful absence,
+settled branching and Version-bound inverse filtering without an independent availability
+evaluator or forced refresh. Audit write-path native lineage membership and topology gates
+before removing read-time membership revalidation. Existing Issue 885 comparison/adoption
+assumptions must be reconciled; this note does not modify the issue body or claim
+implementation.
+## Hybrid binding integration handoff
+
+The Holon Evolution implementation plan owns fixed Lineage-bound inverse resolution and exact
+mutable-inverse integration, compact tag metadata and descriptor-level actual-link validation. Retain the C3c-2 read-only composer and C3d/C3e/C3f boundaries above. Exact
+owner evidence remains publication-cohort data, independently of ordinary inverse selection.
+Relationship cardinality follows applicable selection/filtering; schema source-binding uniqueness
+still requires one exact version per authored reference in its dependency closure. Root-only EU
+affiliation is fixed at first publication, including absence, and is not copied into successors.
+
+
+## Capability 4 stored navigation evidence integration
+
+Consume #898's internal stored-evidence retrieval via extended FetchedRelationship, not the
+public collection-only result or private CachedMembership. Retain aligned saved members,
+direction/own/paired binding, target roots and physical bucket scope on cold and warm paths.
+Combine these with staged deltas and prepared derived effects for prospective assessment;
+#898 supplies access, while Capability 4 owns prospective state and general cardinality.
+Verify candidate grouping avoids record hydration solely for root recovery, metadata errors
+propagate, transport/cache hits retain alignment and occurrence IDs, and staged facts use existing
+authoring/preparation semantics without LinkTags. Public collections stay unchanged. Preserve
+other rule-required reads and existing persistence/property/identity paths.

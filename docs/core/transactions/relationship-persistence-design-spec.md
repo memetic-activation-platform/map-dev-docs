@@ -75,9 +75,24 @@ The declared occurrence is the authoritative authored fact. Its inverse occurren
 materialized traversal fact and is not authored independently.
 
 Materialization reverses stored declared occurrences, not virtual values produced by applying
-descriptor inheritance to the declared direction. An inverse traversal reads the resulting
-materialized inverse occurrences, subject only to the kernel-selected inheritance rule of the
-inverse relationship itself.
+descriptor inheritance to the declared direction. Raw inverse retrieval reads the resulting
+materialized inverse occurrences. Semantic inheritance follows the kernel-selected rule of the
+inverse relationship itself; ordinary evolutionary filtering follows the scoped projection below.
+
+### Materialization and effective inverse navigation
+
+The [Holon Evolution Design
+Specification](../architecture/holon-evolution-design-spec.md#72-version-bound-effective-inverse-navigation)
+adds a read projection over materialized inverse evidence for known-unaffiliated source
+lineages. It selects the applicable source version across the whole lineage, then filters exact
+inverse occurrences by that identity. It does not select only among related historical versions,
+author new inverse facts, delete history or retarget physical Version-bound links.
+
+Materialization, semantic Extends inheritance, exact occurrence pairing and prospective
+Commit-local assessment remain persistence responsibilities. Effective projection does not
+replace raw inputs needed to persist, validate or retry affected buckets. EU-affiliated selection
+uses the adopted configuration. Neither a root index entry nor a selected identity proves exact
+relationship participation.
 
 ## 4. Space-local core invariant
 
@@ -126,21 +141,19 @@ by the source chain executing this Commit — commit processing must:
    it; and
 5. persist both directions in one normal-order zome-call transaction.
 
-Step 5 places both directions within one source-chain call boundary. An aborted normal-order
-zome call has source-chain rollback semantics; a successful call carrying an Incomplete MAP
-Commit response has not aborted and may retain earlier writes. Complete requires both directions
-to be persisted. Incomplete retains saved work and diagnostics for remediation and resubmission
-under the [runtime transaction contract](transactions-design-spec.md#commit-outcomes-and-resubmission);
-it does not imply whole-Commit rollback. A directional source outside this Commit's write
-authority requires the following separate treatment:
+Step 5 places both directions and all other local Commit writes within one atomic normal-order
+zome call. A persistence failure must escape the outer extern as an error, not be caught into a
+successful Incomplete envelope. No prefix of node, link or index writes survives a confirmed
+aborted attempt. Complete requires the full local write set, including both directions, to persist.
+Retry after confirmed rollback uses the host's pre-attempt staged work and revalidates it in a
+fresh call; it does not resume a partly deleted pair. See the
+[transaction outcome contract](transactions-design-spec.md#commit-outcomes-and-resubmission).
 
-- **same Space, same Commit write authority**: persist both directions within the same call;
-  remediate and resubmit Incomplete work until both directions are complete, as above;
-- **same Space, a different cell**: the Section 4 local commitment covers this inverse but cannot
-  presently be completed, so Commit fails closed with `RelationshipCoordinationRequired`. It is
-  neither deferred nor silently one-sided;
-- **another Space**: the inverse is outside this commitment and follows the deferred model in
-  Section 6.
+- **same Space, same Commit write authority**: persist both directions atomically in the call;
+- **same Space, different cell**: fail closed with RelationshipCoordinationRequired rather than
+  silently author one side or infer a multi-cell atomic transaction;
+- **another Space**: the inverse is outside this local commitment and follows Section 6's
+  deferred model. Atomic local writes do not promise simultaneous remote visibility.
 
 The prepared plan contains the normalized declared operations, their paired local inverse
 operations, resolved source anchors, and the read basis required to detect source-chain conflicts.
@@ -150,62 +163,132 @@ public persistence path.
 Failure to prepare or persist either required direction fails the relationship commitment. The
 runtime must not leave an apparently successful one-sided local relationship.
 
-Adding, removing, or replacing a declared occurrence applies the corresponding inverse effect as
-part of the same commitment, after each direction's target binding and duplicate policy are
-applied. Multiple version-specific forward occurrences can contribute to one Lineage-bound inverse
-membership; inverse maintenance must account for those contributions rather than assume a
-physical one-to-one pairing.
+Adding, removing or replacing a Version-bound declared occurrence applies its paired inverse
+effect under the inverse's binding within the existing commitment boundary. Mutable Version-bound
+inverses retain per-version evidence and paired occurrence identity. Fixed Lineage-bound inverses
+share root membership across source versions; invalid removal/transfer is rejected by descriptor-level
+validation before writes. Genuine duplicate occurrences remain distinct from historical key rows.
 
 ### 5.1 Target-binding materialization
 
-Commit prepares each directional occurrence using the effective
-`target_binding` of that direction's relationship descriptor. The
-[relationship constraints design](../type-system/relationship-constraints-design-spec.md)
-owns the meaning of the binding; commit owns applying it while preparing the
-physical occurrence.
+OwnedBy/Owns, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile and DescribedBy/Instances
+use Version/Lineage. DescribedBy remains pinned to the exact first-published governor. Instances
+stores one shared root membership because every valid successor retains that governor. Native
+version deletion preserves this historical membership, as for Owns; selection controls its current
+visibility. Forbidden fixed-association removal/replacement is rejected before link writes. This
+does not authorize collapsing mutable inverse evidence; VariantOf retains exact participation.
+The declared occurrence preserves the exact stable Space or governing descriptor; the inverse targets the declared
+source's root. Required association fixed across source versions justifies root-only effective
+projection without an additional selected-version forward check. Retraction does not delete
+shared historical membership. VariantOf and other mutable/structural inverses remain Version-bound:
+Commit preserves exact paired evidence for select-then-intersect navigation.
 
-- For `Version`, the prepared SmartLink targets the specified immutable holon
-  version.
-- For `Lineage`, the prepared SmartLink targets the target lineage root.
+For a Lineage-bound declared target, normalize the forward endpoint to its root before pairing.
+The inverse source anchor is that normalized persisted endpoint, not the originally supplied
+version. For Version binding it is the exact persisted target. This applies consistently to
+additions, removal planning, deduplication and retained retry. The inverse target is the declared
+source materialized under the inverse descriptor's own target binding. Thus Lineage-forward /
+Version-inverse stores exact declared-source evidence at one stable target-root bucket; it does
+not collapse those exact source versions into one membership. Ordinary combined exact-version/root
+retrieval discovers this evidence from any saved target version without copying links into
+successors. Prospective inverse cardinality uses that same root scope for Lineage-forward
+associations and exact-target scope for Version-forward associations; assess proposed effective
+membership, not the number of historical rows or empty physical successor buckets.
 
-A lineage-bound occurrence must not independently target a descendant version.
-`Owns` is the one logical lineage-ownership relationship and every physical
-`Owns` SmartLink targets the true lineage root. Its keyed SmartLinks also form
-the persistence index for key discovery:
+Coordination derives direction, own binding and an inverse's paired forward binding from descriptors, reuses publication VersionMetadata,
+and prepares compact post-prefix metadata. Descriptor-level validation checks actual links against
+the contract; PVL checks intrinsic root/encoding facts. Storage performs no descriptor selection.
+Root normalization and idempotent shared membership remain necessary, but immutable association
+removal must not invoke a historical support scan as an alternative to rejecting the mutation.
 
-- lineage creation writes the existing `Owns[key=initial_key] -> root` entry;
-- a successor retaining its predecessor key writes no index entry;
-- a successor establishing a new key ensures `Owns[key=new_key] -> root`;
-- returning to a previously indexed key does not create a duplicate equivalent
-  keyed entry.
+Owns has one logical root membership per lineage, including keyless lineages. An initial keyed
+membership also supports key discovery. Additional historical keys use deterministic key-index
+occurrence identities in the same infrastructure, target the same root and create no paired inverse.
+Ordinary membership excludes those additional rows; whole-Space/key discovery deduplicates roots.
+Unchanged and previously indexed keys reuse existing entries. The optional Key on a row is discovery
+evidence, never a selected-version projection. This does not require a separate index namespace.
 
-Earlier keyed `Owns` entries are retained. They record historical discovery
-keys, while lookup determines whether the requested key remains currently
-resolvable by examining the visible lineage heads. These index entries do not
-create another logical ownership relationship, change the physical target, or
-materialize an additional inverse occurrence. Uniqueness checking uses the retained key-to-lineage
-associations directly, without selecting visible heads: a historical committed key remains
-associated with that lineage even when read-time lookup no longer resolves it to a current version.
+Staged retraction through Commit is a [deferred proposal](transactions-design-spec.md#staged-version-retraction),
+not a required persistence path. No completed-retraction state, Delete replay protocol or response
+extension is established here. Existing native retraction and retained historical evidence remain
+independent of that unreviewed lifecycle proposal.
 
-### 5.2 Multiple candidates against a saved source
+Retain historical rows and key reservations through retraction and effective absence. Ordinary
+saved lookup resolves candidate lineages before matching selected records' actual keys and assessing
+ambiguity. Fixed Home Space, historical sovereignty and prospective cardinality remain independent
+of cached selection, under atomic Complete/Rejected outcomes and confirmed-rollback versus unknown-outcome handling.
 
-Graph-only candidates contribute pending relationship deltas against the exact saved source.
-Compose disjoint changes only where existing occurrence identity, duplicate, ordering, and
-idempotence semantics define an unambiguous result; run applicable checks on the combined bucket.
-An addition and removal of the same occurrence conflict. Repeated operations follow existing
-idempotence rules, and matching targets alone do not prove occurrence identity. Unsupported
-combinations fail explicitly rather than allowing a candidate snapshot to overwrite another.
-They are reported as deterministic candidate findings that reject the Commit before writes; no
-separate staging-conflict error variant is introduced.
+<a id="52-multiple-candidates-against-a-saved-source"></a>
 
-Delivery status and temporary enforcement limits are recorded in the
+### 5.2 One candidate against an exact saved source
+
+The [transaction staging contract](transactions-design-spec.md#one-staged-candidate-per-exact-saved-source)
+permits at most one distinct staged update candidate per Space-qualified exact saved source
+within a transaction. Persistence must not compose separate graph-only snapshots against that
+source or accept a graph-only/successor sibling pair derived from it.
+
+Commit rejects a reconstructed workset violating this invariant before node or relationship
+writes, regardless of candidate order, netted/empty deltas or apparent compatibility. Preserve
+the existing candidate's edits on repeated staging. Retained host work after confirmed rollback follows the same
+rule without allocating replacement identities or losing outstanding inverse/removal intent.
+Findings use existing candidate-validation reporting; no separate staging-conflict mechanism
+is implied. Different exact sources and independent clone lineages remain eligible under their
+other constraints; shared inverse buckets still require combined prospective validation.
+
+A graph-only candidate applies its normalized deltas to its exact saved source. A
+version-producing candidate publishes its final outgoing declared collection from the new
+source ID, including copied relationships; it leaves predecessor relationships unchanged.
+Staging ancestry becomes a persisted Predecessor only for a published successor. The two
+outcomes are alternative dispositions of the same candidate, not coexisting sibling snapshots.
+
+Delivery status and temporary enforcement limits remain in the
 [Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
 
-A version-producing candidate publishes its own explicitly staged outgoing declared relationships
-from the new source ID, including unchanged cloned relationships. A graph-only sibling's edits
-remain against the predecessor; neither candidate silently incorporates the other's changes.
-Both processing orders must yield the same persistence result. Ancestry recorded during staging
-is persisted only for a published successor, not added to a graph-only saved source.
+### Removal effects and retained retry
+
+Preparation translates an accepted removal into identified physical effects,
+using its exact saved source, relationship, binding-governed target anchor,
+occurrence discriminator where required and available physical link identities.
+A target-level summary is not permission to delete every matching SmartLink or
+to discard evidence of repeated occurrences. Resolve an unambiguous effect under
+the [removal identity contract](../type-system/relationship-constraints-design-spec.md#removal-identity-and-ambiguous-requests)
+or reject before writes.
+
+For a Lineage-bound declared target, use the normalized root as the inverse source
+anchor. Inverse targets follow their own binding: Version-bound effects retain
+exact source-version evidence. Approved fixed Lineage-bound inverses retain shared
+historical root membership; forbidden declared-association removal or reassignment
+rejects before writes instead of invoking historical support scans. This does not
+authorize generic mutable Lineage-bound inverse removal. Account for unchanged
+saved evidence and accepted current-workset effects under the applicable contract.
+Ordinary effective read selection does not establish a physical deletion plan or
+replace prospective validation. A selected reference may identify the authored
+Lineage membership to remove without becoming its stored physical anchor.
+
+Fixed membership and governing-descriptor continuity reject forbidden Home Space
+removal/reassignment before any writes. Other supported cleanup must still retain
+initial keyed Owns membership and additional historical key-discovery rows;
+target equality does not distinguish disposable semantic links from retained key
+evidence. No ownership-transfer cleanup or general migration is introduced.
+
+Local persistence follows the atomic outcome contract. If forward deletion succeeds in scratch
+but inverse cleanup or replacement fails, abort the whole call: the original stored pair remains,
+and no replacement/index/node prefix is published. Retry reuses host pre-call intent and prepares
+against current saved evidence after validation. A reassertion by another transaction must not be
+mistaken for a persisted partial effect of this failed call.
+
+There is no required cross-attempt deletion-ID progress journal, relationship-only continuation
+from a Committed failed candidate, or saved-node-with-unwritten-fixed-links repair path for a
+confirmed rollback. Exact SmartLink IDs still identify deletions within each attempt; preserve
+occurrence identity, authority, historical key rows and existing conflict checks. Unknown response
+outcomes remain unresolved rather than presumed rolled back. No legacy repair or persistence
+replay is inferred from them.
+
+An empty net delta is not an instruction to restore membership from a copied
+collection snapshot. Rejected duplicate-source candidates do not overwrite one
+another, and a supported set-style no-op does not create removal work merely
+because a conservative summary carries a multiplicity warning. Endpoint retraction
+and deletion remain separate from these relationship-removal semantics.
 
 ## 6. Deferred cross-space inverse materialization
 
@@ -274,12 +357,12 @@ Descriptor facades expose `HasInverse`, `InverseOf`, and related metadata but do
 or repair orchestration.
 
 Source-chain conflict handling covers concurrent writes to the committing cell's own chain; it is
-not a cross-cell concurrency protocol. When persistence reports such a conflict, Commit discards
-the stale prepared relationship portion, reloads every affected Commit-local bucket, reconstructs
-the prospective view, and reruns all applicable relationship validation before preparing a new
-plan. It may retry within a bounded policy. Exhausting that policy or receiving a non-retryable
-persistence error is an operational failure, distinct from semantic rejection. A retry must never
-reuse a report assessed against the stale buckets.
+not a cross-cell concurrency protocol. If detected before writes, stale preparation may be
+recomputed without publishing an outcome. A persistence failure after actions have been assembled
+aborts the entire call; do not catch it and continue with a partly populated scratch space.
+On confirmed rollback, a later call reloads applicable saved evidence and revalidates the retained
+host workset. A retry must never reuse a report assessed against stale buckets. Source-chain
+conflict retries are distinct from semantic rejection and unknown transport outcomes.
 
 ## 10. Diagnostics
 

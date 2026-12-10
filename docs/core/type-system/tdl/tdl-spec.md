@@ -381,6 +381,7 @@ depends_on
 header
 relationships
 variants
+loading_space
 
 ---
 
@@ -445,7 +446,9 @@ Preserve an explicit name that differs from shorthand when emitting TDL.
 Relationship name and endpoint declarations must remain consistent with the
 qualified relationship key.
 
-References elsewhere in TDL use keys. A reference may resolve to a holon in the current schema
+Ordinary references elsewhere in TDL use keys. The explicit contextual relationship target
+loading_space is the exception described below; it is not a key reference. An ordinary reference
+may resolve to a holon in the current schema
 package and its dependency closure. An authored reference must bind to exactly
 one version, even when competing versions share a lineage. Later semantic
 validation uses the resolved version identity. Binding
@@ -458,6 +461,35 @@ of the deferred Extension Schema identity design, not an inference made by TDL.
 A key or reference containing whitespace must be quoted. Delimiter-free keys may be written bare.
 Quoting is lexical only and does not change key identity. Fully qualified relationship keys retain
 their dedicated structural syntax.
+
+## Contextual relationship target: loading_space
+
+The unquoted reserved keyword loading_space names the runtime-designated destination Space for
+this load. It is permitted only as a target in a relationships map, alone or within a target
+list alongside ordinary keyed targets. It cannot name a declaration, a relationship source, a
+relationship map entry, or a target in type/extends/source/target and other descriptor clauses.
+Quoted "loading_space" remains an ordinary key; the keyword is recognized through syntax, not
+by reinterpreting key text.
+
+```tdl
+relationships {
+  OfferedByHolonSpace -> loading_space
+}
+```
+
+Compilation preserves an explicit contextual target in LoaderRefRep. Canonical loader JSON uses
+{"$context": "loading_space"}, distinct from {"$ref": "loading_space"}, which is an ordinary
+keyed reference. The contextual form contains no $ref or other target identity. Decompilation
+restores the bare keyword only from that explicit marker; it never resolves a Space or guesses
+context from a key. Preserve target order and multiplicity through TDL/JSON conversion.
+
+The guest loader resolves the marker to the Space already designated for the executing load,
+including a staged keyless Space during bootstrap. Missing designation is an operational resolution
+error without key fallback. The parser creates/designates no Space, performs no lookup and acquires
+no descriptor. Normal relationship validation establishes the actual endpoint's validity. After
+resolution it is an ordinary bound reference subject to existing Commit/inverse/retry contracts,
+not a new HolonReference variant or persistent contextual relationship kind. See the
+[loader contract](../../holon-data-loader-design-spec.md#contextual-target-loading_space).
 
 A qualified relationship key has the form:
 
@@ -504,6 +536,20 @@ Examples:
 
     IsValueRequired true
     DefaultValue None
+
+Array-valued property assignments use plain JSON-style lists, for example
+
+    RequestState ["Nursery", "TransientHolons"]
+
+Quoted strings, booleans, and signed integer literals retain their authored values.
+Bytes elements use integer lists such as [[1,2],[255,0]]; these represent scalar
+bytes values, not general nested arrays. Runtime ArrayValue tags are not authored.
+The compiler preserves literal representation without resolving ValueType or
+ElementValueType. The loader uses the selected descriptors for completion, including
+string-to-enum element conversion. Property arrays are non-empty; omit an
+unpopulated property. An explicit empty array is invalid, not an omission/default
+instruction. Relationship-target lists remain relationship references. See the
+[Value Array source contract](../value-array-design-spec.md#tdl-and-json-import-literals).
 
 Inheritance policy is not a TDL property assignment. The kernel selects it
 from canonical relationship identity, so no TDL form may author, omit,
@@ -1313,7 +1359,8 @@ diagnostics back to TDL locations, but it is not another semantic representation
 
 When parser output is submitted for Holon Loading, responsibility proceeds in this order:
 
-1. the existing Holon Loader resolves keyed references and constructs the staged holonic graph;
+1. the existing Holon Loader resolves keyed references and explicit loading_space targets against
+   the designated load context, then constructs the staged holonic graph;
 2. the loader runs its final default-population and enum-materialization pass: normalize enum
    defaults, attempt `WritableHolon::populate_defaults()`, then materialize enum properties.
    Earlier attachment-time attempts may already have copied some defaults;
@@ -1357,7 +1404,7 @@ A TDL parser and lowerer must:
    cardinality, inverse pairing, and explicit unbounded maxima without semantic inference;
 7. preserve authored values and omissions, including explicit `DefinesInstanceTypeKind true`;
 8. lower `abstract` to `IsAbstractType true` without inferring an Instance TypeKind anchor;
-9. preserve reference keys for guest-side `LoaderReferenceResolution`; and
+9. preserve reference keys and explicit contextual targets for guest-side `LoaderReferenceResolution`; and
 10. limit host diagnostics to syntax and source-to-`LoaderRefRep` construction failures.
 
 The parser must not synthesize `DescribedBy`, `Extends`, `DefinesInstanceTypeKind`, legacy
@@ -1489,7 +1536,8 @@ This section provides a concise list of the rules used on decompile (from JSON->
 | `target` | On relationship descriptors, lower to `TargetType <TargetTypeKey>`. | Collapse the populated `TargetType` relationship when representable exactly. |
 | `instance_keyrule` | Lower the rule instance reference to `InstanceKeyRule` on a holon-type descriptor. The selected instance governs holons described by that descriptor. | Emit the selected instance reference through `instance_keyrule`. |
 | `rule_of` | On a generic `Constraint`, `ValidationRule`, or key-rule instance, lower the explicit Schema reference to its required `RuleOf` relationship. Never infer it from the containing file. | Collapse the required `RuleOf` occurrence on those instance families to `rule_of <SchemaKey>`. |
-| `relationships { ... }` | Resolve each map entry name through the describing type's effective relationship contract and lower its target keys to a populated descriptor relationship. `InstanceProperties` targets property keys; `InstanceRelationships` targets declared relationship keys. A declared relationship authors its inverse pairing as `HasInverse -> <InverseRelationshipKey>`. | Emit locally populated relationship target collections as map entries, preserving member names, complete target collections, and ordering when applicable. Emit declared-side `HasInverse`; do not emit a redundant inverse-side pairing clause. |
+| `loading_space` | Preserve an explicit contextual relationship target; canonical JSON uses {"$context": "loading_space"}. Resolve only in the guest loader against the runtime-designated Space. | Emit the bare keyword from the explicit marker; preserve an ordinary key named loading_space with quotes. |
+| `relationships { ... }` | Resolve each map entry name through the describing type's effective relationship contract and lower its ordinary keyed or explicit contextual targets to a populated descriptor relationship. `InstanceProperties` targets property keys; `InstanceRelationships` targets declared relationship keys. A declared relationship authors its inverse pairing as `HasInverse -> <InverseRelationshipKey>`. | Emit locally populated relationship target collections as map entries, preserving member names, complete target collections, and ordering when applicable. Emit declared-side `HasInverse`; do not emit a redundant inverse-side pairing clause. |
 | `header { ... }` | Lower header fields such as description/display fields/type plural metadata to descriptor properties.                                                                                                                                                                                            | Collapse header-shaped descriptor properties back into `header { ... }` whenever they are representable by the header surface; omit compiled-form duplicates that are fully implied by concise header syntax.                                                                                                                                                                                                                                                                          |
 | `cardinality` | Valid only on an explicit `CardinalityConstraint` instance. Lower the minimum and finite optional maximum to properties of that same instance; `*` omits its maximum property. It never creates a holon, key, ownership fact, or `Constraints` occurrence. | Collapse only an explicit cardinality-constraint instance whose bound properties can be represented exactly. Never emit it on a relationship declaration. |
 | `deletion_semantic` | Lower to the relationship descriptor property of the same semantic name.                                                                                                                                                                                                                         | Collapse the property back to the `deletion_semantic` clause on relationship descriptors only.                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -1511,10 +1559,17 @@ Lexical conventions:
   `Description.PropertyType`.
 - `QuotedReference` means a JSON string containing a MAP key, required when the key contains
   whitespace.
-- `Reference` means either reference form; quoting does not change key identity.
+- `Reference` means either ordinary reference form; quoting does not change key identity.
+  The reserved bare token loading_space is excluded; quoted "loading_space" is an ordinary key.
+- `RelationshipTarget` additionally admits the explicit contextual loading_space keyword only
+  within a relationships map.
 - `DescriptorKey` means either a `Reference` or a fully qualified relationship key.
 - `Literal` means a JSON-style scalar literal accepted in descriptor-property assignments or
   header fields.
+- `ArrayLiteral` preserves a JSON-style source list. Syntax alone grants no nested
+  value support: the selected array descriptor admits only scalar elements, with
+  inner integer lists reserved for bytes-scalar elements. Explicit empty property
+  arrays fail the Value Array contract; source-only conversion must not erase them.
 - `Integer` means a non-negative base-10 integer literal.
 - `NL` means one or more line breaks.
 
@@ -1662,7 +1717,9 @@ TypeClause              ::= "type" DescriptorKey ;
 ExtendsClause           ::= "extends" DescriptorKey ;
 ValueClause             ::= "value" DescriptorKey ;
 PropertyAssignmentClause ::= Identifier PropertyValue ;
-PropertyValue           ::= Literal | DescriptorKey ;
+PropertyValue           ::= Literal | DescriptorKey | ArrayLiteral ;
+ArrayLiteral            ::= "[" [ ArrayItem { "," ArrayItem } ] "]" ;
+ArrayItem               ::= Literal | ArrayLiteral ;
 SourceClause            ::= "source" DescriptorKey ;
 TargetClause            ::= "target" DescriptorKey ;
 InstanceKeyRuleClause   ::= "instance_keyrule" Reference ;
@@ -1679,10 +1736,12 @@ RelationshipMap         ::= "relationships" "{" NL
 
 RelationshipAssignment  ::= Identifier "->" RelationshipTargets ;
 
-RelationshipTargets     ::= DescriptorKey
+RelationshipTargets     ::= RelationshipTarget
                          | "[" NL
-                             { DescriptorKey [ "," ] NL }
+                             { RelationshipTarget [ "," ] NL }
                            "]" ;
+
+RelationshipTarget      ::= DescriptorKey | "loading_space" ;
 
 QualifiedRelationshipKey ::= "(" DescriptorKey ")-[" Identifier "]->("
                               DescriptorKey ")" ;

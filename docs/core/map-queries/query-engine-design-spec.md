@@ -154,12 +154,76 @@ derives the output ElementType from the resolved traversal target contract;
 SeedHolons derives it from the focal HolonSpace's Owns target contract. Members
 from all source occurrences are governed by that output contract; establishing
 conformance belongs to the data/reference lifecycle, not a query-level scan. Projection
-requires its own materialized output contract.
+uses the materialized output contract below.
 
 Selector resolution is distinct from invocation parameter binding and query
 persistence. A textual front end can construct the same name-based holonic
 representation without authoring-time descriptor binding. Saved-query replay
 and version guarantees require their own contracts.
+
+### Result descriptions and generated schemas
+
+Every successful expression result is a described collection with a declared
+ElementType, including an empty result. The collection's describing type governs
+the collection; its ElementType governs the member holons.
+
+An expression may reuse an existing member contract, derive a traversal's target
+contract, or construct a new contract for a new output shape. Filter, OrderBy,
+Distinct, Skip, and Limit preserve ElementType. SeedHolons and Expand derive it
+through their declared channels. Bind and ExtendBindings use the fixed
+BindingRecord descriptor and separate execution-local binding-schema data.
+Generating a schema is conditional on the expression's needs.
+
+Generated Schemas and their constituent descriptors are ordinary TransientHolons
+in the invoking transaction's Transient Holon Manager. Create and connect them
+through normal Reference Layer operations. Each generated descriptor declares
+ComponentOf to its transient Schema; cross-schema references obey ordinary
+dependency rules. Reused descriptors retain their existing ownership.
+
+The generating QueryExpressionExecution retains the Schema's HolonReference
+through GeneratedSchema. Its inverse is GeneratedSchemaOf. Both relationship
+descriptors belong to Query.
+
+| Source | Declared relationship | Target | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- | --- | --- |
+| QueryExpressionExecution | GeneratedSchema | Schema | 0..1 | GeneratedSchemaOf | 0..1 |
+
+A step that generates descriptors places its generated components in one Schema.
+Most expressions generate none. An ordinary Schema has no generating query
+execution; a generated Schema has one generator. A successor reusing an output
+contract follows ElementType and does not claim generation by attaching its own
+GeneratedSchema relationship.
+
+Record GeneratedSchema after schema construction and necessary preparation have
+completed. Retain that relationship if later member reads or projection work
+fail: it records a completed artifact, not successful result publication.
+Definition rejection before generation or failure during schema construction/
+preparation leaves no GeneratedSchema relationship. Partial temporary artifacts
+may remain owned by the transaction without being recorded as a completed schema.
+
+A successful empty projection records GeneratedSchema if it generated a contract,
+and publishes its empty Result normally. An execution reusing existing descriptors
+without generating a Schema records no GeneratedSchema. Result remains absent
+on failure even when GeneratedSchema is present.
+
+The declared inverse supplies schema pairing and cardinality; it does not require
+automatic transient inverse population. Ordinary execution follows the populated
+forward relationship. The relationship provides discoverability without placing
+runtime state on reusable Query/QueryExpression definitions or creating another
+lifetime owner.
+
+The result collection's ElementType identifies the output HolonType. Output
+holons identify their describing type through DescribedBy. Successors obtain
+their input contract through ElementType and normal descriptor resolution,
+without a parallel schema carrier.
+
+The transaction supplies the lifetime of these transient holons and references.
+They remain readable until disposal under existing reference-access rules.
+Construction does not stage/commit them, register them as saved definitions, or
+establish cross-invocation reuse. Preparation uses existing descriptor services.
+This ownership model introduces no query-specific registry, descriptor pinning
+mechanism, automatic freezing of caller-owned dependencies, or new snapshot/
+mutation-isolation guarantee.
 
 ## Initial Expression Set
 
@@ -170,6 +234,10 @@ The first expression family includes:
 - `Filter`, which retains collection members satisfying a shared Predicate;
 - `OrderBy`, `Distinct`, `Skip`, and `Limit`, which transform a collection;
 - `Project`, which is the explicit materialization boundary.
+
+The [correlated query composition specification](correlated-query-composition-design-spec.md)
+extends this set with `Bind`, `ExtendBindings`, and `DistinctBindings`, which carry
+named variable associations across steps as collections of binding-record holons.
 
 These names identify expression semantics. Concrete expression types declare
 their parameter contracts in the schema. `SeedHolons.SeedPredicate` and
@@ -218,6 +286,42 @@ When `ExpansionPredicate` is present, it evaluates against the expanded target
 holons, not the source holons. It has the same meaning as filtering the expanded
 collection with that Predicate. It does not filter relationship descriptors or
 SmartLink payloads as though they were candidate holons.
+
+### Relationship target-version resolution
+
+SeedHolons and Expand consume [ordinary Reference Layer
+results](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads). For
+known-unaffiliated saved lineages, the [Holon Evolution
+resolver](../architecture/holon-evolution-design-spec.md) supplies LatestSettled: selected exact
+versions contribute members, successful absence omits them, and errors fail the operation. A
+query neither picks an active branch nor carries unresolved lineage references as ordinary
+HolonCollection members.
+
+Explicit LineageReference root-addressed inverse discovery retrieves one normalized target-root
+bucket. It checks inverse direction/paired-forward Lineage metadata from SmartLinks, then applies
+the inverse target's existing selection/participation contract. It does not broaden an ordinary
+exact-version query to all versions or infer descriptor validity from empty evidence.
+
+Forward Version-bound navigation remains exact. Ordinary effective Version-bound inverse
+navigation selects across each entire source lineage before testing its materialized membership;
+raw historical/topology operations remain exact. Membership requires a matching exact
+materialized occurrence, not merely a successful lineage selection. Seed's Owns candidates are Lineage-bound memberships with fixed Home Space. Additional historical
+key rows do not add members; deduplicate roots and resolve before predicates inspect selected-version
+properties. The initial keyed membership also supports discovery. IsInteriorOf and HasSpaceProfile
+use the same generic fixed-association projection, with their own cardinality and history contracts. Schema Components/Rules do not
+thereby acquire an implicit current roster.
+
+Query consumers reuse compatible determinations within an operation/context through the shared
+registry rather than a query-specific successor walker. A permitted relationship-cache hit may
+retain an older exact collection after registry invalidation. Retrieval/re-resolution consults
+the registry; RequireFresh bypasses collection and resolution reuse. Repeated resolutions
+requiring consistent operation-local inputs must capture them explicitly. This does not provide
+a global snapshot or retarget previously returned references.
+
+Staged/transient input references, semantic Extends inheritance, occurrence ordering, duplicate
+policy and explicit historical exploration retain their own contracts. EU-affiliated lineages
+require their applicable configuration rather than independent fallback. No new Query schema
+freshness parameter or saved-key selection policy is introduced.
 
 ### Shared Predicate model and schema contract
 
@@ -271,6 +375,13 @@ The following declared members realize that semantic model:
 | `PropertyName` | One required string-valued property selector, using the existing name-selection contract. No path syntax, computed expression, or Search-specific selector. |
 | `Operator` | Exactly one relationship to an `OperatorType` descriptor. The selected descriptor must be effectively afforded by the resolved property's ValueType. |
 | `Operands` | An ordered relationship to authored operand-value holons. Each carries a typed literal value; its position corresponds to the operator's authored-operand specification. Zero, one, or multiple operands are permitted as required by that operator. |
+
+On a correlated binding collection, a leaf may also carry an optional
+`SourceBindingName` that resolves `PropertyName` on a bound variable's declared
+type. The
+[correlated query composition specification](correlated-query-composition-design-spec.md#qualified-predicate-leaves-and-ordering-specifications)
+defines that qualifier. A leaf validated without a binding schema rejects it, so
+no other consumer of the shared model is affected.
 
 The operand-value envelope uses MAP value representations and ValueType
 validation; it is not an untyped string bag or a consumer-specific JSON AST.
@@ -744,6 +855,276 @@ capability boundary must be explicit and must not redefine the shared grammar.
 `Skip`, and `Limit` have explicit collection semantics and do not change the
 meaning of preceding expressions. `Project` selects descriptor-valid properties
 and produces materialized output; it is not the default navigation carrier.
+
+### Project
+
+Project is an explicit materialization boundary. Its output is a collection of
+new holon references whose contract is determined from the projection definition
+and declared source contracts before reading input members. Empty input still
+has a determined output ElementType. Each input occurrence produces a distinct
+output holon in input order; equal values do not imply deduplication. Source
+holons and query definitions are not modified.
+
+#### Holonic projection specification
+
+The Query package owns three concrete types: Project extends QueryExpression;
+ProjectionSpecification and ProjectionField are ordinary described holon types.
+A Project has exactly one specification. A specification owns an ordered,
+nonempty sequence of fields.
+
+| Declared relationship | Cardinality | Inverse | Cardinality |
+| --- | --- | --- | --- |
+| Project.ProjectionSpecification -> ProjectionSpecification | 1..1 | ProjectionSpecificationFor | 0..* |
+| ProjectionSpecification.ProjectionFields -> ProjectionField | ordered 1..* | ProjectionFieldOf | 1..1 |
+
+Several Project definitions may reuse a specification. Each field belongs to one
+specification; share a specification rather than sharing its individual fields.
+These are definition relationships, not links to execution-generated descriptors.
+
+| ProjectionField member | Declaration | Meaning |
+| --- | --- | --- |
+| PropertyName | Required string | Source member selected through the declared source type's effective surface. Reuses Query's existing PropertyName declaration. |
+| OutputName | Optional string, no descriptor default | An explicit output name; absence uses the resolved source property's member name. |
+| OutputIsRequired | Optional Boolean, no descriptor default | An explicit output-requiredness override; absence uses the selected source property's requiredness. Explicit false is not absence. |
+| SourceBindingName | Optional string, binding-source extension | Selects a bound variable under the correlated-composition contract. |
+
+Single-source projection uses no SourceBindingName. The binding-source extension
+requires it on every field and rejects mixed qualified/unqualified fields, as
+defined by correlated composition. Its presence does not independently enable
+that extension in a runtime that has not implemented it.
+
+Output names are property member names. An explicit name must be nonempty and
+satisfy the ordinary local TypeName rules. Absence, not an empty string, selects
+the source-name fallback. Resolved output names are unique within a projection.
+Repeated source selections are allowed when they resolve to different output
+names. Names also obey the effective output contract's inherited-member rules:
+an alias cannot silently replace or conflict with an inherited declaration such
+as Key. Resolve the actual source member name rather than inventing a second
+normalization policy.
+
+The field sequence is authored order. It does not redefine PropertyMap ordering.
+This field form selects explicit property values; wildcard/computed fields and
+relationship-valued fields are deferred.
+
+#### Field example
+
+Assume Book declares required Title and optional Subtitle, neither with a
+default. A specification has these fields in order:
+
+| Field | PropertyName | OutputName | OutputIsRequired |
+| --- | --- | --- | --- |
+| F1 | Title | BookTitle | false |
+| F2 | Subtitle | absent | absent |
+
+The derived output contract has optional BookTitle and optional Subtitle,
+using the respective source ValueTypes. BookTitle requires an independent
+PropertyType because its name and requiredness differ. Subtitle may reuse its
+source PropertyType when the complete contract fits.
+
+For input A with Title "Atlas" and Subtitle "Illustrated edition", the output
+contains both BookTitle and Subtitle. For input B with Title "Birds" and no
+Subtitle, the output contains BookTitle and omits Subtitle. The outputs have
+distinct identities. Empty input still resolves the same output contract.
+
+Changing F2's override to true makes B fail to supply a required output value;
+no partial successful result is published. F1's false override does not excuse a
+missing required source Title. A descriptor default does not supply a missing
+projected value under the defaults policy below.
+
+#### Output descriptor construction and reuse
+
+A projection does not require a predefined output HolonType. It may construct a
+transient Schema, output HolonType, and constituent descriptors under the
+[result-description ownership model](#result-descriptions-and-generated-schemas).
+
+Reuse existing ValueType, PropertyType, HolonType, and relationship descriptors
+where their complete contracts fit. Reuse preserves descriptor identity and
+ordinary semantics; a matching name or primitive representation is insufficient.
+Reusing a HolonType requires satisfying its whole contract, not merely selecting
+some of its properties.
+
+A generated output PropertyType explicitly declares its output member name,
+ValueType, and requiredness. It may reuse the selected source property's ValueType.
+Reuse the source PropertyType itself only when its contract fits the output field.
+Renaming or changing requiredness can require a new PropertyType even when the
+ValueType is reused. That PropertyType is an independent declaration, not an
+extension of the source's concrete PropertyType. Concrete properties remain
+leaves under the descriptor kernel.
+
+No AliasFor or other property-derivation provenance relationship is introduced.
+
+#### Descriptor construction recipe
+
+Generated artifacts use ordinary existing describing types and abstract bases:
+
+| Generated artifact | DescribedBy | Base / declaration |
+| --- | --- | --- |
+| Schema | Schema.HolonType | One transient schema for a generating execution, with an execution-specific SchemaName. |
+| Output HolonType | MetaHolonType.MetaTypeDescriptor | Concrete, extending HolonType.TypeDescriptor and declaring the selected output properties. |
+| Output PropertyType when needed | MetaPropertyType.MetaTypeDescriptor | Concrete, extending abstract PropertyType.TypeDescriptor, with explicit output TypeName, requiredness and the reused source ValueType. |
+
+The generated output HolonType does not extend the source domain HolonType:
+that would inherit unselected members and requirements. It does not require
+Dance's Projection base. An independently generated PropertyType does not extend
+the source concrete PropertyType or clone arbitrary source metadata wholesale.
+
+Use a descriptive local output TypeName such as ProjectionResult. A generated
+PropertyType's TypeName is its resolved output member name. Derive SchemaName
+from the generating execution's identity; diagnostic formatting is an
+implementation detail. Compute semantic keys through the existing effective
+key-rule machinery rather than introducing a new key scheme. Temporary reference
+identity distinguishes transient artifacts without global registration.
+Descriptor keys and output-instance keys are different concerns: generated output
+instances inherit the ordinary keyless policy of HolonType.TypeDescriptor and
+do not receive a source holon's identity.
+
+Retain exact source ValueType references. Reuse a known PropertyType when its
+complete contract fits the resolved field, including its name and requiredness;
+otherwise generate the independent field descriptor. Reuse a known compatible
+HolonType only when its complete contract fits the intended output shape.
+No global schema search, structural-interning service or cross-invocation cache
+is required merely to discover reuse opportunities.
+
+Create transient holons through the transaction and populate ordinary descriptor
+metadata and relationships. Attach new constituents through ComponentOf and add
+direct Schema dependencies for external definitions referenced by generated
+constituents. Reused descriptors retain their owners. Prepare through ordinary
+descriptor services where resolution needs effective products, record
+GeneratedSchema, then materialize output occurrences.
+
+Constructor tests establish that this recipe produces valid schema and output
+structures. Production execution follows the trusted-construction policy rather
+than adding defensive conformance traversals.
+
+#### Source reads and output requiredness
+
+Output requiredness defaults to the selected source property's requiredness,
+with an explicit projection override. An absent override and an explicit false
+override are distinct; the field representation must preserve that distinction.
+
+Source values are read through ordinary bound Reference Layer operations.
+Output requiredness does not weaken source-read validity: ordinary access/retrieval
+errors and missing required source values retain their error behavior. Projection
+does not add a new value-conformance pass when copying unchanged values. Making
+an output optional does not excuse a missing required source value.
+
+An optional source selected into an explicitly required output must supply a value
+for each constructed output occurrence; absence fails construction. An absent
+optional source is omitted when the output field is optional.
+
+#### Defaults and absence
+
+Projection reads source values through ordinary property_value semantics. It does
+not substitute source-property defaults, invoke an effective-value default fallback,
+or modify a source holon to populate a missing value.
+
+Projection introduces no fallback-value or output-default field. It does not
+populate absent projected data from output descriptor defaults. A reused descriptor
+may retain its existing default metadata, but that metadata does not silently
+supply a value during projection construction. Independently generated output
+PropertyTypes do not synthesize projection-specific defaults.
+
+| Source contract | Output contract | Absent source value |
+| --- | --- | --- |
+| Required | Required or optional | Source-requiredness error, even if a source default exists. |
+| Optional | Optional | Omit the output property. |
+| Optional | Required by override | Fail required-output construction. |
+
+Ordinary source-read/access failures and source/output presence errors never
+select a default. Projection does not add value-conformance evaluation to
+unchanged copies. No null value, dropped occurrence or successful partial result
+substitutes for a failure.
+
+Defaults used in ordinary construction of descriptor metadata are distinct from
+projected-data defaults. This policy does not change descriptor construction or
+the semantics of other expressions' explicit default-resolution operations.
+
+The property-value selection helper supplies present values and propagates read
+errors. It neither establishes nor overrides the output contract.
+
+#### Construction validation
+
+Validate the caller-authored projection definition before reading any input
+member. Check specification shape, field types/cardinalities, source selectors,
+resolved output names and collisions, requiredness overrides and the supported
+selector context. Determine the output contract from these declarations even
+for empty input.
+
+Generated Schemas, descriptors and output shapes are produced through trusted
+construction routines and must be correct by construction. Constructor tests
+exercise ordinary schema and structural conformance, ownership/dependencies,
+descriptor reuse and output construction. A defect in the generated graph is a
+constructor bug to fix, not an expected input condition requiring a defensive
+validation traversal on every query execution.
+
+Prepare descriptors where ordinary resolution needs their effective products.
+Preparation is useful computation, distinct from a separate validation pass over
+our generated graph. Reused definitions follow the existing descriptor trust and
+resolution policy rather than triggering unrestricted schema revalidation.
+
+For each input occurrence, propagate ordinary source-read/access errors and
+enforce the agreed source/output requiredness rules. Values are copied unchanged
+under the same selected source ValueType. Trust their existing value conformance:
+do not repeat enum-membership, range, length or other configured-constraint
+evaluation merely because a value is copied into a projection. No separate
+output-holon conformance scan or whole-source conformance scan is required.
+
+Output ValueType overrides, conversions, computed values and additional
+projection-specific constraints are deferred. An extension that changes values
+or their governing contracts must define its own construction guarantees; it
+cannot inherit the unchanged-copy assumption.
+
+Projection neither stages/commits artifacts nor executes Commit's persistence
+workflow. Publish a successful result only after all output occurrences have
+been constructed and required source/output presence has been established.
+Failed execution may leave transaction-owned temporary artifacts, but exposes no
+successful partial Result or ExecutionResult. Completed predecessor results
+remain inspectable.
+
+#### Input, continuation and source identity
+
+A root single-source Project requires an explicit HolonCollectionReference.
+As a successor, Project consumes its predecessor's Result collection by identity.
+An empty input still resolves/checks the definition, establishes the output
+ElementType and returns an empty collection.
+
+Unqualified fields on a binding collection select BindingRecord's effective
+properties, not properties of an implicitly selected variable. The binding-source
+extension requires a predecessor-provided binding schema and cannot import scope
+through a root operand. Its implementation belongs to the correlated extension.
+
+Project is not required to be terminal. Successors use the output collection's
+ElementType through ordinary descriptor/reference facilities:
+
+| Successor | Behavior |
+| --- | --- |
+| Filter / OrderBy | Select output property names under the output contract. |
+| Skip / Limit | Count output occurrences. |
+| Distinct | Compare output reference identities; equal-valued outputs remain distinct. |
+| Expand | Navigate valid output-contract channels under existing reference-phase rules. |
+| Project | Select from the preceding projection's output and materialize fresh output occurrences. |
+| Bind | Begin a new binding scope over the projected output type. |
+
+Project ends the preceding binding scope and publishes no ResultBindingSchema.
+Later qualified selectors cannot use the old variables. A subsequent Bind may
+establish a new scope, with the projected output as its ordinary source type.
+
+Output holons retain no automatic source-reference relationship. They have fresh
+identities and their output describing contract; source relationships, incoming
+references and source identity are not inherited. The execution graph records
+Input and Result collections for inspection. A caller may explicitly select a
+source identifier as an ordinary output property, for example Key -> SourceKey;
+that copied value is neither a source reference nor the output's identity.
+Reference-valued source provenance is a separate extension.
+
+For example, Project(Title -> BookTitle) followed by Filter and OrderBy selects
+BookTitle under the output contract rather than implicitly using the old Title.
+
+#### Binding-source extension
+
+The binding-source form uses SourceBindingName on fields under the
+[correlated-composition contract](correlated-query-composition-design-spec.md#project-binding-source-form).
+It shares this output-descriptor and requiredness model. Project ends binding scope.
 
 ### OrderBy
 

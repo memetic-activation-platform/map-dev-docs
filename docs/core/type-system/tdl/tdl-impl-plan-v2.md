@@ -290,3 +290,28 @@ The TDL source-toolchain migration is complete when:
 5. No retired semantic or loader IR remains a production source-tooling semantic authority.
 6. Equivalent TDL and JSON input can be handed to the ordinary loader path without a TDL-specific
    lifecycle or validation branch.
+
+
+## Adopted loading_space contextual target — #834 integration
+
+#834 owns the TDL/JSON/loader contextual-target delta alongside stable keyless Space provisioning.
+Implement the TDL reserved keyword, relationship-target grammar, keyword/lowering table and emitter
+rules from the specification. Preserve ordinary quoted "loading_space" as a key. Canonical JSON
+uses {"$context": "loading_space"}; reject mixed $ref/context forms and unsupported placement/value.
+Carry the explicit discriminator through LoaderRefRep and the LoaderHolonReference schema, without
+requiring HolonKey for the contextual form or weakening unrelated keyed-reference validation.
+Keep parse/emit source conversion free of runtime lookup and descriptor acquisition.
+
+The guest loader resolves through its existing designated Space context, saved or staged/keyless;
+no key fallback, load-set identity or additional provisioning lifecycle. Replace the three Theme
+OfferedByHolonSpace references and the house-troupe/space-navigator AffordedByHolonSpace reference.
+Remove the keyed bootstrap Space instance and manifest/key assumptions per #834; runtime provisions
+and designates it and attaches its type before the loader's existing Commit. Regenerate resources.
+
+Verify scalar/list/mixed target round trips, target order/multiplicity, reserved keyword placement,
+quoted-key distinction, JSON shape errors, absent designation with no writes, saved/staged keyless
+resolution, identical packages in two Spaces and endpoint validation. After a confirmed MAP abort,
+rerun LoadHolons from prepared input with the same host-designated Space; do not require a guest
+pre-persistence Nursery snapshot. Unknown publication is non-retryable and does not authorize
+reloading or a new Space. General recovery remains open and deferred. Record actual implementation/code revision and
+checks; this addendum does not claim delivery, merge PR #101 or change existing TDL unit dependencies.

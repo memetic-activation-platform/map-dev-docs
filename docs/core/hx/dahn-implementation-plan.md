@@ -329,9 +329,9 @@ using `VisualizerSlotDefault.HolonType` and these approved relationship pairs:
 
 | Declared relationship | Derived inverse | Cardinality | Target binding |
 | --- | --- | --- | --- |
-| `DefaultForSlot` → VisualizerSlot | `HasDefaultDeclaration` | ExactlyOne / ZeroOrMore | Declared Lineage; inverse Lineage |
-| `RecommendsVisualizer` → Visualizer | `RecommendedBySlotDefault` | ExactlyOne / ZeroOrMore | Declared Version; inverse Lineage |
-| `DefaultForSubjectType` → TypeDescriptor | `HasConditionalSlotDefault` | ZeroOrOne / ZeroOrMore | Declared Version; inverse Lineage |
+| `DefaultForSlot` → VisualizerSlot | `HasDefaultDeclaration` | ExactlyOne / ZeroOrMore | Declared Lineage; inverse Version |
+| `RecommendsVisualizer` → Visualizer | `RecommendedBySlotDefault` | ExactlyOne / ZeroOrMore | Declared Version; inverse Version |
+| `DefaultForSubjectType` → TypeDescriptor | `HasConditionalSlotDefault` | ZeroOrOne / ZeroOrMore | Declared Version; inverse Version |
 
 Author each declared occurrence on the default record. No MatchDescriptor or
 condition language is required. Enforce one general default per Slot and one
@@ -561,7 +561,7 @@ Session UI and acceptance/back-out/durability remain separate follow-up work.
 ### Open design work and performance accounting
 
 The minimum PersonAgent access relationship names, directions, endpoints,
-cardinalities, and lineage binding are settled above, as are semantic defaults,
+cardinalities, and exact Version binding are settled above, as are semantic defaults,
 bounded activation/subject binding, and the consolidated result/validity contract.
 The fifth contract now resolves cross-cutting preference representation and bounded
 old-record conversion. Internal index keys and concrete projection encoding can be
@@ -1000,3 +1000,76 @@ The initial Space Navigator implementation SHOULD NOT require full implementatio
 - every possible dance result shape.
 
 The architecture should leave room for these capabilities without requiring them before the Space Navigator can be useful.
+
+## PreferredUsage successful-None fallback
+
+For ordinary rendering, treat an absent PreferredUsage and a populated association whose lineage
+successfully resolves to None identically: use the selected Visualizer's effective defaults without
+creating a Usage. Preserve the stored association; no diagnostic or fallback approval is required
+solely for successful None. Reuse existing not-retrieved/retrieved-empty cache behavior; do not add
+cache states or a raw-association probe to distinguish these two equivalent rendering outcomes.
+
+Verify absent and successful-None cases produce the same effective configuration and no Usage
+creation or relationship rewrite. A resolved Usage must pass existing identity, exact Visualizer
+and subject-scope/configuration validation before use; incompatibility retains its diagnostic.
+Retrieval/resolution failures remain errors and must not enter the successful-absence path. Keep
+application to already open experiences under the existing state-preservation/application contract.
+This clarification preserves the accepted DAHN bindings; coordinated runtime/schema activation is separate from design acceptance.
+
+## Holon Evolution integration preserves established application behavior
+
+PR #101's lineage resolution does not reopen Usage succession/application design. Verify that
+later resolution can select applicable Usage content while ordinary rerenders retain the
+occurrence's established binding and live state. Registry or prepared-binding invalidation must
+not cause an automatic replacement. Save completion acknowledges only its captured revision;
+newer foreground changes remain. Use the existing explicit open-view application and replacement
+contracts for readiness, state preservation and atomic publication. Do not make the separately
+open Experience Upgrade Session acceptance-versus-durability choice a PR #101 prerequisite.
+
+## Accepted target bindings and coordinated implementation
+
+The [DAHN target-binding table](dahn-design-spec.md#dahn-target-binding-contract) is the accepted
+baseline, not an outstanding design choice. Continuing Agent/Slot/shared Usage targets are
+Lineage-bound; adopted Visualizer/subject definitions are Version-bound; all nine listed inverses
+retain exact Version-bound source evidence. Do not reinstate all-Version or all-Lineage defaults.
+
+- #834 owns lifecycle/staging/removal/retry safety and the bounded Version-binding conversions of
+  ChosenByVisualizerPreference and PreferredByVisualizerPreference, with regenerated canonical,
+  bootstrap and packaged artifacts. Their forwards retain Version and Lineage binding respectively.
+  Update exact-inverse tests and cover preference replacement/Usage clearing and atomic retry.
+  The 541861dd source audit found no direct production reads of these inverse names; verify on the
+  implementation branch. Keep existing support scans and supported behavior for all remaining
+  mutable Lineage-bound inverses. Use suitable exact fixtures for independent removal evidence.
+- #897 consumes those two conversions and owns the remaining DAHN declarations, normalized
+  forward/inverse placement, exact mutable inverse evidence, compact metadata and corresponding
+  regenerated canonical/bootstrap/package artifacts. Change readers,
+  writers and retry/removal addressing coherently; do not activate declarations alone.
+- #898 and DAHN consumers own integrated navigation, lineage identity comparisons, configuration
+  compatibility and personal-index/prepared-product invalidation, with coordinated activation evidence.
+
+### Implementation checks and cost evidence
+
+1. Prove identical root anchoring when authoring against different versions of the same target:
+   creation, deduplication, removal and retry after confirmed atomic rollback use the normalized persisted target.
+   Test exact inverse targets and whole-source selection/intersection; no DAHN successor walker.
+2. Audit exact-reference comparisons: Agent/Slot continuity uses Space-qualified lineage identity;
+   Visualizer and subject adoption stays exact. Test Agent succession without lost personal records,
+   Slot succession versus replacement lineage, and explicit subject-definition adoption.
+3. Bulk-load personal populations once per applicable context and reuse prepared bindings/registry
+   results. Measure cold/warm record/link reads, resolution counts, guest calls, serialized owner-pool
+   bytes and capture/restore costs. Demonstrate no repeated backend discovery/resolution per rendered
+   Slot and no broad unrelated candidate scan for established choices. Do not claim speedups without data.
+4. Test graph-only preference/configuration changes independently of evolutionary publication:
+   invalidate affected personal indexes, confirmed absence and prepared selections even when LatestSettled
+   is unchanged. Preserve existing cache states; lineage-registry invalidation is not a substitute.
+5. Remove/replace obsolete DAHN-specific root/discovery/equality logic when shared contracts supersede
+   it, rather than retaining competing resolvers. Preserve explicit authorization, eligibility and errors.
+6. Resolve shared Usage succession. Compatible selected Usage is used; successful None uses defaults
+   without creation/rewrite; incompatible Usage retains diagnostics, including a Usage that adopts V2
+   while the preference still chooses exact V1. No automatic remount or foreground-state rollback.
+7. Verify changing/removing preference or default participation excludes the lineage when its selected
+   record has no matching inverse evidence. Test branches, None, errors and duplicate selected scopes;
+   do not apply fixed-association root-only shortcuts to mutable DAHN memberships.
+
+These are implementation/measurement obligations, not additional design gates or new cache,
+synchronization, relationship or open-experience adoption mechanisms.

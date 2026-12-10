@@ -140,6 +140,12 @@ Resolution must not infer the descriptor from:
 The reference layer is the natural caller-facing home for this operation
 because it already abstracts transient, staged, and saved representations.
 
+DescribedBy remains Version-bound to the exact governor fixed at first publication. Its inverse
+Instances is Lineage-bound: ordinary discovery resolves stored instance roots, while stored reads
+retain those roots. Exact governor continuity guarantees participation for valid selected successors;
+mutable inverses do not have that guarantee. Descriptor succession does not retarget existing
+instances. Historical version inventories explicitly traverse topology and exact declared records.
+
 Resolving `DescribedBy` does not produce a combined lineage. Schema 2.0 keeps
 these operations distinct:
 
@@ -854,6 +860,57 @@ conformance of the result is assessed at its validation boundary. Result endpoin
 Guest-local construction below 200 ms remains a design target, distinct from
 host transport time and observed benchmark results.
 
+<a id="foundational-targetbinding-acquisition"></a>
+
+#### Foundational exact relationship acquisition
+
+Relationship preparation retains the exact descriptor association and existing membership
+retention policy. Saved SmartLinks carry direction/binding/root metadata so effective navigation
+can choose fixed Lineage-root resolution or Version-bound inverse select-then-intersect without
+recursively acquiring the descriptor it is constructing. Commit descriptor-level validation checks
+actual link agreement. Transient/staged named reads retain authored maps; mutation/Commit reuse
+prepared or assembly-time declarations. Preserve canonical role recognition and lookup precedence.
+
+Foundation roles such as DescribedBy, Extends and InstanceRelationships use recognized canonical
+Core definition identities and existing bound-reference acquisition. A same-named channel does
+not acquire Core authority. Staged-first lookup falls back to saved definitions only on
+HolonNotFound; incomplete staged definitions and operational failures remain errors. Consumers
+use normal ReadableHolon access, without variant matching, manufactured contexts or compulsory
+saved-ID conversion. Saved-only lookup keeps its real saved scope.
+
+Saved Core fallback and LineageReference use exact storage/root metadata and explicit topology
+primitives; they do not recursively invoke effective inverse navigation to discover themselves.
+Descriptor construction uses stored_related_holons / all_stored_related_holons for exact
+SourceOf, Components, Rules and contract-declaration evidence, including inverse occurrences.
+Do not use ordinary related_holons selection to construct that vocabulary. The stored read
+retains actual anchors/occurrences; the kernel then computes applicable Extends inheritance
+explicitly. Exact Core traversal and Predecessor/Successor exploration use the same named stored
+operation rather than relying on an unspecified raw bypass. Application-facing resolved descriptor
+navigation remains available separately under the Holon Evolution contract.
+
+#### Binding-aware resolution and prepared snapshots
+
+Saved lineage navigation follows [Holon
+Evolution](../../architecture/holon-evolution-design-spec.md) and [Runtime Shared
+Types](../runtime-shared-types.md#binding-aware-relationship-reads): standalone lineage handles
+resolve to exact ordinary references, with successful absence omitted and errors propagated.
+Effective Version-bound inverse navigation filters materialized historical source versions after
+whole-lineage selection. Exact descriptor endpoints and semantic Extends inheritance remain
+authoritative; topology and explicitly historical acquisition preserve exact evidence.
+
+Prepared descriptor products retain their exact selected definition identities and established
+Session/frozen-scope lifetime. Resolution-registry invalidation neither retargets those
+references nor independently invalidates/reconstructs an EHD. Authored staged/transient
+definitions and prospective validation continue through their existing bound references.
+
+The relationship's final membership cache policy governs reuse of exact collections. A permitted
+hit may survive lineage-registry invalidation. Retrieval/explicit re-resolution consults the
+registry under compatible freshness; RequireFresh refreshes both where selection is required.
+The registry has evolutionary invalidation; the membership cache gains no second lifetime or
+new-transaction refresh override. Foundational binding acquisition must terminate through
+existing bounded Core lookup and exact topology/storage primitives, without recursing through
+the navigation being prepared.
+
 ### 14.7 Participation in the space Session
 
 The [space Session specification](../space-session-design-spec.md) owns Session
@@ -920,6 +977,15 @@ Registry membership and IsDefinitional alone are not sufficient predicates.
 
 ### 14.8 Commit registry transport and guest acquisition
 
+This section's Commit-specific owner transport, index reconstruction and duplicate exact-product
+precedence govern the saved descriptor Session registry, not every Space-owned registry. The
+[Lineage Registry contract](../../architecture/holon-evolution-design-spec.md#421-guarded-per-entry-return-adoption)
+separately covers guest resolution-consuming requests and guarded per-entry selection adoption.
+Ordinary stored/raw reads need not carry it; ordinary reads that resolve in the guest can.
+Do not apply descriptor existing-host-selection precedence to lineage determinations or extend
+this section's descriptor-index reconstruction to ordinary relationship reads. Optional return
+rejection does not retry an otherwise valid read or retarget an exact result.
+
 A host Commit transports two transaction-state snapshots: the agent transaction
 containing the subjects to commit, and the Session's restricted registry-owning
 transaction containing prepared result graphs. Transport the registry root
@@ -968,10 +1034,11 @@ must not install a registry or publish products into the active host Session.
 
 Commit reconciliation first applies its authoritative persistence-effect verdict.
 Only a retained originating Session that remains current and active may adopt
-returned saved products. Descriptor-affecting Complete, Incomplete, uncertain
+returned saved products. Descriptor-affecting Complete, uncertain
 outcomes and retired originating Sessions discard the return. A Rejected response
 may contribute eligible saved products when reconciliation proves no persistence
-and retains the originating Session. Frozen candidate products remain excluded.
+and retains the originating Session. Confirmed atomic rollback imports no guest products and
+preserves the pre-call Session. Frozen candidate products remain excluded.
 
 Validate every selected result and its dependencies before publication, including
 sealed state, exact source identity, saved describing type and prepared metadata.

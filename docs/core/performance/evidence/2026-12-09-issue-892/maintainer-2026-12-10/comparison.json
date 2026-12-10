@@ -1,0 +1,501 @@
+{
+  "baseline_revision": "7a2f4f8e674c3db88da1a3fc2d243853f48d40fa",
+  "pr_revision": "2d74e2b7e582ae94212103e5804e968f0e6b439b",
+  "timings": {
+    "bootstrap.total_ms": {
+      "before": {
+        "n": 5,
+        "median": 140597,
+        "min": 137967,
+        "max": 142452
+      },
+      "after": {
+        "n": 5,
+        "median": 105900,
+        "min": 103959,
+        "max": 160988
+      },
+      "reduction_percent": 24.678335953114217
+    },
+    "bootstrap-profiled.total_ms": {
+      "before": {
+        "n": 5,
+        "median": 139359,
+        "min": 136935,
+        "max": 144101
+      },
+      "after": {
+        "n": 5,
+        "median": 110926,
+        "min": 108817,
+        "max": 113310
+      },
+      "reduction_percent": 20.402700937865514
+    },
+    "bootstrap-profiled.pass_2_ms": {
+      "before": {
+        "n": 5,
+        "median": 40529,
+        "min": 38214,
+        "max": 40894
+      },
+      "after": {
+        "n": 5,
+        "median": 6182,
+        "min": 5899,
+        "max": 6961
+      },
+      "reduction_percent": 84.74672456759357
+    },
+    "usage.first.commit-baseline.command_us": {
+      "before": {
+        "n": 5,
+        "median": 528684.0,
+        "min": 498456.0,
+        "max": 598598.0
+      },
+      "after": {
+        "n": 5,
+        "median": 435875.0,
+        "min": 425303.0,
+        "max": 481761.0
+      },
+      "reduction_percent": 17.55472077838558
+    },
+    "usage.first.commit-adapter.total_us": {
+      "before": {
+        "n": 5,
+        "median": 501839.0,
+        "min": 469926.0,
+        "max": 546092.0
+      },
+      "after": {
+        "n": 5,
+        "median": 411285.0,
+        "min": 400325.0,
+        "max": 454364.0
+      },
+      "reduction_percent": 18.044432576981862
+    },
+    "usage.first.guest_commit.pass_2_ms": {
+      "before": {
+        "n": 5,
+        "median": 82.0,
+        "min": 69.0,
+        "max": 102.0
+      },
+      "after": {
+        "n": 5,
+        "median": 15.0,
+        "min": 15.0,
+        "max": 17.0
+      },
+      "reduction_percent": 81.70731707317074
+    },
+    "usage.first.guest_commit.validation_ms": {
+      "before": {
+        "n": 5,
+        "median": 420.0,
+        "min": 395.0,
+        "max": 459.0
+      },
+      "after": {
+        "n": 5,
+        "median": 392.0,
+        "min": 381.0,
+        "max": 434.0
+      },
+      "reduction_percent": 6.666666666666665
+    },
+    "usage.repeated.commit-baseline.command_us": {
+      "before": {
+        "n": 25,
+        "median": 510521.0,
+        "min": 435628.0,
+        "max": 580545.0
+      },
+      "after": {
+        "n": 25,
+        "median": 427566.0,
+        "min": 389119.0,
+        "max": 460825.0
+      },
+      "reduction_percent": 16.24908671729468
+    },
+    "usage.repeated.commit-adapter.total_us": {
+      "before": {
+        "n": 25,
+        "median": 480795.0,
+        "min": 412717.0,
+        "max": 524816.0
+      },
+      "after": {
+        "n": 25,
+        "median": 400935.0,
+        "min": 363472.0,
+        "max": 434988.0
+      },
+      "reduction_percent": 16.60998970455183
+    },
+    "usage.repeated.guest_commit.pass_2_ms": {
+      "before": {
+        "n": 25,
+        "median": 99.0,
+        "min": 80.0,
+        "max": 117.0
+      },
+      "after": {
+        "n": 25,
+        "median": 15.0,
+        "min": 14.0,
+        "max": 17.0
+      },
+      "reduction_percent": 84.84848484848484
+    },
+    "usage.repeated.guest_commit.validation_ms": {
+      "before": {
+        "n": 25,
+        "median": 380.0,
+        "min": 328.0,
+        "max": 415.0
+      },
+      "after": {
+        "n": 25,
+        "median": 380.0,
+        "min": 345.0,
+        "max": 416.0
+      },
+      "reduction_percent": 0.0
+    },
+    "shared-type.first.commit-baseline.command_us": {
+      "before": {
+        "n": 5,
+        "median": 995949.0,
+        "min": 973450.0,
+        "max": 1179418.0
+      },
+      "after": {
+        "n": 5,
+        "median": 740733.0,
+        "min": 710834.0,
+        "max": 773463.0
+      },
+      "reduction_percent": 25.625408529954854
+    },
+    "shared-type.first.commit-adapter.total_us": {
+      "before": {
+        "n": 5,
+        "median": 800740.0,
+        "min": 789429.0,
+        "max": 959492.0
+      },
+      "after": {
+        "n": 5,
+        "median": 557961.0,
+        "min": 529971.0,
+        "max": 584268.0
+      },
+      "reduction_percent": 30.31932962010141
+    },
+    "shared-type.first.guest_commit.pass_2_ms": {
+      "before": {
+        "n": 5,
+        "median": 314.0,
+        "min": 270.0,
+        "max": 380.0
+      },
+      "after": {
+        "n": 5,
+        "median": 38.0,
+        "min": 38.0,
+        "max": 39.0
+      },
+      "reduction_percent": 87.89808917197452
+    },
+    "shared-type.first.guest_commit.validation_ms": {
+      "before": {
+        "n": 5,
+        "median": 499.0,
+        "min": 441.0,
+        "max": 560.0
+      },
+      "after": {
+        "n": 5,
+        "median": 503.0,
+        "min": 475.0,
+        "max": 529.0
+      },
+      "reduction_percent": -0.8016032064128265
+    },
+    "shared-type.repeated.commit-baseline.command_us": {
+      "before": {
+        "n": 25,
+        "median": 1127024.0,
+        "min": 1012817.0,
+        "max": 1297973.0
+      },
+      "after": {
+        "n": 25,
+        "median": 840490.0,
+        "min": 744104.0,
+        "max": 937796.0
+      },
+      "reduction_percent": 25.423948380868556
+    },
+    "shared-type.repeated.commit-adapter.total_us": {
+      "before": {
+        "n": 25,
+        "median": 931103.0,
+        "min": 823718.0,
+        "max": 1061729.0
+      },
+      "after": {
+        "n": 25,
+        "median": 650935.0,
+        "min": 568142.0,
+        "max": 730447.0
+      },
+      "reduction_percent": 30.08990412446314
+    },
+    "shared-type.repeated.guest_commit.pass_2_ms": {
+      "before": {
+        "n": 25,
+        "median": 327.0,
+        "min": 217.0,
+        "max": 413.0
+      },
+      "after": {
+        "n": 25,
+        "median": 38.0,
+        "min": 35.0,
+        "max": 42.0
+      },
+      "reduction_percent": 88.37920489296636
+    },
+    "shared-type.repeated.guest_commit.validation_ms": {
+      "before": {
+        "n": 25,
+        "median": 593.0,
+        "min": 530.0,
+        "max": 724.0
+      },
+      "after": {
+        "n": 25,
+        "median": 598.0,
+        "min": 513.0,
+        "max": 672.0
+      },
+      "reduction_percent": -0.8431703204047292
+    }
+  },
+  "write_count_checks": {
+    "usage": {
+      "matching_sample_pairs": 30,
+      "metrics": [
+        "smartlink_action_creates",
+        "smartlink_inserted",
+        "smartlink_already_present",
+        "semantic_forward_attempts",
+        "semantic_inverse_attempts",
+        "keyed_owns_index_attempts"
+      ],
+      "all_equal": true
+    },
+    "shared-type": {
+      "matching_sample_pairs": 30,
+      "metrics": [
+        "smartlink_action_creates",
+        "smartlink_inserted",
+        "smartlink_already_present",
+        "semantic_forward_attempts",
+        "semantic_inverse_attempts",
+        "keyed_owns_index_attempts"
+      ],
+      "all_equal": true
+    },
+    "bootstrap-profiled": {
+      "matching_run_pairs": 5,
+      "metrics": [
+        "smartlink_action_creates",
+        "smartlink_inserted",
+        "smartlink_already_present",
+        "semantic_forward_attempts",
+        "semantic_inverse_attempts",
+        "keyed_owns_index_attempts"
+      ],
+      "all_equal": true
+    }
+  },
+  "bootstrap_counters": {
+    "owns_key_lookups": {
+      "before": [
+        1369
+      ],
+      "after": [
+        0
+      ]
+    },
+    "smartlink_expansions": {
+      "before": [
+        8544
+      ],
+      "after": [
+        0
+      ]
+    },
+    "inverse_dedup_expansions": {
+      "before": [
+        123
+      ],
+      "after": [
+        0
+      ]
+    },
+    "lineage_target_materializations": {
+      "before": [
+        5229
+      ],
+      "after": [
+        0
+      ]
+    },
+    "inverse_resolutions": {
+      "before": [
+        6928
+      ],
+      "after": [
+        290
+      ]
+    },
+    "smartlink_action_creates": {
+      "before": [
+        15294
+      ],
+      "after": [
+        15294
+      ]
+    },
+    "descriptor_resolutions": {
+      "before": [
+        6928
+      ],
+      "after": [
+        290
+      ]
+    }
+  },
+  "ordinary_counters": {
+    "usage.smartlink_expansions": {
+      "before": [
+        8.0
+      ],
+      "after": [
+        0.0
+      ]
+    },
+    "usage.inverse_dedup_expansions": {
+      "before": [
+        1.0
+      ],
+      "after": [
+        0.0
+      ]
+    },
+    "usage.owns_key_lookups": {
+      "before": [
+        1.0
+      ],
+      "after": [
+        0.0
+      ]
+    },
+    "usage.lineage_target_materializations": {
+      "before": [
+        3.0
+      ],
+      "after": [
+        1.0
+      ]
+    },
+    "usage.inverse_resolutions": {
+      "before": [
+        4.0
+      ],
+      "after": [
+        4.0
+      ]
+    },
+    "usage.smartlink_action_creates": {
+      "before": [
+        8.0
+      ],
+      "after": [
+        8.0
+      ]
+    },
+    "usage.descriptor_resolutions": {
+      "before": [
+        4.0
+      ],
+      "after": [
+        4.0
+      ]
+    },
+    "shared-type.smartlink_expansions": {
+      "before": [
+        36.0
+      ],
+      "after": [
+        0.0
+      ]
+    },
+    "shared-type.inverse_dedup_expansions": {
+      "before": [
+        1.0
+      ],
+      "after": [
+        0.0
+      ]
+    },
+    "shared-type.owns_key_lookups": {
+      "before": [
+        8.0
+      ],
+      "after": [
+        0.0
+      ]
+    },
+    "shared-type.lineage_target_materializations": {
+      "before": [
+        24.0
+      ],
+      "after": [
+        1.0
+      ]
+    },
+    "shared-type.inverse_resolutions": {
+      "before": [
+        32.0
+      ],
+      "after": [
+        4.0
+      ]
+    },
+    "shared-type.smartlink_action_creates": {
+      "before": [
+        64.0
+      ],
+      "after": [
+        64.0
+      ]
+    },
+    "shared-type.descriptor_resolutions": {
+      "before": [
+        32.0
+      ],
+      "after": [
+        4.0
+      ]
+    }
+  }
+}

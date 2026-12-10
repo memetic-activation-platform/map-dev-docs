@@ -580,3 +580,43 @@ missing-value policy, ordering, filtering, limiting, and query execution. It
 must not include Holochain Create/Update selection, record decoding, lineage
 root encoding, or host-function invocation; those remain storage-layer
 responsibilities implemented by SL2.
+
+## Holon Evolution evidence integration
+
+The shared [Holon Evolution Implementation
+Plan](../../architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
+
+Audit exact SmartLink traversal, root existence, native Delete evidence, required-read failures
+and Commit-established lineage membership. Support the shared resolver above descriptor-agnostic
+storage without persisting graph/settlement state or introducing a parallel storage primitive.
+Measure topology reads, Delete/detail reads and domain hydration separately; no metadata-only
+Delete API or performance improvement is claimed. Coordinate required-metadata format activation
+with atomic local Commit: successful effects publish together, verified MAP abort permits retained
+host-work retry, and unknown publication blocks retry/mutation. Preserve available inspection
+and disposal; unknown-outcome recovery remains open and deferred.
+
+## Hybrid inverse and ownership discovery integration
+
+Preserve exact targets for Version-bound links and supplied root targets for Lineage-bound links.
+Coordination owns descriptor binding and normalization; storage owns encoding/idempotence without
+version selection. Reuse one root-bound Owns membership, initial keyed membership discovery and
+additional historical key rows with no inverse. Verify keyless membership, filtering/deduplication,
+fixed-association validation and retries. Do not introduce a separate ownership-index namespace or
+per-version Owns inventory. Preserve independent ordered/duplicate occurrence work.
+
+## Compact SmartLink navigation metadata
+
+The [Holon Evolution Implementation Plan](../../architecture/holon-evolution-impl-plan.md)
+owns the coordinated delivery and verification of required `target_lineage_root`
+metadata together with declared/inverse direction and target binding. Preserve existing
+relationship/key prefixes. Share PayloadFlags bits 2–4 for direction, own binding and explicit
+root presence, plus bit 5 for the inverse's paired forward binding (0 Version / 1 Lineage);
+require declared bit 5 zero and reserve bits 6–7; omit the root hash exactly when it equals the target, and always populate
+the decoded root. Keep this metadata outside optional cache packing. Reuse Commit publication metadata, validate local target roots
+through one valid target-record dependency in PVL, and update authoritative replay
+comparisons for direction, own binding, inverse paired-forward binding and decoded root. Reuse existing Commit descriptor validation to enforce
+name/direction/own-binding/paired-forward-binding and inverse agreement; descriptor-aware peer validation is not part of the design.
+PVL checks intrinsic flags/root consistency, including Lineage target=root and canonical
+conditional encoding, without descriptor lookup. Earlier dependency-free SmartLink create and unchanged-format statements
+describe the delivered baseline, not this pending extension. Lazy registry behavior
+is unchanged; persistence remains deferred.
