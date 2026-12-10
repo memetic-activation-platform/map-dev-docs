@@ -482,11 +482,13 @@ changes overlapping Pass 2 preparation paths; independent schema/codec preparati
 Retained hybrid binding preserves all three optimizations, so #892 is not superseded or folded
 into the metadata cutover. This sequencing does not make #834 depend on #897.
 
-- #892 avoids initial expansion only for genuinely new physical source buckets published in
-  this attempt, reuses authoritative publication VersionMetadata, memoizes existing-version root
-  acquisition and shares pairing/binding interpretation per exact governor and relationship name.
-  Retained retry sources and existing root buckets keep their required reads. Earlier Pass 2
-  writes remain visible through the shared write context; never reset a populated bucket to empty.
+- #892 avoids initial expansion only for writes whose source or persisted target is an exact
+  version published in this attempt, since a SmartLink's identity includes both endpoints. It
+  reuses authoritative publication VersionMetadata, memoizes existing-version root acquisition and
+  shares pairing/binding interpretation per exact governor and relationship name. Writes between
+  existing endpoints, retained retry sources and buckets invalidated by deletion keep their
+  required reads. Earlier Pass 2 writes remain visible through the shared write context; never
+  reset a populated bucket to empty.
 - #897 consumes these facts for direction, own/paired binding and target-root metadata without
   competing caches or duplicate implementation. A new successor does not imply its root bucket
   is new. #897 owns format/descriptor/schema changes and hands coordinated activation to #898.
