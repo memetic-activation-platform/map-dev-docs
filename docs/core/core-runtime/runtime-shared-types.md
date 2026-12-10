@@ -600,3 +600,27 @@ in their corresponding surface documents.
 | `RecordStream` | Deferred candidate | None currently | Possible streaming result family |
 | `Holon` | Restricted runtime shared type | Internal full-state transfer and cache hydration | Not a general cross-surface business type |
 | `Vec<HolonReference>` | Implementation helper | Low-level internal collection handling | Not a canonical cross-surface contract type |
+
+## Commit abort diagnostics and outcome evidence
+
+The [transaction error contract](../transactions/transactions-design-spec.md#confirmed-rollback-and-error-classification)
+owns known-not-executed, confirmed-rollback and unknown classifications. Preserve that evidence
+through the conductor/receptor/trust-channel boundary instead of flattening every failure into
+an interchangeable error string. MAP abort diagnostics use a versioned discriminator, the
+underlying HolonError and optional candidate temporary identity, correlated to the failed outer
+invocation. This payload travels through the actual error channel; it does not return or adopt
+transaction pools. Existing public relationship collections and reference types are unchanged.
+Generic conductor wire categories and human-readable validation/conflict messages are not
+rollback proof. Unrecognized or malformed abort evidence remains unknown after submission.
+
+## Unknown publication lifecycle
+
+OutcomeUnknown records an unresolved persistence attempt in the transaction lifecycle. Reuse the
+central operation policy to prohibit writes/retry across reference, command and dance entrypoints,
+while permitting read-only inspection of retained pre-attempt work and explicit disposal. Do not
+serialize an unknown transaction as ordinary Open work eligible for guest execution, or hydrate
+a late result over the unknown state without a separately defined recovery contract. A Tauri/host
+panic or request loss after possible dispatch is not a rollback signal. Existing in-memory pools
+supply inspection only while their owner survives; this state does not imply crash persistence
+or a complete user-facing recovery mechanism. The [transaction specification](../transactions/transactions-design-spec.md#outcomeunknown-lifecycle)
+owns this lifecycle and its distinction from known-not-executed and confirmed rollback.

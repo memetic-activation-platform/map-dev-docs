@@ -245,10 +245,16 @@ A complete commit satisfies:
 **Complete Commit** – All staged holons and relationships persisted successfully.  
 The Nursery is cleared of committed entries.
 
-**Partial Commit** – Some holons committed successfully, others remain staged with error details.  
-No staged holons are automatically removed, allowing retries.
+**Rejected** — Semantic validation refuses persistence and returns findings with staged work.
 
-**Failure** – System-level issue prevented commit; no changes persisted.
+**Confirmed rollback** — A verified MAP abort leaves no writes from that local attempt. Retry
+uses host pre-call work; LoadHolons instead reruns prepared input in the same designated Space.
+
+**Unknown outcome** — A conductor/IPC failure may occur after publication. OutcomeUnknown blocks
+retry/durable mutation, while available inspection and explicit disposal remain possible. Generic
+errors, including Tauri/host panic after dispatch, do not prove rollback. User recovery remains
+open and deferred. The [transaction contract](transactions/transactions-design-spec.md#commit-outcomes-and-resubmission)
+owns outcome classification; successful partial-persistence Incomplete is superseded.
 
 ---
 
@@ -964,9 +970,9 @@ Each variant captures a distinct failure domain within the MAP reference layer.
 ```rust, no_run
 match commit(context) {
     Ok(resp) if resp.is_complete() => println!("Commit succeeded!"),
-    Ok(resp) => eprintln!("Partial commit: {:?}", resp.summary()),
+    Ok(resp) => eprintln!("Non-complete response: {:?}; inspect its outcome", resp.summary()),
     Err(HolonError::CommitFailure) => eprintln!("Commit failed."),
-    Err(HolonError::NetworkError) => eprintln!("Network issue, retry later."),
+    Err(HolonError::NetworkError) => eprintln!("Publication may be unknown; do not blindly retry."),
     Err(e) => eprintln!("Unhandled error: {:?}", e),
 }
 ```

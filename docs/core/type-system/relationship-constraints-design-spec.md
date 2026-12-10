@@ -61,8 +61,8 @@ local value is distinct from an inability to establish the policy.
 
 When effective true, the source lineage's first successful atomic publication fixes its admitted
 declared membership, including an empty collection. Subsequent graph-only updates and successors on any
-branch must preserve it. Initial construction may edit membership before publication; retained
-Incomplete work cannot replace already published membership on retry. Reject prohibited removal,
+branch must preserve it. Initial construction may edit membership before successful publication;
+subsequent attempts cannot replace membership established by an earlier successful call. Reject prohibited removal,
 addition or reassignment before writes, using authoritative saved-source evidence and existing
 target-binding/occurrence semantics. Reaffirming identical membership is a no-op. Descriptive
 source-property changes remain possible when otherwise allowed.

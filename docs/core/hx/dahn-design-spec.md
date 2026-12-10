@@ -1656,8 +1656,11 @@ Explicit conversion of a valid previous Slot preference must:
   duplicates. Invalid or incompletely loaded source records require diagnostics/remediation.
 
 Use the existing explicit schema/data transition and transaction/Commit mechanisms.
-Rejected or Incomplete conversion work remains available for ordinary remediation
-and resubmission; transport success or partial writes are not conversion completion.
+Rejected conversion work retains staged findings for correction. A verified MAP abort retains
+host pre-call work for retry without a published prefix. Unknown publication enters OutcomeUnknown
+and cannot be resubmitted; available inspection and explicit disposal remain supported. Transport
+success alone is not conversion completion. General unknown-outcome recovery remains open and
+deferred, including response loss and Tauri/host crash.
 Do not mix old and new records into a permissive optional-Slot reader or present
 unconverted state as confirmed absence. After the explicit transition, ordinary
 Open consumes the canonical records without repeating migration or graph verification.

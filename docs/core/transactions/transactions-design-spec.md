@@ -27,7 +27,7 @@ Related documents own adjacent concerns:
 
 ### Lifecycle consumers and security
 
-[Client Security](../security/map-client-security-design-spec.md) owns caller authority and credential lifecycle. Lifecycle consumers such as Agent Spaces identify their required effects and domain completion predicates; shared transaction/persistence contracts own reliable commitment, write authority, conflicts and interruption/retry behavior. A runtime TxId, process-local state or successful transport response is not durable acquisition evidence. No general transaction journal or new transaction mechanism is implied by a lifecycle consumer. Acquisition integrates the existing Commit outcomes and remediation/resubmission contract below; it does not require a new rollback mechanism.
+[Client Security](../security/map-client-security-design-spec.md) owns caller authority and credential lifecycle. Lifecycle consumers such as Agent Spaces identify their required effects and domain completion predicates; shared transaction/persistence contracts own reliable commitment, write authority, conflicts and interruption/retry behavior. A runtime TxId, process-local state or successful transport response is not durable acquisition evidence. No general transaction journal or new transaction mechanism is implied by a lifecycle consumer. Acquisition consumes the shared atomic Commit, abort-classification and OutcomeUnknown contracts below; it introduces no separate domain-specific rollback subsystem. General unknown-outcome recovery remains open and deferred.
 
 ## 2. Core runtime model
 
@@ -247,7 +247,7 @@ this is neither distributed atomicity nor atomic DHT observation.
 | Rejected | Blocking semantic findings; no persistence. Return findings and staged work for correction. |
 | Complete | The local call's full write set passed final Holochain validation and persisted. Adopt returned state. |
 | Confirmed rollback | Propagate persistence failure through the outer ExternResult error boundary. Retain the host's pre-attempt Nursery and transient pools; resubmit Commit in the same open transaction. |
-| Unknown outcome | A lost/unusable response does not prove rollback. Preserve pre-call work but reconcile persistence evidence before retrying an operation that could create new identities. |
+| Unknown outcome | Publication cannot be established. Transition the host transaction to OutcomeUnknown; preserve available pre-call work for inspection, but prohibit retry and further durable mutation. |
 
 Do not catch persistence failures and return a successful envelope carrying Incomplete or another
 error payload: that permits Holochain to commit the actions already assembled. Provisional guest
@@ -256,6 +256,74 @@ A confirmed abort adopts no guest pools, provisional IDs, Commit progress or cac
 Typed operational errors must preserve confirmed rollback versus transport uncertainty. The old
 successful Incomplete response with a persisted prefix is superseded intended behavior, not a
 second retry protocol; its runtime replacement is tracked in the implementation plan.
+
+### OutcomeUnknown lifecycle
+
+OutcomeUnknown is a non-retryable transaction lifecycle state, distinct from Open, Committed
+and Disposed. Enter it when a persistence-capable invocation may have executed but its outcome
+cannot be established. Known-not-executed requests and confirmed MAP aborts do not enter this
+state. A generic read failure alone is not an unknown Commit outcome.
+
+Retain available host pre-attempt Nursery/transient state and diagnostics for read-only inspection.
+It describes attempted work, not proof of saved or unsaved status. Block further staging, staged
+mutation, direct durable mutation, Commit, LoadHolons and equivalent persistence dispatch through
+all entry paths, including ordinary references and generic dance ingress. Undo/redo cannot make
+that work eligible for publication. Allow inspection and explicit disposal; disposal discards
+retained local state without undoing possible saved writes or resolving their outcome.
+
+Do not automatically reopen the transaction, resubmit its work, adopt a late guest snapshot or
+present it as Committed. Ordinary continuing work uses a new transaction with fresh saved reads;
+that does not authorize replaying unknown creations or prove a keyless creation is absent.
+Conservative cache/registry invalidation still applies where publication may have occurred.
+Bootstrap with an unknown result fails closed rather than allocating another Space or rerunning
+the load solely because a response was lost.
+
+A panic, cancellation or loss of the Tauri/host request path after possible dispatch also leaves
+the Commit outcome unknown unless independent completion/abort evidence is available. An IPC
+failure does not establish conductor rollback. A host panic may occur after conductor publication,
+or after the host has received completion but before the UI receives it. Classify by the last
+established persistence evidence, not by the presence of a panic alone.
+
+Inspection preservation applies while the owning host state survives. In-memory OutcomeUnknown
+and pools do not survive process termination by themselves. Non-retryability is a safety boundary,
+not a complete user recovery contract: restart detection, durable recovery evidence and a guided
+way to determine publication remain separate unresolved recovery concerns. Do not claim those
+capabilities from a lifecycle flag or require the person to infer success from an error message.
+
+### Confirmed rollback and error classification
+
+Classify persistence outcomes before reducing conductor errors to generic runtime error text.
+A demonstrated pre-dispatch failure, or an explicit response rejecting authentication/authorization
+before the Commit function executes, is known not to have executed the Commit. This is distinct
+from rollback of an attempted Commit; neither classification implies the underlying error is
+transient or authorizes bypassing admission checks.
+
+After execution begins, only a verified MAP abort payload propagated through the actual outer
+guest error boundary establishes confirmed rollback. Generic conductor InternalError or
+RibosomeError categories do not establish it. InvalidCommit and source-chain conflict errors
+are not dedicated external wire variants in the inspected conductor path; do not classify them
+by parsing human-readable Holochain error text. Without separately established proof, classify
+them conservatively as unknown. A response lost, closed, timed out, malformed or unusable after
+submission is likewise unknown. A missing socket detected before submission is known not sent;
+a socket closing in flight is not evidence of that condition.
+
+The MAP abort payload has an explicit discriminator and format version and carries the underlying
+HolonError plus the failing candidate's transaction-local temporary identity when applicable.
+Non-candidate orchestration failures may omit that identity. It is an error-channel diagnostic,
+not a successful response, staged-pool snapshot, admission record or saved identity. It is emitted
+only when the outer Commit/LoadHolons invocation actually aborts before local publication; a
+nested/caught failure or post-publication diagnostic cannot claim rollback of the outer call.
+Correlate it with the failed invocation using the existing request context. Preserve its identity
+through conductor/client wrapping and classify it before generic error mapping. An unknown or
+malformed payload/version must not become confirmed rollback; arbitrary substring matches in
+error prose are not a discriminator. The payload does not authorize retry after response loss.
+
+The conductor may reduce guest errors to a string-bearing InternalError rather than RibosomeError.
+Do not require either variant as the sole carrier or treat either whole category as safe. The
+recognizable MAP payload must survive the actual error round trip; if it cannot be identified
+unambiguously, retain the unknown classification. No conductor protocol extension is required
+by this contract. Final conductor validation may still abort the call without a recognizable
+MAP payload; storage rollback and the host's ability to prove it are separate facts.
 
 LoadHolons retains its built-in Commit in the same call. After confirmed rollback, rerun the load
 from the same prepared input and host pre-call context, including the same designated Space.

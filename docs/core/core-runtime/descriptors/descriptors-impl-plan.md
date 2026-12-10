@@ -368,7 +368,8 @@ Implemented in the current working changes:
   assessment preparation, without pretending the result is a HolonType projection.
   Missing assessment products retain request-local kernel computation. Foundational
   bootstrap classification remains independent of derived-schema availability.
-- Host Commit completion resets after persistence acknowledgment. Rejected and
+- Historical implementation at this checkpoint (superseded by the atomic Commit follow-up):
+  host Commit completion resets after persistence acknowledgment. Rejected and
   demonstrably empty attempts preserve the Session; Incomplete attempts reset
   conservatively because persistence may already have occurred. Loading and direct
   DeleteHolon persistence also reset. Reset failure after persistence is reported
@@ -387,7 +388,10 @@ than making it a permanent exception.
 Verification covers refreshed fake persistence inputs, exact anchor identities,
 one lineage traversal, staged preservation, direct obsolete reads, wrapper
 recovery, captured-graph survival, late derived-publication rejection,
-reset-overlapping capture, and successful/empty/rejected/partial Commit behavior.
+reset-overlapping capture, and successful/empty/rejected/partial Commit behavior in that historical
+implementation. Current acceptance instead distinguishes Complete, no-write Rejected, known-not-
+executed, verified MAP abort and unknown publication. Confirmed abort adopts no guest products;
+unknown publication conservatively retires affected derived state and leaves recovery open/deferred.
 Real-conductor verification and native/WASM/schema gates are recorded with the
 implementation report; these changes do not establish an application performance
 improvement. Measure reset frequency and reconstruction cost, particularly for
@@ -775,6 +779,8 @@ no reduction of all reported forty validation builds is claimed.
 The existing probe-backed incomplete_commit_repeats_error_then_completes_relationship_retry
 scenario also passed (405.82 seconds including bootstrap and both injected-conflict
 sequences), preserving repeated error recording and relationship-only recovery.
+This is historical runtime evidence: atomic Commit supersedes that scenario’s partial-prefix
+expectations. Retain the measured result without treating it as current rollback acceptance.
 Full npm test and a matched application performance capture have not been run for
 this checkpoint. A subsequent [41-fixture dance capture](../../performance/test-performance/dance-timings-selective-retention-comparison.md) passed before the bespoke inventory step was removed in
 [commit b6f2cd23](https://github.com/evomimic/map-holons/commit/b6f2cd23). Those timings reflect cumulative branch changes and do not isolate selective retention.

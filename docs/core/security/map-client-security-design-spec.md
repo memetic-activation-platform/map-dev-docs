@@ -132,7 +132,10 @@ Conductor administration and the initial privileged Dance transport remain in pr
 
 Approved Welcome executes in a dedicated packaged WebView whose command permissions and backend admission bind the expected window and local page. It imports no materialized visualizer code or externally supplied executable content. Untrusted content must not inherit its native command access. Ordinary development Canvas/loader execution remains a distinct configuration and supplies no packaged security assurance.
 
-Before constitution authorization and durable principal binding are implemented, the Welcome request path remains disabled and generic privileged client ingress is unavailable in this configuration. Internal provisioning continues through existing staging, assessment and Commit; security admission does not alter diagnostics, partial persistence, remediation or resubmission. Holochain author invocation rights remain technical rights, not semantic authorization. Credential protection, request scope, retirement and retained-credential restart retain their CS2–CS5 contracts.
+Before constitution authorization and durable principal binding are implemented, the Welcome request path remains disabled and generic privileged client ingress is unavailable in this configuration. Internal provisioning continues through existing staging, assessment and Commit; security admission consumes the shared atomic Commit and error-classification contracts rather
+than defining persistence semantics. Rejected retains findings, verified abort permits retained
+host-work retry, and unknown publication is non-retryable with available inspection/disposal.
+General recovery from unknown publication, including Tauri/host crash, remains open and deferred. Holochain author invocation rights remain technical rights, not semantic authorization. Credential protection, request scope, retirement and retained-credential restart retain their CS2–CS5 contracts.
 
 ### 8.4 App-restricted macOS credential custody
 

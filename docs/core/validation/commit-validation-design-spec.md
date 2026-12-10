@@ -919,7 +919,8 @@ change, including changes to key-producing relationship inputs, is definitional.
 
 Evidence consists of bounded saved key-to-lineage associations and relevant live candidate claims,
 reused per distinct key within assessment. Already committed candidates cease to be live claims,
-but their persisted associations remain evidence, including on partial-Commit retry. Historical
+but associations from earlier successful calls remain evidence. A confirmed abort adds no saved
+claims; retained host candidates are assessed again. Unknown publication is not a retry path. Historical
 keyed `Owns` entries expose saved lineage associations through the Reference Layer; version/head
 selection is not a uniqueness predicate. Multiple heads of one lineage are not a collision.
 Neither Space enumeration nor validation of supporting holons is required. The result is limited

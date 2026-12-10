@@ -1730,6 +1730,32 @@ the accompanying #834 body revision uses the same boundary. Historical delivery 
   handling must distinguish confirmed call rollback from lost/undecodable/unknown responses.
   A confirmed abort imports no guest pools, saved IDs, registry entries or cache products. Existing
   host pre-call pools remain the retry workset; no host undo journal is needed.
+- Implement the narrow [error classification](../transactions/transactions-design-spec.md#confirmed-rollback-and-error-classification)
+  before map_conductor_error flattens typed client/wire errors. Distinguish demonstrably unsent or
+  rejected-before-Commit requests from confirmed rollback after execution. After execution, recognize
+  only the verified MAP abort payload; generic InternalError/RibosomeError, final-validation/conflict
+  text, socket close, timeout and unusable responses do not establish rollback.
+- Carry a versioned MAP abort discriminator, underlying HolonError and optional failing candidate
+  temporary ID through the outer error channel, correlated with the invocation. Preserve candidate
+  diagnostics without returning the Nursery. Unknown/malformed payloads fail classification closed.
+  Do not assume the conductor preserves RibosomeError: source tracing shows a workflow/cell/API
+  route to InternalError(String). Avoid substring recognition of arbitrary error prose.
+- Verify the actual conductor/client round trip on both ingress paths: recognized MAP abort and
+  no persisted writes; candidate/global diagnostics; malformed/unknown versions; known-unsent and
+  explicit admission rejection; final-validation failure; post-flush error; in-flight close/timeout;
+  and successful responses that cannot be bound. Final-validation rollback tests do not by themselves
+  prove the host can classify that wire error as rollback. Do not infer retry from generic errors.
+- Add OutcomeUnknown to the existing transaction lifecycle/access matrix. On a possibly executed
+  persistence attempt without established completion/abort evidence, preserve available pre-call
+  pools/diagnostics for inspection but refuse Commit, LoadHolons, direct durable mutation, staging
+  and equivalent generic dance ingress. Keep disposal available without implying saved rollback.
+  Do not mark Committed, automatically reopen, rebind as Open or hydrate late guest progress.
+  Fresh transactions do not authorize blind replay of unknown keyless creations.
+- Exercise unknown outcomes from lost/unusable conductor responses and from Tauri/host panic,
+  cancellation or IPC failure after possible dispatch. Verify ordinary references, command/dance
+  ingress and undo/redo cannot bypass the non-retryable state. Test known-not-executed and verified
+  MAP aborts remain distinct and preserve their retry work. Inspect/dispose behavior must remain
+  available while host state survives; do not claim persistence of pools across process death.
 - Retry ordinary Commit from retained host work, validating again. On confirmed LoadHolons rollback,
   rerun the same prepared input and host-designated Space, including the already staged keyless
   bootstrap Space. Keep built-in Commit; do not transport an error-path pre-persistence Nursery
@@ -1738,6 +1764,13 @@ the accompanying #834 body revision uses the same boundary. Historical delivery 
   passes, final Holochain validation failure, and retry after confirmed rollback. Verify actual
   source-chain rollback through fresh reads, not only application status or mock return values.
   Test a lost response separately: it must not authorize blind re-creation or claim no writes.
+- Reconcile the shared fixture harness and authoring helpers with the updated
+  [Commit fixture contract](../testing/test-harness-design-spec.md#commit-semantics-fixture-time).
+  Remove failed-call saved-head advancement and ExpectedRetryParticipant continuation acceptance;
+  Complete alone binds saved results. Assert versioned abort diagnostics separately from disposition,
+  unchanged pre-attempt graph after confirmed abort, and non-retryable unknown-outcome safety.
+  Preserve the same fixture baselines across verified rollback and corrected retry; do not infer
+  no writes from generic errors or treat the state guard as completed user recovery.
 - The existing `graph_overlap_retry_fixture` in `commit_incomplete_fixture.rs` is superseded
   where it composes two candidates from the same exact source. Replace that expectation with
   repeated staging, duplicate-source rejection in either order, and successful retry of the
@@ -1751,6 +1784,19 @@ Atomicity covers this local call's normal-order source-chain writes, not earlier
 remote operations or simultaneous DHT observation. Confirmed rollback produces no durable cache
 or lineage effects. Successful calls retain targeted invalidation; unknown outcomes retain the
 conservative missing-response fallback. No runtime implementation or new executed test is claimed.
+
+**Open, deferred recovery follow-up.** Further recovery design and implementation are deferred
+for now; this concern remains unresolved and must not be reported as closed by #834 or PR #105.
+The agreed OutcomeUnknown safety boundary proceeds independently. No new issue or recovery
+mechanism is created by this note. OutcomeUnknown prevents unsafe replay but does not complete the
+person's recovery workflow. In the inspected Tauri dispatch path, normal Result errors are wrapped
+for IPC; no local panic-catching/recovery boundary was found around runtime execution. A command
+panic may bypass normal outcome handling, and host process loss removes in-memory pools/state.
+When this follow-up resumes, determine what completion evidence can be retained or recovered
+across the host/guest and Tauri
+boundaries, and how MAP guides the person to a resolved outcome. Do not equate a fresh transaction,
+manual saved-key search, caught panic or a lifecycle flag with recovery of unknown keyless writes.
+This concern is explicitly unresolved; no durable recovery record or new protocol is adopted here.
 
 **Bounded editing profile.** This unit hardens local unordered,
 duplicate-disallowing set-style removal/replacement and supported paired effects.
@@ -1946,7 +1992,8 @@ keyed `Owns` facts, including historical-key entries; reuse evidence per distinc
 Do not call storage directly from validation, introduce another persistent index, enumerate the
 Space, select heads, or use `GetSavedHolonByKey` success/failure as the uniqueness predicate.
 `MultipleLineageHeads` for one lineage is not a collision. Already committed entries cease being
-live claims but retain their persisted associations, including on an incomplete Commit retry.
+live claims but retain associations from successful calls. Confirmed rollback adds no saved
+claims and retries assess retained host candidates again; unknown publication is non-retryable.
 The guarantee is limited to locally visible evidence, not global serialization.
 
 ### Core-definition successors

@@ -327,8 +327,9 @@ algebra, and query traversal mechanisms as the rest of the MAP graph.
 Successful publication establishes that authored Predecessor and materialized Successor edges
 remain within the version's native lineage. Ordinary topology traversal trusts that invariant
 rather than fetching each domain record to re-prove membership. Required existence, topology,
-Delete-evidence and decoding failures still propagate. General Commit completion and
-partial-persistence contracts remain authoritative.
+Delete-evidence and decoding failures still propagate. The shared atomic Commit outcome,
+verified abort and OutcomeUnknown contracts remain authoritative; no failed-call persisted
+prefix is resumed. General unknown-outcome recovery remains open and deferred.
 
 ## 5.6 Structural and active heads
 

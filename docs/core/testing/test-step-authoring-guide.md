@@ -178,11 +178,12 @@ This decision is enforced through `FixtureHolons`; adders should not manage iden
 
 `commit` is special because it does **not** operate on a single source TestReference.
 
-Validate the attempt's candidate dispositions and relationship-retry participants through
-`FixtureHolons`, then append the Commit step with its prepared expectations. Only candidates
-that advance receive result tokens; `NoAction` under `Incomplete` stays staged, and retry
-participants retain their existing saved mappings. Expected rejection or command-level failure
-mints no result tokens and leaves heads unchanged.
+Validate the attempt’s candidate dispositions through FixtureHolons, then append the Commit
+step with prepared expectations. Only Complete advances candidates and mints saved result
+tokens; NoAction then binds its saved source. Rejected, known-not-executed and confirmed abort
+leave heads unchanged. Unknown publication retains attempted-work evidence without declaring
+success and makes the transaction non-retryable. Relationship-only retry participants from a
+partially published failed call are superseded.
 
 Follow the [Commit outcome table](test-harness-design-spec.md#commit-responsibilities) for head
 advancement; do not advance every staged head unconditionally. TestCase authors keep using
@@ -193,15 +194,16 @@ relationship snapshots, and successful authored edits into the Commit expectatio
 The executor uses runtime correspondence only to obtain actual saved identities;
 it must not derive expected mutations from persisted results. Partial SavedLookup
 snapshots require explicit edit intent because omission does not mean absence.
-Complete verifies the composed workset; Incomplete retains the original baselines
-and intent for retry. See [the shared verification contract](test-harness-design-spec.md#bounded-persisted-verification-at-commit).
+Complete verifies the accepted workset; confirmed rollback retains original baselines and intent
+without provisional saved mappings. Verify unchanged storage independently; unknown publication
+is not a no-write assertion or permission to retry. See [the shared verification contract](test-harness-design-spec.md#bounded-persisted-verification-at-commit).
 
 ### 2.6 Fixture-scoped rejection checks
 
 `add_commit_step_with_rejection_checks` expresses rejection of all current staged new-root
 creates. It captures immutable subject tokens from `FixtureHolons`; authors do not enumerate
 candidates again. The roots must have unique, nonempty keys. Updates, keyless creates, and
-relationship-retry participants are outside this contract. Unsupported authoring must fail
+unknown-outcome recovery is outside this contract. Unsupported authoring must fail
 without appending a step or advancing fixture heads.
 
 Authors supply `NamedRelationshipSubject` entries for existing saved collections that must
@@ -272,15 +274,21 @@ This recording step is what enables subsequent steps to resolve correctly.
 
 ### 3.3 Special Executor: Commit
 
-Retain candidate handles before dispatch, then compare observed dispositions and newly appended
-operational errors with the attempt's declarations. Match saved results by committed identity,
-and bind only the result tokens prepared by the adder. Under `Complete`, `NoAction` binds to
-its saved source without consuming a saved result; under `Incomplete`, it receives no binding.
-Relationship-retry participants retain their existing mappings and produce no further saved results.
+Retain candidate handles before dispatch. On Complete, compare observed dispositions with the
+attempt’s declarations, match saved results by committed identity and bind only prepared result
+tokens. NoAction binds its saved source without consuming a saved result. Rejection records no
+saved outcomes and retains staged findings for VerifyCommitRejection.
 
-For expected rejection, record no saved outcomes; staged candidates remain available to
-`VerifyCommitRejection`. See [execution correspondence](test-harness-design-spec.md#correspondence-at-execution)
-and the [worked retry example](test-harness-design-spec.md#worked-retry-example) for the shared contract.
+For confirmed rollback, assert the outer MAP abort payload/error and optional candidate ID,
+keep pre-attempt heads/mappings, and independently verify no attempted writes persisted. Do not
+expect guest appended errors, Committed markers or saved identities to survive the aborted call.
+Known-not-executed errors remain distinct. Unknown publication records no saved mappings and
+must exercise OutcomeUnknown’s refusal of retry/mutation with inspection and disposal available.
+A Tauri/host panic after possible dispatch does not prove rollback or preserve pools across
+process death. General unknown-outcome recovery is open and deferred.
+
+See [execution correspondence](test-harness-design-spec.md#correspondence-at-execution) and the
+[worked retry example](test-harness-design-spec.md#worked-retry-example).
 
 ---
 

@@ -617,7 +617,10 @@ The minimum projection contains:
 | Source location, when available | Location evidence in its reported representation. |
 | Load provenance | Originating loader transaction, HolonSpace, and Dance. |
 
-For partial commits, diagnostic subjects may include Saved holons accessed through their StagedReferences.
+A confirmed abort supplies error-channel diagnostics, including an optional candidate temporary
+identity; it returns no guest Nursery or newly saved diagnostic subjects. Correlate diagnostics
+with retained host inputs where available. Unknown publication does not establish saved subject
+identities; available pre-call work remains inspection evidence, not a successful result.
 
 Parser diagnostics do not require a staged subject or response holon. Their transient presentation holons preserve the available parser evidence in the owned loader/preparation context; their table projections are derived from that evidence.
 

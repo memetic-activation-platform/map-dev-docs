@@ -263,7 +263,9 @@ all target cardinalities are already enforced. Staged retraction remains separat
   demand resolves normally. With no host change, admit a valid guest refresh from P1 to P2.
   Test unaffected entries, Some/None, newer host refresh, missing entries, failed refresh,
   transported admission, invalidation without an existing determination, concurrent returns and
-  partial/uncertain Commit effects. Existing authorization/error and DAHN adoption contracts hold.
+  confirmed abort versus unknown publication. Discard provisional registry returns on abort and
+  retain conservative invalidation for uncertainty. General unknown-outcome recovery remains open
+  and deferred. Existing authorization/error and DAHN adoption contracts hold.
 - IE4 acceptance measures registry population, request/response bytes, capture/serialization,
   ingress reconstruction/binding, per-entry merge and end-to-end time over representative registry
   sizes, repeated warm requests and grouped demands. Count backend resolutions separately from
@@ -671,7 +673,8 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
    holons_core LineageIdentity, with existing Space/access context. Add standalone reference-facing
    lineage operations without exposing bare IDs or extending HolonReference variants. The root's
    first persisted Commit fixes affiliation or Unaffiliated; successors derive rather than copy.
-   Prove exact/root distinction, known absence versus failure, retained partial-Commit identity,
+   Prove exact/root distinction, known absence versus failure, atomic root/affiliation publication,
+   retained host-work retry after verified abort and no replay after unknown publication,
    no later affiliation/transfer and access to historical root facts after retraction.
 2. **Hybrid declarations and writes (IE3/IE5).** Retain TargetBinding. Version occurrences
    preserve exact endpoints and paired history; Lineage-bound fixed inverses normalize the declared

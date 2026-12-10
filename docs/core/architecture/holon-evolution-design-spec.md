@@ -151,10 +151,10 @@ means Unaffiliated; it is not an unfilled slot available for later assignment.
 
 That first Commit fixes both presence and absence for the lifetime of the lineage. Ordinary
 mutation and successor publication cannot add affiliation to an unaffiliated lineage, remove an
-established affiliation, or transfer it to another EU. A retained partial Commit cannot choose a
-different affiliation on resubmission after the root has been persisted; existing Commit retry
-semantics preserve the original root identity and affiliation fact. Root creation remains editable
-before first persistence. No later affiliation or transfer mechanism is defined here. Combined with historical key
+established affiliation, or transfer it to another EU. The root and its affiliation fact publish
+together under atomic local Commit. Confirmed rollback establishes neither and retains host
+pre-call work; publication uncertainty is not permission to choose a different affiliation or
+recreate the root. Root creation remains editable before first successful publication. No later affiliation or transfer mechanism is defined here. Combined with historical key
 reservation, this also means recreating the holon in a different affiliation cannot reclaim
 its old reserved key: that key remains associated with the original lineage. A different
 lineage with a different key is a different identity, not an affiliation transfer.
