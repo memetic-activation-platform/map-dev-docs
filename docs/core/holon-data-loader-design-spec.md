@@ -17,6 +17,27 @@ persistence-level integrity enforcement.
 
 ---
 
+## Array-valued property completion
+
+[Value Array](type-system/value-array-design-spec.md#tdl-and-json-import-literals)
+defines plain source arrays and their descriptor-selected native representation.
+LoaderHolon's existing property map carries populated source-shaped native arrays;
+there is no separate literal pool, loader-only literal property, or JSON-in-string
+encoding. The existing mapping and relationship-resolution passes assemble the
+same staged targets. The final enum/default completion operation reads
+the exact property ValueType and ElementValueType through shared descriptors,
+materializes enum tokens, and checks permitted bytes interpretation. Array source
+shape does not grant semantic conformance.
+
+Keep order and duplicates. Omitted array properties remain absent; explicit empty
+array assignments are invalid, not property removals or default requests. Required
+array properties require non-empty values. Complete local default declarations
+before default population; preserve contextual DefaultValue resolution and make
+the final pass authoritative after relationship assembly. Source-conversion and
+operational resolution failures retain loader error handling; representable
+semantic defects retain shared validation and Commit findings with indexed paths.
+No new transaction, reference variant, or descriptor discovery engine is introduced.
+
 ## Contextual target: loading_space
 
 Loads remain relocatable: the runtime provisions/designates their destination Space. An explicit

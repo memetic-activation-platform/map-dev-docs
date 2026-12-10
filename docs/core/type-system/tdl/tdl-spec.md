@@ -537,6 +537,20 @@ Examples:
     IsValueRequired true
     DefaultValue None
 
+Array-valued property assignments use plain JSON-style lists, for example
+
+    RequestState ["Nursery", "TransientHolons"]
+
+Quoted strings, booleans, and signed integer literals retain their authored values.
+Bytes elements use integer lists such as [[1,2],[255,0]]; these represent scalar
+bytes values, not general nested arrays. Runtime ArrayValue tags are not authored.
+The compiler preserves literal representation without resolving ValueType or
+ElementValueType. The loader uses the selected descriptors for completion, including
+string-to-enum element conversion. Property arrays are non-empty; omit an
+unpopulated property. An explicit empty array is invalid, not an omission/default
+instruction. Relationship-target lists remain relationship references. See the
+[Value Array source contract](../value-array-design-spec.md#tdl-and-json-import-literals).
+
 Inheritance policy is not a TDL property assignment. The kernel selects it
 from canonical relationship identity, so no TDL form may author, omit,
 materialize, or emit `InheritanceMode`. Any required property without a
@@ -1552,6 +1566,10 @@ Lexical conventions:
 - `DescriptorKey` means either a `Reference` or a fully qualified relationship key.
 - `Literal` means a JSON-style scalar literal accepted in descriptor-property assignments or
   header fields.
+- `ArrayLiteral` preserves a JSON-style source list. Syntax alone grants no nested
+  value support: the selected array descriptor admits only scalar elements, with
+  inner integer lists reserved for bytes-scalar elements. Explicit empty property
+  arrays fail the Value Array contract; source-only conversion must not erase them.
 - `Integer` means a non-negative base-10 integer literal.
 - `NL` means one or more line breaks.
 
@@ -1699,7 +1717,9 @@ TypeClause              ::= "type" DescriptorKey ;
 ExtendsClause           ::= "extends" DescriptorKey ;
 ValueClause             ::= "value" DescriptorKey ;
 PropertyAssignmentClause ::= Identifier PropertyValue ;
-PropertyValue           ::= Literal | DescriptorKey ;
+PropertyValue           ::= Literal | DescriptorKey | ArrayLiteral ;
+ArrayLiteral            ::= "[" [ ArrayItem { "," ArrayItem } ] "]" ;
+ArrayItem               ::= Literal | ArrayLiteral ;
 SourceClause            ::= "source" DescriptorKey ;
 TargetClause            ::= "target" DescriptorKey ;
 InstanceKeyRuleClause   ::= "instance_keyrule" Reference ;

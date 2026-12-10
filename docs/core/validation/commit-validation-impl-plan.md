@@ -22,6 +22,45 @@
 > [#888](https://github.com/evomimic/map-holons/issues/888). The other capabilities retain their
 > separately recorded delivery status.
 
+## Populated scalar arrays (#866)
+
+[Issue #866](https://github.com/evomimic/map-holons/issues/866) is the separately owned
+end-to-end delivery unit for the
+[Value Array contract](../type-system/value-array-design-spec.md). The December 9,
+2026 representation, source-completion, presence, equality/compatibility, and indexed
+finding decisions close its design-reconciliation gate. This records accepted target
+design, not delivered implementation. #811 and #812 were delivered by PR #869;
+existing preparation-demand and descriptor-product foundations are available.
+
+Extend BaseValue with ArrayValue(ValueArray), retain PropertyValue = BaseValue and
+all scalar encodings, and implement the agreed typed runtime wire shape. Author plain
+arrays in TDL/JSON; use LoaderHolon's property map and existing final enum/default
+completion rather than an added source-literal property or transport pool. Optional
+array properties are omitted when unpopulated; explicit empty arrays are invalid,
+and required arrays need non-empty assignments. Defaults retain contextual typing
+and existing producer ownership. ArrayElement paths preserve property/index and
+constraint provenance across Rust, wire, and SDK.
+
+Extend consumer-declared preparation to exact scalar element descriptors, constraints,
+and enum members, retaining zero backend acquisition/derivation during evaluation.
+Activate ItemCountConstraint and UniqueItemsConstraint through shared semantics;
+retain mandatory attachment checks, interpretation guards, and exact identities.
+Update native PVL and canonical encoding paths through their existing shared owners.
+
+Acceptance requires scalar encoding compatibility, each array kind, empty assignment
+rejection and ordinary absence/requiredness behavior, enum-array defaults, indexed
+invalid enum/element findings, bytes-scalar versus array distinctions, TDL/import
+round trips, prepared-read bounds, and public loader/Commit/fresh-readback evidence
+for both string and enum arrays. Use client-visible dance fixtures and separate
+Integrity/conductor evidence where substrate rejection is claimed. Keep implementation
+WASM-safe. General array query operators, semantic-key interpolation, historical
+string migration, Examples, and Dance transport declarations remain separate work.
+DevDocs #87 already defers Examples and cites #866; it is not an array dependency gate.
+
+The C3a/C3b array deferrals below describe their delivered baseline. #866 supersedes
+that deferral for its stated array scope when its implementation lands; do not report
+partial representation-only changes as complete array support.
+
 ## Purpose
 
 This plan delivers Descriptor-Aware Holon Validation as a sequence of usable capabilities rather
@@ -783,8 +822,9 @@ implemented by Capability 3; delivery tasks and evidence remain in the units bel
 | Key uniqueness | [Key uniqueness evidence](commit-validation-design-spec.md#key-uniqueness-evidence) |
 | Source-scope binding | [Key composition and identity contract](../type-system/schema-design-spec.md#96-key-composition-and-identity-contract) |
 
-Migration controls: array types remain declarable, but populated array values are unsupported
-until runtime representation and evaluators are delivered. Reached unsupported attachments fail
+Migration controls: the delivered C3a/C3b baseline declares array types but does not
+support populated array values. The accepted target and separate activation unit are
+[Populated scalar arrays (#866)](#populated-scalar-arrays-866). Reached unsupported attachments fail
 closed. Declaration assessment alone requires no evaluator. #868 replaces `$0` templates and
 activates template syntax validation. Verify keyless persistence and reads before key activation.
 C3 reuses `DS-KEY-006` from #829. Pin Unicode segmentation exactly and test official
@@ -986,7 +1026,9 @@ attribution in `constraints/values.rs` under the [target layout](commit-validati
   `MapStringValueType.StringValueType -[Constraints]-> Length16k.StringLengthConstraint`
   in `schema-src/core/concrete-value-types.tdl`. Regenerate its JSON, bootstrap bundle, and
   resource projections through the established tooling.
-- Keep arrays without a runtime representation or handler. Prove that declaration checking alone
+- For the C3a delivery baseline, keep arrays without a runtime representation or handler;
+  [#866](#populated-scalar-arrays-866) owns activation under the accepted Value Array contract.
+  Prove that declaration checking alone
   accepts a valid deferred array constraint, but reaching its attachment in subject evaluation
   rejects with `UnsupportedConstraintType`.
 

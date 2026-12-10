@@ -223,6 +223,11 @@ relationship descriptors.
 Subtype recognition follows transitive `Extends`. It does not follow type
 names, TDL declaration forms, key suffixes, or `TypeKind` values.
 
+Value-array native representation, serialization, non-empty property presence, equality,
+authored literals, and loader completion are defined by the
+[Value Array Design Specification](value-array-design-spec.md). Arrays are BaseValue
+representations; scalar-specific descriptors remain scalar-specific.
+
 ## 7. Meta-Types and Descriptor Categories
 
 Every type descriptor sits at the nexus of two axes:
