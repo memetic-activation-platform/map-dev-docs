@@ -185,7 +185,7 @@ deletion of saved holons.
 
 Execution completion and transaction closure are distinct.
 
-The existing transaction policy closes only a `Complete` load. `Incomplete`, `Rejected`, and `Skipped` do not acquire successful closure merely because execution has ended.
+The existing transaction policy closes only a `Complete` load. `Rejected`, `Skipped`, confirmed rollback and unknown outcomes do not acquire successful closure merely because execution has ended. Persistence failures escape the outer zome call rather than returning a successful Incomplete payload.
 
 All terminal outcomes remain reviewable until explicit dismissal and disposal.
 Closure stops operations that require an open transaction; it does not itself
@@ -225,7 +225,8 @@ row below, including after L closes.
 | Parser/preparation failure | L remains open; existing P created/reused independently; no R | Retained LoadRequest, submitted sources and typed diagnostics/evidence remain L-bound | Actual request/diagnostic Node through L; Collection type witness and saved slot lookup through P | P, never dependent on R | Retained request roots ordinary inspection; source review/error text survive P failure |
 | Execution | L active; O borrowed; any retained P stays open but old diagnostic activation is revoked; no R yet | Client phase/elapsed feedback; no fabricated outcome or response | No result selection until evidence exists | Existing action host supplies progress; result work waits | Distinct in-progress tab content; dismissal/submission guarded |
 | Complete | L closed/retained, not disposed; P available on demand; optional R acquired by review object | Response/diagnostics through L; saved members through R | L for actual response/diagnostic subject; P for projections; R for committed subjects | P; R may supply existing open realization capability if P is unavailable | Authoritative outcome survives missing review; diagnostics remain independent; committed view uses verified membership |
-| Incomplete | L not successfully closed; P on demand; optional R | L evidence includes Saved staged subjects; R independently retrieves saved members | Actual subjects through L or R by ownership; projections through P | P (or already-open R capability) | Partial outcome and diagnostics retained even if saved review fails |
+| Confirmed rollback (call error) | L not successfully closed | No new saved subjects from this attempt; host pre-call work remains | Retry reruns the prepared load using the same designated Space | Existing host-owned context | Show failure; do not display provisional guest IDs as saved |
+| Unknown outcome | L not successfully closed | Publication must be reconciled before rerunning | Preserve pre-call evidence without claiming rollback | Existing host-owned context | Show uncertainty; do not blindly recreate identities |
 | Rejected | L retained, not successfully closed; P on demand; R optional only after usable response | L response/findings; no committed membership inferred from counts | L actual subjects; P projections; R only for actual review references | P | Rejection/findings remain available; empty saved membership may be verified without requiring a displayed committed view |
 | Skipped | L retained, not successfully closed; P on demand; R optional after usable response | L response; do not infer success or fabricate diagnostics | L actual subjects; P projections if any | P when needed | Authoritative Skipped explanation; no mandatory empty collections or R initialization |
 | Invocation failure without usable response | L retained in its actual lifecycle state; independent P; no R via `openCommittedReview()` | Retained LoadRequest and typed diagnostics through L; no fabricated response read | Request/diagnostic Node through L; Collection type witness and saved slot lookup through P | P; readable failure text needs none | Retained request roots ordinary inspection. Runtime failure evidence is retained inside admitted execution; transport uncertainty stays explicit |
@@ -371,8 +372,8 @@ Updates and outcomes remain associated with the bound load presentation, regardl
 | Authoritative status | Primary feedback | Initial result view |
 |---|---|---|
 | `Complete` | Load complete | Committed Holons |
-| `Incomplete`, with some persisted holons | Load incomplete — some holons were saved | Diagnostics; committed results also available |
-| `Incomplete`, with no persisted holons | Load incomplete — no holons were saved | Diagnostics |
+| Confirmed rollback (outer call error) | Load failed — this attempt saved nothing | Rerun the prepared load in the same designated Space |
+| Unknown outcome | Load outcome unavailable | Reconcile publication before rerunning |
 | `Rejected` | Load rejected | Validation diagnostics |
 | `Skipped`, empty input without reported problems | Nothing to load | Empty-state explanation |
 | `Skipped`, with operational problems | Load skipped | Diagnostics |
@@ -616,7 +617,10 @@ The minimum projection contains:
 | Source location, when available | Location evidence in its reported representation. |
 | Load provenance | Originating loader transaction, HolonSpace, and Dance. |
 
-For partial commits, diagnostic subjects may include Saved holons accessed through their StagedReferences.
+A confirmed abort supplies error-channel diagnostics, including an optional candidate temporary
+identity; it returns no guest Nursery or newly saved diagnostic subjects. Correlate diagnostics
+with retained host inputs where available. Unknown publication does not establish saved subject
+identities; available pre-call work remains inspection evidence, not a successful result.
 
 Parser diagnostics do not require a staged subject or response holon. Their transient presentation holons preserve the available parser evidence in the owned loader/preparation context; their table projections are derived from that evidence.
 
@@ -674,7 +678,7 @@ The runtime:
 
 The method returns a HolonId only when the staged holon is in Saved state, indicating that it has been committed.
 
-This rule applies to both complete and partial outcomes. Neither the presence of a staged reference nor aggregate counts independently establish committed membership.
+This rule applies to successful saved products. A confirmed rollback supplies no new saved subjects; an unknown outcome requires reconciliation. Neither the presence of a staged reference nor aggregate counts independently establish committed membership.
 
 ### 9.2 Separate Review Context
 
@@ -818,7 +822,7 @@ presentation must not rebind staged evidence into the saved-state review.
 Without a response, the retained request roots ordinary inspection as specified
 in §8.2. Preparation retry drains and disposes the old path before a new attempt.
 
-After Complete or Incomplete outcomes, the invoking Navigator invalidates its
+After Complete or uncertain persistence outcomes, the invoking Navigator invalidates its
 semantic reads without recreating exploration. Relationship discovery and open
 collections request membership with the public `requireFresh` option before
 reading described collection envelopes. The fresh read updates the relationship

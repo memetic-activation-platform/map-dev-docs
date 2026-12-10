@@ -141,21 +141,19 @@ by the source chain executing this Commit — commit processing must:
    it; and
 5. persist both directions in one normal-order zome-call transaction.
 
-Step 5 places both directions within one source-chain call boundary. An aborted normal-order
-zome call has source-chain rollback semantics; a successful call carrying an Incomplete MAP
-Commit response has not aborted and may retain earlier writes. Complete requires both directions
-to be persisted. Incomplete retains saved work and diagnostics for remediation and resubmission
-under the [runtime transaction contract](transactions-design-spec.md#commit-outcomes-and-resubmission);
-it does not imply whole-Commit rollback. A directional source outside this Commit's write
-authority requires the following separate treatment:
+Step 5 places both directions and all other local Commit writes within one atomic normal-order
+zome call. A persistence failure must escape the outer extern as an error, not be caught into a
+successful Incomplete envelope. No prefix of node, link or index writes survives a confirmed
+aborted attempt. Complete requires the full local write set, including both directions, to persist.
+Retry after confirmed rollback uses the host's pre-attempt staged work and revalidates it in a
+fresh call; it does not resume a partly deleted pair. See the
+[transaction outcome contract](transactions-design-spec.md#commit-outcomes-and-resubmission).
 
-- **same Space, same Commit write authority**: persist both directions within the same call;
-  remediate and resubmit Incomplete work until both directions are complete, as above;
-- **same Space, a different cell**: the Section 4 local commitment covers this inverse but cannot
-  presently be completed, so Commit fails closed with `RelationshipCoordinationRequired`. It is
-  neither deferred nor silently one-sided;
-- **another Space**: the inverse is outside this commitment and follows the deferred model in
-  Section 6.
+- **same Space, same Commit write authority**: persist both directions atomically in the call;
+- **same Space, different cell**: fail closed with RelationshipCoordinationRequired rather than
+  silently author one side or infer a multi-cell atomic transaction;
+- **another Space**: the inverse is outside this local commitment and follows Section 6's
+  deferred model. Atomic local writes do not promise simultaneous remote visibility.
 
 The prepared plan contains the normalized declared operations, their paired local inverse
 operations, resolved source anchors, and the read basis required to detect source-chain conflicts.
@@ -218,7 +216,7 @@ independent of that unreviewed lifecycle proposal.
 Retain historical rows and key reservations through retraction and effective absence. Ordinary
 saved lookup resolves candidate lineages before matching selected records' actual keys and assessing
 ambiguity. Fixed Home Space, historical sovereignty and prospective cardinality remain independent
-of cached selection, with existing Complete/Rejected/Incomplete retry semantics.
+of cached selection, under atomic Complete/Rejected outcomes and confirmed-rollback versus unknown-outcome handling.
 
 <a id="52-multiple-candidates-against-a-saved-source"></a>
 
@@ -231,7 +229,7 @@ source or accept a graph-only/successor sibling pair derived from it.
 
 Commit rejects a reconstructed workset violating this invariant before node or relationship
 writes, regardless of candidate order, netted/empty deltas or apparent compatibility. Preserve
-the existing candidate's edits on repeated staging. Retained Incomplete work follows the same
+the existing candidate's edits on repeated staging. Retained host work after confirmed rollback follows the same
 rule without allocating replacement identities or losing outstanding inverse/removal intent.
 Findings use existing candidate-validation reporting; no separate staging-conflict mechanism
 is implied. Different exact sources and independent clone lineages remain eligible under their
@@ -245,6 +243,52 @@ outcomes are alternative dispositions of the same candidate, not coexisting sibl
 
 Delivery status and temporary enforcement limits remain in the
 [Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
+
+### Removal effects and retained retry
+
+Preparation translates an accepted removal into identified physical effects,
+using its exact saved source, relationship, binding-governed target anchor,
+occurrence discriminator where required and available physical link identities.
+A target-level summary is not permission to delete every matching SmartLink or
+to discard evidence of repeated occurrences. Resolve an unambiguous effect under
+the [removal identity contract](../type-system/relationship-constraints-design-spec.md#removal-identity-and-ambiguous-requests)
+or reject before writes.
+
+For a Lineage-bound declared target, use the normalized root as the inverse source
+anchor. Inverse targets follow their own binding: Version-bound effects retain
+exact source-version evidence. Approved fixed Lineage-bound inverses retain shared
+historical root membership; forbidden declared-association removal or reassignment
+rejects before writes instead of invoking historical support scans. This does not
+authorize generic mutable Lineage-bound inverse removal. Account for unchanged
+saved evidence and accepted current-workset effects under the applicable contract.
+Ordinary effective read selection does not establish a physical deletion plan or
+replace prospective validation. A selected reference may identify the authored
+Lineage membership to remove without becoming its stored physical anchor.
+
+Fixed membership and governing-descriptor continuity reject forbidden Home Space
+removal/reassignment before any writes. Other supported cleanup must still retain
+initial keyed Owns membership and additional historical key-discovery rows;
+target equality does not distinguish disposable semantic links from retained key
+evidence. No ownership-transfer cleanup or general migration is introduced.
+
+Local persistence follows the atomic outcome contract. If forward deletion succeeds in scratch
+but inverse cleanup or replacement fails, abort the whole call: the original stored pair remains,
+and no replacement/index/node prefix is published. Retry reuses host pre-call intent and prepares
+against current saved evidence after validation. A reassertion by another transaction must not be
+mistaken for a persisted partial effect of this failed call.
+
+There is no required cross-attempt deletion-ID progress journal, relationship-only continuation
+from a Committed failed candidate, or saved-node-with-unwritten-fixed-links repair path for a
+confirmed rollback. Exact SmartLink IDs still identify deletions within each attempt; preserve
+occurrence identity, authority, historical key rows and existing conflict checks. Unknown response
+outcomes remain unresolved rather than presumed rolled back. No legacy repair or persistence
+replay is inferred from them.
+
+An empty net delta is not an instruction to restore membership from a copied
+collection snapshot. Rejected duplicate-source candidates do not overwrite one
+another, and a supported set-style no-op does not create removal work merely
+because a conservative summary carries a multiplicity warning. Endpoint retraction
+and deletion remain separate from these relationship-removal semantics.
 
 ## 6. Deferred cross-space inverse materialization
 
@@ -313,12 +357,12 @@ Descriptor facades expose `HasInverse`, `InverseOf`, and related metadata but do
 or repair orchestration.
 
 Source-chain conflict handling covers concurrent writes to the committing cell's own chain; it is
-not a cross-cell concurrency protocol. When persistence reports such a conflict, Commit discards
-the stale prepared relationship portion, reloads every affected Commit-local bucket, reconstructs
-the prospective view, and reruns all applicable relationship validation before preparing a new
-plan. It may retry within a bounded policy. Exhausting that policy or receiving a non-retryable
-persistence error is an operational failure, distinct from semantic rejection. A retry must never
-reuse a report assessed against the stale buckets.
+not a cross-cell concurrency protocol. If detected before writes, stale preparation may be
+recomputed without publishing an outcome. A persistence failure after actions have been assembled
+aborts the entire call; do not catch it and continue with a partly populated scratch space.
+On confirmed rollback, a later call reloads applicable saved evidence and revalidates the retained
+host workset. A retry must never reuse a report assessed against stale buckets. Source-chain
+conflict retries are distinct from semantic rejection and unknown transport outcomes.
 
 ## 10. Diagnostics
 

@@ -59,13 +59,21 @@ values; the kernel's general Local property rule is unchanged. Missing, malforme
 required evidence is an error, not permission to assume false. Default completion of an omitted
 local value is distinct from an inability to establish the policy.
 
-When effective true, the source lineage's first successful publication fixes that declared
-membership, including an empty collection. Subsequent graph-only updates and successors on any
-branch must preserve it. Initial construction may edit membership before publication; retained
-Incomplete work cannot replace already published membership on retry. Reject prohibited removal,
+When effective true, the source lineage's first successful atomic publication fixes its admitted
+declared membership, including an empty collection. Subsequent graph-only updates and successors on any
+branch must preserve it. Initial construction may edit membership before successful publication;
+subsequent attempts cannot replace membership established by an earlier successful call. Reject prohibited removal,
 addition or reassignment before writes, using authoritative saved-source evidence and existing
 target-binding/occurrence semantics. Reaffirming identical membership is a no-op. Descriptive
 source-property changes remain possible when otherwise allowed.
+
+The fixed association and its source node are published together by the atomic local Commit
+contract. A guest-side provisional node ID does not establish a durable lock before the call
+succeeds. If any persistence step fails, the call aborts and retry uses the host's original staged
+work, validated again; there is no published-prefix slot to repair or independent admission proof
+to retain. Existing saved associations remain fixed, and Committed candidates from successful
+calls remain immutable. Unknown outcomes or incomplete external observations do not authorize
+changing an established association.
 
 Cardinality and fixed membership are independent. ExactlyOne requires an initial target; an
 optional empty relationship becomes fixed empty. Effective false imposes no lock from this policy,
@@ -230,6 +238,32 @@ one effective declared relationship descriptor under `DS-BIND-002` and
 - An ordered relationship requires valid authoritative ordering metadata for
   each occurrence; incidental storage or insertion order is not semantic
   order.
+
+### Removal identity and ambiguous requests
+
+An accepted removal identifies semantic occurrences under the effective target
+binding, duplicate and ordering policies. Matching a displayed target or a currently
+selected runtime version is not by itself proof of the physical occurrence to
+delete. For Lineage binding, compare Space-qualified lineage identity: selected U3
+can identify a membership stored against root U1 without replacing that anchor.
+Version-bound matching remains exact. Target matching does not identify a unique
+occurrence when duplicates are permitted; retain the accepted occurrence scope
+and discriminator. Preserve existing bulk-removal semantics rather than infer a
+new remove-all behavior. Required inverse effects follow the paired direction's
+own binding and the existing fixed-association contract.
+
+Set-style idempotence remains valid where identity and the resulting effect are
+unambiguous. A target-only request does not imply removal of every duplicate,
+selection of an arbitrary occurrence or permission to treat semantic order as
+incidental. Repeated physical links or conservative multiplicity warnings must
+remain visible until the permitted effect or an explicit refusal is established.
+If identity, write authority or required inverse effects cannot be established,
+reject before persistence rather than guess.
+
+Occurrence removal is distinct from endpoint deletion and cannot bypass fixed
+membership, governing-descriptor continuity or retained historical key claims.
+Delivery limits of particular mutation operations belong in implementation plans;
+storage support for occurrence IDs alone does not establish editing support.
 
 ### Effective navigation and cardinality
 

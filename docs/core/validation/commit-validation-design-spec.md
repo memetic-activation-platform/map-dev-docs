@@ -49,8 +49,8 @@ Consumers such as Agent Spaces own their declarative domain commitments, includi
 - The Nursery and its `StagedHolon` states are the authoritative Commit workset. Commit may derive
   ephemeral inputs from that workset as needed; no separate Commit-plan representation is
   required. `Abandoned` and already `Committed` entries remain observable lifecycle records in the
-  Nursery and are not live validation or node-persistence candidates. Already committed entries
-  may remain eligible for relationship persistence retry.
+  Nursery and are not live validation or node-persistence candidates. After confirmed rollback,
+  retry uses the host's pre-attempt editable candidates rather than guest Committed state.
 - [Core Schema bootstrap](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#first-space-bootstrap)
   stages the described `CoreSchemaSpace` and Core Schema graph through the ordinary loader and
   persists them through Commit. The
@@ -361,8 +361,11 @@ HolonType acquisition uses the shared runtime's
 Prepare requiredness defaults once per governing meta-type and native value kind once per selected
 ValueType. Reuse one structural diagnosis per exact definition for kind, role, and contract
 interpretation; universal contracts retain the exact governing meta-type's member identities.
-Graph-only overlap preparation retains target-binding facts and bounded added-target evidence,
-without hydrating unrelated endpoint graphs or saved relationship populations. Schema dependency
+Candidate-uniqueness preparation uses exact Space-qualified saved source identities
+before relationship assessment. Reject distinct duplicate-source candidates without
+using their deltas to license coexistence or hydrating unrelated endpoint graphs.
+Retain target-binding and bounded occurrence evidence only where an applicable
+relationship check needs it. Schema dependency
 cycle assessment declares `DependsOn` demand; discovery does not independently justify it.
 Constraint declaration assessment consumes prepared contributions, retains configuration and
 provenance for findings, and preserves inherited obligations. DS-KEY-006 service evidence remains
@@ -817,8 +820,13 @@ consistent with `versioned_source_id`. The latter records the saved baseline, no
 lineage root, and does not confer identity equivalence. Recording ancestry does not itself force
 publication or add a new predecessor edge to a graph-only saved source.
 
-Repeated candidate IDs are rejected without overwriting pool entries. Distinct candidates sharing
-a saved source, key, or lineage remain enumerable; otherwise-valid sibling successors are allowed.
+Repeated candidate IDs reject without overwriting pool entries. Distinct candidates
+remain enumerable for diagnostics, but two derived from the same Space-qualified
+exact saved source violate the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source),
+regardless of NoAction, graph-only or successor-producing disposition. Preserve the
+original retained work; do not merge or hide its peer. Independent clones and
+candidates from different exact saved versions remain distinct, even within one
+lineage. Saved reads and immutable descriptor products do not consume staging slots.
 
 A prerequisite exists only where an identified check consumes an input from an actual definition.
 An unrelated finding on that definition does not create one. An invalid staged successor does not
@@ -839,11 +847,12 @@ publishing a new node. Candidate identity and affected persistence-bucket identi
 
 Where an applicable check requires a collection, prepare its saved occurrences plus actual staged
 additions, removals, supersessions, and required local inverse effects under the relationship
-persistence contract. All directions retain distinct exact version targets, including Components
-and Rules. Ordinary effective counts follow lineage selection and exact membership filtering;
-structural/historical reads and candidate assessment retain their actual occurrences. Publishing a
-successor does not itself remove the predecessor's ownership occurrence or replace it in a
-Schema's `Components` or `Rules`.
+persistence contract. Preserve binding-governed identity: mutable/structural Version-bound
+inverses retain exact evidence, including Components and Rules; approved fixed Lineage-bound
+inverses retain supported shared root membership. Ordinary effective counts follow the applicable
+hybrid projection; structural/historical reads and candidate assessment retain their actual
+occurrences. Publishing a successor neither deletes historical ownership/key evidence nor
+implicitly replaces exact Schema membership.
 A new Schema version does not automatically inherit the predecessor's materialized inverse
 memberships; membership follows the authored occurrences and the directional binding contract.
 Identify affected directional collections from actual relationship changes. Prepare or assess an
@@ -856,13 +865,32 @@ binding anchors an occurrence to a lineage; it does not imply selection of an un
 Pending collection preparation does not rewrite stored references or stage additional definitions.
 Each assessment attempt prepares fresh inputs before evaluation and permits no intervening mutation.
 
-Multiple graph-only candidates against one saved source contribute deltas, not competing snapshots.
-Adding and removing the same occurrence is a conflict. Disjoint changes compose only when existing
-occurrence identity, duplicate, idempotence, and ordering semantics define one result and applicable
-checks pass on the combined collection. Matching targets alone do not establish occurrence identity.
-Undefined combinations fail explicitly. A graph-only candidate changes the saved source's graph;
-a version-producing sibling publishes its own explicitly staged relationships. Neither silently
-merges the other's edits, and persistence is independent of candidate processing order.
+Distinct non-abandoned candidates derived from one exact saved source reject before persistence,
+even if their edits are disjoint or cancel to empty deltas. A graph-only candidate
+and a version-producing candidate from that source are not a supported sibling
+pair. Multiple edits and retained retries use the one registered candidate; do not
+compose competing snapshots or choose an effect by processing order.
+
+Within that candidate, prepare actual accepted removals under effective binding,
+duplicate, ordering and idempotence semantics. Retain multiplicity evidence until
+identity, authority and paired effects are established or the operation rejects.
+A target-only request is not implicit permission for arbitrary occurrence editing.
+Different permitted saved sources still require combined affected-bucket assessment
+under their bindings. Approved fixed Lineage inverses retain historical root membership;
+forbidden declared membership changes reject without historical support scans. Version
+inverses preserve exact paired effects. Source uniqueness alone neither establishes safe
+physical deletion nor removes any required current-Commit inverse effect.
+
+#### Fixed-membership and governing-contract admission
+
+Apply the authoritative [fixed-membership policy](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
+against saved-source evidence before writes, including reconstructed worksets.
+Forbidden ownership removal/reassignment cannot enter cleanup; a proposed retype
+cannot weaken the policy authorizing its own admission. Preserve initial creation,
+binding-equivalent no-ops and retained retry. Other supported paths must still
+retain initial Owns/key discovery and historical reservations. Delivery of
+particular removal forms remains an implementation-plan concern.
 
 #### Key composition evidence
 
@@ -891,7 +919,8 @@ change, including changes to key-producing relationship inputs, is definitional.
 
 Evidence consists of bounded saved key-to-lineage associations and relevant live candidate claims,
 reused per distinct key within assessment. Already committed candidates cease to be live claims,
-but their persisted associations remain evidence, including on partial-Commit retry. Historical
+but associations from earlier successful calls remain evidence. A confirmed abort adds no saved
+claims; retained host candidates are assessed again. Unknown publication is not a retry path. Historical
 keyed `Owns` entries expose saved lineage associations through the Reference Layer; version/head
 selection is not a uniqueness predicate. Multiple heads of one lineage are not a collision.
 Neither Space enumeration nor validation of supporting holons is required. The result is limited
@@ -906,8 +935,15 @@ Prepare authoritative saved-source and descriptor-ancestry evidence through the 
 assessment path. Versioning uses restrictive AND with local default true; fixed membership uses
 restrictive OR with local default false. Neither changes the kernel's Local rule. Defaults do
 not conceal missing/unreadable evidence. A candidate's proposed weaker governor cannot select
-the policy used to assess its own continuity. Reconstructed inputs and retained Incomplete work
+the policy used to assess its own continuity. Reconstructed inputs and retained host work
 receive the same checks; permitted no-op, graph-only and first-create paths retain their semantics.
+
+Fixed membership and exact governor become durable with successful atomic publication of the
+whole local Commit write set. If persistence fails, propagate a real outer zome error and retain
+host pre-attempt work. Retry validates that editable workset again; do not require a new admission
+record, trust an adopted provisional saved ID, or invent relationship-only continuation for a
+rolled-back candidate. Existing governor continuity checks against saved sources remain required.
+A missing response does not prove rollback or establish permission to choose another association.
 
 Violations are blocking descriptor-level candidate findings, not new PVL rules or a
 relationship-name-specific validator. Shared Lineage-bound fixed inverses rely on this enforcement,
@@ -920,7 +956,7 @@ independently of caller construction. Group update candidates by Space-qualified
 source identity, not by key or common lineage root. Distinct candidates from the same exact
 source within this transaction produce blocking candidate findings before any node/link write.
 Reject even apparently compatible/disjoint edits, empty deltas, NoAction candidates and mixed
-graph-only/successor dispositions; retained Incomplete or reconstructed inputs do not bypass it.
+graph-only/successor dispositions; retained host work or reconstructed inputs do not bypass it.
 Repeated appearances of the same candidate identity do not create a second distinct candidate.
 
 Common ancestry alone does not make candidates from different exact saved sources conflicting
@@ -1484,8 +1520,8 @@ configuration selection cannot silently use independent resolution.
 
 Publication must establish that every authored Predecessor and required materialized Successor
 stays in the native lineage. The read resolver trusts this membership invariant, while actual
-required reads and malformed evidence retain their errors. Existing Complete/Rejected/Incomplete
-and retry boundaries remain unchanged.
+required reads and malformed evidence retain their errors. Persistence follows the atomic Commit outcome contract: Complete or Rejected responses,
+confirmed rollback with retained host work, and separately classified unknown outcomes.
 
 Cardinality refers to the number of holons after shared version selection has narrowed each
 lineage to zero or one selected version. Ordinary saved related-holon retrieval performs that
@@ -1655,11 +1691,14 @@ lower-level validator; lower-level validators do not retrieve that provenance th
 No rejected report may be persisted. After a completed assessment, Commit replaces—not indefinitely
 accumulates—each staged holon's validation state and identity-only findings together, while
 preserving operational errors separately. Assessment failure must not install a partial outcome;
-collection-wide atomic persistence or rollback is not implied. The validation state and findings
+validation alone does not implement persistence atomicity; the transaction contract separately
+requires outer-call rollback for persistence errors. The validation state and findings
 remain transient Commit runtime state, separate from immutable holon content.
 
-The public Commit response distinguishes semantic rejection, operational persistence failure, and
-success. Its wire projection includes:
+The public Commit path distinguishes semantic rejection, successful atomic persistence,
+confirmed rollback and unknown transport outcome. Rejected/Complete use normal responses;
+persistence failure escapes the outer extern rather than returning a successful Incomplete
+payload. Rejected's wire projection includes:
 
 - `Rejected` when assessment completed and the report decision is rejection;
 - `RejectedHolons`, containing the staged holon identities associated with findings;
@@ -1667,7 +1706,7 @@ success. Its wire projection includes:
 - `HasValidationFinding`, containing one transient projection per report finding without a staged
   subject carrier, such as findings against a Commit-local relationship bucket or other aggregate.
 
-Per-holon findings travel with the staged pool that every dance response exports as session state.
+Per-holon findings travel with the staged pool exported by a normal validation-rejection response.
 A client reads them from the rejected staged holon. Unattached findings travel in the response
 carrier. Each carrier preserves the existing violation kind, optional rule identity and rule code,
 optional constraint and constraint-type identities, severity, subject kind and identities, message,
@@ -1684,11 +1723,13 @@ remain live staged candidates with errors and are never reclassified as abandone
 means assessment or persistence could not complete reliably; neither abandonment nor an operational
 error is projected as `Rejected`.
 
-Already committed entries are excluded from validation, node persistence, and `CommitsAttempted`,
-but may be replayed through relationship persistence after an incomplete prior attempt. Replaying an
-identical relationship occurrence is an idempotent success; a replay that conflicts with the
-persisted canonical key or authoritative relationship properties is an operational failure and
-remains `Incomplete`.
+Already Committed entries from successful publication remain excluded from validation and node
+persistence. Provisional guest Committed entries from an aborted call are discarded; the host's
+pre-attempt candidates remain available for validation and retry. Idempotent identical SmartLink
+insertion and exact deletion stay useful within successful operations, but are not a requirement
+to resume a persisted prefix after confirmed rollback. A genuine zome abort is distinct from a
+network timeout or undecodable response; only confirmed rollback establishes that no attempt
+writes survived.
 
 ## 14. Non-goals and deferred work
 
@@ -1724,8 +1765,10 @@ The implementation and its tests must demonstrate at least:
 - a candidate whose assessment is blocked only by a cause reported on another definition receives
   its own explaining finding and is not marked `Validated`;
 - a failed required read aborts the assessment and preserves prior outcomes;
-- exact saved references, staged ancestry, sibling candidates, and supported overlapping graph-only
-  deltas preserve their separate identities and persistence effects;
+- exact saved references and staged ancestry retain identity; duplicate exact-source
+  candidates reject before writes in either order, including disjoint/net-empty edits,
+  while different-source candidates, independent clones and retained retries preserve
+  their permitted effects and required inverse-support assessment;
 - an inherited active binding is discovered through ordinary effective relationships;
 - an unbound seeded rule is not discovered;
 - an active mandatory binding with an unregistered or unimplemented key produces

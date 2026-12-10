@@ -8,8 +8,11 @@
 The [DAHN binding table](../hx/dahn-design-spec.md#dahn-target-binding-contract), root-addressed
 inverse discovery, automatic saved Lineage-forward traversal, successful-None defaults and existing
 open-experience behavior are accepted. Reconcile implementation against those contracts rather than
-reopening their allocation. #834 supplies the safety/lifecycle/profile foundation; #897 owns
-DAHN declaration/materialization changes and #898/DAHN consumers own integrated navigation activation.
+reopening their allocation. #834 supplies the safety/lifecycle/profile foundation and converts
+ChosenByVisualizerPreference and PreferredByVisualizerPreference to Version binding, with generated
+artifacts and exact-inverse regression coverage. #897 consumes those conversions and owns the
+remaining DAHN declaration/materialization changes; #898/DAHN consumers own integrated navigation
+activation. Preserve support scans for remaining current mutable Lineage-bound inverses.
 This plan does not claim implementation delivery or authorize PR merge.
 
 ## Approved hybrid binding
@@ -96,7 +99,7 @@ peer validation or new in-memory relationship representation is introduced.
   not a general collection rewrite. Previously returned exact results remain pinned.
 - Local topology publication invalidates affected selections. Actual link writes separately
   update/invalidate affected physical membership buckets, including inverse/key rows. No-write
-  Rejected needs no write-driven invalidation; partial/uncertain effects and in-flight fetch races
+  Rejected needs no write-driven invalidation; uncertain effects and in-flight fetch races
   require conservative affected-bucket handling. Ground the source/effect mapping and existing
   response/retained-work handoff through the affected-bucket list below; do not assume SavedHolons
   or a Session reset proves coherence.
@@ -113,7 +116,7 @@ peer validation or new in-memory relationship representation is introduced.
   writes. Existing DescriptorCommitEffects sees many pairs but currently reduces them to a Boolean;
   extend/reuse the collection point and audit missing paths, including deletion timing and index
   writes. Do not reconstruct these effects on the host through descriptor pairing or root scans.
-- #898 and shared Commit/boundary/cache owners return the accumulated list for Complete/Incomplete,
+- #898 and shared Commit/boundary/cache owners return the accumulated list for Complete,
   bind its Space context and invalidate listed host memberships before exposing completion. Add a
   small response/effect carrier through existing transport, not a new publication/retry protocol.
   Conservative attempted/idempotent buckets are acceptable. Preserve unrelated entries, existing
@@ -125,14 +128,14 @@ peer validation or new in-memory relationship representation is introduced.
   not an empty list. Demonstrated no-write rejection needs no flush. Do not replay Commit or turn
   optional cache reconciliation into persistence failure; preserve pinned results.
 - Verify forward/inverse targets outside SavedHolons, graph-only removals, shared-root anchors,
-  historical-key writes, partial Incomplete, retained retries, same-request guest reads, absent/empty
+  historical-key writes, confirmed rollback and retained-host retries, same-request guest reads, absent/empty
   buckets, unrelated retained entries and late fetches. Exercise lost/unusable responses and valid
   empty no-write effects. Record list size and invalidation cost. This supersedes the proposed normal
   flush of all max-age memberships; no new work is assigned to #892's optimization-only scope.
 - Verify a warmed P1 Orders occurrence resolves to O2 after target publication without membership
   refetch; a warmed O1 OrderedBy bucket observes new P2 evidence before select/intersect; graph-only
   additions/removals and empty cached collections refresh appropriately. Test unchanged unrelated
-  buckets, no-write rejection, partial writes, late stale fetches, RequireFresh, remote permitted
+  buckets, no-write rejection, confirmed rollback, uncertain writes, late stale fetches, RequireFresh, remote permitted
   staleness and immutable old results. DAHN retained choices must not automatically reconsider.
 - Measure per-read grouping/filtering/allocation separately from registry lookups, backend link
   reads and topology reads. Warm selection does not imply zero CPU or zero candidate retrieval.
@@ -149,6 +152,10 @@ missing/malformed required metadata fails explicitly, and unrelated rule-require
 remain supported. No second public API family, universal metadata bag or fabricated staged tags.
 
 ## Staged reads and binding-aware matching integration
+
+#898 owns the complete selected-version matching acceptance matrix below. It is not a #834
+completion requirement. #834 preserves physical anchors/occurrence identity and hardens supported
+removals under existing bindings; #897 supplies normalized persistence anchors and binding metadata.
 
 
 
@@ -201,7 +208,7 @@ remain supported. No second public API family, universal metadata bag or fabrica
 #898 activates correct saved navigation/key lookup and matching hybrid formats, not the complete
 Capability 4 relationship validator. Its handoff to RC3 #895 requires #896 resolution/registry,
 #897 metadata/pairing/schema preparation and #834's required safety foundation; correct stored
-versus resolved reads; cache/transport coherence; and existing Complete/Rejected/Incomplete.
+versus resolved reads; cache/transport coherence; and atomic Complete/Rejected/confirmed-rollback outcomes.
 Preserve required metadata agreement, intrinsic PVL/storage checks and fixed-association
 eligibility. These cutover invariants are not waived by deferring the broader conformance suite.
 
@@ -256,7 +263,9 @@ all target cardinalities are already enforced. Staged retraction remains separat
   demand resolves normally. With no host change, admit a valid guest refresh from P1 to P2.
   Test unaffected entries, Some/None, newer host refresh, missing entries, failed refresh,
   transported admission, invalidation without an existing determination, concurrent returns and
-  partial/uncertain Commit effects. Existing authorization/error and DAHN adoption contracts hold.
+  confirmed abort versus unknown publication. Discard provisional registry returns on abort and
+  retain conservative invalidation for uncertainty. General unknown-outcome recovery remains open
+  and deferred. Existing authorization/error and DAHN adoption contracts hold.
 - IE4 acceptance measures registry population, request/response bytes, capture/serialization,
   ingress reconstruction/binding, per-entry merge and end-to-end time over representative registry
   sizes, repeated warm requests and grouped demands. Count backend resolutions separately from
@@ -325,8 +334,14 @@ and [loader contract](../holon-data-loader-design-spec.md#contextual-target-load
 
 ### Lifecycle authority consumed by #834
 
-#834 owns declaring MembershipFixedAtFirstCommit true on DescribedBy and enforcing it through
-existing staging/Commit lifecycle validation. Keep Version-bound exact governor identity, initial
+#834 owns explicitly declaring MembershipFixedAtFirstCommit true on DescribedBy and HasInterior,
+including the Agent Spaces HasInterior TDL and regenerated canonical/bootstrap/package artifacts,
+and enforcing it through existing staging/Commit lifecycle validation. HasInterior remains
+Version-bound ExactlyOne to the stable Space: initial creation establishes the association, and
+graph-only updates and successors retain that exact Space after successful atomic publication.
+Verify removal/reassignment refusal before writes and restrictive inheritance; definitional status
+alone does not establish fixed membership. #897 consumes this invariant for Lineage-bound
+IsInteriorOf persistence; #870 owns constitution/bootstrap consumer orchestration. Keep Version-bound exact governor identity, initial
 pre-publication construction, graph-only/successor/NoAction candidates and retained retry behavior.
 Retain authoritative saved-governor continuity to prevent policy evasion through retyping; an
 independent new lineage may choose its own valid governor. Verify specialization cannot relax
@@ -341,8 +356,8 @@ Implement the [instance-versioning policy](../type-system/descriptor-semantics-r
 and [one-candidate rule](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source)
 through existing descriptor preparation/staging/Commit validation. Keep local property defaults
 and named ancestry aggregation separate; no general kernel inheritance change. Verify parent
-restriction cannot be relaxed, initial empty membership locks, partial retry preserves published
-facts and retyping cannot choose a weaker contract. These are implementation gaps, not claims
+restriction cannot be relaxed, initial empty membership locks at successful publication, rollback
+preserves pre-attempt saved facts and retyping cannot choose a weaker contract. These are implementation gaps, not claims
 that the audited baseline already enforces them.
 
 ## Evidence and interface audit
@@ -396,7 +411,7 @@ Rebuilding a development Space is an explicit deployment step, not an automatic 
   calls that resolve lineages. Commit/LoadHolons and retraction paths must propagate their targeted
   effects. Exact/history and authored-only reads need no selection merely for transport.
 - Use existing Commit response evidence to identify affected lineage roots for host invalidation,
-  including Incomplete and retry. Do not add an invalidation manifest or clear the whole registry.
+  after successful Commit; confirmed rollback adopts no provisional effects. Do not add an invalidation manifest or clear the whole registry.
   Unaffected entries survive; stale entries are lazily recalculated. Preserve invalidations when
   returned owner state is adopted; guard concurrent returns using the existing §6.3 contract.
 - Verify Space/access isolation and teardown; registry-owner updates never invoke domain Commit.
@@ -404,7 +419,7 @@ Rebuilding a development Space is an explicit deployment step, not an automatic 
 - Preserve relationship-cache policy: a permitted exact collection hit may survive registry invalidation; retrieval/re-resolution consults the registry, and RequireFresh bypasses both layers. Confirm this independently of descriptor Session reset.
 - Audit/reuse Commit-established lineage membership and native root identity; fill missing publication checks before relying on them. Ordinary traversal must not fetch each domain record just to re-prove membership. Required existence, topology, Delete and decoding failures still propagate.
 - Verify root existence and malformed/cyclic topology errors through existing evidence APIs. A successful empty SmartLink bucket alone does not prove an unknown root exists.
-- Preserve Complete/Rejected/Incomplete behavior. Partial or uncertain persistence invalidates affected lineages; an abandoned transaction with prior writes is not an unpersisted edit.
+- Apply the atomic Commit contract. Confirmed rollback publishes no lineage effects; uncertain persistence invalidates affected lineages; an abandoned transaction with prior writes is not an unpersisted edit.
 - Preserve affected Commit-local bucket assessment, staged successors and defensive reconstructed-workset validation. Ordinary saved resolution does not replace prospective validation inputs.
 - In mixed collections, establish independent-resolution eligibility per lineage. Unsupported EU configuration selection must not silently resolve unreleased affiliated versions independently.
 - Preserve raw historical/Schema membership access and semantic inheritance. Honor declared binding; ordinary selection never invents participation outside the validated fixed-association contract or exact evidence or a current Schema roster.
@@ -476,7 +491,7 @@ into the metadata cutover. This sequencing does not make #834 depend on #897.
   competing caches or duplicate implementation. A new successor does not imply its root bucket
   is new. #897 owns format/descriptor/schema changes and hands coordinated activation to #898.
 - #892 changes no persisted semantics, format, validation or transport. Preserve conflict and
-  Incomplete/retry behavior and record before/after bootstrap and ordinary-Commit counters/times.
+  confirmed-rollback/retry behavior and record before/after bootstrap and ordinary-Commit counters/times.
   #897 carries forward that evidence and checks that its cutover does not restore redundant reads.
 - Replace #892's old unresolved-Owns-index framing with the settled root-membership/historical-key
   model. Broader Owns performance work and registry persistence remain outside #892. No startup
@@ -513,7 +528,7 @@ into the metadata cutover. This sequencing does not make #834 depend on #897.
   Conflict checks. Preserve exact occurrence identity; different roots do not create new identities.
 - Verify prefix filtering, compact flags, canonical omitted/explicit roots, mandatory packing/overflow,
   declared/inverse combinations, Version/Lineage bindings, descriptor mismatches, roots and successors, incorrect roots,
-  unavailable dependencies, exact call counts, paired directions, keyless targets and Incomplete replay.
+  unavailable dependencies, exact call counts, paired directions, keyless targets and retry after confirmed rollback.
 - Prove inverse grouping does not hydrate historical candidates. Measure coordinator metadata
   misses separately from Integrity dependency acquisitions, candidate links, cold calculations
   and warm registry hits. Publication metadata avoids coordinator rereads, not peer validation.
@@ -566,8 +581,9 @@ registry lookup. This is planned enforcement, not a claim that current Commit al
   Check an inverse with paired-forward Lineage / own Version and non-root exact target is valid.
 - DAHN consumes automatic combined retrieval and lineage identity comparisons under its accepted
   binding table; the explicit lineage operation remains available. Do not globally root-normalize
-  exact Agent reads. This is #897/#898 integration scope,
-  not a requirement to change DAHN declarations just to complete #834 removal fixtures.
+  exact Agent reads. This is #897/#898 integration scope. #834’s two preference inverse conversions
+  do not include root-placement or selected-version navigation; #897 consumes them rather than
+  reimplementing their declaration change.
 
 ### Combined bucket retrieval and prospective scope (IE2–IE5)
 
@@ -624,7 +640,7 @@ older failed refresh racing a newer success.
 Verify the same registry owner across two domain transactions and repeated guest requests,
 including read-only/private frames. Restore both owners in one request without pool mixing;
 return successful Some/None and refresh removals through existing owner hydration. Commit changes
-lineage A while B is cached: invalidate A only and retain B, including Incomplete/resubmission.
+lineage A while B is cached: invalidate A only and retain B, including successful resubmission after confirmed rollback.
 Exercise LoadHolons' built-in Commit, descriptor Session reset, domain completion/disposal and
 Space teardown. Verify an obsolete guest return cannot restore A after invalidation. This is
 verification of existing transport/coherence integration, not a new transaction protocol.
@@ -640,8 +656,9 @@ holons, not versions. Cover optional profile absence/replacement and prospective
 without profile-specific reservation logic. Preserve historical evidence and general deletion
 permission.
 
-Reuse existing Commit retry state, including saved identities and outstanding relationship work.
-LoadHolons preserves transaction/Nursery state across the transport boundary after Incomplete.
+The atomic Commit follow-up supersedes persisted-prefix continuation. Ordinary Commit retains
+host pre-attempt work after confirmed rollback. LoadHolons reruns the same prepared input and
+host-designated Space after confirmed rollback, without returning an error-path Nursery snapshot.
 The canonical prepared-load admission guard's refusal of later Commit is a separate bounded
 issue; it does not require redesigning Commit or adding a continuation mechanism. Bootstrap
 loads remain runtime-relocatable, including a staged keyless Space, with built-in Commit.
@@ -656,14 +673,15 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
    holons_core LineageIdentity, with existing Space/access context. Add standalone reference-facing
    lineage operations without exposing bare IDs or extending HolonReference variants. The root's
    first persisted Commit fixes affiliation or Unaffiliated; successors derive rather than copy.
-   Prove exact/root distinction, known absence versus failure, retained partial-Commit identity,
+   Prove exact/root distinction, known absence versus failure, atomic root/affiliation publication,
+   retained host-work retry after verified abort and no replay after unknown publication,
    no later affiliation/transfer and access to historical root facts after retraction.
 2. **Hybrid declarations and writes (IE3/IE5).** Retain TargetBinding. Version occurrences
    preserve exact endpoints and paired history; Lineage-bound fixed inverses normalize the declared
    source to its root and ensure one shared membership. Reuse publication metadata and Commit-local
    caches for normalization/idempotence. Validate required fixed association across successors before
    writes; reject invalid removal/transfer rather than scanning historical support for those cases.
-   Keep foundational acquisition nonrecursive. Preserve occurrence identity and Incomplete retries.
+   Keep foundational acquisition nonrecursive. Preserve occurrence identity and retries after confirmed rollback.
 3. **Ownership discovery (IE3/IE4/IE5).** Keep OwnedBy Version-bound to the saved Space and Owns
    Lineage-bound to each owned root. Initial keyed membership doubles as discovery; additional
    distinct historical keys use existing deterministic index occurrence identities without inverses.
@@ -709,7 +727,7 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
   distinct graph-mutation path with historical support scans; reject forbidden fixed-association
   removals/replacements before that path instead of introducing reference counts or new scans.
 - Verify H1/H2/H3 all governed by exact D1 produce one D1.Instances root membership, including
-  same-Commit publications and Incomplete retry. Ordinary reads return the selected version;
+  same-Commit publications and retry after confirmed rollback. Ordinary reads return the selected version;
   stored reads retain the root. Publishing D2 neither retargets DescribedBy nor moves membership.
 - Verify rejected governor removal/retyping for graph-only, successor and retained retry candidates;
   no invalid link changes may precede rejection. An independent new lineage may choose D2.
@@ -735,7 +753,7 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
   excludes additional index rows; whole-Space/keyed discovery deduplicates roots. Selected-version
   actual-key matching and historical reservations remain independent.
 - Create/update keyless content and self-own the bootstrap Space: verify Version OwnedBy,
-  Lineage Owns, immutable Home Space and stable identities through retained Incomplete retries.
+  Lineage Owns, immutable Home Space and stable host-designated Space identity through retries after confirmed rollback.
 - For IsInteriorOf and HasSpaceProfile, verify one shared root membership across successors,
   no per-version inverse growth and no historical support scan for forbidden association removal.
   Two different profile lineages resolving to Some must violate ZeroOrOne; None never reserves a slot.
@@ -749,6 +767,11 @@ is `104ec3f9be8cce7c3b8049b6b864fc2f5d1b32e3`; recheck affected paths before iss
   Record evidence and limitations without claiming completed benchmarks or code delivery.
 
 ## Ordinary saved-key lookup: resolve before matching
+
+#834 owns the independent unsaved-Space guard and zero-storage-read test: an unsaved designated
+Space has no saved-key index, so discovery returns no roots and single saved lookup reports
+not-found. Preserve staged lookup and direct loading_space resolution; saved-backed staged
+Spaces still use their persisted scope. #898 owns the selected-version lookup cutover below.
 
 Implement the approved §7.3 policy in the existing saved-holon lookup service/Dance path, not
 inside the key composer. At the audited baseline, get_saved_holon_by_key_internal calls

@@ -4,7 +4,9 @@
 **Authority boundary:** Everything below is a hypothesis for future review, not an accepted
 runtime contract, approved implementation unit or prerequisite for #898/RC3 activation.
 The earlier proposed implementation handoff is withdrawn from the current delivery sequence.
-**Design proposal:** DevDocs PR #101; this draft does not authorize merge or runtime activation.
+**Design proposal:** This remains deferred and unpublished after merged DevDocs PR #101.
+Its old persisted-prefix assumptions are superseded by atomic local Commit; reconciliation below
+does not adopt staged retraction or resolve the separate open/deferred unknown-outcome recovery work.
 **Code grounding:** read-only map-holons `1cb52f1febbeb37874b7c86fa5dd0915f3c98c26`.
 
 ### 1. Summary (Required)
@@ -12,7 +14,7 @@ The earlier proposed implementation handoff is withdrawn from the current delive
 Stage exact-version retraction as a disposition on the existing saved-source candidate, then
 persist native Delete evidence through Commit after prospective assessment. Preserve one
 candidate per Space-qualified exact saved source, historical evidence and existing
-Complete/Rejected/Incomplete retry semantics. Supply bounded affected-relationship discovery
+atomic Commit/error classification and OutcomeUnknown safety semantics. Supply bounded affected-relationship discovery
 and retraction outcomes to #898's integrated prospective assessment and activation.
 
 ---
@@ -62,7 +64,7 @@ unchanged candidate can become pending retraction; repeated requests reuse it. E
 must be explicitly discarded before switching, or the request rejects. Never silently drop edits
 or combine successor publication and retraction in one disposition. A never-saved create is
 abandoned. Preserve exact governor/source and the source reservation, including after NoAction,
-abandonment and retained partial work. Already-persisted outcomes cannot be reinterpreted.
+abandonment and retained host pre-attempt work. Already-persisted outcomes cannot be reinterpreted.
 
 **Operation-specific assessment inputs.** Include proposed Delete evidence in shared prospective
 selection; retain content/structural assessment of every staged candidate. Preserve deletion
@@ -86,19 +88,17 @@ does not establish complete incoming membership. Retain the existing rule-specif
 finding when aggregate authority is required; do not block ordinary local forward Commit merely
 because remote inverse realization is deferred.
 
-**Persistence and retry.** Retain pending versus completed retraction distinctly from ordinary
-Committed(saved_id). Persist native Delete on acceptance, preserving exact historical nodes,
-links and key reservations. A completed retraction enters neither node/key publication nor
-ordinary relationship replay. Recognize valid Delete evidence when persistence succeeded before
-acknowledgement, without issuing a duplicate Delete or reevaluating the completed effect as a
-new operation. Existing remaining-work validation and retry boundaries still apply. Incomplete
-retains successful effects and unfinished work; Rejected writes nothing; Complete finishes the
-accepted work. No rollback, separate queue or new retry protocol.
+**Persistence and retry (hypothesis, not activation).** Any resumed retraction design must consume
+atomic local Commit: accepted Delete and other writes publish together, while verified abort
+retains host pre-attempt work and publishes no prefix. Unknown publication cannot be treated as
+pending work eligible for replay; preserve inspection/disposal and keep general recovery open
+and deferred. Do not infer a completed Delete or missing Delete from response loss alone.
 
-**Transport and responses.** Extend existing staged wire/state projection and binding. Return
-exact retraction effects and affected lineage identities through Commit responses, including
-partial outcomes, for targeted invalidation. Do not report retracted versions as new SavedHolons
-or clear the entire registry. Historical reads and retained DAHN choices keep their contracts.
+**Transport and responses.** A successful Complete response would carry exact retraction effects
+and affected lineages for targeted invalidation, without reporting retracted versions as newly
+SavedHolons or clearing the whole registry. Confirmed abort adopts no provisional effects;
+unknown publication retains conservative invalidation. Historical reads and DAHN retained choices
+keep their separate contracts. No durable recovery mechanism is adopted by this deferred draft.
 
 ---
 
@@ -127,10 +127,10 @@ or clear the entire registry. Historical reads and retained DAHN choices keep th
 - With #898 integration, test source retraction changing inverse minima and Lineage-target
   retraction changing forward minima, same-Commit additions/removals, fixed root memberships,
   no double counting and missing/remote evidence. Version-bound targets remain exact.
-- Retry before Delete, after Delete but before acknowledgement, and after later work fails.
-  Assert one native Delete, no duplicate nodes/links/key entries, no relationship replay from a
-  completed retraction and targeted response-driven invalidation across host/guest round trips.
-- Verify strict bootstrap and existing Commit rejection/conflict/Incomplete/loader tests remain
+- If resumed, test verified rollback after provisional Delete/later failure, retry from host
+  pre-call work, and Complete targeted invalidation. Treat lost acknowledgement as unknown rather
+  than authorizing Delete replay; preserve history and avoid duplicate nodes/links/key entries.
+- Verify strict bootstrap and current Commit rejection/conflict/atomic-abort/unknown-outcome/loader tests remain
   green using repository npm entrypoints. Add focused shared/unit, guest WASM and public-boundary
   tests; do not treat schema-only or mocked preparation tests as activation proof.
 - Measure cold/warm topology and adjacency reads, endpoint hydration, high-fanout neighborhoods,
@@ -141,12 +141,12 @@ or clear the entire registry. Historical reads and retained DAHN choices keep th
 ### 7. Definition of Done (Required)
 
 - [ ] One existing candidate carries pending/completed exact-version retraction and its outcomes
-  survive transport and Incomplete without changing source identity or bypassing uniqueness.
+  obey atomic Commit, host pre-attempt retry and OutcomeUnknown without bypassing source uniqueness.
 - [ ] Bounded underlying-evidence discovery supplies affected subjects/buckets with provenance;
   no global scan, inverse-erasing clone assumption or saved-only prospective selection shortcut.
 - [ ] Accepted retraction persists native Delete idempotently; historical evidence remains and
   completed retractions cannot replay ordinary relationships or publication work.
-- [ ] Responses carry exact effects for targeted invalidation, including partial outcomes.
+- [ ] Responses carry exact effects for targeted invalidation, with conservative handling of unknown publication.
 - [ ] If this investigation is resumed, establish reviewed ownership, interfaces and independent
   activation evidence. This prospective checklist is not a current #898/RC3 gate.
 - [ ] Shared/unit, guest WASM and applicable public Commit tests pass; test/measurement limits and
@@ -171,8 +171,9 @@ holons and still does not replace actual participation evidence.
 ### 9. Risks or Concerns
 
 High-fanout neighborhoods and cold topology walks can be costly despite bounded scope. Deferred
-remote inverses cannot establish completeness. Partial persistence is visible and not rolled
-back; response and retained-state evidence must distinguish a completed Delete from pending work.
+remote inverses cannot establish completeness. Atomic rollback supersedes the old partial-prefix
+assumption; unknown publication must not be interpreted as either completed or retryable Delete.
+General user recovery remains open and deferred.
 Exact state variant names, response field names and write ordering require implementation
 grounding under the settled contracts, not a new persistence or retry design.
 
