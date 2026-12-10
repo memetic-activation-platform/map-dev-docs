@@ -757,9 +757,8 @@ Under the current `ExtendedTypeRule`, changing the immediate `Extends` parent
 changes the derived key for subsequently created descriptor versions. Because
 `Extends` is definitional, this is a breaking schema change rather than a
 key-stable internal refactor. An ordinary type with local name `Employee` whose
-immediate parent has local name `Person` composes `Employee.Person`. A descriptor with
-no `Extends` parent, such as the root `TypeDescriptor`, composes its local `TypeName`
-alone. More than one immediate parent is a composition failure.
+immediate parent has local name `Person` composes `Employee.Person`. More than one
+immediate parent is a composition failure.
 
 When an `ExtendedTypeRule` subject has no `Extends` parent, compose its local `TypeName` alone.
 The canonical root `TypeDescriptor` therefore composes `TypeDescriptor`. This does not waive

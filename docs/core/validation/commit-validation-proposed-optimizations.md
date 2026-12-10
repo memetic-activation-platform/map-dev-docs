@@ -6,8 +6,8 @@
 group below becomes binding only when its issue or plan section adopts it.
 
 **Baseline:** map-holons `44d980f7` and the [DevDocs PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101)
-design at `6ccd1d1`, reviewed 2026-12-08. PR #101 is not merged. Measurements come from the recorded
-captures under [performance evidence](../performance/evidence/).
+design at `6ccd1d1`, reviewed 2026-12-08. PR #101 has since merged at `a8edf30`. Measurements come
+from the recorded captures under [performance evidence](../performance/evidence/).
 
 ## Purpose
 
@@ -46,6 +46,9 @@ avoidable costs are:
 | Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) |
 | Key-uniqueness lookups in validation | 7–41 ms for one key, about 228 ms for eight, 705 ms for 31 | O11 (d) |
 
+These are pre-#892 figures. #892 has since removed the Pass 2 costs in the first two rows. See
+[Group A](#group-a--persistence-reads) for the results.
+
 ## Guardrails
 
 Every proposal keeps the design specification's preparation contract:
@@ -78,9 +81,9 @@ gives each item's current placement; the notes below it give the detail.
 | O6 | Composition input provider | Unchanged | VAL-C3f |
 | O7 | Target table | Revised | Key inputs in VAL-C3f; endpoints in Capability 4 |
 | O8 | Per-governor vocabulary | Not tracked separately | Do it when changing `assess_holon` |
-| O9 | Persistence reuses facts from the same Commit | (a)–(c) specified; (d) revised | (a)–(c) in #892; (d) in Capability 4 |
+| O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered in #892; (d) revised | (d) in Capability 4 |
 | O10 | Navigation reads | (a) new; (b) undecided | (a) in #903; (b) after measuring (a) |
-| O11 | Space `Owns` reads | No longer waiting for an index design | (a)–(c) in #892; (d) in #903 |
+| O11 | Space `Owns` reads | (a)–(c) delivered in #892 | (d) in #903 |
 
 ### O1 — Candidate table
 
@@ -191,15 +194,15 @@ It needs no startup index, so these changes no longer wait for one.
 
 | Group | Contents | Delivery |
 | --- | --- | --- |
-| A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892), before #897 |
+| A | O9 (a)–(c), O11 (a)–(c) | Delivered in [map-holons #892](https://github.com/evomimic/map-holons/issues/892) |
 | B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) |
 | C | O5, O6, the key-input part of O7 | Consider within [VAL-C3f](commit-validation-impl-plan.md#val-c3f--key-conformance-in-commit-and-capability-exit) |
 | D | O3, the rest of O4 and O7, O9 (d) | Consider within [Capability 4](commit-validation-impl-plan.md#capability-4--relationship-conformance) |
 | E | O1 and the first part of O4 | [map-holons #834](https://github.com/evomimic/map-holons/issues/834) |
 | F | O10 (b) | Decide after Group B is measured |
 
-Groups A, B, and E do not block each other. Suggested order: A, B, E, then C with VAL-C3f, then D with
-Capability 4. Groups B, E, and F have new contents since the previous revision of this document.
+Group A is delivered. Groups B and E do not block each other. Suggested order: B, E, then C with
+VAL-C3f, then D with Capability 4. Groups B, E, and F have new contents since the previous revision of this document.
 
 ### Group A — Persistence reads
 
@@ -207,6 +210,15 @@ Capability 4. Groups B, E, and F have new contents since the previous revision o
 detection, and retry behaviour do not change. In the November 16 capture, the targeted `Owns` and
 bucket reads account for about 93 ms of the 124 ms `usage` Pass 2 and about 240 ms of the 416 ms
 `shared-type` Pass 2. In bootstrap, all targeted work accounts for about 33 s of the 42.3 s Pass 2.
+
+**Delivered in #892.** The [2026-12-09 capture](../performance/evidence/2026-12-09-issue-892/README.md)
+was taken at a larger bootstrap of 1,369 candidates. It shows:
+
+- Bootstrap Pass 2 fell from 53.2 s to 7.8 s. Its keyed `Owns` lookups, SmartLink bucket reads, and
+  lineage-root reads all fell to zero.
+- Ordinary Commit Pass 2 fell from 131 to 19 ms for one new holon, and from 413 to 48 ms for eight.
+- Pass 2 no longer grows with the Space's `Owns` bucket.
+- Writes are unchanged.
 
 ### Group B — Validation reads
 
