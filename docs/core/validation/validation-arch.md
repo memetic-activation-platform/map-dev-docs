@@ -118,8 +118,9 @@ in every AgentSpace.
 ### 3.2 Construction assistance
 
 Shared best-effort default population assists construction, staging, cloning, and descriptor
-attachment. The loader retains a final default-population and enum-materialization pass after
-assembly. These attempts preserve existing values and establish no readiness guarantee or
+attachment. The loader retries ordinary default population after assembly. Explicit enum
+and bytes literals are already native-typed in LoaderHolon, including defaults. These
+attempts copy typed values without conversion and establish no readiness guarantee or
 deferred state. The [Layered Descriptor Architecture §6](../descriptors/layered-desc-arch.md#6-best-effort-default-population)
 defines the workflow and operational error contract.
 

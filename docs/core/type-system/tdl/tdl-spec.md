@@ -1,9 +1,12 @@
-# MAP Type Definition Language (TDL) Specification v0.12
+# MAP Type Definition Language (TDL) Specification v0.13
 
 ## **Validation status:**
 
 The Schema 2.0 Core Schema TDL corpus is the primary test of this specification's syntactic
-completeness and expressive adequacy. The corpus now expresses graph-derived Instance TypeKind
+completeness and expressive adequacy. Conformance to this revision requires explicit
+enum/bytes literals and preservation of their native distinctions in generated imports;
+legacy conversion by an older loader does not establish conformance. The corpus expresses
+graph-derived Instance TypeKind
 classification through explicit `DefinesInstanceTypeKind` anchor values and contains no authored
 legacy `TypeKind` property, enum, or key rule.
 
@@ -23,8 +26,16 @@ semantics during source conversion.
 
 ## ChangeLog
 
-Entries before `v0.12` describe the model implemented by those historical revisions. Where they
-conflict, the `v0.12` rules are authoritative.
+Entries before `v0.13` describe the model implemented by those historical revisions. Where they
+conflict, the `v0.13` rules are authoritative.
+
+- `v0.13`
+
+  - makes enum tokens and bytes explicit with enum("token") and bytes([0,255])
+  - preserves these scalar forms as EnumValue / BytesValue objects in generated JSON
+  - keeps arrays as homogeneous lists of scalar literals and removes descriptor-dependent
+    representation conversion, including enum/default repair after loading
+  - requires explicit enum literals in deletion_semantic clauses
 
 - `v0.12`
 
@@ -366,6 +377,7 @@ relationship
 inverse  
 def  
 enum  
+bytes
 variant
 holon  
 type
@@ -535,20 +547,38 @@ is an adapter operation performed before binding.
 Examples:
 
     IsValueRequired true
-    DefaultValue None
+    DefaultValue false
+    Binding enum("Version")
+    Digest bytes([0,255])
+    Labels ["Version","Lineage"]
+    Bindings [enum("Version"),enum("Lineage")]
+    Digests [bytes([1,2]),bytes([])]
 
-Array-valued property assignments use plain JSON-style lists, for example
+The enum(...) and bytes(...) forms are fixed literal syntax, not function calls,
+reference resolution, or schema-defined operators. Enum tokens require quoted strings.
+Byte payloads contain integer bytes in 0..255. Quoted strings, booleans, and signed
+64-bit integers retain their ordinary native representations. A plain [1,2] is always
+an integer array; [[1,2]] is an unsupported nested property array, not a bytes array.
 
-    RequestState ["Nursery", "TransientHolons"]
+Lower enum("Version") to the JSON property value {"EnumValue":"Version"} and
+bytes([0,255]) to {"BytesValue":[0,255]}. Source arrays remain plain JSON lists of
+these scalar forms. These are the only reserved object-valued scalar forms in property
+source JSON; they have exactly one recognized key and the required scalar payload.
+No native ArrayValue envelope is authored in source JSON. Decompilation preserves the
+scalar distinction by emitting the explicit literal forms, without descriptor lookup.
 
-Quoted strings, booleans, and signed integer literals retain their authored values.
-Bytes elements use integer lists such as [[1,2],[255,0]]; these represent scalar
-bytes values, not general nested arrays. Runtime ArrayValue tags are not authored.
-The compiler preserves literal representation without resolving ValueType or
-ElementValueType. The loader uses the selected descriptors for completion, including
-string-to-enum element conversion. Property arrays are non-empty; omit an
-unpopulated property. An explicit empty array is invalid, not an omission/default
-instruction. Relationship-target lists remain relationship references. See the
+Parsing establishes representation. ValueType and ElementValueType subsequently
+establish conformance; they never cause string-to-enum or integer-array-to-bytes
+conversion. Unknown explicit enum tokens retain their spelling for membership findings.
+Existing bare key/reference spelling in a scalar property position denotes string key
+text, not an enum token or a resolved reference. Reference positions such as type,
+extends, value, and relationship targets keep their own existing rules. Enum variant
+declarations name descriptors and are not token-valued literal assignments.
+
+Property arrays contain homogeneous scalar literals and must be non-empty; omit an
+unpopulated property. Source-only conversion must not erase an explicit invalid empty
+array. bytes([]) is instead an unambiguous empty bytes scalar, allowed subject to scalar
+constraints. Relationship-target lists retain their distinct reference syntax. See the
 [Value Array source contract](../value-array-design-spec.md#tdl-and-json-import-literals).
 
 Inheritance policy is not a TDL property assignment. The kernel selects it
@@ -708,7 +738,7 @@ relationship (HolonType.TypeDescriptor)-[InstanceKeyRule]->(KeyRuleType.HolonTyp
   }
   source HolonType.TypeDescriptor
   target KeyRuleType.HolonType
-  deletion_semantic Allow
+  deletion_semantic enum("Allow")
 }
 
 ## 10.2 Definitional Relationship
@@ -771,7 +801,7 @@ relationship (Book.HolonType)-[Authors]->(Person.HolonType) {
     Constraints -> ZeroOrMore.CardinalityConstraint
     HasInverse -> AuthoredBy.InverseRelationshipType
   }
-  deletion_semantic Allow
+  deletion_semantic enum("Allow")
 }
 ```
 
@@ -846,7 +876,7 @@ inverse relationship (Schema)-[Components]->(TypeDescriptor) {
   }
   source Schema
   target TypeDescriptor
-  deletion_semantic Block
+  deletion_semantic enum("Block")
 }
 
 Rules:
@@ -865,7 +895,9 @@ Rules:
 - `DeletionSemantic` is required on every inverse relationship descriptor and is directional. It
   must be authored or completed independently of the paired declared relationship.
 
-`deletion_semantic` is valid only on relationship descriptors.
+`deletion_semantic` is valid only on relationship descriptors and requires an explicit
+EnumLiteral, such as deletion_semantic enum("Allow"). Bare enum-token operands must
+be migrated; the compiler does not infer EnumValue from a property name.
 
 ---
 
@@ -1190,7 +1222,7 @@ relationship (HolonType)-[ParentOf]->(HolonType) {
   extends DeclaredRelationshipType
   source HolonType
   target HolonType
-  deletion_semantic Allow
+  deletion_semantic enum("Allow")
   ordered
 }
 
@@ -1361,10 +1393,9 @@ When parser output is submitted for Holon Loading, responsibility proceeds in th
 
 1. the existing Holon Loader resolves keyed references and explicit loading_space targets against
    the designated load context, then constructs the staged holonic graph;
-2. the loader runs its final default-population and enum-materialization pass: normalize enum
-   defaults, attempt `WritableHolon::populate_defaults()`, then materialize enum properties.
-   Earlier attachment-time attempts may already have copied some defaults;
-3. materialization errors prevent commit from being called;
+2. the loader retries ordinary `WritableHolon::populate_defaults()` after relationship
+   resolution; explicit literals and defaults already have their native representation;
+3. operational loading/default-population errors prevent commit from being called;
 4. commit invokes the shared Holon Validator; and
 5. commit persists nothing when blocking validation violations remain.
 
@@ -1415,9 +1446,11 @@ vocabulary, Validation Schema extension holons, and `ValidationBindings` relatio
 authored and lowered as ordinary schema-backed holon content.
 
 When loading, the existing Holon Loader client serializes `LoaderRefRep` to the guest. Guest loader
-components resolve the staged graph, run loader-specific default materialization, and invoke
-commit. Commit orchestrates the reusable Holon Validator before persistence. The same validator is
-available outside the loader lifecycle, while descriptor-independent PVL remains a separate
+components resolve the staged graph, retry ordinary default population, and invoke
+commit. Native literal construction precedes descriptor resolution and copies no string
+or integer list into another representation based on a descriptor. Commit orchestrates
+the reusable Holon Validator before persistence. The same validator is available outside
+the loader lifecycle, while descriptor-independent PVL remains a separate
 Integrity-layer concern.
 
 The current Core Schema corpus is the acceptance fixture for this boundary. It explicitly authors
@@ -1457,7 +1490,7 @@ def relationship (TypeDescriptor)-[ComponentOf]->(Schema.HolonType) {
   }
   source TypeDescriptor
   target Schema.HolonType
-  deletion_semantic Block
+  deletion_semantic enum("Block")
 
   header {
     description: "Links a type descriptor to the schema that contains it."
@@ -1472,7 +1505,7 @@ inverse relationship (Schema.HolonType)-[Components]->(TypeDescriptor) {
   }
   source Schema.HolonType
   target TypeDescriptor
-  deletion_semantic Block
+  deletion_semantic enum("Block")
 }
 
 property Description.PropertyType {
@@ -1540,7 +1573,8 @@ This section provides a concise list of the rules used on decompile (from JSON->
 | `relationships { ... }` | Resolve each map entry name through the describing type's effective relationship contract and lower its ordinary keyed or explicit contextual targets to a populated descriptor relationship. `InstanceProperties` targets property keys; `InstanceRelationships` targets declared relationship keys. A declared relationship authors its inverse pairing as `HasInverse -> <InverseRelationshipKey>`. | Emit locally populated relationship target collections as map entries, preserving member names, complete target collections, and ordering when applicable. Emit declared-side `HasInverse`; do not emit a redundant inverse-side pairing clause. |
 | `header { ... }` | Lower header fields such as description/display fields/type plural metadata to descriptor properties.                                                                                                                                                                                            | Collapse header-shaped descriptor properties back into `header { ... }` whenever they are representable by the header surface; omit compiled-form duplicates that are fully implied by concise header syntax.                                                                                                                                                                                                                                                                          |
 | `cardinality` | Valid only on an explicit `CardinalityConstraint` instance. Lower the minimum and finite optional maximum to properties of that same instance; `*` omits its maximum property. It never creates a holon, key, ownership fact, or `Constraints` occurrence. | Collapse only an explicit cardinality-constraint instance whose bound properties can be represented exactly. Never emit it on a relationship declaration. |
-| `deletion_semantic` | Lower to the relationship descriptor property of the same semantic name.                                                                                                                                                                                                                         | Collapse the property back to the `deletion_semantic` clause on relationship descriptors only.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `deletion_semantic` | Lower its explicit enum literal to the corresponding EnumValue object on the relationship descriptor.                                                                                                                                                                                                                         | Collapse the property back to the `deletion_semantic` clause on relationship descriptors only.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `enum("token")` / `bytes([0,255])` | Lower the explicit scalar literal to its EnumValue / BytesValue source JSON object without descriptor lookup. | Emit the matching explicit literal, preserving native kind, exact token spelling and byte payload. |
 | `ordered` / `duplicates` | Set the corresponding relationship Boolean properties to explicit `true`; preserve absent flags as omissions in `LoaderRefRep`. | Collapse true values back to presence-based flags; preserve explicit false values. |
 
 
@@ -1566,10 +1600,14 @@ Lexical conventions:
 - `DescriptorKey` means either a `Reference` or a fully qualified relationship key.
 - `Literal` means a JSON-style scalar literal accepted in descriptor-property assignments or
   header fields.
-- `ArrayLiteral` preserves a JSON-style source list. Syntax alone grants no nested
-  value support: the selected array descriptor admits only scalar elements, with
-  inner integer lists reserved for bytes-scalar elements. Explicit empty property
-  arrays fail the Value Array contract; source-only conversion must not erase them.
+- `StringLiteral` is a JSON quoted string; `IntegerLiteral` is a signed decimal integer
+  within the native signed 64-bit range. No floating-point property literal is supported.
+- `EnumLiteral` and `BytesLiteral` specify native scalar representation without descriptors.
+  Byte is an integer in 0..255; an empty ByteList denotes an empty bytes scalar.
+- `ArrayLiteral` preserves a homogeneous list of scalar literals. Recursive property
+  lists are not supported. Explicit empty property arrays fail the Value Array contract;
+  source-only conversion must not erase them. Metadata/header JSON syntax retains its
+  existing scope; it does not authorize arbitrary object-valued property assignments.
 - `Integer` means a non-negative base-10 integer literal.
 - `NL` means one or more line breaks.
 
@@ -1717,15 +1755,21 @@ TypeClause              ::= "type" DescriptorKey ;
 ExtendsClause           ::= "extends" DescriptorKey ;
 ValueClause             ::= "value" DescriptorKey ;
 PropertyAssignmentClause ::= Identifier PropertyValue ;
-PropertyValue           ::= Literal | DescriptorKey | ArrayLiteral ;
-ArrayLiteral            ::= "[" [ ArrayItem { "," ArrayItem } ] "]" ;
-ArrayItem               ::= Literal | ArrayLiteral ;
+PropertyValue           ::= ScalarLiteral | DescriptorKey | ArrayLiteral ;
+ScalarLiteral           ::= StringLiteral | BooleanLiteral | IntegerLiteral
+                          | EnumLiteral | BytesLiteral ;
+BooleanLiteral          ::= "true" | "false" ;
+IntegerLiteral          ::= [ "-" ] Integer ;
+EnumLiteral             ::= "enum" "(" StringLiteral ")" ;
+BytesLiteral            ::= "bytes" "(" ByteList ")" ;
+ByteList                ::= "[" [ Byte { "," Byte } ] "]" ;
+ArrayLiteral            ::= "[" [ ScalarLiteral { "," ScalarLiteral } ] "]" ;
 SourceClause            ::= "source" DescriptorKey ;
 TargetClause            ::= "target" DescriptorKey ;
 InstanceKeyRuleClause   ::= "instance_keyrule" Reference ;
 CardinalityClause       ::= "cardinality" Integer ".." CardinalityMaximum ;
 CardinalityMaximum      ::= Integer | "*" ;
-DeletionSemanticClause  ::= "deletion_semantic" Reference ;
+DeletionSemanticClause  ::= "deletion_semantic" EnumLiteral ;
 
 RelationshipFlagClause  ::= "ordered"
                          | "duplicates" ;
@@ -1761,7 +1805,7 @@ HeaderBlock             ::= "header" "{" NL
                               { HeaderField NL }
                             "}" ;
 
-HeaderField             ::= Identifier ":" Literal ;
+HeaderField             ::= Identifier ":" PropertyValue ;
 ```
 ## Appendix C: Mechanical Decompile Keyword Selection
 
@@ -1875,7 +1919,7 @@ Recognized clause collapses include:
 | one `TargetType` target on relationship declarations | `target <ref>` |
 | Explicit `CardinalityConstraint` instance with finite bounds | `cardinality min..max` inside that `instance` declaration |
 | Explicit `CardinalityConstraint` instance with an omitted maximum | `cardinality min..*` inside that `instance` declaration |
-| `DeletionSemantic` | `deletion_semantic <value>` |
+| `DeletionSemantic` | `deletion_semantic enum("<token>")` |
 | explicit true `IsOrdered` | `ordered` |
 | explicit true `AllowsDuplicates` | `duplicates` |
 
@@ -1896,6 +1940,11 @@ Otherwise, `ComponentOf` must be preserved explicitly as a literal relationship.
 ### C.11 Literal Residue
 
 Any authored loader fact not consumed by a mechanically faithful concise rule must be emitted literally.
+
+Enum and bytes property literals retain their explicit forms even in literal fallback.
+An emitter must not turn an EnumValue into a quoted string or unwrap a BytesValue into
+an integer list. Their native distinctions are source facts, not descriptor-derived
+formatting choices.
 
 Literal residue includes:
 

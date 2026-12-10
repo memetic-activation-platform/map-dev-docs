@@ -1,4 +1,4 @@
-# MAP _Holon Data Loader_ Design Specification (v1.5)
+# MAP _Holon Data Loader_ Design Specification (v1.6)
 
 ---
 
@@ -17,26 +17,33 @@ persistence-level integrity enforcement.
 
 ---
 
-## Array-valued property completion
+## Native literals before descriptor resolution
 
 [Value Array](type-system/value-array-design-spec.md#tdl-and-json-import-literals)
-defines plain source arrays and their descriptor-selected native representation.
-LoaderHolon's existing property map carries populated source-shaped native arrays;
-there is no separate literal pool, loader-only literal property, or JSON-in-string
-encoding. The existing mapping and relationship-resolution passes assemble the
-same staged targets. The final enum/default completion operation reads
-the exact property ValueType and ElementValueType through shared descriptors,
-materializes enum tokens, and checks permitted bytes interpretation. Array source
-shape does not grant semantic conformance.
+defines explicit enum and bytes literals for scalar and array-valued properties.
+TDL enum("Version") lowers to {"EnumValue":"Version"}; bytes([0,255]) lowers to
+{"BytesValue":[0,255]}. Source arrays are plain lists of scalar forms, for example
+[{"EnumValue":"Version"},{"EnumValue":"Lineage"}].
 
-Keep order and duplicates. Omitted array properties remain absent; explicit empty
-array assignments are invalid, not property removals or default requests. Required
-array properties require non-empty values. Complete local default declarations
-before default population; preserve contextual DefaultValue resolution and make
-the final pass authoritative after relationship assembly. Source-conversion and
-operational resolution failures retain loader error handling; representable
-semantic defects retain shared validation and Commit findings with indexed paths.
-No new transaction, reference variant, or descriptor discovery engine is introduced.
+The host loader builder constructs the corresponding BaseValue / ValueArray directly
+in LoaderHolon's existing property map before descriptor attachment or guest staging.
+The guest mapper copies those native values. There is no extra literal property,
+JSON-in-string encoding, semantic IR, pool, or cache. Parsing needs no ValueType or
+ElementValueType lookup; descriptors later validate representation, membership and
+constraints without converting values.
+
+Plain strings remain strings, plain integer lists remain integer arrays, and bare
+nested lists do not stand for bytes arrays. Mixed arrays, arbitrary property objects,
+malformed literal objects, and null fail explicitly. Empty property arrays are invalid;
+omit properties with no values. Explicit empty bytes scalars remain distinct and may
+appear inside a populated bytes array.
+
+DefaultValue follows the same rules and is already native-typed when ordinary producer
+default population copies it. Preserve requiredness, contextual default validation,
+and best-effort retries after relationship resolution. Remove descriptor-dependent
+enum/default materialization and integer-list-to-bytes conversion; no final completion
+operation distinguishes imported from ordinary values to repair their representations.
+Commit validates explicit state without supplying defaults or changing representation.
 
 ## Contextual target: loading_space
 
@@ -78,10 +85,17 @@ unusable response is an unknown outcome, not permission to assume rollback and r
 
 ---
 
+## 🔄 What’s Changed in v1.6
+
+- Explicit enum and bytes literals determine native representation during parsing.
+- LoaderHolon carries native values, including defaults, before descriptor resolution.
+- Default population retains its ordinary contract; descriptor-dependent conversion
+  and the enum-materialization pass are removed.
+
 ## 🔄 What’s Changed in v1.4
 
-- Descriptor attachment attempts defaults; the final default-population and enum-materialization
-  pass remains authoritative after assembly.
+- Descriptor attachment attempts defaults; later population attempts reconsider omissions
+  after assembly. The enum-materialization behavior of that revision is superseded by v1.6.
 - Saved write sources are promoted to staged replacements with net-change lifecycle accounting:
   replayed edges are no-ops, and new edges retain definitional or graph-only effects.
 - Commit can target unchanged replacements accepted as `NoAction` using their saved identities;
@@ -272,15 +286,15 @@ This keeps loader behavior simple and aligned with key-rule ownership of key str
 
 ## 🧭 Step-by-Step Flow
 
-1. Define holons (e.g., Airtable)
-2. Export CSV
-3. Convert to JSON
-4. Validate against JSON Schema
-5. Parse into `HolonImportSpec`
+1. Author TDL or MAP JSON
+2. Generate MAP JSON from TDL when applicable
+3. Validate the source document structure
+4. Parse explicit literals into native LoaderHolon properties
+5. Preserve keyed references and source provenance in the existing loader graph
 6. Invoke Holon Data Loader
 7. Stage holons (Pass 1)
 8. Resolve relationships (Pass 2)
-9. Run the final default-population and enum-materialization pass
+9. Retry ordinary default population using already native-typed values
 10. Invoke Commit
 11. Commit validates the actual explicit state of every live Nursery candidate
 12. Commit persists only when validation succeeds
@@ -316,19 +330,20 @@ See [relationship mutation](architecture/holons-shared-objects-layer-design-spec
 
 ---
 
-### Final Default-Population and Enum-Materialization Pass
+### Final Default Population
 
-After relationship assembly:
+After relationship assembly, the loader may retry the shared
+WritableHolon::populate_defaults() operation over the staged workset. This fills only
+absent required properties whose typed defaults are available. Earlier attachment-time
+attempts may already have supplied some defaults. Neither attempt converts literals,
+retypes explicit values, or tests import origin to decide representation.
 
-1. Normalize local enum defaults across staged property descriptors.
-2. Attempt `populate_defaults()` on each staged holon, then materialize its enum properties,
-   including string tokens copied by early attachment attempts.
-3. Collect operational errors with loader provenance across holons; skip Commit if any occur.
-
-An undescribed holon remains untouched for Commit's missing-descriptor finding. Success does not
-guarantee completeness or validity; see the [shared population contract](descriptors/layered-desc-arch.md#6-best-effort-default-population).
-Diagnostic error holons author `DescribedBy` directly without attempting defaults, so reporting
-does not depend on the possibly malformed descriptor graph being reported.
+Collect operational errors with ordinary loader provenance and skip Commit if any
+occur. An undescribed holon remains untouched for Commit's missing-descriptor finding.
+Success establishes neither completeness nor validity; see the
+[shared population contract](descriptors/layered-desc-arch.md#6-best-effort-default-population).
+Diagnostic error holons author DescribedBy directly without attempting defaults, so
+reporting does not depend on the malformed descriptor graph being reported.
 
 ---
 

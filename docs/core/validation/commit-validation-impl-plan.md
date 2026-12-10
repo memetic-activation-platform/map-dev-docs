@@ -24,42 +24,60 @@
 
 ## Populated scalar arrays (#866)
 
-[Issue #866](https://github.com/evomimic/map-holons/issues/866) is the separately owned
-end-to-end delivery unit for the
-[Value Array contract](../type-system/value-array-design-spec.md). The December 9,
-2026 representation, source-completion, presence, equality/compatibility, and indexed
-finding decisions close its design-reconciliation gate. This records accepted target
-design, not delivered implementation. #811 and #812 were delivered by PR #869;
-existing preparation-demand and descriptor-product foundations are available.
+[Issue #866](https://github.com/evomimic/map-holons/issues/866) owns end-to-end delivery
+of the [Value Array contract](../type-system/value-array-design-spec.md). The December
+10, 2026 explicit-literal decision supersedes the December 9 descriptor-dependent source
+conversion decisions published in DevDocs PR #115. This is accepted target design,
+not delivered implementation. #811/#812 were delivered by PR #869; existing preparation
+and descriptor-product foundations remain available.
 
-Extend BaseValue with ArrayValue(ValueArray), retain PropertyValue = BaseValue and
-all scalar encodings, and implement the agreed typed runtime wire shape. Author plain
-arrays in TDL/JSON; use LoaderHolon's property map and existing final enum/default
-completion rather than an added source-literal property or transport pool. Optional
-array properties are omitted when unpopulated; explicit empty arrays are invalid,
-and required arrays need non-empty assignments. Defaults retain contextual typing
-and existing producer ownership. ArrayElement paths preserve property/index and
-constraint provenance across Rust, wire, and SDK.
+Retain PropertyValue = BaseValue, append ArrayValue(ValueArray), and preserve the
+settled five typed vectors, runtime wire encoding, native scalar bytes/hashes, equality,
+non-empty presence, and ArrayElement diagnostic paths. Source representation now follows
+explicit syntax: enum("Version") -> {"EnumValue":"Version"}, bytes([0,255]) ->
+{"BytesValue":[0,255]}. Arrays remain ordinary lists of scalar forms; enum/bytes arrays
+contain these explicit scalar objects in source JSON, not native ArrayValue envelopes.
 
-Extend consumer-declared preparation to exact scalar element descriptors, constraints,
-and enum members, retaining zero backend acquisition/derivation during evaluation.
-Activate ItemCountConstraint and UniqueItemsConstraint through shared semantics;
-retain mandatory attachment checks, interpretation guards, and exact identities.
-Update native PVL and canonical encoding paths through their existing shared owners.
+The host parser/builder must construct native values, including DefaultValue, directly
+in LoaderHolon's existing property map before staging or descriptor attachment. The
+TDL compiler/decompiler preserve those forms mechanically without descriptor lookup.
+Remove scalar and array enum materializers, string-to-enum/default repairs, and
+integer-list-to-bytes conversion. Normal default-population retries may remain after
+reference resolution, but they copy native values and use no import-origin exception
+to choose representation. Descriptors validate kinds, membership, contextual defaults,
+and constraints rather than converting values.
 
-Acceptance requires scalar encoding compatibility, each array kind, empty assignment
-rejection and ordinary absence/requiredness behavior, enum-array defaults, indexed
-invalid enum/element findings, bytes-scalar versus array distinctions, TDL/import
-round trips, prepared-read bounds, and public loader/Commit/fresh-readback evidence
-for both string and enum arrays. Use client-visible dance fixtures and separate
-Integrity/conductor evidence where substrate rejection is claimed. Keep implementation
-WASM-safe. General array query operators, semantic-key interpolation, historical
-string migration, Examples, and Dance transport declarations remain separate work.
-DevDocs #87 already defers Examples and cites #866; it is not an array dependency gate.
+Migration belongs to this delivery, including the pre-existing scalar source cases:
 
-The C3a/C3b array deferrals below describe their delivered baseline. #866 supersedes
-that deferral for its stated array scope when its implementation lands; do not report
-partial representation-only changes as complete array support.
+- Audit canonical Core/extension TDL, defaults, dedicated enum clauses such as
+  deletion_semantic, test fixtures, hand-authored JSON, and source generators.
+- Reauthor enum tokens explicitly, including array elements; use bytes(...) / BytesValue
+  for bytes scalars and every bytes-array element. Migrate bare deletion_semantic tokens
+  to explicit enum literals. Variant declarations and reference positions keep their rules.
+- Regenerate canonical imports, bootstrap resources/manifests, and other derived source
+  artifacts through existing tooling. Never hand-edit generated JSON.
+- Remove descriptor-dependent compatibility fallbacks. Plain strings and integer arrays
+  retain their own kind and fail incompatible contracts. Arbitrary nested source lists
+  do not imply bytes arrays. No automatic persisted-data or historical-string migration.
+
+Extend existing preparation to exact scalar elements, constraints and enum members,
+with zero backend acquisition/derivation during evaluation. Activate ItemCountConstraint
+and UniqueItemsConstraint through shared semantics and update PVL/canonical codecs.
+
+Acceptance requires all five native kinds, scalar binary/wire compatibility, explicit
+TDL -> JSON -> LoaderHolon -> staged/committed/fresh-readback evidence, mechanical
+round trips, and native-typed enum/bytes defaults before any population attempt. Prove
+parsing without descriptors, exact token spelling, mixed/nested/malformed rejection,
+empty-array rejection versus empty bytes acceptance, descriptor mismatch findings
+without retyping, ordinary default retries, indexed provenance and prepared-read bounds.
+Use existing dance fixtures for client-visible behavior and isolated Integrity/conductor
+evidence for substrate rejection. Source migration and converter removal must land
+with the new parser behavior; a representation-only change is incomplete.
+
+General array query operators, key interpolation, automatic stored-data migration,
+Examples and Dance transport declarations remain separate. DevDocs #87 continues to
+defer Examples. C3a/C3b array deferrals below describe their delivered baseline; #866
+supersedes those deferrals only when its complete implementation lands.
 
 ## Purpose
 
@@ -182,7 +200,8 @@ Before schema rule execution begins:
 
 - retain shared best-effort `WritableHolon::populate_defaults()` attempts in construction,
   staging, and clone paths; descriptor attachment through `with_descriptor()` also attempts defaults;
-- retain the loader's final default-population and enum-materialization pass after assembly.
+- retain ordinary loader default-population retries after assembly. The delivered
+  enum-materialization path is retired by #866 in favor of explicit native literals.
   Commit assesses actual explicit state and never injects defaults; use the current
   [construction contract](../descriptors/layered-desc-arch.md#6-best-effort-default-population);
 - define dependency-light, serializable `CommitValidationViolation` primitives in `core_types`,
@@ -2302,7 +2321,7 @@ The remaining production Core-definition lookup consumers are:
 | `shared_crates/holons_core/src/query_layer/query_core.rs` | `new_collection_holon` resolves `HolonCollection.HolonType`; `new_runtime_record` resolves the requested Query execution-record descriptor. Both describe transient query results or execution records. |
 | `shared_crates/holons_core/src/query_layer/predicate.rs` | `require_string_subject` resolves `MapStringValueType.StringValueType` for the Query `Contains` predicate's identity-based string-subject requirement. |
 | `shared_crates/holons_core/src/descriptors/key_rule_descriptor.rs` | `strategy` resolves `KeyRuleType.HolonType`; `is_keyless` additionally resolves `NoneRule.KeyRuleType`. The production caller is host `holon_handler.rs` handling `GetHasInstanceKey` through `HolonDescriptor::effective_key_rule`. This is descriptor inspection, not Commit assessment. |
-| `happ/crates/holons_loader/src/enum_materialization.rs` | `EnumMaterializer::resolve` resolves `EnumValueType.ValueType` and `PropertyType.TypeDescriptor` to interpret imported enum/default tokens before Commit. |
+| `happ/crates/holons_loader/src/enum_materialization.rs` | Delivered-baseline `EnumMaterializer::resolve` looks up enum/property anchors to interpret source tokens. #866 removes this descriptor-dependent conversion path; explicit literals already supply native kinds. |
 | `happ/crates/holons_loader/src/response_descriptor.rs` | `resolve_response_descriptor` performs its own staged/saved lookup for `HolonLoadResponse.DanceResponseType`, `HolonLoadError.HolonError`, `CommitResponse.Projection`, `LoadValidationSource.Projection`, and `LoadDiagnostic.Projection`. Controller and diagnostic code use these to describe protocol responses and evidence, including bootstrap-specific absence handling. |
 | `happ/crates/holons_guest/src/guest_shared_objects/commit_validation_findings.rs` | `make_finding_holons_best_effort` resolves `CommitValidationFinding.Projection` only when projecting unattached findings after assessment rejects. It neither supplies assessment inputs nor selects governing definitions. |
 | `host/crates/map_commands_runtime/src/prepared_load_description.rs` | `describe_prepared_load` resolves `HolonLoadSet`, `HolonLoaderBundle`, `LoaderHolon`, `LoaderRelationshipReference`, and `LoaderHolonReference` descriptors to describe transient loader protocol objects before admission. |

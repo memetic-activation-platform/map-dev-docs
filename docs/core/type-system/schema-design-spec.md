@@ -226,7 +226,9 @@ names, TDL declaration forms, key suffixes, or `TypeKind` values.
 Value-array native representation, serialization, non-empty property presence, equality,
 authored literals, and loader completion are defined by the
 [Value Array Design Specification](value-array-design-spec.md). Arrays are BaseValue
-representations; scalar-specific descriptors remain scalar-specific.
+representations; scalar-specific descriptors remain scalar-specific. Enum and bytes source
+literals carry explicit representation markers before descriptor resolution; descriptors
+validate their native values and never retype strings or integer arrays.
 
 ## 7. Meta-Types and Descriptor Categories
 

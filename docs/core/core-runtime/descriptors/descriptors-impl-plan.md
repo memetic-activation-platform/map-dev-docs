@@ -556,8 +556,10 @@ native classification uses ValueDescriptor and reuses an existing EHD when
 available, while retaining non-constructing fallback during infrastructure setup.
 Cold guest requests retain an empty ordinary saved-product registry when none was
 transported; its owner/results are created on demand, remain request-local, and
-are not republished to the host. Loader enum/default materialization remains a
-low-level pre-validation path because it mutates inputs before the frozen phase.
+are not republished to the host. On that delivered baseline, loader enum/default
+materialization remained a low-level pre-validation path. The explicit-literal contract
+under #866 retires that conversion path: parsing supplies native values and defaults
+before the frozen phase, while ordinary producer default population remains unchanged.
 Other descriptor kinds retain their kernel paths until their planned migration.
 
 All 653 core and 138 validation unit tests pass. Regression checks prove no
