@@ -385,7 +385,12 @@ payload contract. PropertyType/ValueType acquisition does not require HolonType 
 indexes. Retain member content needed for demanded indexes, including names and categories.
 Prepare required source collections through the shared kernel's collection inventory rather than
 duplicating it. Navigation inputs fall outside that inventory: the Relationships index also
-reads each lineage member's `SourceOf` and each discovered navigation member's `SourceType`.
+reads each saved lineage member's exact stored `SourceOf`, as a
+[stored-read caller](../architecture/holon-evolution-design-spec.md#70-stored-occurrences-and-resolved-navigation).
+`SourceOf` is the materialized inverse of `SourceType`, so a member found there needs no
+`SourceType` read; read `SourceType` only for navigation members not found that way. Staged
+definitions supply their authored `SourceType`. A governing type restored from a registered product
+supplies its prepared navigation members and needs none of these reads.
 Prepare these as named demand of the consumers that need navigation vocabulary. Consumers that
 need only authored members do not require them. Index construction performs no backend reads
 after its inputs are prepared. Retention and requested-empty completeness do not depend on a

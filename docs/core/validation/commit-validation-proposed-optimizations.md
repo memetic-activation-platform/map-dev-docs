@@ -5,9 +5,9 @@
 [Commit Validation Implementation Plan](commit-validation-impl-plan.md) remain authoritative. Each
 group below becomes binding only when its issue or plan section adopts it.
 
-**Baseline:** map-holons `44d980f7` and the [DevDocs PR #101](https://github.com/memetic-activation-platform/map-dev-docs/pull/101)
-design at `6ccd1d1`, reviewed 2026-12-08. PR #101 has since merged at `a8edf30`. Measurements come
-from the recorded captures under [performance evidence](../performance/evidence/).
+**Baseline:** map-holons `main` at `f12daa68`, after #892 and #896 merged, and DevDocs with
+PRs #101 and #105 merged. Reviewed 2026-12-10. Measurements come from the recorded captures under
+[performance evidence](../performance/evidence/).
 
 ## Purpose
 
@@ -18,7 +18,8 @@ schema-side backend relationship queries after construction.
 
 The remaining waste is mostly repetition rather than over-broad demand:
 
-- persistence reads storage for links that cannot exist or that it has just written;
+- persistence read storage for links that could not exist or that it had just written (delivered
+  in #892);
 - validation reads navigation inputs whose answers it already has;
 - relationship facts are looked up by name in several places; and
 - several checks rebuild the same per-candidate facts independently.
@@ -27,27 +28,29 @@ This document records the opportunities found and assigns each one to a delivery
 
 ## Where Commit time goes
 
-These figures are from the [2026-11-16 #812 capture](../performance/evidence/2026-11-16-issue-812/README.md).
-Workload times are medians of six samples. Bootstrap is one run.
+After #892, from the [2026-12-09 capture](../performance/evidence/2026-12-09-issue-892/README.md).
+Ordinary Commits are medians of repeated samples. Bootstrap is one profiled run.
 
 | Workload | Validation | Pass 2 |
 | --- | ---: | ---: |
-| Core bootstrap, 1,176 candidates | 4.5 s | 42.3 s |
-| `usage`, one new holon | 371 ms | 124 ms |
-| `shared-type`, eight new holons | 596 ms | 416 ms |
+| Core bootstrap, 1,369 candidates | 6.2 s | 7.8 s |
+| One new holon | 456 ms | 19 ms |
+| Eight new holons | 704 ms | 48 ms |
 
-Persistence dominates bootstrap and large loads. Validation dominates ordinary Commits. The largest
-avoidable costs are:
+Validation is now nearly all of an ordinary Commit. Bootstrap Pass 2 is mostly its 15,294 link
+creates (7.1 s), which are writes rather than avoidable reads. Validation, Pass 1, and Pass 2
+together take about 15 s of the 95.6 s profiled bootstrap. The rest falls outside Commit and outside
+this document.
 
-| Cost | Measured | Addressed by |
-| --- | --- | --- |
-| Keyed `Owns` lookups in Pass 2 | 20.5 s in bootstrap; 24 ms in `usage`; 163 ms in `shared-type` | O11 (a) |
-| Loading the Space's `Owns` bucket in Pass 2 | About 70 ms in `usage`: one load for deduplication and one before writing | O11 (b), (c) |
-| Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) |
-| Key-uniqueness lookups in validation | 7–41 ms for one key, about 228 ms for eight, 705 ms for 31 | O11 (d) |
+The largest avoidable costs, measured before #892 in the
+[2026-11-16 capture](../performance/evidence/2026-11-16-issue-812/README.md):
 
-These are pre-#892 figures. #892 has since removed the Pass 2 costs in the first two rows. See
-[Group A](#group-a--persistence-reads) for the results.
+| Cost | Measured | Addressed by | Status |
+| --- | --- | --- | --- |
+| Keyed `Owns` lookups in Pass 2 | 20.5 s in bootstrap; 24 ms in `usage`; 163 ms in `shared-type` | O11 (a) | Delivered in #892 |
+| Loading the Space's `Owns` bucket in Pass 2 | About 70 ms in `usage`: one load for deduplication and one before writing | O11 (b), (c) | Delivered in #892 |
+| Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) | Planned in #903 |
+| Key-uniqueness lookups in validation | 7–41 ms for one key, about 228 ms for eight, 705 ms for 31 | O11 (d) | Planned in #903 |
 
 ## Guardrails
 
@@ -59,7 +62,8 @@ Every proposal keeps the design specification's preparation contract:
 - demand selects fewer descriptors and never trims a descriptor's public payload;
 - products are keyed by exact candidate, definition, lineage, or key identity;
 - acquisition and inheritance stay in the shared descriptor runtime;
-- there is no cross-assessment cache beyond the registered shared products;
+- there is no cross-assessment cache beyond the registered shared products. The Lineage Registry
+  (#896) holds committed selections only; Commit never uses it as an overlay for staged candidates;
 - instance reads stay bounded and are counted separately from schema-side reads; and
 - Commit and standalone paths share one algorithm per rule.
 
@@ -69,29 +73,33 @@ zero-read regression test, following the existing preparation tests.
 ## Optimizations
 
 Code locations are map-holons functions. Line numbers drift, so search by function name. The table
-gives each item's current placement; the notes below it give the detail.
+gives each item's status and delivery unit; the notes below it give the detail. **Planned** means
+an open issue adopts the item. **Proposed** means no issue or plan section has adopted it yet.
 
 | ID | Optimization | Status | Delivery |
 | --- | --- | --- | --- |
-| O1 | Candidate table | Keep small | Starts in #834 |
-| O2 | Owner-evidence reverse index | Delivered in #888 | — |
-| O3 | Authored occurrence index | Revised for ordered relationships | Capability 4 |
-| O4 | Relationship facts | Revised: extend `PreparedRelationship` | Starts in #834; #897 and Capability 4 extend it |
-| O5 | Key-rule products | Unchanged | VAL-C3f |
-| O6 | Composition input provider | Unchanged | VAL-C3f |
-| O7 | Target table | Revised | Key inputs in VAL-C3f; endpoints in Capability 4 |
-| O8 | Per-governor vocabulary | Not tracked separately | Do it when changing `assess_holon` |
-| O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered in #892; (d) revised | (d) in Capability 4 |
-| O10 | Navigation reads | (a) new; (b) undecided | (a) in #903; (b) after measuring (a) |
-| O11 | Space `Owns` reads | (a)–(c) delivered in #892 | (d) in #903 |
+| O1 | Candidate table | Planned | #834 |
+| O2 | Owner-evidence reverse index | Delivered | #888 |
+| O3 | Authored occurrence index | Proposed | Capability 4 |
+| O4 | Relationship facts on `PreparedRelationship` | First facts planned; the rest proposed | #834, then #897 and Capability 4 |
+| O5 | Key-rule products | Proposed | VAL-C3f |
+| O6 | Composition input provider | Proposed | VAL-C3f |
+| O7 | Target table | Proposed | Key inputs in VAL-C3f; endpoints in Capability 4 |
+| O8 | Per-governor vocabulary | Not tracked separately | When `assess_holon` changes |
+| O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) Capability 4 |
+| O10 | Navigation reads | (a) planned; (b) undecided | (a) #903; (b) after measuring (a) |
+| O11 | Space `Owns` reads | (a)–(c) delivered; (d) planned | (a)–(c) #892; (d) #903 |
 
 ### O1 — Candidate table
 
 `prepare_key_evidence`, the graph-only overlap check, and owner evidence each scan the candidates.
-#834 adds checks that group them by exact saved source: one candidate per source, governor
-continuity, and fixed membership. Build one assessment-local table for those checks, with only the
-fields they use. Other checks can adopt it later. This saves in-memory work; no backend saving is
-measured.
+#834 adds checks that group candidates by exact saved source. Build one assessment-local table for
+those checks, with only the fields they use. Other checks can adopt it later. This saves in-memory
+work; no backend saving is measured.
+
+### O2 — Owner-evidence reverse index
+
+**Delivered in #888.** `index_declaring_owners` scans once per distinct declaration.
 
 ### O3 — Authored occurrence index
 
@@ -141,84 +149,98 @@ Collect every exact target reached by occurrences and key inputs, deduplicate, a
 target once during construction. It holds facts about targets; order and repetition stay in O3.
 
 - **Lineage roots** come from SmartLink metadata once #897 lands, without reading the target.
-- **Describing types** can be shared by all versions in a lineage, because #834 fixes the exact
+- **Describing types** can be shared by all versions in a lineage once #834 fixes the exact
   governing descriptor across it.
 
 ### O9 — Persistence reuses facts from the same Commit
 
-- **(a) New endpoints.** A SmartLink's identity includes its source and target. If Pass 1 created
-  either one in this attempt, no earlier link with that identity exists. Check only this Pass 2's
-  writes. Bootstrap spends 4.9 s on 7,402 such bucket loads, and all return nothing.
-- **(b) Lineage roots.** Use the roots that `persist_holon` returns. Bootstrap spends 2.2 s on 3,308 reads.
-- **(c) Descriptor resolution.** Resolve bindings and inverse names once per exact governing
-  descriptor and relationship name. Bootstrap spends 5.3 s on 6,012 inverse-name resolutions.
-- **(d) One prepared plan.** Build one relationship persistence plan per Commit attempt, before the
-  first write. Use it for prospective cardinality, the PVL preflight, and Pass 2. It holds the saved
-  links each affected bucket depends on, exact deletions, and encoded insertions. RC3 (map-holons
-  #895) needs the same plan for position assignment. After a source-chain conflict, rebuild it.
+- **(a) New endpoints. Delivered in #892.** A SmartLink's identity includes its source and target.
+  If Pass 1 created either one in this attempt, no earlier link with that identity exists, so only
+  this Pass 2's writes are checked. Bootstrap SmartLink bucket reads fell from 8,544 (plus 123 for
+  inverse deduplication) to zero.
+- **(b) Lineage roots. Delivered in #892.** Pass 2 uses the roots that `persist_holon` returns.
+  Bootstrap lineage-root reads fell from 5,229 to zero.
+- **(c) Descriptor resolution. Delivered in #892.** Bindings and inverse names are resolved once per
+  exact governing descriptor and relationship name. Bootstrap resolutions fell from 6,928 to 290.
+- **(d) One prepared plan.** Build one relationship persistence plan per Commit call, before the
+  first write, and use it for prospective cardinality, the PVL preflight, and Pass 2. It holds the
+  saved links each affected bucket depends on, exact deletions, and encoded insertions. RC3
+  (map-holons #895) may land before Capability 4. If it does, build its position preparation before
+  the first write as well, so Capability 4 extends it instead of adding a second plan. A plan is
+  valid for one call; a resubmission validates again and builds a new one.
 
-Nodes published by an earlier attempt keep their reads.
+Nodes published by an earlier `Incomplete` attempt keep their reads until #834 replaces partial
+persistence with atomic rollback.
 
 ### O10 — Navigation reads
 
 Preparing a governing type reads `SourceOf` on each lineage member, then `SourceType` on each
 relationship found. In `usage`, that is 3 `SourceOf` queries and 64 `SourceType` queries.
 
-- **(a) Remove redundant reads.** `SourceOf` is the inverse of `SourceType`, so the second read
-  repeats a known answer. A type restored from the registry already includes its navigation, yet the
-  registry-hit capture still makes all 67 queries. The estimated saving is about 50 ms per ordinary
-  Commit. Findings for valid saved data do not change.
+- **(a) Remove redundant reads. Planned in #903.** `SourceOf` is the inverse of `SourceType`, so
+  the second read repeats a known answer. A type restored from the registry already includes its
+  navigation, yet the registry-hit capture still makes all 67 queries. The estimated saving is
+  about 50 ms per ordinary Commit. Findings for valid saved data do not change. The design
+  specification's
+  [demand rules](commit-validation-design-spec.md#demand-and-retention-guarantees) permit both
+  changes.
 - **(b) Limit vocabulary checks on saved governors.** A saved governor's navigation changes in a
   Commit only when a staged relationship names it as `SourceType`. Skipping the others would remove
   more reads, but it changes which saved-governor defects a Commit reports. Decide after measuring (a).
 
-`SourceOf` must keep returning its exact stored members when map-holons #898 adds version selection
-to ordinary inverse reads. Otherwise, preparing an ordinary type would need about 63–73 lineage
-resolutions on a cold read. This is an open point in the PR #101 review.
+Version selection does not reach these reads. The merged Holon Evolution design lists descriptor
+construction over exact `SourceOf` among the
+[stored-read callers](../architecture/holon-evolution-design-spec.md#70-stored-occurrences-and-resolved-navigation),
+so #898's selection for ordinary inverse reads leaves them unchanged.
 
 ### O11 — Space `Owns` reads
 
 The settled design keeps one root membership per owned lineage, plus additional historical key rows.
-It needs no startup index, so these changes no longer wait for one.
+It needs no startup index.
 
-- **(a) Key maintenance.** For a new lineage, `maintain_owns_key_index` looks up the link that the
-  `OwnedBy` inverse has just written. Use this Pass 2's writes instead.
-- **(b) Deduplication and writing** each load the Space's `Owns` bucket. Share one load.
-- **(c) New lineages need no load,** by O9 (a). Creating a holon then stops getting slower in Pass 2
-  as the Space grows. Successors still check the existing membership.
-- **(d) Key uniqueness.** DS-KEY-006 makes one keyed lookup per distinct key. For two or more keys,
-  load the Space's `Owns` links once and group them by key. That load takes 24–29 ms with about 1,200
-  links. Check the threshold in a larger Space. Batched keyed lookups were measured slower in #829.
+- **(a) Key maintenance. Delivered in #892.** For a new lineage, `maintain_owns_key_index` uses
+  this Pass 2's writes instead of looking up the link that the `OwnedBy` inverse has just written.
+  Bootstrap keyed lookups fell from 1,369 to zero.
+- **(b) Deduplication and writing share one bucket load. Delivered in #892.**
+- **(c) New lineages need no load, by O9 (a). Delivered in #892.** Pass 2 no longer grows with the
+  Space's `Owns` bucket. Successors still check the existing membership.
+- **(d) Key uniqueness. Planned in #903.** DS-KEY-006 makes one keyed lookup per distinct key. For
+  two or more keys, load the Space's `Owns` links once and group them by key. That load took
+  24–29 ms with about 1,200 links. Check the threshold in a larger Space. Batched keyed lookups were
+  measured slower in #829.
 
 ## Delivery groups
 
-| Group | Contents | Delivery |
-| --- | --- | --- |
-| A | O9 (a)–(c), O11 (a)–(c) | Delivered in [map-holons #892](https://github.com/evomimic/map-holons/issues/892) |
-| B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) |
-| C | O5, O6, the key-input part of O7 | Consider within [VAL-C3f](commit-validation-impl-plan.md#val-c3f--key-conformance-in-commit-and-capability-exit) |
-| D | O3, the rest of O4 and O7, O9 (d) | Consider within [Capability 4](commit-validation-impl-plan.md#capability-4--relationship-conformance) |
-| E | O1 and the first part of O4 | [map-holons #834](https://github.com/evomimic/map-holons/issues/834) |
-| F | O10 (b) | Decide after Group B is measured |
+| Group | Contents | Delivery | Status |
+| --- | --- | --- | --- |
+| A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892) | Delivered |
+| B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
+| C | O5, O6, the key-input part of O7 | Consider within [VAL-C3f](commit-validation-impl-plan.md#val-c3f--key-conformance-in-commit-and-capability-exit) | Proposed |
+| D | O3, the rest of O4 and O7, O9 (d) | Consider within [Capability 4](commit-validation-impl-plan.md#capability-4--relationship-conformance) | Proposed |
+| E | O1 and the first part of O4 | [map-holons #834](https://github.com/evomimic/map-holons/issues/834) | Open |
+| F | O10 (b) | Decide after Group B is measured | Undecided |
 
-Group A is delivered. Groups B and E do not block each other. Suggested order: B, E, then C with
-VAL-C3f, then D with Capability 4. Groups B, E, and F have new contents since the previous revision of this document.
+B and E do not block each other. Suggested order after them: C with VAL-C3f, then D with
+Capability 4.
 
 ### Group A — Persistence reads
 
-#892 removes reads whose answers the same Commit already has. Persisted results, conflict
-detection, and retry behaviour do not change. In the November 16 capture, the targeted `Owns` and
-bucket reads account for about 93 ms of the 124 ms `usage` Pass 2 and about 240 ms of the 416 ms
-`shared-type` Pass 2. In bootstrap, all targeted work accounts for about 33 s of the 42.3 s Pass 2.
+**Delivered in #892.** Pass 2 no longer reads storage for answers the same Commit already has.
+Persisted results, conflict detection, and retry behaviour are unchanged.
 
-**Delivered in #892.** The [2026-12-09 capture](../performance/evidence/2026-12-09-issue-892/README.md)
-was taken at a larger bootstrap of 1,369 candidates. It shows:
+The [2026-12-09 capture](../performance/evidence/2026-12-09-issue-892/README.md) was taken at a
+bootstrap of 1,369 candidates. It shows:
 
 - Bootstrap Pass 2 fell from 53.2 s to 7.8 s. Its keyed `Owns` lookups, SmartLink bucket reads, and
   lineage-root reads all fell to zero.
 - Ordinary Commit Pass 2 fell from 131 to 19 ms for one new holon, and from 413 to 48 ms for eight.
 - Pass 2 no longer grows with the Space's `Owns` bucket.
 - Writes are unchanged.
+
+The [maintainer verification](../performance/evidence/2026-12-09-issue-892/maintainer-2026-12-10/README.md)
+repeated the comparison with five-run medians. Unprofiled bootstrap fell from 140.6 s to 105.9 s,
+and host-command Commit time fell from 510.5 to 427.6 ms for one holon and from 1,127.0 to
+840.5 ms for eight.
 
 ### Group B — Validation reads
 
@@ -241,8 +263,9 @@ Build the occurrence index and target table for DS-OCC and endpoint checks. Exte
 prepared plan for cardinality, the PVL preflight, and Pass 2. Add these inputs to the Capability 4
 row of the preparation demand table.
 
-Capability 4 owns prospective cardinality and uses the version selection that map-holons #896
-provides. Where an inverse allows zero or more sources, cardinality needs no lineage resolution.
+Capability 4 owns prospective cardinality and reuses the version-selection logic delivered in
+map-holons #896. Where an inverse allows zero or more sources, cardinality needs no lineage
+resolution.
 
 ### Group E — Lifecycle inputs
 

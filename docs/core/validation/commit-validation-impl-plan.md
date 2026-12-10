@@ -1426,8 +1426,17 @@ Rules requiring a transaction or graph view run only when that view is supplied.
 - Build prospective views only from authoritative Commit-local relationship buckets, as defined by
   the [Relationship Occurrence Persistence Design
   Specification](../transactions/relationship-persistence-design-spec.md). Prepare paired local
-  declared/inverse deltas for persistence and cover source-chain conflict
-  reload, revalidation, and bounded retry/failure.
+  declared/inverse deltas for persistence under the
+  [atomic Commit outcome contract](../transactions/transactions-design-spec.md#commit-outcomes-and-resubmission).
+  A source-chain conflict detected before writes may recompute stale preparation without
+  publishing an outcome. A persistence failure after writes are assembled aborts the whole call.
+  Only a verified MAP abort payload establishes
+  [confirmed rollback](../transactions/transactions-design-spec.md#confirmed-rollback-and-error-classification);
+  a later Commit then reloads the affected buckets and revalidates the retained host work, never
+  reusing a report assessed against stale buckets. Source-chain conflicts and other failures
+  without that proof leave the transaction in
+  [`OutcomeUnknown`](../transactions/transactions-design-spec.md#outcomeunknown-lifecycle), which
+  permits inspection and disposal but no retry or further durable mutation.
 - Add Commit's pre-write PVL preflight after assessment. Apply the existing PVL checks to the exact
   `HolonNodeModel` of every `ForCreate` / `ForUpdateNewVersion` candidate, including total node
   size, and to every prepared SmartLink tag. Refuse the whole Commit before its first write.
@@ -1435,6 +1444,8 @@ Rules requiring a transaction or graph view run only when that view is supplied.
   `HolonError::PvlViolation` contract. Project the refusal publicly without fabricating a `DS-*`
   finding or reporting a partial write. Storage keeps its defensive checks, and preflighted and
   persisted encodings must agree. The preflight does not imply rollback or conductor acceptance.
+  It keeps PVL-invalid input out of final Holochain validation, where the call rolls back without
+  a MAP abort payload and is therefore classified as `OutcomeUnknown`.
 - Preserve Capability 3's version classification: adding or removing an occurrence of a
   definitional key-input relationship produces a new version whose key is checked.
 - Route relationship-occurrence removal through the same prospective-bucket validation and
