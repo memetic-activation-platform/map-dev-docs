@@ -1,5 +1,19 @@
 # Issue 892 capture: Commit Pass 2 reuses facts established in the same Commit
 
+## Independent maintainer verification
+
+The [December 10 maintainer capture](maintainer-2026-12-10/README.md) independently compares
+main after PR #904 (`7a2f4f8e`) with the merged PR #905 head (`2d74e2b7`). Five-run medians
+show unprofiled bootstrap falling from 140.60 s to 105.90 s (24.7%), and repeated host-command
+Commit time falling from 510.5 ms to 427.6 ms for one holon (16.3%) and 1,127.0 ms to
+840.5 ms for eight (25.4%). Read-count reductions match the original capture and measured
+write counts remain unchanged. The linked record retains the original samples, provenance,
+bootstrap counter excerpts, ranges and limitations.
+
+The results below are the original author capture, with its own revisions and conditions.
+
+## Original author capture
+
 **Captured** 2026-12-09 (before) and 2026-12-10 (after, UTC) on one machine, with matching
 settings. Before is map-holons `44d980f7`; after is `a7a54abd`. Both trees were clean, and the
 DevDocs revision was `9cde481c`. See
@@ -44,9 +58,10 @@ after. So the unprofiled totals are the better measure of end-to-end change. The
 Pass 2 time is mostly the 15,294 link creates (7.1 s).
 
 **Ordinary Commits** (the Space's `Owns` bucket holds about 1,370–1,530 links), medians of the
-repeated samples:
+repeated samples. The total is `commit-adapter.total_us`, not the host-command timer
+`commit-baseline.command_us` printed by the capture script:
 
-| Workload | Commit total | Pass 2 | Validation |
+| Workload | Guest adapter total | Pass 2 | Validation |
 | --- | ---: | ---: | ---: |
 | `--subjects 1` | 619 → 479 ms | 131 → 19 ms | 484 → 456 ms |
 | `--subjects 8` | 1,168 → 765 ms | 413 → 48 ms | 748 → 704 ms |
