@@ -25,6 +25,11 @@ target documentation sections, their ownership boundaries, and the scoped
 authority of design specs, architecture documents, language specifications,
 guides, plans, checklists, and archived material.
 
+[Stable Descriptors and Contextual Contracts](architecture/stable-descriptors-and-contextual-contracts.md)
+describes when to express contextual variation as governed holonic data instead
+of generating new descriptors, and distinguishes that approach from reusable
+domain-schema templates.
+
 ## Performance Investigations
 
 The [Performance section](performance/index.md) records measured behavior,
