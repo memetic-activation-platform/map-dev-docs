@@ -120,6 +120,7 @@ nav:
       - Concept Doc: dancers/dancers-concept.md
       - Design Spec: dancers/dancers-design-spec.md
       - POC Spec: dancers/dynamic-dancer-poc.md
+      - Ingestor Technical-Agent Admission (Concept): dancers/ingestor/ingestor-concept-spec.md
 
   - Transactions:
       - Transactions Overview: transactions/index.md
