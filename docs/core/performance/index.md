@@ -10,6 +10,8 @@ replace the owning design specifications. See the
 
 | Investigation | Status | Strongest current finding |
 |---|---|---|
+| [Session-retained Visualizer evaluation — November 22](visualizer-evaluation-comparison-2026-11-22.md) | Historical implementation checkpoint; three passing production-boundary samples | Warm Rust composition median 0.085 ms versus 952.675 ms; zero selection/transport work; browser startup 8.823 s versus 7.303 s in single observations |
+| [Visualizer evaluation baseline — November 22](visualizer-evaluation-baseline-2026-11-22.md) | Pre-registry baseline at 1166e4bc | npm start → mounted 57.933 s; browser 7.303 s; warm composition median 952.675 ms with six repeated selections |
 | [Application startup and Canvas](startup-and-canvas.md) | Regression and recovery observed | Nov 19 retained-store capture: Canvas 18.790 s and first/repeat navigation 3.721/0.274 s; faster than Nov 4 with more backend calls and non-matched conditions |
 | [Caching lessons](caching.md) | Implemented policies and future options | Cache lifetime and descriptor lookup cost differ fundamentally between host and guest |
 | [Core Schema loading](schema-load.md) | Fresh Welcome measured November 19 | Load command 81.852 s versus latest UI baseline 79.629 s; approximately 1.5% more holons/links, with 35.116 s still between loader completion and host round-trip report |
