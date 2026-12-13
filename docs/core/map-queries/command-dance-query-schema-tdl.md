@@ -294,16 +294,22 @@ that the loadable package already contains the types.
 | Holon type | Base type | Instance members |
 | --- | --- | --- |
 | `OrderBy` | `QueryExpression` | `OrderBySpecs` relationship. |
-| `OrderBySpec` | Ordinary holon type | `PropertyName`, `SortDirection`, and `NullPlacement` properties. |
+| `OrderBySpec` | Ordinary holon type | `PropertyName`, `SourceBindingName`, `SortDirection`, and `NullPlacement` properties. |
 
 | InstanceProperty | ValueType | IsValueRequired | DefaultValue |
 | --- | --- | --- | --- |
 | `PropertyName` | `MapStringValueType` | true | None |
+| `SourceBindingName` | `MapStringValueType` | false | None |
 | `SortDirection` | `QuerySortDirection`, enum variants `Ascending`, `Descending` | true | `Ascending` |
 | `NullPlacement` | `QueryNullPlacement`, enum variants `Missing-First`, `Missing-Last` | true | `Missing-Last` |
 
 SortDirection and NullPlacement have descriptor-defined defaults; PropertyName
-is required and has no default. During evaluation, an explicit shared
+is required and has no default. SourceBindingName is the shared optional selector
+qualifier described under
+[Correlated Composition Schema](#correlated-composition-schema): absent, PropertyName
+resolves on the input collection's declared ElementType; present, it names a
+variable of the input binding schema and PropertyName resolves on that variable's
+declared type. During evaluation, an explicit shared
 descriptor-backed accessor resolves an absent argument to its effective default
 without writing that value to the supplied holon. Explicit values take
 precedence and must validate; they are not replaced by defaults on error.
@@ -466,8 +472,9 @@ definitions or to their parameter holon types, not to a separate
 ### Shared filtering and collection Search contracts
 
 QueryPredicate is the abstract shared anchor. ComparisonPredicate declares a
-required string PropertyName with no default, exactly one Operator relationship
-to an OperatorType descriptor, and ordered Operands to typed literal-value holons.
+required string PropertyName with no default, the shared optional
+SourceBindingName qualifier, exactly one Operator relationship to an
+OperatorType descriptor, and ordered Operands to typed literal-value holons.
 The schema realizes the canonical comparison model: PropertyName supplies the
 subject selector; Operator prescribes total arity; ordered Operands supplies
 exactly arity minus one authored literals for a fixed-arity operator. Unary has
@@ -748,9 +755,21 @@ holon BindingVariable {
 }
 ```
 
-`BindingName`, `SourceBindingName`, `TargetBindingName`, and `VariableName` are
-required `MapStringValueType` properties. `ExtendBindings` reuses
+`BindingName`, `TargetBindingName`, and `VariableName` are required
+`MapStringValueType` properties. `ExtendBindings` reuses
 `ExpansionRelationshipName`, the property `Expand` declares.
+
+`SourceBindingName` is one shared `MapStringValueType` declaration with
+`IsValueRequired` false and no default. `ExtendBindings`, `ComparisonPredicate`,
+`OrderBySpec`, and `ProjectionField` all attach it. On `ComparisonPredicate` and
+`OrderBySpec` it qualifies `PropertyName` as the structured selector
+`(SourceBindingName, PropertyName)`; only `Filter` and `OrderBy` receive the
+predecessor binding schema that makes a qualified selector valid, and every
+other predicate context refuses one. `ExtendBindings` still requires its source
+argument: that is an expression-specific requirement enforced when the
+expression is validated, for transient and saved definitions alike, not a
+per-owner override of the declaration's requiredness. The declaration is optional
+so that ordinary unqualified leaves and specs remain valid.
 
 ```tdl
 def relationship Bindings {
