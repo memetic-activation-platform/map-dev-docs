@@ -36,6 +36,22 @@ This specification does not define descriptor-independent PVL, dynamic rule impl
 loading, persisted validation evidence, Runtime Recognition protocol, or cross-Space inverse
 reconciliation.
 
+### Shared dependency and reference authority
+
+Knowledge artifacts, including schemas, use the shared
+[Knowledge Evolution dependency and adoption architecture](../architecture/knowledge-evolution-architecture.md#14-dependency-and-adoption-architecture).
+Commit consumes exact bound references and the applicable shared dependency/configuration
+context; validation does not define a schema-only package resolver, alternate version-selection
+policy, or adoption mechanism. Source conversion and binding retain the provenance required to
+verify authored references against that context. A combined successful load or ordinary saved-key
+lookup does not establish source-scope consistency.
+
+[Holon Evolution](../architecture/holon-evolution-design-spec.md#21-standalone-lineagereference)
+separates exact pinned references from utilization-context selection. Affiliated lineages require
+the applicable adopted EU configuration; missing required configuration cannot fall back to
+independent resolution. Detailed dependency/configuration representation remains with its shared
+design authority. These boundaries do not remove source-binding or direct-dependency invariants.
+
 ### Domain declarations and shared security
 
 Consumers such as Agent Spaces own their declarative domain commitments, including historical sovereign continuity. Reusable relationship/historical assessment, evidence inputs, extension dispatch and affected-endpoint scheduling remain shared validation/relationship/persistence concerns, not consumer-specific validators. Any missing evaluator contract remains an explicit shared prerequisite, not implied implementation. [Client Security](../security/map-client-security-design-spec.md) separately owns caller authorization; successful semantic assessment grants no authority and supplies no physical commitment guarantee.
@@ -596,9 +612,9 @@ pub enum RuleOutcome {
 pub type StaticRuleHandler =
     fn(ValidationInvocation<'_>, &mut ValidationCollector) -> Result<RuleOutcome, HolonError>;
 
-/// Evaluates typed, owned scalar parameters against the actual value, without schema access.
+/// Evaluates typed, owned scalar or array parameters without schema access.
 pub type StaticValueConstraintEvaluator =
-    fn(&ScalarConstraintParameters, &BaseValue) -> ConstraintEvaluationOutcome;
+    fn(&ValueConstraintParameters, &BaseValue) -> ConstraintEvaluationOutcome;
 
 pub enum StaticConstraintEvaluator {
     Value(StaticValueConstraintEvaluator),
@@ -638,7 +654,7 @@ impl StaticConstraintRegistry {
 }
 ```
 
-`ScalarConstraintParameters` contains typed, owned scalar parameters parsed once per exact
+`ValueConstraintParameters` contains typed, owned scalar or array parameters parsed once per exact
 constraint identity during preparation. The single registry checks both concrete constraint type
 and evaluation-subject compatibility; registration for another subject level is not support.
 Evaluation depends only on those parameters and the actual `BaseValue`.
@@ -649,7 +665,7 @@ it is not the outcome type for every reached attachment. The orchestrator retain
 constraint identity and type outcome, subject path, and contribution provenance, and translates
 evaluation results into attributed findings.
 
-Typed constraint parameters, the common configuration parser, and pure scalar evaluators belong
+Typed constraint parameters, the common configuration parser, and pure value evaluators belong
 in `holons_core`, next to the descriptor runtime; evaluators take only prepared parameters and a
 value, with no live references, schema navigation, or findings. `holons_validation` owns Commit
 preparation, dispatch, subject compatibility, and finding attribution, while QueryCore reaches
@@ -661,7 +677,7 @@ and incompatible native representation. A decline is not a passed constraint. Ev
 skipped mandatory evaluation requires an explaining finding: a native-kind finding where one
 exists, otherwise an `UnresolvedLocalDependency` blocker. Relationship and aggregate evaluators
 extend the same registry with their own bounded, prepared inputs; a relationship bucket is not a
-scalar value.
+property value.
 
 Rule registrations are static Rust tables or an exhaustive `match` over `CoreValidationRuleName`.
 Each registration supplies the implementation or prepared-product route, subject level, expected
@@ -1314,31 +1330,29 @@ either complete, produce a semantic failure, fail closed as unsupported or incom
 an explicit blocking dependency or coordination finding. An empty accepted report therefore means
 complete mandatory coverage with no violations, not that no handler was invoked.
 
-Incremental delivery does not weaken this invariant, because delivery is incremental in the
-*schema*, not in the enforcement. A `Constraints` occurrence is added to the canonical corpus in
-the same capability that delivers its evaluator, exactly as a `ValidationBindings` occurrence is
-added alongside its handler. A constraint type whose evaluator has not landed is therefore not
-attached, and is genuinely absent from the schema rather than present and excused. Every
-attachment that does exist still fails closed when unsupported.
+Coverage claims distinguish active bindings, configured constraints, fixed checks and the
+subject levels traversed. Every effective attachment reached by a traversal must be evaluated or
+produce a blocking finding. A constraint type may be declared without a compatible evaluator;
+declaration validity does not establish subject-evaluation support. An attachment on an
+untraversed subject does not establish enforcement for that subject.
 
-Each capability consequently integrates with production Commit, and an accepted report at that
-point means what it says: complete mandatory coverage of the schema as it currently stands, over
-the subject levels the delivered validator traverses. It does not yet mean coverage of invariants
-that later capabilities will introduce.
+An accepted report proves complete mandatory coverage within the delivered assessment scope.
+It does not prove enforcement of semantic obligations whose subject traversal or execution route
+is not yet available. The target remains complete coverage of the mutation scope in this design;
+partial delivery does not make an applicable mandatory commitment advisory or optional.
+An active binding with no implementation always blocks; a missing execution route never excuses
+an active commitment. Supported functional behavior and its applicable enforcement are delivered
+together, without introducing an advisory or skip-validation mode.
 
-This is an intentional pre-production rollout model with a schema-evolution consequence. Attaching
-a constraint later tightens the accepted state, so pre-production holons admitted under the weaker
-schema may become nonconforming when its owning capability restores the attachment. The
-[Commit Validation Implementation Plan](commit-validation-impl-plan.md) records the detachment set
-and its owning capabilities. After production, the same move would require explicit schema
-versioning, migration, or reset.
+Adding an attachment or introducing a traversal that reaches existing attachments can tighten
+acceptance. Such changes must preserve schema versioning and adoption semantics; production
+changes require explicit versioning, migration, or reset as appropriate. The implementation plan
+records temporary limits, pre-production detachments/restorations and activation evidence;
+functional delivery sequencing does not change the target contract.
 
 Binding compatibility is a descriptor/schema self-conformance invariant. A bound rule family must
 be compatible with the declaring type's effective kind; for example, a string-value rule cannot be
-bound to a declared relationship type. VAL0b has no active binding occurrence, so it introduces no
-additional compatibility taxonomy or runtime check. The first active-binding capability must prove
-both compatible pairing acceptance and incompatible-pairing rejection during descriptor/schema
-self-conformance, before handler dispatch. Commit separately verifies that every active binding
+bound to a declared relationship type. Commit separately verifies that every active binding
 has an implemented registration. An unregistered or unimplemented key fails closed with
 `UnsupportedValidationRule` before compatibility reads; a registered, implemented rule with an
 incompatible level, family, declaring role, or native kind produces `IncompatibleValidationBinding`.
@@ -1399,7 +1413,7 @@ The fixed property traversal records `UnresolvedLocalDependency` for a populated
 exactly one usable authored `ValueType` or usable contextual resolution. The contextual value
 descriptor governs the value. This selection is distinct from inherited property-member
 contributions in a HolonType contract, whose repetitions and conflicts retain their evidence.
-Native-kind rules own representation mismatch findings; fixed attachment traversal owns scalar
+Native-kind rules own representation mismatch findings; fixed attachment traversal owns value
 evaluation. The property handler repeats neither. Value-constraint findings use the canonical
 `PropertyValueConformance` identity as `rule_key` whether or not its handler is bound; binding
 neither activates nor suppresses evaluation.
@@ -1418,12 +1432,20 @@ constraint evaluation over the actual `BaseValue`. Ordinary instance fields and 
 use this same path. A value-kind mismatch produces a result and prevents type-specific evaluation
 for that value, as described in [Section 5.3](#53-rule-invocation-and-internal-constraint-evaluation).
 
-Array value types remain declarable while populated array representations are unsupported.
-An absent optional array property enters no value evaluation. For any populated value governed by
-an array descriptor, the fixed value traversal records `RuleViolation` with code
-`UnsupportedValueRepresentation` and no `rule_key`, independent of bindings and attachments.
-Reached array attachments still produce `UnsupportedConstraintType`; no scalar evaluator treats
-an array value as a `BaseValue`.
+Array values follow the [Value Array contract](../type-system/value-array-design-spec.md#descriptors-and-validation).
+A populated array is flat, homogeneous and non-empty. Its exact selected ElementValueType governs
+each scalar element; shared preparation retains that descriptor, effective element constraints
+and enum membership without per-element schema derivation. The shared value path checks native
+array kind, every element, ItemCountConstraint and UniqueItemsConstraint, preserving order and
+duplicates unless a configured constraint rejects them. Element findings retain their indexed
+ArrayElement paths and contribution provenance. Absent optional arrays enter no value evaluation;
+array defaults use ordinary contextual ValueType resolution and the same checks.
+
+Validation never converts a string to an enum, an integer list to bytes, or an incompatible array
+to another native kind. Source parsing supplies explicit native representations before descriptor
+attachment; descriptors assess their conformance. Evaluation performs no backend acquisition or
+new schema derivation. A native-kind failure or unsupported applicable constraint remains blocking;
+array support does not imply array key interpolation or general array query operators.
 
 A Value Validator does not know which property holds the value or which holon owns that property.
 

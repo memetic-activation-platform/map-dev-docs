@@ -1,35 +1,169 @@
-# Commit Validation Implementation Plan v3.0
-## Descriptor-Aware Commit Validation Delivered as Vertical Capabilities
+# Commit Validation Implementation Plan v4.0
+## Foundation Closeout and Functional Capability Handoffs
 
-> **Delivery status:** The post-C2 reference-semantics correction
-> ([#829](https://github.com/evomimic/map-holons/issues/829)) was delivered in
-> [PR #837](https://github.com/evomimic/map-holons/pull/837). The
-> [readiness-context retirement (#831)](#readiness-context-retirement-831) was delivered on that
-> baseline in [PR #845](https://github.com/evomimic/map-holons/pull/845). Preparation demand and
-> prerequisites ([#822](https://github.com/evomimic/map-holons/issues/822)) was delivered in
-> [PR #854](https://github.com/evomimic/map-holons/pull/854), and the validation crate
-> reorganization ([#856](https://github.com/evomimic/map-holons/issues/856)) in
-> [PR #857](https://github.com/evomimic/map-holons/pull/857). Capability 3 scalar constraints
-> (VAL-C3a, [#811](https://github.com/evomimic/map-holons/issues/811)) and enums, defaults, and
-> remaining property conformance (VAL-C3b, [#812](https://github.com/evomimic/map-holons/issues/812))
-> were delivered together in [PR #869](https://github.com/evomimic/map-holons/pull/869). Positional
-> string templates ([#868](https://github.com/evomimic/map-holons/issues/868)) were delivered in
-> [PR #883](https://github.com/evomimic/map-holons/pull/883). The VAL-C3c-1 key decisions are
-> recorded in the governing specifications through
-> [DevDocs PR #98](https://github.com/memetic-activation-platform/map-dev-docs/pull/98);
-> [DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87) remains open
-> for the remaining gates. VAL-C3c-2 is tracked by
-> [#888](https://github.com/evomimic/map-holons/issues/888). The other capabilities retain their
-> separately recorded delivery status.
+> **Replan baseline: December 14, 2026. Foundation closeout pending verification.**
+> The validation foundation is delivered. Original C3 key enforcement, C4 relationship
+> conformance, and final persistence convergence are not complete. This revision replaces
+> their validation-led delivery sequence with functional capability ownership. It does not
+> mark transferred acceptance criteria as satisfied or change target semantic guarantees.
+
+## Closeout scope and authority
+
+Close this foundation phase after reconciling delivery evidence, recording enforcement limits,
+assigning unfinished obligations, and verifying the selected runtime baseline. Do not make
+new key APIs, general relationship cardinality, or a new dependency mechanism prerequisites
+for foundation closeout. Demonstrated regressions in delivered behavior still require repair.
+
+The closeout claim is:
+
+> The Commit Validation foundation is delivered and verified for its recorded enforcement
+> scope. Remaining semantic coverage and persistence convergence are delivered with their
+> owning functional capabilities.
+
+This claim becomes available only after the [closeout checklist](#foundation-closeout-checklist)
+is satisfied. It does not claim complete C3/C4 coverage, enforcement of all TDL semantics,
+or Commit as the sole public production persistence gate.
+
+The [design specification](commit-validation-design-spec.md) remains the target authority.
+Its guarantees are not reduced to match current delivery. This plan owns dated status,
+temporary enforcement limits, acceptance evidence, and handoffs. The detailed C1–C4 sections
+below retain delivery history and requirements; this closeout and its handoff inventory
+supersede their old sequencing and milestone ownership. Original C3/C4 completion criteria
+remain outstanding wherever transferred.
+
+## Delivered baseline and evidence
+
+The candidate closeout revision is map-holons
+[`919a24e`](https://github.com/evomimic/map-holons/commit/919a24ebe5f688a53a75ec6aad9757d503906932),
+the merge of PR #910. Verify that revision or record a later exact revision and its changes.
+Merged PR evidence below records delivery; it is not a new test run on the combined baseline.
+
+| Delivered area | Evidence | Enforcement boundary |
+| --- | --- | --- |
+| Construction/outcome precursor and Core vocabulary | Closed issues [#678](https://github.com/evomimic/map-holons/issues/678), [#628](https://github.com/evomimic/map-holons/issues/628), [#656](https://github.com/evomimic/map-holons/issues/656), and [#677](https://github.com/evomimic/map-holons/issues/677) | Shared construction, diagnostic contracts, and schema vocabulary; vocabulary alone does not activate a check. |
+| C1 validator and public Commit integration | Closed [#651](https://github.com/evomimic/map-holons/issues/651) and [#681](https://github.com/evomimic/map-holons/issues/681) | Complete live-Nursery assessment, basic holon/property/native-kind checks, semantic rejection, and findings transport. |
+| C2 descriptor self-conformance | Closed [#721](https://github.com/evomimic/map-holons/issues/721); correction [PR #837](https://github.com/evomimic/map-holons/pull/837) | Structural/effective-definition and constraint-declaration checks; DS-SCHEMA-002 was deactivated, not completed by the correction. DS-CONTRACT-003 coverage remains partial. |
+| Reference and assessment foundations | [PR #837](https://github.com/evomimic/map-holons/pull/837) (#829), [PR #845](https://github.com/evomimic/map-holons/pull/845) (#831), [PR #854](https://github.com/evomimic/map-holons/pull/854) (#822), and [PR #857](https://github.com/evomimic/map-holons/pull/857) (#856) | Exact references, subject-local evidence, prepared inputs and interpretation guards, and crate organization. Includes DS-KEY-006 local historical key-to-lineage uniqueness; not composed-key conformance. |
+| C3a/b scalar, enum, default, and property checks | [PR #869](https://github.com/evomimic/map-holons/pull/869) (#811/#812) | Activated scalar constraints, enum definition/token and default-declaration checks, and remaining delivered property conformance. |
+| Positional templates | [PR #883](https://github.com/evomimic/map-holons/pull/883) (#868) | Shared parser/renderer and mandatory template syntax constraint; not general key configuration enforcement. |
+| C3c-2 key runtime | [PR #891](https://github.com/evomimic/map-holons/pull/891) (#888) | Canonical instances, instance-only selection, resolver, read-only composer, configuration checker, and declaring-owner preparation. Key conformance is not activated in Commit. |
+| Scalar arrays and explicit enum/bytes source literals | [PR #906](https://github.com/evomimic/map-holons/pull/906) (#866) | All five scalar array kinds, element checks, item-count/uniqueness constraints, native loading and readback. Supersedes the earlier array deferrals. |
+| Atomic outcomes, lifecycle, supported removals, and stable keyless Space | [PR #910](https://github.com/evomimic/map-holons/pull/910) (#834) | Outer-call rollback, unknown-outcome safety, fixed membership/governor and versioning admission, exact-source candidate uniqueness, bounded removals, loading_space, and keyless HolonSpace. Not general cardinality, arbitrary keyless imports, or production profile enablement. |
+
+## Enforcement gaps and functional destinations
+
+A seeded identity, configuration checker, saved-navigation result, or declaration check does
+not establish activated Commit enforcement. Every reached mandatory constraint and active
+binding retains existing fail-closed behavior. Untraversed relationship subjects and inactive
+bindings remain coverage gaps; no success report claims their enforcement.
+
+The capability names below are the delivery owners adopted by this replan. Where no issue
+exists, the named handoff section is the requirement destination until its owner publishes a
+functional implementation issue. Foundation closeout requires explicit ownership/tracking,
+not completion of those capabilities. This edit does not update GitHub issues or other plans.
+
+| Outstanding obligation / current limit | Functional owner and requirement destination | Acceptance retained |
+| --- | --- | --- |
+| C3d–f: corpus policy/alignment, producer compose-and-set APIs, staged key lookup, general keyless read paths, DS-KEY-001–005, configured key-rule validity and DS-KEY-003 execution route | [Semantic key authoring and persistence](#semantic-key-authoring-and-persistence-handoff); retain [DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87) for unresolved decisions | One usable producer/import-to-Commit path, coherent lookup after key edits, standalone unused-rule rejection, explicit root baseline, keyed/keyless conformance and clean manifest-selected imports. C3 is not complete. |
+| Package/source binding and DS-SCHEMA-002 dependency coverage remain unproved/unenforced | [Shared dependency and adoption](#shared-dependency-and-adoption-handoff); reassess draft [#836](https://github.com/evomimic/map-holons/issues/836) under KEA before implementation | References agree with adopted dependency selections; exact source binding and direct dependency declarations remain distinct obligations. No schema-specific resolution authority. |
+| DS-OCC-002 endpoint compatibility and affected schema/consumer repair | Typed relationship authoring: [#839](https://github.com/evomimic/map-holons/issues/839), plus [C4 retained requirements](#capability-4--relationship-conformance) | Uniform describing-type compatibility, corrected declarations/keys/inverses, and public pre-write rejection. |
+| Remaining DS-REL/DS-OCC collection policies, cardinality and relationship portion of DS-CONTRACT-003 | [Relationship mutation consistency](#relationship-mutation-consistency-handoff); consume [Holon Evolution implementation](../architecture/holon-evolution-impl-plan.md#capability-4-internal-evidence-handoff) and RC2/RC3 without duplicating their engines | Prospective selected-post-Commit membership, conjunctive cardinality, affected endpoints, additions/removals/derived inverses and reject-before-write evidence. |
+| Direct production storage externs bypass Commit; whole-workset PVL preflight is outstanding | [Persistence-boundary hardening](#persistence-boundary-hardening-handoff); retain the [convergence inventory](#final-coverage-and-convergence-milestone) | Internalize/restrict bypasses, preflight exact nodes/tags, preserve atomic publication, and prove sole-gate convergence before making that claim. |
+| Validation preparation/performance work remains separately tracked | [#816](https://github.com/evomimic/map-holons/issues/816), [#903](https://github.com/evomimic/map-holons/issues/903), and descriptor-runtime owners | Measured improvements with preserved findings and semantics. New optimization is not a foundation closeout gate. |
+
+### Semantic key authoring and persistence handoff
+
+Deliver original C3d/e/f as functional behavior and its enforcement together. Reuse the delivered
+resolver, composer and configuration checker; keep Commit read-only with respect to authored
+keys. Preserve exact Version-bound inputs and declaring-owner evidence. Reconcile #834's
+keyless Space delivery before implementing remaining keyless paths; do not duplicate it.
+
+Generate the corpus inventory through shared runtime semantics rather than a second composer.
+Retain reviewed intended policies, deliberate rekeys and consumer changes: consistency with an
+accidentally inherited NoneRule is not proof of intended policy. Keep key-based import targets
+usable. Moving a referenced population to keylessness requires an explicit policy and supported
+reference mechanism; general keyless imports remain outside the former C3e scope. Preserve
+approved HolonSpace and PersonAgent keyless contracts and their producer integrations.
+
+Configured-rule findings must cover unused staged instances. Settle diagnostic identity,
+syntax-reporting ownership and the runtime/kernel split of DS-KEY-003 in the functional issue;
+the suggested DS-KEY-007 identity is a proposal, not seeded or activated by this replan.
+Do not make completion of the general dependency capability a blanket gate for key work;
+record the supported import scope and its source-binding enforcement limit explicitly.
+
+### Shared dependency and adoption handoff
+
+[KEA](../architecture/knowledge-evolution-architecture.md#14-dependency-and-adoption-architecture)
+owns general dependency/adoption semantics across knowledge artifacts. The
+[Holon Evolution boundary](../architecture/holon-evolution-design-spec.md#21-standalone-lineagereference)
+separates exact references, independent selection and adopted EU configuration selection;
+it does not yet supply detailed coordinated dependency schemas. Missing shared contracts remain
+explicit prerequisites, not permission for schema tooling to invent its own version selection.
+
+Reassess #836's SchemaDependency proposal and the old source-binding gate against that shared
+model. Schema tooling may verify the shared contract while retaining authored provenance;
+manifest membership is source provenance, not a new semantic ownership or dependency authority.
+Retire load_with through shared integration rather than replacing it with a schema-only resolver.
+A combined successful load and ordinary saved-key selection prove neither scoped source uniqueness
+nor consistency through dependencies. Preserve direct-declaration requirements pending explicit
+shared design reconciliation. Until delivery, record the supported fresh-import scope and gaps;
+fresh loading alone does not prevent scope leakage. Update #836 and #87 before claiming their
+handoffs accepted; their current published text is not changed here.
+
+### Relationship mutation consistency handoff
+
+Carry the remaining C4 requirements into functional relationship authoring/mutation delivery.
+Use shared Holon Evolution selection and saved evidence; Commit owns the prospective overlay
+and affected buckets, not another independent resolver. Saved empty/count results do not prove
+that Commit rejects a mutation producing invalid cardinality. Preserve #834's supported removal,
+fixed-membership and atomic-outcome guarantees. RC2/RC3 own their occurrence/order engines.
+
+The production SpaceProfile creation/replacement/revival gate remains effective selection plus
+prospective inverse-cardinality enforcement. Basic profile schema/persistence fixtures do not
+satisfy it. Endpoint, cardinality and extension-rule dispatch work require explicit implementation
+ownership; the retained C4 section supplies requirements, not a new mandatory C3→C4 sequence.
+
+### Persistence-boundary hardening handoff
+
+Retain the sole-public-gate target and complete-workset pre-write PVL requirements. The current
+inventory identifies holon_storage_persist, smartlink_put and smartlink_delete as production
+bypasses. Give their restriction/internalization and exact node/tag preflight a bounded functional
+issue. Atomic rollback from #834 does not establish that deterministic PVL failures are caught
+before the first write, and does not remove a bypass. Holon deletion and general unknown-outcome
+recovery retain their separately deferred contracts; do not expand this handoff to deliver them.
+
+## Foundation closeout checklist
+
+All items remain pending until evidence is recorded. Documentation reconciliation alone does
+not certify runtime acceptance or automatically close any original issue/milestone.
+
+- [ ] Record the exact closeout runtime revision, schema/artifact revisions and environment;
+  reconcile the delivered table against merged evidence and subsequent baseline changes.
+- [ ] Verify the enforcement inventory: seeded identities, active bindings, fixed declaration/
+  kernel checks, implemented handlers/evaluators, and untraversed subjects separately. Record
+  detached/restored attachments and reconcile snapshot counts without making old counts targets.
+- [ ] Reuse existing root/build/WASM, formatting, schema verification, validator unit and relevant
+  Sweettest checks on the selected baseline. Cover bootstrap; semantic rejection/findings and
+  corrected retry; scalar/enum/default/array conformance; supported keyless Space/removals;
+  actual atomic rollback and unknown-outcome safety. Record unavailable checks; do not treat
+  missing evidence as passing. Repair demonstrated baseline regressions before closeout.
+- [ ] Assign each functional handoff an accountable owner and tracking issue or owning plan;
+  reconcile #87 and #836 and affected cross-track references. Preserve original C3/C4 acceptance
+  as transferred outstanding work, not completed work. No external handoff is claimed by this edit.
+- [ ] Record a dated closeout decision and evidence links using the scoped claim above. Explicitly
+  retain key/dependency/relationship enforcement limits, production profile gate, and public
+  persistence bypasses. Only then mark the foundation phase closed; final convergence stays open.
 
 ## Populated scalar arrays (#866)
 
 [Issue #866](https://github.com/evomimic/map-holons/issues/866) owns end-to-end delivery
 of the [Value Array contract](../type-system/value-array-design-spec.md). The December
 10, 2026 explicit-literal decision supersedes the December 9 descriptor-dependent source
-conversion decisions published in DevDocs PR #115. This is accepted target design,
-not delivered implementation. #811/#812 were delivered by PR #869; existing preparation
-and descriptor-product foundations remain available.
+conversion decisions published in DevDocs PR #115. End-to-end implementation was delivered
+in [PR #906](https://github.com/evomimic/map-holons/pull/906), merged December 11, 2026.
+The requirements below retain its delivery contract; earlier array deferrals are superseded.
+#811/#812 were delivered by PR #869; existing preparation and descriptor-product foundations
+are reused.
 
 Retain PropertyValue = BaseValue, append ArrayValue(ValueArray), and preserve the
 settled five typed vectors, runtime wire encoding, native scalar bytes/hashes, equality,
@@ -77,37 +211,21 @@ with the new parser behavior; a representation-only change is incomplete.
 General array query operators, key interpolation, automatic stored-data migration,
 Examples and Dance transport declarations remain separate. DevDocs #87 continues to
 defer Examples. C3a/C3b array deferrals below describe their delivered baseline; #866
-supersedes those deferrals only when its complete implementation lands.
+superseded those deferrals with PR #906. This does not activate the separately listed features.
 
 ## Purpose
 
-This plan delivers Descriptor-Aware Holon Validation as a sequence of usable capabilities rather
-than as horizontal framework layers. Each delivery unit proves that configured schema-authored
-constraints and remaining schema-authored `ValidationRule` commitments can accept or reject real
-holons through a consumer-facing validation entry point.
+This plan records the delivered descriptor-aware Commit Validation foundation, its bounded
+closeout, and outstanding enforcement obligations assigned to functional capabilities. Each
+functional capability delivers supported runtime behavior and the validation needed to enforce
+its contract through real consumer paths. Validation coverage no longer determines a single
+cross-subsystem implementation sequence.
 
-The first capability must establish the complete path:
-
-```text
-Core Schema Commit-validation vocabulary
-  -> Constraints and ValidationBindings
-  -> effective constraint and rule collection
-  -> built-in constraint-type and rule dispatch
-  -> CommitValidationReport
-  -> blocking consumer decision
-```
-
-Subsequent capabilities extend that path with additional Commit rule families. Runtime Recognition,
-Dance, Application, Trust, Attestation, and social-validation consumers require separate designs
-and implementation plans; they remain outside this implementation sequence.
-
-This plan owns Descriptor-Aware Holon Validation above descriptor-independent PVL. It owns
-validation contexts, rule coordination, result accumulation, schema-backed rule applicability,
-and reusable consumer entry points. It does not own descriptor retrieval, descriptor-kernel
-effective-product computation, default population, TypeActivation, or Holochain Integrity
-callbacks. Where a capability depends on new work in those components, such as key resolution
-or keyless persistence in Capability 3, this plan sequences that work; the owning component
-keeps its design authority.
+The shared validator continues to own assessment contexts, orchestration, findings, constraint
+and binding applicability, and reusable entry points above descriptor-independent PVL. Descriptor
+retrieval/effective products, dependency adoption, key production, relationship persistence,
+default population, Runtime Recognition and Integrity retain their owning designs. New functional
+work consumes and extends the existing validator rather than building parallel evaluators.
 
 Corpus counts in this plan, such as attachment, rule, and finding totals, are snapshots of an
 evolving schema. Re-check them before implementing each capability rather than treating them as
@@ -143,7 +261,9 @@ conformance algorithms.
   validation reaches Commit.
 - Every public Commit validates every live validation and node-persistence candidate derived from
   the complete Nursery. `Abandoned` and already `Committed` entries are not candidates.
-  Already committed staged entries remain eligible for the existing relationship-persistence retry.
+  Confirmed rollback discards provisional guest progress; explicit retry reassesses the host
+  pre-attempt editable candidates. Already committed entries from a successful attempt are not
+  failed-prefix recovery candidates.
   `ValidationState` and prior findings are outputs of an earlier pass, never a cache used to select
   or skip candidate work; each pass replaces validation state and findings together while keeping
   operational errors separate.
@@ -759,6 +879,11 @@ remains detached throughout this phase.
 
 # Capability 3 — Value, Enum, Default, and Key Conformance
 
+> **Disposition:** C3a/b and C3c-2 are delivered; the complete original C3 exit is not.
+> C3d/e/f requirements below transfer to [semantic key authoring and persistence](#semantic-key-authoring-and-persistence-handoff).
+> Source binding transfers to the shared dependency handoff. Historical ordering below is not
+> the closeout critical path; completed #834 work must be reconciled rather than reimplemented.
+
 ## Outcome
 
 The shared validator assesses completed ordinary holons and descriptor holons against effective
@@ -769,8 +894,9 @@ the C3 portion of `DS-CONTRACT-003` deferred by C2.
 Descriptor Runtime supplies one key-rule resolver and read-only composer for staging, loading,
 schema tooling, and Commit. At capability exit, public Commit rejects C3 semantic violations
 before any node or SmartLink write. Descriptor-independent PVL checks still run during
-persistence. The audited baseline catches failures and can persist a prefix; the #834 atomic
-rollback follow-up removes that behavior. Capability 4 additionally moves those checks ahead of writes.
+persistence. PR #910 delivered atomic outer-call rollback on persistence failure; unknown
+outcomes remain separately classified. Whole-workset pre-write PVL remains outstanding under
+persistence-boundary hardening; rollback does not establish pre-write detection.
 Acceptance establishes the narrower key guarantee that every create and new-version key claim in
 this Commit was checked against locally visible key associations (`DS-KEY-006`); it does not
 certify that every saved key is already collision-free.
@@ -920,10 +1046,10 @@ may start once the gates it depends on are closed.
 | --- | --- | --- |
 | 1. Semantic-name delivery | Closed. The TDL local name contract scopes the compiler, emitter, and anchor corrections. | VAL-C3c-2 implements |
 | 2. Key-policy placement | Closed for the canonical inventory and Core family selections in Schema Design §9.1–9.5. Per-population placement remains corpus alignment work. | VAL-C3d maps populations |
-| 3. Test boundaries and source binding | Test boundaries are closed: Sweettest bootstrap and `LoadHolons` diagnostics for assembly and Commit, focused Descriptor Runtime tests before enforcement. Source binding has a gap. No existing check establishes per-package source binding: `map-schema` verification deliberately resolves no references, and no component consumes the emitted `load_with` dependency lists. A dependency-based loader can host the check, but loading every dependency into one Space does not by itself prove that each authored reference binds to one version within its own package's dependency closure. The component that retains package provenance and performs the check is undecided. | Decide before VAL-C3d is specified |
+| 3. Test boundaries and source binding | Existing consumer test boundaries remain valid. Scoped source binding is not established. Reconcile source provenance and reference checks with shared dependency/adoption semantics; no schema-specific resolution authority is selected. | [Shared dependency handoff](#shared-dependency-and-adoption-handoff); reconcile #87/#836 |
 | 4. Declaring-owner preparation | Closed. VAL-C3c-2 prepares evidence from exact authored, Version-bound forward occurrences selected by strategy and relationship descriptor identities, and tests it through standalone composition and `assess_commit_candidates`. Owner lineage is derived from exact authored occurrences in the complete live publication cohort, not from inverse traversal, independently of inverse binding. | VAL-C3c-2 implements |
-| 5. Execution map | Open for configured key-rule assessment and `DS-KEY-003`. The seeded inventory has no rule identity for assessing staged configured key-rule instances, and the `DS-KEY-003` route is unrecorded. VAL-C3c-2 configuration checks do not depend on either decision. | Decide before VAL-C3f is specified |
-| 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. C3c-2 temporarily preserves `HolonSpaceNameRule.FormatRule`; [map-holons #834](https://github.com/evomimic/map-holons/issues/834) implements the approved keyless, domain-property-free, non-versionable HolonSpace contract together with the required bootstrap and producer changes. The Space key policy is settled. | VAL-C3c-2 implements selection migration; #834 implements the Space transition |
+| 5. Execution map | Open for configured key-rule assessment and `DS-KEY-003`. The seeded inventory has no rule identity for assessing staged configured key-rule instances, and the `DS-KEY-003` route is unrecorded. VAL-C3c-2 configuration checks do not depend on either decision. | [Semantic key handoff](#semantic-key-authoring-and-persistence-handoff); settle before key enforcement |
+| 6. Rule-instance migration | Closed. VAL-C3c-2 seeds the canonical instances and migrates every direct strategy selection. Configured selections keep their instances. C3c-2 temporarily preserved `HolonSpaceNameRule.FormatRule`; PR #910 subsequently removed it while delivering the approved keyless, domain-property-free, non-versionable HolonSpace contract with bootstrap and producer changes. The Space key policy is settled. | Delivered by PR #891 and PR #910; remaining corpus alignment transfers |
 
 ## Specification corrections and plan reconciliation
 
@@ -1226,7 +1352,12 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
 
 ## VAL-C3d — Corpus Key Alignment and Source Gate
 
-- Record the family-policy matrix for canonical Core and every manifest-selected extension.
+> Transferred requirements: key alignment belongs to semantic key authoring/persistence;
+> source/dependency consistency belongs to the shared dependency handoff. Neither is a
+> prerequisite for foundation closeout. The original C3 exit remains outstanding.
+
+- Generate the family-policy inventory for canonical Core and every manifest-selected extension
+  through the shared resolver/composer, retaining reviewed intended policies and exceptions.
   Distinguish the rule on `D(T)` that keys descriptor `T` from the rule on `T` that keys its
   instances. Record exact inputs, authored and proposed keys, deliberate rekeys, current and
   historical key collisions, and affected consumers. Record canonical and configured key-rule
@@ -1262,19 +1393,17 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
 - Align the Core TDL `IsDefinitional` description with the source-version contract. Regenerate
   affected JSON, bootstrap bundles, and resource copies through `map-schema`. Update
   loader metrics and any deliberately changed `type_names` constants.
-- Gate single-version source binding in each package and its dependency closure. No existing
-  check establishes this (C3c-1 gate 3). The check must retain package provenance and prove
-  that each authored reference binds to one version within its own package's dependency
-  closure; a successful load of all dependencies into one Space is insufficient. Decide the
-  owning component, such as schema tooling or the dependency-based loader, before this unit is
-  specified. Exercise the
-  shared composer for changed key populations before enforcement, using report-only assessment
-  where the prospective Commit view is needed. Use the existing manifest-selected Sweettest
-  bootstrap to verify the aligned imports and surface failures through loader diagnostics.
+- Preserve the source-binding obligation through the [shared dependency handoff](#shared-dependency-and-adoption-handoff).
+  Do not introduce a schema-only closure/version resolver to satisfy this former C3d gate.
+  Key capability acceptance records its supported import scope and unresolved dependency limits.
+- Exercise the shared composer for changed key populations before enforcement, using report-only
+  assessment where the prospective Commit view is needed. Use manifest-selected Sweettest
+  bootstrap and existing loader diagnostics for aligned imports.
 
-**Exit:** source binding passes, the changed key populations pass their composition checks,
-and each provisional baseline row has a verified resolution or scope disposition. Canonical
-bootstrap still loads. Full corpus enforcement is verified in VAL-C3f.
+**Transferred acceptance:** changed key populations pass composition checks, each provisional
+baseline row has a verified resolution or scope disposition, and canonical bootstrap loads.
+The semantic key capability owns full corpus enforcement; the dependency capability separately
+owns source-binding acceptance. This split does not claim the original combined exit is complete.
 
 ## VAL-C3e — Producer Helper and Committed Keylessness
 
@@ -1399,6 +1528,11 @@ including any environment-dependent check that could not run.
 ---
 
 # Capability 4 — Relationship Conformance
+
+> **Disposition:** remaining requirements transfer to typed relationship authoring (#839),
+> relationship mutation consistency, and persistence-boundary hardening. C4 is not complete.
+> Consume delivered #834 safety and evolving shared navigation/collection capabilities; do not
+> make completion of all C3/C4 work a foundation-closeout prerequisite.
 
 Before activating `DS-OCC-002`, reconcile descriptor-valued endpoints with the uniform
 `EndpointCompatible(H, R) iff R ∈ L(D(H))` rule in
@@ -1533,9 +1667,12 @@ byte ceiling, an oversized node, and an oversized SmartLink tag) write nothing.
 
 # Final Coverage and Convergence Milestone
 
-Each capability has already integrated with production Commit for the schema it delivers. This
-milestone does not switch validation on. It verifies that evaluator coverage is now complete and
-that every public create, update, and relationship-occurrence ingress has converged, upgrading the
+> **Outstanding target acceptance, not the foundation closeout gate.** Functional owners above
+> retain these obligations. The sole-gate claim remains unavailable until this inventory is met.
+
+Delivered capabilities already integrate with production Commit for their enforcement scope.
+Future functional deliveries extend that scope. This milestone verifies complete evaluator
+coverage and convergence of every public create, update, and relationship-occurrence ingress, upgrading the
 scoped per-capability guarantee into the complete gate claim for those mutations. Holon deletion
 is deliberately outside this milestone's claim and is inventoried below without becoming an
 activation prerequisite.
@@ -1547,16 +1684,17 @@ The milestone passes when every item below holds:
   restored by Capability 3, reproducing exactly what was removed; and the retained
   `CardinalityConstraint` occurrences are now reached by the Capability 4 traversal. No attachment
   remains detached for want of an evaluator, and no attachment remains unreachable for want of a
-  traversal. Array constraint types remain deferred: they have no evaluator, and any reached
-  attachment fails closed with `UnsupportedConstraintType`;
+  traversal. Array value, item-count and uniqueness checks were delivered by PR #906;
+  reconcile their active coverage rather than retaining the superseded array deferral;
 - every authored `ValidationBindings` occurrence has a compatible registered handler and subject
   family, sits at the family root named by the binding-placement convention, and no occurrence is
   authored on bare `TypeDescriptor`;
 - the seeded rule inventory, including `DS-KEY-006`, and the five VAL0 removals match canonical TDL
   and generated projections; seeded identities, active bindings, fixed checks, and implemented
   handlers are reported separately;
-- schema verification gates package/dependency-closure source binding, and strict Sweettest
-  bootstrap gates key conformance for the manifest-selected corpus in CI;
+- source-binding verification consumes the shared dependency/adoption contract, retaining authored
+  provenance and proving agreement with adopted selections; strict Sweettest bootstrap gates key
+  conformance for the supported manifest-selected corpus in CI;
 - deterministic node and SmartLink PVL failures stop public Commit before any write, and the
   response distinguishes that refusal from semantic rejection;
 - the following extern/API inventory matches the current production coordinator exports recorded
@@ -1597,23 +1735,23 @@ The milestone passes when every item below holds:
 - Commit responses project `Rejected`, `RejectedHolons`, and the derived violation count while
   keeping rejection and operational failure distinct; abandonment remains visible only through
   staged state, and per-holon findings reach clients with the returned staged pool;
-- complete-Nursery, subject-local Schema evidence, Commit-local relationship-bucket, and
-  second-pass outcome-installation tests pass, and conflict-retry coverage proves that
-  `RelationshipCommitScope` governs a retry's Pass 2 as recorded, since Pass 1 does not re-run for an already committed holon: both scopes
-  survive projection, bind, rebind, and committed-state restoration without broadening; an already
-  committed graph-only retry with zero live validation candidates retains touched-only work; an
-  interrupted version-producing retry retains `Full`, including the staging-recorded `Predecessor`
-  edge; missing and invalid scope values are rejected in both Rust decoding and the SDK guards; and
-  empty collections produce no descriptor-resolution or persistence work under either scope; and
+- complete-Nursery, subject-local Schema evidence, Commit-local relationship-bucket and
+  second-pass outcome-installation tests pass. RelationshipCommitScope survives projection,
+  bind/rebind and retry from retained host work without broadening; both Full and touched-only
+  scopes retain their declared meaning. A persistence failure rolls back the whole attempt;
+  provisional guest Committed markers are not restored to resume Pass 2. Confirmed rollback
+  preserves host pre-attempt candidates, corrected resubmission revalidates them, and unknown
+  outcomes forbid unsafe replay. Missing/invalid scope values reject in Rust and SDK guards;
+  empty collections perform no descriptor-resolution or persistence work under either scope; and
 - root checks, formatting, unit tests, WASM checks, and relevant Sweettests pass.
 
 The validator is already wired into public production Commit from Capability 1 onward. What this
 milestone establishes is the complete claim for the delivered mutation scope: Commit is the sole
 gate for create, update, and relationship-occurrence mutation over a corpus whose every effective
 attachment has a compatible evaluator. It makes no target claim for holon deletion; a future
-deletion-semantics design owns that decision. Each capability has already merged to `main` on its
-own; this milestone adds coverage and convergence verification rather than a deferred activation
-switch.
+deletion-semantics design owns that decision. Each functional capability must merge with its applicable enforcement and acceptance evidence;
+this milestone verifies their accumulated coverage and convergence rather than serving as a
+deferred activation switch.
 
 ---
 
@@ -1667,27 +1805,21 @@ limits; storage retains its defensive checks.
 
 # Critical Path
 
-1. VAL-PRE: best-effort default population and dependency-safe outcome
-   contracts.
-2. VAL0 (landed): Core constraint/rule source vocabulary, TDL/JSON fidelity, and non-strict
-   Validation-extension package-load acceptance. Its follow-up `Constraints` detachment and
-   regeneration must land before Capability 1; its metadata and rule-inventory removals may
-   proceed in parallel with the capabilities but must land before the final checklist.
-3. Capability 1:
-   - VAL-C1a: descriptor-aware validator core, active bindings, compatibility proof, and clean
-     canonical-corpus conformance;
-   - VAL-C1b: production Commit integration and observable rejection, completing the vertical slice.
-4. Capability 2: descriptor conformance, then the post-C2 reference-semantics correction (#829),
-   readiness retirement (#831), and preparation demand with explicit prerequisites (#822), before
-   overlapping C3 changes. DS-SCHEMA-002 restoration is a separate follow-up.
-5. Capability 3 (VAL-C3a–f, sequential): value, enum, default, and key conformance. #868 delivers
-   positional templates before Descriptor Runtime key resolution (VAL-C3c-2). VAL-C3e delivers
-   producer APIs and keyless persistence. VAL-C3f activates Commit key conformance.
-6. Capability 4: Commit-local relationship conformance and the strict
-   Core-bootstrap/Sweettest gate.
-7. Final Coverage and Convergence Milestone: complete evaluator coverage over every reachable
-   `Constraints` attachment, extern/API convergence, and the scoped public Commit claim.
+The old C1→C2→C3→C4→final-convergence sequence is retained above as delivery history and
+requirement provenance. It is superseded as the active work sequence by:
 
+1. Reconcile the delivered baseline and enforcement inventory against the exact selected revision.
+2. Assign and track the functional handoffs, including explicit activation and consumer gates.
+3. Run the bounded baseline verification and resolve demonstrated regressions or missing evidence.
+4. Record foundation closeout using the scoped claim; keep original unsatisfied acceptance open.
+5. Select functional capabilities by their usable outcomes and backlog priority. Each extends
+   shared runtime behavior and ships its applicable validation together. Full coverage and sole-gate
+   convergence remain tracked targets, not a mandatory monolithic follow-on validation milestone.
+
+## Retained implementation history and integration requirements
+
+The detailed follow-ups below preserve requirements and evidence references. Their historical
+future-tense instructions do not override delivered status or the functional ownership above.
 
 ### C2 reference-substrate regression correction
 
@@ -1743,10 +1875,15 @@ This correction was delivered in [PR #837](https://github.com/evomimic/map-holon
 The requirements below retain that delivery history while applying the current
 one-candidate-per-exact-saved-source target contract. Older same-source sibling
 composition permissions are superseded; this does not claim that the delivered
-code already enforces the replacement rule. The temporary required-anchor
+code at the correction checkpoint enforced the replacement rule. PR #910 subsequently
+delivered one-candidate-per-exact-saved-source enforcement. The temporary required-anchor
 restriction is superseded by the [readiness-context retirement unit](#readiness-context-retirement-831).
 
 ### Relationship-removal correctness follow-up (#834)
+
+> Delivered by [PR #910](https://github.com/evomimic/map-holons/pull/910). The requirements
+> below retain its acceptance contract; broader cardinality/navigation/order work remains with
+> its functional owner. General unknown-outcome recovery remains deferred.
 
 PR #880 ([cae2f013](https://github.com/evomimic/map-holons/commit/cae2f013f16b7ded49b9573fbd7fd13b2937231c))
 delivered ordinary graph-only replacement, last-member removal and inverse cleanup.
@@ -1779,10 +1916,11 @@ reviewed against current main; the former PR #101 merge hold no longer applies.
 
 ### Atomic Commit rollback and LoadHolons rerun (#834)
 
-This is a target change from the audited runtime, which catches persistence errors, returns
-Incomplete, and can persist a prefix through a successful outer envelope. The following work
-supersedes partial-persistence continuation requirements here and in the published #834 body;
-the accompanying #834 body revision uses the same boundary. Historical delivery evidence is unchanged.
+Delivered by PR #910. The pre-#834 audited runtime caught persistence errors, returned
+Incomplete, and could persist a prefix through a successful outer envelope. The requirements
+below supersede that historical behavior and all failed-prefix continuation requirements.
+Verified rollback and unknown-outcome safety are delivered; general unknown-outcome recovery
+remains deferred. The older issue-body status prose is not current runtime delivery evidence.
 
 - Propagate node, relationship, inverse and index persistence failures out of Commit. Both legacy
   and canonical dance ingress must return a real outer ExternResult error, including LoadHolons'
