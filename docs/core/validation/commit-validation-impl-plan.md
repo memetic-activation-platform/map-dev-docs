@@ -1226,25 +1226,30 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
 
 ## VAL-C3d — Corpus Key Alignment and Source Gate
 
-- Record the family-policy matrix for canonical Core and every manifest-selected extension.
-  Distinguish the rule on `D(T)` that keys descriptor `T` from the rule on `T` that keys its
-  instances. Record exact inputs, authored and proposed keys, deliberate rekeys, current and
-  historical key collisions, and affected consumers. Record canonical and configured key-rule
-  instances as one key-policy population. Validate fresh imports.
-  Existing-Space migration is outside this delivery because there are no long-running Spaces.
-- Apply the family-policy map. Every imported population must have an effective key policy:
-  either a keyed strategy with the explicit name or stable-identifier inputs it requires,
-  or explicit `NoneRule` with no semantic `Key`. Cover Validation Rules, design tokens, visualizers/dancers/canvases, themes,
-  meta-design-system instances, and theme assignments. Give the six specialized visualizer
-  descriptors distinct semantic names.
+- Add a report-only key audit over canonical Core and every manifest-selected extension, run
+  against fresh imports. Through the VAL-C3c-2 resolver and composer, it reports for each
+  population the effective key rule, distinguishing the rule on `D(T)` that keys descriptor `T`
+  from the rule on `T` that keys its instances. It also reports authored versus composed keys,
+  keyed holons under `NoneRule` and keyless holons under keyed rules, current and historical key
+  collisions, and references by key from imports or code. Canonical and configured key-rule
+  instances form one population. The audit replaces a recorded family-policy matrix and the
+  provisional corpus baseline. Existing-Space migration is out of scope: there are no
+  long-running Spaces.
+- Align the corpus until the audit is clean. Every imported population ends with an effective
+  key policy: a keyed strategy with the explicit name or stable-identifier inputs it requires,
+  or explicit `NoneRule` with no semantic `Key`. Cover Validation Rules, design tokens,
+  visualizers/dancers/canvases, themes, meta-design-system instances, and theme assignments.
+  Give the six specialized visualizer descriptors distinct semantic names. Record decisions
+  (deliberate rekeys, moves between keyed and `NoneRule`, consumer updates) in the issue and PR.
+- A population that imports reference by key stays keyed while keyless imports are out of
+  scope. When a population becomes keyless, update consumers that use `versionedKey()` as an
+  identity or label; it fails for every holon without a key.
 - Preserve code-referenced keys unless deliberately changed with all consumers. Correct
   mismatches and references. Align relationship-derived key inputs with each strategy's
   authoring and lifecycle contract.
 - Build on the canonical instances, instance-only selections, and Core `RelationshipPairRule`
-  vocabulary delivered by VAL-C3c-2. Record the approved keyless HolonSpace policy in the
-  family-policy map and coordinate its activation with
-  [map-holons #834](https://github.com/evomimic/map-holons/issues/834), which owns the
-  domain-property-free, non-versionable Space transition and required bootstrap/producer changes.
+  vocabulary delivered by VAL-C3c-2. The keyless, non-versionable HolonSpace was delivered by
+  [map-holons #834](https://github.com/evomimic/map-holons/issues/834); the audit confirms it.
 - Reconcile PersonAgent with [Agent Spaces Design §2.2.2](../agent-spaces/agent-spaces-design-spec.md#222-approved-personagent-name-and-key-contract),
   which specifies `NoneRule` and no `Key`. The authored schema still selects
   `PersonAgentName.FormatRule` and the personal-setup producer composes a name key. Coordinate the
@@ -1267,14 +1272,12 @@ holon's key changes. Policy and key alignment belong to VAL-C3d.
   that each authored reference binds to one version within its own package's dependency
   closure; a successful load of all dependencies into one Space is insufficient. Decide the
   owning component, such as schema tooling or the dependency-based loader, before this unit is
-  specified. Exercise the
-  shared composer for changed key populations before enforcement, using report-only assessment
-  where the prospective Commit view is needed. Use the existing manifest-selected Sweettest
-  bootstrap to verify the aligned imports and surface failures through loader diagnostics.
+  specified. Use report-only assessment where the audit needs the prospective Commit view, and
+  the existing manifest-selected Sweettest bootstrap to verify the aligned imports and surface
+  failures through loader diagnostics.
 
-**Exit:** source binding passes, the changed key populations pass their composition checks,
-and each provisional baseline row has a verified resolution or scope disposition. Canonical
-bootstrap still loads. Full corpus enforcement is verified in VAL-C3f.
+**Exit:** the key audit reports no unresolved mismatch or collision, source binding passes, and
+canonical bootstrap still loads. Full corpus enforcement is verified in VAL-C3f.
 
 ## VAL-C3e — Producer Helper and Committed Keylessness
 
