@@ -69,7 +69,7 @@ not completion of those capabilities. This edit does not update GitHub issues or
 | DS-OCC-002 endpoint compatibility and affected schema/consumer repair | Typed relationship authoring: [#839](https://github.com/evomimic/map-holons/issues/839), plus [C4 retained requirements](#capability-4--relationship-conformance) | Uniform describing-type compatibility, corrected declarations/keys/inverses, and public pre-write rejection. |
 | Remaining DS-REL/DS-OCC collection policies, cardinality and relationship portion of DS-CONTRACT-003 | [Relationship mutation consistency](#relationship-mutation-consistency-handoff); consume [Holon Evolution implementation](../architecture/holon-evolution-impl-plan.md#capability-4-internal-evidence-handoff) and RC2/RC3 without duplicating their engines | Prospective selected-post-Commit membership, conjunctive cardinality, affected endpoints, additions/removals/derived inverses and reject-before-write evidence. |
 | Direct production storage externs bypass Commit; whole-workset PVL preflight is outstanding | [Persistence-boundary hardening](#persistence-boundary-hardening-handoff); retain the [convergence inventory](#final-coverage-and-convergence-milestone) | Internalize/restrict bypasses, preflight exact nodes/tags, preserve atomic publication, and prove sole-gate convergence before making that claim. |
-| Validation preparation/performance work remains separately tracked | [#816](https://github.com/evomimic/map-holons/issues/816), [#903](https://github.com/evomimic/map-holons/issues/903), and descriptor-runtime owners | Measured improvements with preserved findings and semantics. New optimization is not a foundation closeout gate. |
+| Validation preparation/performance work remains separately tracked | [#816](https://github.com/evomimic/map-holons/issues/816), [#903](https://github.com/evomimic/map-holons/issues/903), and descriptor-runtime owners; proposals and owners in [Proposed Commit Validation Optimizations](commit-validation-proposed-optimizations.md) | Measured improvements with preserved findings and semantics. New optimization is not a foundation closeout gate. |
 
 ### Semantic key authoring and persistence handoff
 
@@ -1486,10 +1486,6 @@ seeded `THEME-001/002/003` declarations there against the accepted lineage and v
 C3f's composed-key check and its use of `DS-KEY-006` establish semantic-key conformance and
 local key-claim uniqueness.
 
-When scoping C3f, consider including the Group C preparation optimizations (key-rule products,
-Commit-supplied composition inputs, and once-per-target key-input reads) described in
-[Proposed Commit Validation Optimizations](commit-validation-proposed-optimizations.md#group-c--val-c3f).
-
 ## Non-goals
 
 - Default population in Commit, runtime array values/evaluators, or a second key/constraint
@@ -1673,11 +1669,6 @@ No extension-handler implementation or architectural alternative is approved by 
 - DescriptorPackage construction extended with the relationship-descriptor and cardinality
   demand noted under Capability 3's DescriptorPackage preparation demand.
 - Transaction or graph snapshot support for cardinality coverage.
-
-When planning Capability 4, consider including the Group D optimizations (prepared relationship
-facts, shared occurrence and target evidence, and persistence from the accepted prospective deltas)
-described in
-[Proposed Commit Validation Optimizations](commit-validation-proposed-optimizations.md#group-d--capability-4).
 
 ## Exit demonstration
 

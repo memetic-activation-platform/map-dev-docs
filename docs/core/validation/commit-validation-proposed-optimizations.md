@@ -3,11 +3,12 @@
 **Status:** proposals. These are not accepted design. The
 [Commit Validation Design Specification](commit-validation-design-spec.md) and the
 [Commit Validation Implementation Plan](commit-validation-impl-plan.md) remain authoritative. Each
-group below becomes binding only when its issue or plan section adopts it.
+group below becomes binding only when the issue or plan section that owns it adopts it. Retire this
+document once #903 is delivered and the owning functional issues have adopted Groups C and D.
 
-**Baseline:** map-holons `main` at `f12daa68`, after #892 and #896 merged, and DevDocs with
-PRs #101 and #105 merged. Reviewed 2026-12-10. Measurements come from the recorded captures under
-[performance evidence](../performance/evidence/).
+**Baseline:** map-holons `main` at `919a24e`, the PR #910 (#834) merge. Reviewed 2026-12-14.
+Measurements come from the recorded captures under [performance evidence](../performance/evidence/)
+and the evidence in [PR #910](https://github.com/evomimic/map-holons/pull/910).
 
 ## Purpose
 
@@ -18,13 +19,12 @@ schema-side backend relationship queries after construction.
 
 The remaining waste is mostly repetition rather than over-broad demand:
 
-- persistence read storage for links that could not exist or that it had just written (delivered
-  in #892);
 - validation reads navigation inputs whose answers it already has;
 - relationship facts are looked up by name in several places; and
 - several checks rebuild the same per-candidate facts independently.
 
-This document records the opportunities found and assigns each one to a delivery unit.
+Persistence reads for links that could not exist, or that Commit had just written, were removed in
+#892. This document records the remaining opportunities and assigns each one to an owner.
 
 ## Where Commit time goes
 
@@ -42,6 +42,11 @@ creates (7.1 s), which are writes rather than avoidable reads. Validation, Pass 
 together take about 15 s of the 95.6 s profiled bootstrap. The rest falls outside Commit and outside
 this document.
 
+#834's atomic Commit, lifecycle admission and removal preparation left create workloads unchanged:
+no added reads, and medians within noise of the #892 baseline. Each update adds one `DescribedBy`
+and one `OwnedBy` read for saved-source admission, about 7–8 ms. See the PR #910 performance
+evidence.
+
 The largest avoidable costs, measured before #892 in the
 [2026-11-16 capture](../performance/evidence/2026-11-16-issue-812/README.md):
 
@@ -51,6 +56,8 @@ The largest avoidable costs, measured before #892 in the
 | Loading the Space's `Owns` bucket in Pass 2 | About 70 ms in `usage`: one load for deduplication and one before writing | O11 (b), (c) | Delivered in #892 |
 | Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) | Planned in #903 |
 | Key-uniqueness lookups in validation | 7–41 ms for one key, about 228 ms for eight, 705 ms for 31 | O11 (d) | Planned in #903 |
+
+Re-measure the #903 costs on the current baseline before implementing them.
 
 ## Guardrails
 
@@ -73,29 +80,33 @@ zero-read regression test, following the existing preparation tests.
 ## Optimizations
 
 Code locations are map-holons functions. Line numbers drift, so search by function name. The table
-gives each item's status and delivery unit; the notes below it give the detail. **Planned** means
-an open issue adopts the item. **Proposed** means no issue or plan section has adopted it yet.
+gives each item's status and owner; the notes below it give the detail. **Planned** means an open
+issue adopts the item. **Proposed** means no issue or plan section has adopted it yet. Owners
+named as handoffs refer to the implementation plan's functional handoffs:
+[semantic key authoring and persistence](commit-validation-impl-plan.md#semantic-key-authoring-and-persistence-handoff)
+and [relationship mutation consistency](commit-validation-impl-plan.md#relationship-mutation-consistency-handoff).
 
-| ID | Optimization | Status | Delivery |
+| ID | Optimization | Status | Owner |
 | --- | --- | --- | --- |
-| O1 | Candidate table | Planned | #834 |
+| O1 | Candidate table | Lifecycle part delivered; the rest proposed | #834; then the semantic key handoff |
 | O2 | Owner-evidence reverse index | Delivered | #888 |
-| O3 | Authored occurrence index | Proposed | Capability 4 |
-| O4 | Relationship facts on `PreparedRelationship` | First facts planned; the rest proposed | #834, then #897 and Capability 4 |
-| O5 | Key-rule products | Proposed | VAL-C3f |
-| O6 | Composition input provider | Proposed | VAL-C3f |
-| O7 | Target table | Proposed | Key inputs in VAL-C3f; endpoints in Capability 4 |
+| O3 | Authored occurrence index | Proposed | Relationship mutation consistency |
+| O4 | Relationship facts on `PreparedRelationship` | First facts delivered; the rest planned or proposed | #834; #897; relationship mutation consistency |
+| O5 | Key-rule products | Proposed | Semantic key handoff |
+| O6 | Composition input provider | Proposed | Semantic key handoff |
+| O7 | Target table | Proposed | Key inputs: semantic key handoff; endpoints: relationship mutation consistency |
 | O8 | Per-governor vocabulary | Not tracked separately | When `assess_holon` changes |
-| O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) Capability 4 |
+| O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) relationship mutation consistency, coordinated with RC3 (#895) |
 | O10 | Navigation reads | (a) planned; (b) undecided | (a) #903; (b) after measuring (a) |
 | O11 | Space `Owns` reads | (a)–(c) delivered; (d) planned | (a)–(c) #892; (d) #903 |
 
 ### O1 — Candidate table
 
-`prepare_key_evidence`, the graph-only overlap check, and owner evidence each scan the candidates.
-#834 adds checks that group candidates by exact saved source. Build one assessment-local table for
-those checks, with only the fields they use. Other checks can adopt it later. This saves in-memory
-work; no backend saving is measured.
+**Lifecycle part delivered in #834.** Lifecycle admission groups update candidates once by exact
+saved source (`group_updates` / `SavedUpdates`) for the duplicate-source, versioning,
+fixed-membership and governor checks. `prepare_key_evidence` and owner evidence still scan the
+candidates independently. They can adopt one assessment-local table when the semantic key work
+changes them. This saves in-memory work; no backend saving is measured.
 
 ### O2 — Owner-evidence reverse index
 
@@ -112,8 +123,7 @@ Each entry holds:
 
 Repeated targets stay separate entries. Targets that a successor drops from its predecessor's
 membership stay listed as removals, because their inverse cardinality can change. Consumers are the
-DS-OCC checks, prospective cardinality, and inverse derivation. VAL-C3f's key inputs do not need
-this index, so it moves to Capability 4.
+DS-OCC checks, prospective cardinality, and inverse derivation. Key inputs do not need this index.
 
 ### O4 — Relationship facts
 
@@ -121,11 +131,12 @@ Extend the existing `PreparedRelationship` in the descriptor runtime instead of 
 validation-only product. Saved types then carry these facts with their restored product, and
 staged types compute them through the same code.
 
-- **#834** adds effective `MembershipFixedAtFirstCommit` and target binding.
+- **Delivered in #834:** effective `MembershipFixedAtFirstCommit`, target binding, and definitional
+  status.
 - **#897** adds what link metadata needs, such as the paired inverse and its binding.
-- **Capability 4** adds definitional status, ordering, duplicate policy, and effective cardinality.
+- **Relationship mutation consistency** adds ordering, duplicate policy, and effective cardinality.
 
-Capability 4 can then pass these facts to Pass 2 in place of #892's memoization.
+Pass 2 can then use these facts in place of #892's memoization.
 
 ### O5 — Key-rule products
 
@@ -141,7 +152,8 @@ unused rules, and DS-KEY-004/005.
 `compose_key` resolves the describing type, schema, rule, and configuration on every call, and only
 the declaring-owner view can be injected. Add one provider covering schema, key-rule product, owner
 evidence, and target keys. The standalone provider keeps today's behaviour. The Commit provider
-reads prepared products. VAL-C3d's report-only checks and VAL-C3e's compose-and-set can use it too.
+reads prepared products. The report-only key audit and the producer compose-and-set helper can use
+it too.
 
 ### O7 — Target table
 
@@ -149,7 +161,7 @@ Collect every exact target reached by occurrences and key inputs, deduplicate, a
 target once during construction. It holds facts about targets; order and repetition stay in O3.
 
 - **Lineage roots** come from SmartLink metadata once #897 lands, without reading the target.
-- **Describing types** can be shared by all versions in a lineage once #834 fixes the exact
+- **Describing types** can be shared by all versions in a lineage, because #834 enforces one exact
   governing descriptor across it.
 
 ### O9 — Persistence reuses facts from the same Commit
@@ -164,13 +176,12 @@ target once during construction. It holds facts about targets; order and repetit
   exact governing descriptor and relationship name. Bootstrap resolutions fell from 6,928 to 290.
 - **(d) One prepared plan.** Build one relationship persistence plan per Commit call, before the
   first write, and use it for prospective cardinality, the PVL preflight, and Pass 2. It holds the
-  saved links each affected bucket depends on, exact deletions, and encoded insertions. RC3
-  (map-holons #895) may land before Capability 4. If it does, build its position preparation before
-  the first write as well, so Capability 4 extends it instead of adding a second plan. A plan is
-  valid for one call; a resubmission validates again and builds a new one.
-
-Nodes published by an earlier `Incomplete` attempt keep their reads until #834 replaces partial
-persistence with atomic rollback.
+  saved links each affected bucket depends on, exact deletions, and encoded insertions. #834 already
+  prepares exact removal effects before the first write; extend that preparation rather than adding
+  a parallel one. RC3 (map-holons #895) is likely to land before relationship mutation consistency.
+  If it does, it should also prepare sequence positions before the first write, so later work
+  extends that plan instead of adding a second. A plan is valid for one call; a resubmission after a
+  confirmed abort validates again and builds a new one.
 
 ### O10 — Navigation reads
 
@@ -207,26 +218,26 @@ It needs no startup index.
 - **(d) Key uniqueness. Planned in #903.** DS-KEY-006 makes one keyed lookup per distinct key. For
   two or more keys, load the Space's `Owns` links once and group them by key. That load took
   24–29 ms with about 1,200 links. Check the threshold in a larger Space. Batched keyed lookups were
-  measured slower in #829.
+  measured slower in #829. Keyless candidates make no such lookups.
 
 ## Delivery groups
 
-| Group | Contents | Delivery | Status |
+| Group | Contents | Owner | Status |
 | --- | --- | --- | --- |
 | A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892) | Delivered |
 | B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
-| C | O5, O6, the key-input part of O7 | Consider within [VAL-C3f](commit-validation-impl-plan.md#val-c3f--key-conformance-in-commit-and-capability-exit) | Proposed |
-| D | O3, the rest of O4 and O7, O9 (d) | Consider within [Capability 4](commit-validation-impl-plan.md#capability-4--relationship-conformance) | Proposed |
-| E | O1 and the first part of O4 | [map-holons #834](https://github.com/evomimic/map-holons/issues/834) | Open |
+| C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-impl-plan.md#semantic-key-authoring-and-persistence-handoff) | Proposed |
+| D | O3, the rest of O4 and O7, O9 (d) | [Relationship mutation consistency handoff](commit-validation-impl-plan.md#relationship-mutation-consistency-handoff), coordinated with RC3 ([#895](https://github.com/evomimic/map-holons/issues/895)) | Proposed |
+| E | O1's lifecycle table and O4's first facts | [map-holons #834](https://github.com/evomimic/map-holons/issues/834), [PR #910](https://github.com/evomimic/map-holons/pull/910) | Delivered |
 | F | O10 (b) | Decide after Group B is measured | Undecided |
 
-B and E do not block each other. Suggested order after them: C with VAL-C3f, then D with
-Capability 4.
+Group B is independent and can proceed whenever a functional workload, such as bulk import, makes
+validation reads worth removing. Groups C and D ship with the functional capability that owns them.
 
 ### Group A — Persistence reads
 
 **Delivered in #892.** Pass 2 no longer reads storage for answers the same Commit already has.
-Persisted results, conflict detection, and retry behaviour are unchanged.
+Persisted results and conflict detection are unchanged.
 
 The [2026-12-09 capture](../performance/evidence/2026-12-09-issue-892/README.md) was taken at a
 bootstrap of 1,369 candidates. It shows:
@@ -248,29 +259,29 @@ This removes validation reads without changing which checks run. One difference 
 saved data only: a Commit that merely uses a type no longer detects a saved relationship descriptor
 with zero or several `SourceType` targets.
 
-### Group C — VAL-C3f
+### Group C — Semantic key authoring
 
 Prepare key-rule products through a KeyRule preparation role, and have Commit supply composition
 inputs from prepared products so DS-KEY-004/005 makes no schema-side reads after construction. Read
-each key-input target once. Add these inputs to the "VAL-C3c-2 / VAL-C3f" row of the
+each key-input target once. Add these inputs to the key row of the
 [DescriptorPackage preparation demand](commit-validation-impl-plan.md#descriptorpackage-preparation-demand)
 table.
 
-### Group D — Capability 4
+### Group D — Relationship mutation consistency
 
 Build the occurrence index and target table for DS-OCC and endpoint checks. Extend
 `PreparedRelationship` with the remaining facts. Build prospective buckets from them, and use one
-prepared plan for cardinality, the PVL preflight, and Pass 2. Add these inputs to the Capability 4
+prepared plan for cardinality, the PVL preflight, and Pass 2. Add these inputs to the relationship
 row of the preparation demand table.
 
-Capability 4 owns prospective cardinality and reuses the version-selection logic delivered in
-map-holons #896. Where an inverse allows zero or more sources, cardinality needs no lineage
-resolution.
+Prospective cardinality reuses the version-selection logic delivered in map-holons #896. Where an
+inverse allows zero or more sources, cardinality needs no lineage resolution.
 
 ### Group E — Lifecycle inputs
 
-#834 introduces the small candidate table and the first relationship facts because its own checks
-need them. It measures the reads they add. Creates should add no saved-membership reads.
+**Delivered in #834.** Lifecycle admission groups update candidates by exact saved source, and
+`PreparedRelationship` carries the first relationship facts. Creates add no reads; each update adds
+one `DescribedBy` and one `OwnedBy` read.
 
 ### Group F — Saved-governor vocabulary checks
 
@@ -284,5 +295,5 @@ implementation.
   persistence receiving only a projection?
 - Owner evidence treats live candidates outside the assessed set as an incomplete view. Should this
   become the general completeness rule?
-- Does VAL-C3e need a per-transaction cache for standalone owner evidence, or is per-call cost
-  acceptable for producer use?
+- Does the producer compose-and-set helper need a per-transaction cache for standalone owner
+  evidence, or is per-call cost acceptable for producer use?
