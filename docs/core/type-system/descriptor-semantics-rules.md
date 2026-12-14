@@ -700,6 +700,9 @@ arrays are invalid and are never normalized to absence. Element typing, array
 constraints, and indexed findings use the same shared value semantics.
 BaseValueValueType includes arrays; the contextual default rule above still selects
 the holding property's exact ValueType rather than the broad representation type.
+Explicit enum/bytes literals already carry their native representation, including in
+DefaultValue. Contextual resolution validates that representation; it does not convert
+strings into enum tokens or integer arrays into bytes scalars.
 
 ### 2.7 Relationship-Descriptor Integrity
 

@@ -146,65 +146,114 @@ a second default resolver.
 
 ## TDL and JSON import literals
 
-Human-authored sources use plain arrays, not runtime serialization tags:
+Concrete syntax determines native representation before descriptor resolution.
+Quoted strings are strings; enum tokens and bytes use explicit scalar literal forms.
+Arrays are ordinary lists of these scalar literals. These rules apply equally to
+ordinary properties and DefaultValue declarations.
 
-    Foo ["Nursery", "LineageRegistry"]
+| TDL property literal | Generated / authored JSON property value | Native BaseValue |
+| --- | --- | --- |
+| `"Version"` | `"Version"` | StringValue |
+| `enum("Version")` | `{"EnumValue":"Version"}` | EnumValue |
+| `true` | `true` | BooleanValue |
+| `42` | `42` | IntegerValue |
+| `bytes([0,255])` | `{"BytesValue":[0,255]}` | BytesValue |
+| `["Version","Lineage"]` | `["Version","Lineage"]` | ArrayValue(String) |
+| `[enum("Version"),enum("Lineage")]` | `[{"EnumValue":"Version"},{"EnumValue":"Lineage"}]` | ArrayValue(Enum) |
+| `[true,false]` | `[true,false]` | ArrayValue(Boolean) |
+| `[1,-2]` | `[1,-2]` | ArrayValue(Integer) |
+| `[bytes([1,2]),bytes([])]` | `[{"BytesValue":[1,2]},{"BytesValue":[]}]` | ArrayValue(Bytes) |
 
-The corresponding JSON property is:
+`enum(...)` and `bytes(...)` are literal syntax, not callable functions, descriptor
+names, references, or schema-defined operators. Enum syntax requires a quoted
+string and preserves its exact spelling. Bytes syntax requires a list of integer
+bytes in 0..255; there is no hexadecimal, base64, numeric-string, or floating-point
+conversion. Integer literals retain the signed 64-bit contract and existing SDK
+precision boundary.
 
-    "Foo": ["Nursery", "LineageRegistry"]
+The JSON forms reuse the existing EnumValue and BytesValue scalar tags. Each such
+object has exactly one recognized key and the required payload shape. These two
+reserved literal objects do not introduce general object-valued properties.
+Unknown tags, extra keys, null, malformed payloads, and arbitrary property objects
+fail explicitly. Other scalar runtime envelopes, such as StringValue, are not
+additional source-literal forms.
 
-The property definition supplies the selected array ValueType and ElementValueType.
-Parsing preserves literal content without acquiring descriptors, constructing
-defaults, inferring an enum from token spelling, or introducing a semantic IR.
-Relationship-target arrays retain their existing distinct relationships-map syntax.
+### Source encoding versus runtime wire encoding
 
-For populated source arrays, LoaderHolon's existing native property map carries
-source-shaped values. Reuse the existing transient pool, mapper, staged-source
-association, relationship-resolution passes, and final value-completion pass.
-There is no additional literal property, JSON-string payload, pool, or cache.
+Source arrays remain plain lists of source scalar forms. An enum-array source list
+contains EnumValue objects, but its native runtime/wire value remains
+`{"ArrayValue":{"Enum":["Version","Lineage"]}}`. A bytes-array source list
+contains BytesValue objects, but its runtime/wire value remains
+`{"ArrayValue":{"Bytes":[[1,2],[]]}}`. Source imports do not author ArrayValue
+envelopes. Runtime scalar and array encodings in this specification are unchanged.
+Relationship-target lists and their reference/context markers retain their separate
+relationships-map syntax and meaning.
 
-### Conversion and completion
+### Parsing and LoaderHolon construction
 
-| Source and selected contract | Loader representation and completion |
-| --- | --- |
-| Strings under a string-array contract | Carry ValueArray::String and retain exact strings. |
-| Strings under an enum-array contract | Carry ValueArray::String; after descriptor resolution materialize MapEnumValue elements into ValueArray::Enum. |
-| Booleans under a Boolean-array contract | Carry ValueArray::Boolean; do not accept string or numeric substitutes. |
-| Integers under an integer-array contract | Carry ValueArray::Integer, preserving signed 64-bit values exactly. |
-| Integer lists under a bytes-array contract, such as [[1,2],[255,0]] | Carry ValueArray::Bytes built from bytes-scalar source lists; every byte must be an integer in 0..255. The resolved element descriptor must accept bytes. |
+TDL-to-JSON lowering preserves explicit enum and bytes forms mechanically. JSON-to-TDL
+emits enum(...) and bytes(...) from their recognized source objects. Neither direction
+acquires descriptors, resolves enum membership, supplies defaults, or infers a native
+kind from a property name or token spelling.
 
-The parser/builder recognizes source representation; only the resolved property
-contract establishes semantic validity. Do not choose a semantic type from the
-first item. Mixed or unrepresentable source values fail explicitly with source
-and item location. Never stringify arrays, discard bad elements, sort, or deduplicate.
+The existing loader builder constructs native values directly in LoaderHolon's
+existing property map: EnumValue objects become MapEnumValue, BytesValue objects
+become MapBytes, and populated homogeneous lists become the corresponding ValueArray
+variant. No new literal property, JSON-string payload, intermediate semantic model,
+transport pool, or cache is needed. The guest mapper copies already typed values to
+its staged targets.
 
-A flat [1,2] source list is an integer-array candidate, not two one-byte elements.
-When the property instead selects a bytes scalar, descriptor-aware completion may
-materialize that whole integer list into MapBytes after checking every byte.
-This scalar case does not authorize integer-array to bytes-array coercion.
-Bytes-scalar source lists inside a populated bytes array may be empty.
-No general nested-array, object, null, numeric-string, hexadecimal, or base64
-conversion is implied.
+Determine an array's representation from the explicit scalar forms of all its items,
+not from a descriptor or a guess based on the first item. Mixed representations,
+including a string mixed with an enum token, are invalid. General nested lists such
+as [[1,2],[3,4]] are invalid property literals; byte vectors are permitted only inside
+explicit bytes(...) / BytesValue scalars. A flat [1,2] always denotes an integer
+array, never a bytes scalar. Preserve order and duplicates without sorting,
+deduplication, dropping invalid elements, or stringification.
 
-Only the loader performs these source-completion conversions. An ordinary typed
-runtime assignment with a mismatched array kind is invalid, not silently coerced.
-Unknown enum tokens retain their exact spelling for enum conformance findings;
-never replace them with defaults or infer variants by names outside the selected enum.
+An explicit empty property list [] is invalid; omit an unpopulated property. Do not
+manufacture a provisional empty kind. In contrast, bytes([]) / {"BytesValue":[]} is
+an unambiguous empty bytes scalar. A populated bytes array may contain that scalar,
+subject to its selected scalar constraints.
 
-An explicit empty property array is invalid rather than a source conversion case.
-Omitted array properties remain absent. Do not generate or type empty arrays
-merely to represent omitted values.
+### Descriptor validation and defaults
 
-After relationships are assembled, complete locally authored default declarations
-before populating consumer defaults, then complete imported property values,
-including values supplied by earlier default attempts. The final pass is
-authoritative, preserves authored values, and does not depend on Nursery ordering.
+ValueType and ElementValueType govern conformance, not source representation.
+A string assigned to an enum property, a string array assigned to an enum-array
+property, or an integer array assigned to a bytes-scalar property is a type mismatch.
+No loader, completion, default-population, read, or Commit operation retypes it.
+Unknown explicitly authored enum tokens retain their exact spelling for ordinary
+semantic membership findings; parsing requires no enum descriptor.
 
-Missing or unusable descriptor facts are explicit resolution/interpretation failures.
-Native source-conversion failures follow ordinary loader error handling; semantic
-findings use existing shared validation and Commit reporting. Preserve that
-distinction instead of treating every invalid enum token as a parse error.
+DefaultValue uses the same literal syntax and is native-typed in LoaderHolon before
+any attachment-time or later default-population attempt can copy it. The existing
+contextual ValueType resolver selects the type against which the default is validated;
+it does not choose or change that default's representation. Ordinary producer default
+population can still retry after reference resolution. It copies existing typed
+values and does not need import-origin tests or enum/bytes repair. Commit validates
+final explicit state and supplies no defaults.
+
+Malformed literal/native shapes follow ordinary source/native diagnostic handling,
+with source/property/item attribution. Representable semantic defects, including
+unknown tokens and mismatches against resolved descriptors, follow shared validation
+and Commit reporting. Missing or unusable descriptors remain explicit conformance
+resolution failures and never authorize representation guessing.
+
+## Source-format compatibility
+
+Explicit enum and bytes forms are required in source documents. Prior plain strings
+used as enum tokens must be reauthored explicitly, including scalar and array-valued
+defaults. Prior integer lists intended as bytes scalars, and nested lists intended as
+bytes arrays, must use explicit bytes forms. An already explicit ordinary string or
+integer-array assignment keeps its representation and may consequently fail an
+incompatible descriptor contract.
+
+Generated imports must be regenerated from their authored sources. Decoders must not
+retain descriptor-dependent conversion as a compatibility fallback. Historical
+JSON-in-string values and persisted native values are not automatically migrated,
+reinterpreted, or rewritten. Existing native scalar bytes, hashes, and runtime wire
+encodings remain unchanged; source-format migration is distinct from stored-data
+migration.
 
 ## Diagnostics
 

@@ -352,14 +352,13 @@ not invoke this runtime pipeline. The pipeline begins when `LoaderRefRep` is
 submitted to the guest loader or when a runtime creation path constructs
 application holons directly.
 
-The loader's final sequence is:
+The loading and validation sequence is:
 
 ```text
-construct and resolve explicit graph
+parse explicit scalar/array literals into native LoaderHolon properties
+  -> construct and resolve explicit graph
   -> compute effective contract
-  -> normalize enum defaults
-  -> attempt descriptor-defined defaults
-  -> materialize enum properties
+  -> attempt descriptor-defined defaults using native values
   -> commit
        -> invoke shared Holon Validator
             -> invoke descriptor-kernel semantics
@@ -396,8 +395,9 @@ kernel. It must not duplicate those algorithms.
 
 `with_descriptor()` attempts defaults after successful attachment; available descriptor
 information may still be incomplete. Construction, staging, and clone paths retain their own
-attempts. Holon Loading's final default-population and enum-materialization pass remains
-authoritative after relationship assembly, including for values copied by early attempts.
+attempts. Holon Loading retries ordinary default population after relationship assembly.
+Explicit source literals and defaults already have their native representation before
+attachment, so neither early copying nor later retries require enum/bytes conversion.
 See [best-effort default population](../../descriptors/layered-desc-arch.md#6-best-effort-default-population)
 for triggers, direct attachment without population, idempotence, and the error contract.
 

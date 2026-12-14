@@ -174,7 +174,9 @@ They are not silently ignored or treated as advisory.
 ## Value arrays
 
 The [Value Array Design Specification](value-array-design-spec.md) defines typed
-flat scalar arrays, serialization, source completion, equality, and indexed findings.
+flat scalar arrays, serialization, explicit source literals, equality, and indexed findings.
+Syntax determines representation before descriptor resolution. Constraints and enum
+membership validate values without converting their representation.
 Array property values must be non-empty; optional values are omitted when unpopulated.
 Scalar-specific descriptors reject arrays, while BaseValueValueType includes them.
 Reuse shared preparation and scalar element semantics for enum membership and every
