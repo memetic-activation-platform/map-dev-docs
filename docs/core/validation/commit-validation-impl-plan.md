@@ -235,6 +235,11 @@ are in [Proposed Commit Validation Optimizations](commit-validation-proposed-opt
 preparation; DS-KEY-006 key evidence; #834's keyless Space delivery. Commit stays read-only with
 respect to authored keys. No second composer, uniqueness check or key interpretation in tooling.
 
+**Test boundaries.** Composition, strategy and configuration checks use focused Descriptor Runtime
+tests. Checks that need the prospective Commit view use report-only `assess_commit_candidates`.
+Imports use the manifest-selected Sweettest bootstrap and `LoadHolons` diagnostics. Source binding
+is checked statically by [map-holons #914](https://github.com/evomimic/map-holons/issues/914).
+
 **Corpus key audit and alignment** (former VAL-C3d).
 
 - Add a report-only key audit over canonical Core and every manifest-selected extension, run
@@ -244,9 +249,11 @@ respect to authored keys. No second composer, uniqueness check or key interpreta
   keyless holons under keyed rules; current and historical collisions; and references by key from
   imports or code. Canonical and configured key-rule instances form one population. The audit
   replaces a recorded family-policy matrix. Existing-Space migration is out of scope.
-- Align the corpus until the audit is clean. Every imported population ends with an effective
-  key policy: a keyed strategy with the explicit name or stable-identifier inputs it requires, or
-  explicit `NoneRule` with no `Key`. Cover Validation Rules, design tokens,
+- Align the corpus until the audit is clean. Decide each population's key policy when the audit
+  runs: a keyed strategy with the explicit name or stable-identifier inputs it requires, or explicit
+  `NoneRule` with no `Key`. Until then, [DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87)
+  decision 6 stands: imported populations keep keyed rules while keyless imports are unsupported.
+  Cover Validation Rules, design tokens,
   visualizers/dancers/canvases, themes, meta-design-system instances and theme assignments. Give
   the six specialized visualizer descriptors distinct semantic names. A clean audit shows
   consistency, not intent: a population that merely inherits `NoneRule` still needs a reviewed
