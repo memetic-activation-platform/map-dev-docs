@@ -4,7 +4,7 @@
 >
 > This specification states intended semantics, not a claim of completed runtime delivery.
 > Delivery status and temporary enforcement limits belong in the
-> [implementation plan](commit-validation-impl-plan.md#post-c2-reference-semantics-correction-baseline).
+> [implementation plan](commit-validation-impl-plan.md#3-enforcement-inventory-at-baseline).
 >
 > This specification defines MAP's semantic, descriptor-aware Commit Validation: the validation
 > that determines whether a complete staged Nursery may be persisted.
@@ -1073,7 +1073,7 @@ No whole-Schema membership scan or lineage-head discovery is implied. How declar
 are represented remains an open design question tracked in
 [map-holons #836](https://github.com/evomimic/map-holons/issues/836). The binding's activation
 status and priority remain in the
-[implementation plan](commit-validation-impl-plan.md#readiness-context-retirement-831).
+[implementation plan](commit-validation-impl-plan.md#shared-dependency-and-adoption-handoff).
 
 #### Diagnostic consequences
 

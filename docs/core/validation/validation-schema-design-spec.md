@@ -473,7 +473,7 @@ subject lineage; Rules by `Rule.HolonType` or `ConstraintType.HolonType` in the 
 Classification precedes ownership checks: missing or malformed `ComponentOf` or `RuleOf` produces
 `SchemaOwnership`, rather than making such a subject non-applicable. Exact ownership and direct
 dependency evidence are specified in the [consumer/input matrix](commit-validation-design-spec.md#core-role-recognition).
-The [implementation plan](commit-validation-impl-plan.md#readiness-context-retirement-831)
+The [implementation plan](commit-validation-impl-plan.md#shared-dependency-and-adoption-handoff)
 records the binding's deferred activation and dependency-representation work.
 
 ## Schema-seeded non-authorable rule inventory
