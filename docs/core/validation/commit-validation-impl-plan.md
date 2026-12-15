@@ -223,7 +223,7 @@ are in [Proposed Commit Validation Optimizations](commit-validation-proposed-opt
 | Handoff | Tracking | Owner |
 | --- | --- | --- |
 | [5.1 Semantic key authoring and persistence](#semantic-key-authoring-and-persistence-handoff) | To be created | Pending assignment |
-| [5.2 Shared dependency and adoption](#shared-dependency-and-adoption-handoff) | [#836](https://github.com/evomimic/map-holons/issues/836) (to be reassessed) | Pending assignment |
+| [5.2 Shared dependency and adoption](#shared-dependency-and-adoption-handoff) | [#914](https://github.com/evomimic/map-holons/issues/914) (static source binding and direct dependencies); [#836](https://github.com/evomimic/map-holons/issues/836) (runtime DS-SCHEMA-002) | Pending assignment |
 | [5.3 Typed relationship authoring](#typed-relationship-authoring-handoff) | [#839](https://github.com/evomimic/map-holons/issues/839) | Pending assignment |
 | [5.4 Relationship mutation consistency](#relationship-mutation-consistency-handoff) | RC2/RC3 ([#894](https://github.com/evomimic/map-holons/issues/894), [#895](https://github.com/evomimic/map-holons/issues/895)); Holon Evolution ([#897](https://github.com/evomimic/map-holons/issues/897), [#898](https://github.com/evomimic/map-holons/issues/898)) | Pending assignment |
 | [5.5 Persistence-boundary hardening](#persistence-boundary-hardening-handoff) | To be created | Pending assignment |
