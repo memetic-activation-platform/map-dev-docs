@@ -357,6 +357,13 @@ Commit owns the prospective overlay and affected buckets, not another resolver.
 - Register DS-CARD-001 only for contexts with the required Commit-local view, and evaluate every
   effective `CardinalityConstraint`, conjunctively, through the internal evaluator. Reaching the
   394 attached occurrences is itself the tightening event; re-count before delivery.
+- Before enforcing `OwnedBy`'s `ExactlyOne`, guarantee that every described create reaching first
+  Commit has exactly one current-Space owner. Ownership is stamped at staging, clone staging and
+  `with_descriptor()`, but not when `DescribedBy` is authored directly on a staged create. Decide
+  whether to stamp there or during Commit preparation. Ownership is fixed at first publication,
+  so a holon published unowned cannot be repaired by a successor. Production producers already
+  stamp; fixtures that describe after staging do not. This carries forward the remaining scope of
+  [map-holons #794](https://github.com/evomimic/map-holons/issues/794).
 - Build prospective buckets only from authoritative Commit-local relationship buckets, with
   inverse cardinality on the version selected after the Commit. Grow #834's removal preparation
   into one prepared plan per Commit, built before the first write, that serves cardinality, the
