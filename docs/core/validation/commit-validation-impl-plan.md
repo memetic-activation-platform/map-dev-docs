@@ -1,7 +1,7 @@
 # Commit Validation Implementation Plan v4.0
 ## Foundation Closeout and Functional Capability Handoffs
 
-> **Status, December 15, 2026: foundation closeout pending verification.** The descriptor-aware
+> **Status, December 15, 2026: foundation closeout pending owner assignment.** The descriptor-aware
 > Commit Validation foundation is delivered through map-holons `919a24e`. Original C3 key
 > enforcement, C4 relationship conformance and final persistence convergence are not complete.
 > They now ship with the functional capabilities that need them, each delivering its behavior and
@@ -39,7 +39,7 @@ the design specification. Corpus counts in this plan are snapshots at the record
 ## 1. Foundation closeout
 
 Close this foundation phase after reconciling delivery evidence, recording enforcement limits,
-assigning unfinished obligations and verifying the selected runtime baseline
+assigning unfinished obligations and citing verification evidence for the runtime baseline
 ([DevDocs #121](https://github.com/memetic-activation-platform/map-dev-docs/issues/121)). New key
 APIs, general relationship cardinality and a new dependency mechanism are not prerequisites for
 closeout. Demonstrated regressions in delivered behavior still require repair.
@@ -56,47 +56,46 @@ production persistence gate.
 
 ### Closeout checklist
 
-All items remain pending until evidence is recorded. Documentation alone does not certify runtime
-acceptance or close any original issue or milestone.
+Documentation alone does not close any original issue or milestone.
 
-- [ ] Record the exact runtime revision, schema and artifact revisions, and environment; reconcile
-  the [status ledger](#2-status-ledger) against merged evidence and later baseline changes.
-- [ ] Verify the [enforcement inventory](#3-enforcement-inventory-at-baseline): seeded identities,
-  active bindings, fixed checks, implemented handlers and evaluators, and untraversed subjects,
-  each reported separately.
-- [ ] Run the existing root, build, WASM, formatting, schema verification, validator unit and
-  relevant Sweettest checks on the baseline. Cover bootstrap; semantic rejection, findings and
-  corrected retry; scalar, enum, default and array conformance; supported removals and the keyless
-  Space; atomic rollback and unknown-outcome safety. Record unavailable checks; missing evidence is
-  not a pass. Repair demonstrated regressions before closeout.
+- [ ] Record the exact runtime revision and bootstrap release, and reconcile the
+  [status ledger](#2-status-ledger) against merged evidence.
+- [ ] Confirm the [enforcement inventory](#3-enforcement-inventory-at-baseline) against code at
+  that revision: seeded identities, active bindings, fixed checks, implemented handlers and
+  evaluators, and untraversed subjects, each reported separately.
+- [ ] Cite green CI and the recorded manual evidence for that revision. A rerun is needed only if
+  the baseline changes or a regression is reported; a demonstrated regression is repaired before
+  closeout.
 - [ ] Give each [functional handoff](#5-functional-handoffs) an accountable owner and a tracking
   issue or owning plan. Reconcile [DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87),
   [map-holons #836](https://github.com/evomimic/map-holons/issues/836) and affected cross-track
   references. Transferred C3/C4 acceptance stays outstanding.
-- [ ] Record a dated closeout decision with evidence links, using the scoped claim. Retain the key,
-  dependency and relationship enforcement limits, the production SpaceProfile gate and the public
-  persistence bypasses. Final convergence stays open.
+- [ ] Record a dated closeout decision using the scoped claim. Retain the key, dependency and
+  relationship enforcement limits, the production SpaceProfile gate and the public persistence
+  bypasses. Final convergence stays open.
 
 ### Closeout record
 
-Filled in after verification.
-
 | Item | Value |
 | --- | --- |
-| Runtime baseline | map-holons [`919a24e`](https://github.com/evomimic/map-holons/commit/919a24ebe5f688a53a75ec6aad9757d503906932), the PR #910 merge and `main` head on December 14, 2026 (proposed) |
+| Runtime baseline | map-holons [`919a24e`](https://github.com/evomimic/map-holons/commit/919a24ebe5f688a53a75ec6aad9757d503906932), the PR #910 merge and `main` head on December 14, 2026 |
 | Bootstrap release | `MAP Core Schema-v0.0.12` (generated bootstrap manifest at that revision) |
 | Plan and specification revision | Pending: DevDocs merge of this revision |
-| Environment | Pending |
 | Decision date | Pending |
 
-| Check | Command | Result |
+The baseline needs no fresh test run: this closeout changes no runtime code, and every check below
+ran on the baseline or its reviewed head before merge.
+
+| Evidence | Covers | Source |
 | --- | --- | --- |
-| Formatting | `npm run fmt:check` | Pending |
-| Host, hApp/WASM and web checks | `npm run check` | Pending |
-| Unit tests | `npm run test:unit` | Pending |
-| Schema verification | `npm run map-schema:verify:coreschema`, `npm run test:unit:schema` | Pending |
-| Integration | `npm run sweetest` (Nix) | Pending |
-| Commit audit build | ignored `commit_fact_reuse_tests`, run explicitly | Pending |
+| CI on the `919a24e` push to `main` | SDK wire fixtures, schema artifact verification, light tests, sharded heavy Sweettests, packaged coordinator surface, dance tests | [Run 49294333890](https://github.com/evomimic/map-holons/actions/runs/49294333890) |
+| CI on the reviewed PR head `ba2690bc` | The same jobs | [Run 49178485846](https://github.com/evomimic/map-holons/actions/runs/49178485846) |
+| Manual evidence outside CI | Ignored commit-audit `commit_fact_reuse_tests` run; Commit performance captures against the #892 baseline | [PR #910](https://github.com/evomimic/map-holons/pull/910) description |
+| Inventory and ledger accuracy | §2 and §3 match the code at `919a24e` | Review of the DevDocs PR that publishes this revision |
+
+The CI jobs cover bootstrap; semantic rejection, findings and corrected retry; scalar, enum,
+default and array conformance; supported removals and the keyless Space; and atomic rollback and
+unknown-outcome safety.
 
 ---
 
