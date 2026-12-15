@@ -152,6 +152,7 @@ scope ([design spec §7.3](commit-validation-design-spec.md#73-coverage-and-stag
 | Value-constraint evaluators | 6: StringLength, BytesLength, NumericRange, ItemCount, UniqueItems, PositionalStringTemplateSyntax |
 | Canonical value-constraint attachments | 2: `Length16k` on `MapStringValueType`, `ValidSyntax` on `PositionalStringTemplateValueType` |
 | `CardinalityConstraint` attachments on relationship descriptors | 394, not reached: no relationship traversal |
+| Detached canonical attachments | None: `Length16k`, detached in VAL0, was restored by #811 |
 
 ### Rules by status
 

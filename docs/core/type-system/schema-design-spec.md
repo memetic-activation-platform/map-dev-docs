@@ -913,6 +913,8 @@ validation of authored declaration keys and the `instance_keyrule` shorthand.
   selects exactly one version. Two versions of one lineage still violate this source-binding
   requirement. Ordinary saved-key lookup selecting one applicable version does not prove this
   package-source uniqueness; assess the authored package/dependency scope independently.
+  A static `map-schema` check verifies this binding against each Schema's transitive `DependsOn`
+  closure in schema verification and CI; it checks authored provenance and selects no versions.
   Cross-schema qualification and key aliases require explicit schema policy.
 
 #### Key-producing relationship inputs
