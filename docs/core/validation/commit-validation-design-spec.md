@@ -68,11 +68,13 @@ Consumers such as Agent Spaces own their declarative domain commitments, includi
   Nursery and are not live validation or node-persistence candidates. After confirmed rollback,
   retry uses the host's pre-attempt editable candidates rather than guest Committed state.
 - [Core Schema bootstrap](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#first-space-bootstrap)
-  stages the described `CoreSchemaSpace` and Core Schema graph through the ordinary loader and
-  persists them through Commit. The
+  stages one keyless HolonSpace, designates it for the load, and stages the Core Schema graph
+  through the ordinary loader, as the
+  [loader provisioning contract](../holon-data-loader-design-spec.md#contextual-target-loading_space)
+  defines. Commit validates and persists the Space and graph together. The
   [internal provisioning mode](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#bootstrap-authorization-boundary)
-  begins without a current Space and authorizes the fixed `LocalHolonSpace` infrastructure
-  locator write after the graph commits.
+  begins without a saved current Space and authorizes the fixed `LocalHolonSpace` infrastructure
+  locator write after the graph commits, within the same outer call.
 - Holon deletion is outside this specification. Current `DeleteHolon` paths perform immediate
   deletion without Commit, while descriptor-independent PVL validates the structural deletion
   target. A future deletion-semantics design must define `Allow` / `Block` / `Cascade` behavior
@@ -411,6 +413,10 @@ Prepare these as named demand of the consumers that need navigation vocabulary. 
 need only authored members do not require them. Index construction performs no backend reads
 after its inputs are prepared. Retention and requested-empty completeness do not depend on a
 particular cache capacity.
+
+A product restored from the registry and the same product computed from the candidate graph are
+interchangeable. Both yield the same definition identities, provenance, guard facts and check
+behavior, including navigation discovery for a saved type with a pending local `SourceOf` inverse.
 
 ### 5.1 Violation and report types
 
@@ -1268,9 +1274,9 @@ order:
    `Validated`. Any finding marks the relevant staged holon `Invalid` where applicable and
    rejects the complete assessed candidate set before any write. When the report is accepted,
    Commit marks successfully assessed staged holons `Validated` and executes persistence from the
-   accepted Nursery workset. Node persistence uses the assessed candidate set. Relationship
-   persistence may also revisit already committed staged entries so an incomplete prior attempt can
-   complete Pass 2; an empty validation candidate set must not bypass such pending work.
+   accepted Nursery workset. Node and relationship persistence use the assessed candidate set of
+   this attempt. Entries committed by an earlier successful call are not revisited, and a confirmed
+   rollback leaves no committed entries to resume.
 
 Mutations may mark their prior observed result `ValidationRequired`, but Commit does not use that
 state to select work. Aggregate validation may invalidate a holon that had been `Validated` in a
@@ -1366,6 +1372,53 @@ Static function or enum dispatch selected by the encountered rule key, with inte
 evaluation keyed by concrete constraint type, is the initial implementation mechanism. It
 preserves configured invariant data and stable rule identities without prematurely introducing
 dynamic dispatch.
+
+### 7.4 Constraint declaration assessment
+
+Declaration assessment checks whether constraint declarations are well formed. It is separate
+from subject constraint evaluation and never requires an evaluator: a well-formed attachment whose
+constraint type has no subject evaluator passes declaration assessment.
+`UnsupportedConstraintType` is reserved for a subject traversal that reaches the attachment.
+
+| Check | Route | Subject |
+| --- | --- | --- |
+| `DS-CONSTRAINT-001` inherited-obligation preservation | `InheritedValueConstraintNonRelaxation.ValidationRule`, prepared on the constrained descriptor and dispatched at `MetaTypeDescriptor.HolonType` | Constrained descriptor |
+| `DS-CONSTRAINT-002` attachment applicability | Fixed declaration check; no seeded rule identity | Constrained descriptor |
+| `DS-CONSTRAINT-003` configuration validity | Fixed declaration check; no seeded rule identity. A future binding belongs at `ConstraintType.HolonType` | Configured constraint holon |
+
+Assessment consumes prepared package contributions through exact bound references, without
+saved-source substitution. It covers configured constraints reached through descriptor
+attachments and staged constraints owned by a Schema without an attachment. Schema scope organizes
+the results; it does not enumerate every Schema member or revalidate unstaged saved definitions.
+A reusable dependency-owned constraint is checked once in each relevant Schema scope, and
+declaration assessment never changes `RuleOf` or `ComponentOf` ownership.
+
+Preservation compares selected constraint identities and their original declaring descriptors,
+not local intervals. A broader local contribution is valid when the inherited obligation is
+retained. Configuration checks cover declared parameter membership, the family-specific
+non-negative bounds and conditional inclusivity defined by `DS-CONSTRAINT-003`, the cardinality
+exception, and presence-only uniqueness. Requiredness and native-kind checks of the constraint's
+own contract remain with ordinary subject validation.
+
+Findings use one Schema-scoped collector, never a candidate's collector. The first encounter of a
+configured constraint emits findings against that constraint, even when it is reached through
+another descriptor; later encounters reuse the result. Before outcomes are installed, findings are
+routed by structured subject identity to the corresponding live staged candidate. Findings without
+a staged subject go to the response carrier. Attribution does not depend on candidate order, and
+the whole Schema collector is never installed on the candidate that encountered a constraint first.
+
+`DS-CONSTRAINT-003` parameter membership and `DS-PROP-003` may both report the same populated
+undeclared parameter. Both findings are retained without cross-rule deduplication; neither check
+executes twice.
+
+A malformed but readable declaration produces findings, and dependent attachment checks report
+blocking findings where needed. An operational read failure invalidates the whole assessment. A
+corrected retry builds a fresh scope from the referenced saved versions and explicit staged
+candidates.
+
+Declaration observations count effective attachments visited (`constraint_attachment_count`) and
+distinct configured constraints checked (`constraint_declaration_count`). Neither increments
+`effective_constraint_count`, which counts subject evaluation only.
 
 ## 8. Holon Validation
 
@@ -1685,6 +1738,16 @@ persistence, source-chain conflict reload/revalidation, and retry/failure behavi
 Validation supplies the assessed prospective deltas and accepted report; it does not redefine
 concurrency or the SmartLink persistence protocol.
 
+Each candidate carries the relationship persistence scope that Pass 1 selects for it. `Full`
+applies to creates and version-producing updates: Pass 2 persists every commit-eligible
+relationship collection. `TouchedOnly` applies to graph-only updates: Pass 2 applies net deltas
+within the touched collections only. The scope and the touched relationship names survive wire
+projection, binding and rebinding without broadening, so a corrected retry after rejection persists
+the same relationship set an unrejected attempt would have. The staged wire form
+requires the scope, so graph-only work cannot default to `Full`, and the SDK guard rejects
+unknown values. Empty collections perform no descriptor resolution or persistence work under
+either scope.
+
 ### 12.5 Cross-Space boundary
 
 An inverse whose source belongs to another MAP Space may be materialized later through MAP's pull
@@ -1805,6 +1868,23 @@ The implementation and its tests must demonstrate at least:
 - an effective attached constraint without a compatible handler produces
   `UnsupportedConstraintType`, identifies both the constraint instance and concrete constraint
   type, and blocks Commit;
+- the expected binding inventory is checked from canonical TDL independently of registration
+  metadata; every `CoreValidationRuleName` has a registration, and every active binding selects an
+  implemented one;
+- a well-formed attachment without a subject evaluator passes declaration assessment, while a
+  subject traversal that reaches it rejects with `UnsupportedConstraintType`;
+- findings for a shared invalid constraint keep their subject in either candidate order, including
+  when the constraint itself is not staged;
+- a staged definition whose malformed lineage prevents acquisition receives structural findings,
+  and affected candidates receive explaining guard findings, without an operational abort;
+- a saved governor with an unusable inherited member contributes one aggregate finding per
+  assessment, and the consuming candidate receives a property-specific explaining finding;
+- restored and computed products of the same definition produce identical identities,
+  provenance, guard facts and findings;
+- the relationship persistence scope and touched relationship names survive wire projection and
+  rebinding;
+- a persistence failure aborts the outer call: fresh reads show none of the attempt's writes, and
+  resubmitting the host's retained work validates it again;
 - a missing required property is assessed even when absent from the property map;
 - a value-kind mismatch prevents value-type-specific rule execution;
 - a local inverse cardinality violation blocks Commit; and

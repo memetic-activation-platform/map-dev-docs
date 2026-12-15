@@ -71,8 +71,12 @@ Every proposal keeps the design specification's preparation contract:
 - acquisition and inheritance stay in the shared descriptor runtime;
 - there is no cross-assessment cache beyond the registered shared products. The Lineage Registry
   (#896) holds committed selections only; Commit never uses it as an overlay for staged candidates;
-- instance reads stay bounded and are counted separately from schema-side reads; and
-- Commit and standalone paths share one algorithm per rule.
+- instance reads stay bounded and are counted separately from schema-side reads;
+- Commit and standalone paths share one algorithm per rule; and
+- a saving means removed demand. Batching that only reduces backend calls, or work moved to another
+  phase, is not a saving. Report logical demand, traversed memberships, content reads and
+  computations alongside latency, compared only between captures at matching cache capacity and
+  foundation.
 
 Each new validation product adds a `PreparationEdge` demand event and a post-construction
 zero-read regression test, following the existing preparation tests.
