@@ -3,7 +3,7 @@
 
 > **Status, December 15, 2026: foundation closeout pending owner assignment.** The descriptor-aware
 > Commit Validation foundation is delivered through map-holons `919a24e`. Original C3 key
-> enforcement, C4 relationship conformance and final persistence convergence are not complete.
+> enforcement, C4 relationship conformance and removal of public Commit bypasses are not complete.
 > They now ship with the functional capabilities that need them, each delivering its behavior and
 > validation together. Transferred acceptance criteria remain outstanding.
 
@@ -25,10 +25,10 @@ the design specification. Corpus counts in this plan are snapshots at the record
 
 1. [Foundation closeout](#1-foundation-closeout)
 2. [Status ledger](#2-status-ledger)
-3. [Enforcement inventory at baseline](#3-enforcement-inventory-at-baseline)
+3. [What Commit currently validates](#3-enforcement-inventory-at-baseline)
 4. [Delivery principles](#4-delivery-principles)
-5. [Functional handoffs](#5-functional-handoffs)
-6. [Final coverage and convergence target](#6-final-coverage-and-convergence-target)
+5. [Remaining obligations and feature-driven delivery](#5-functional-handoffs)
+6. [Remaining Commit bypasses](#6-remaining-commit-bypasses)
 7. [Decision record](#7-decision-record)
 8. Appendices: [rule execution map](#appendix-a-rule-execution-map),
    [preparation demand](#appendix-b-preparation-demand),
@@ -66,13 +66,17 @@ Documentation alone does not close any original issue or milestone.
 - [ ] Cite green CI and the recorded manual evidence for that revision. A rerun is needed only if
   the baseline changes or a regression is reported; a demonstrated regression is repaired before
   closeout.
-- [ ] Give each [functional handoff](#5-functional-handoffs) an accountable owner and a tracking
-  issue or owning plan. Reconcile [DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87),
+- [ ] Confirm that every unfinished obligation and its acceptance criteria are retained in
+  [section 5](#5-functional-handoffs), with an explicit status and any known consuming feature.
+  Work committed for delivery needs an accountable owner and an issue or owning plan; work with
+  no scheduled consumer remains deferred. A new project for each group of obligations is not a
+  closeout requirement. Reconcile [DevDocs #87](https://github.com/memetic-activation-platform/map-dev-docs/issues/87),
   [map-holons #836](https://github.com/evomimic/map-holons/issues/836) and affected cross-track
   references. Transferred C3/C4 acceptance stays outstanding.
 - [ ] Record a dated closeout decision using the scoped claim. Retain the key, dependency and
   relationship enforcement limits, the production SpaceProfile gate and the public persistence
-  bypasses. Final convergence stays open.
+  bypasses. Closing the foundation does not complete the deferred enforcement work or remove
+  the [remaining Commit bypasses](#6-remaining-commit-bypasses).
 
 ### Closeout record
 
@@ -101,8 +105,12 @@ unknown-outcome safety.
 
 ## 2. Status ledger
 
-Dates are issue close dates. Each row's PR and issue body hold its requirements and evidence;
-plan v3 holds its task list.
+This section records the delivery history: what each completed piece of work added, which issue
+and PR delivered it, when the issue closed, and what remained unfinished. Use it to trace a
+capability back to its requirements and evidence. Completing a piece of work does not necessarily
+mean Commit enforces every related rule; [section 3](#3-enforcement-inventory-at-baseline) shows
+which checks actually run. The linked issues and PRs contain the requirements and evidence;
+plan v3 retains the detailed task lists.
 
 | Unit | Issue | PR | Closed | Delivered | Stated limits |
 | --- | --- | --- | --- | --- | --- |
@@ -134,64 +142,295 @@ boundary ([#893](https://github.com/evomimic/map-holons/issues/893) /
 
 ---
 
-## 3. Enforcement inventory at baseline
+<a id="3-enforcement-inventory-at-baseline"></a>
 
-Snapshot at map-holons `919a24e`, from canonical schema source (test schemas excluded), the rule
-registry and Commit code. A seeded identity enforces nothing on its own; a binding must reach an
-implemented handler. An accepted report means complete mandatory coverage within the traversed
-scope ([design spec §7.3](commit-validation-design-spec.md#73-coverage-and-staged-delivery)).
+## 3. What Commit currently validates
 
-| Measure | Count |
-| --- | --- |
-| Seeded `ValidationRule` identities | 47 |
-| Registered in `CoreValidationRuleName` | 34 |
-| Bound and implemented | 32 |
-| Registered without implementation, unbound | 2: DS-ENUM-003, DS-SCHEMA-002 |
-| Seeded without registration | 13: DS-KEY-001–005, DS-OCC-001–004, DS-REL-001–003, DS-BIND-002 |
-| Value-constraint evaluators | 6: StringLength, BytesLength, NumericRange, ItemCount, UniqueItems, PositionalStringTemplateSyntax |
-| Canonical value-constraint attachments | 2: `Length16k` on `MapStringValueType`, `ValidSyntax` on `PositionalStringTemplateValueType` |
-| `CardinalityConstraint` attachments on relationship descriptors | 394, not reached: no relationship traversal |
-| Detached canonical attachments | None: `Length16k`, detached in VAL0, was restored by #811 |
+This section shows what Commit actually checks and where enforcement is still missing, rule by
+rule and constraint by constraint. Use it to distinguish a schema declaration or available checking
+code from a check that Commit actually runs. Section 2 explains how the work was delivered; the
+tables below describe the resulting behavior at map-holons `919a24e`, based on the production TDL
+schema and validation code. Test schemas are excluded, and counts describe that revision rather
+than targets for future releases.
 
-### Rules by status
+The first three tables cover checks inside Commit. Two further tables distinguish validation
+required by operations that currently run outside Commit from checks performed by other
+components. An operation's semantic obligations and the location of a structural check are
+different questions: storage-level PVL checks do not establish that deletion policies are enforced.
 
-| Rules | Status | Owner of remaining work |
+### From declaration to enforcement
+
+A rule or constraint goes through four steps:
+
+1. **Declare it** in the TDL schema.
+2. **Attach it** to a type: through `ValidationBindings` for a rule, or `Constraints` for a
+   configured constraint.
+3. **Implement it** in validation code.
+4. **Have Commit invoke it** on the relevant holons, values or relationships.
+
+The tables omit a "Declared?" column: inclusion means the rule or constraint type is declared.
+**Attached?** describes production schema attachments. **Implemented?** describes the available
+checking code, including partial shared support. **Invoked by Commit?** describes whether Commit
+actually performs the check when applicable. "Yes" does not mean the check runs on every Commit;
+it runs when the relevant data is assessed. Numbered notes explain qualifications.
+
+### Rules
+
+There are **47 declared validation rules**, one per row below. Names omit the common
+`.ValidationRule` suffix. Of these, **32 have active attachments and registered implementations**,
+although one has partial coverage. Two more are registered by name without an implementation;
+13 have no registered rule implementation. Shared code or a built-in check can cover part of an
+unregistered rule, as the notes explain.
+
+| Rule | Attached? | Implemented? | Invoked by Commit? |
+| --- | --- | --- | --- |
+| `AtMostOneDirectParent` (DS-STRUCT-002) | Yes | Yes | Yes |
+| `AbstractPropertyParent` (DS-STRUCT-006) | Yes | Yes | Yes |
+| `AcyclicExtendsLineage` (DS-STRUCT-003) | Yes | Yes | Yes |
+| `ExtendsLineageTerminatesAtTypeDescriptor` (DS-STRUCT-004) | Yes | Yes | Yes |
+| `UniqueTypeDescriptorRoot` (DS-STRUCT-005) | Yes | Yes | Yes |
+| `SchemaDependenciesAcyclic` (DS-SCHEMA-001) | Yes | Yes | Yes |
+| `CrossSchemaDependenciesDeclared` (DS-SCHEMA-002) | No [2] | No | No |
+| `LocalInstanceKindAnchorDesignation` (DS-KIND-001) | Yes | Yes | Yes |
+| `InstanceKindAnchorsAreAbstract` (DS-KIND-002) | Yes | Yes | Yes |
+| `TypeDescriptorRootKindException` (DS-KIND-003) | Yes | Yes | Yes |
+| `DescribingCategoryCompatibility` (DS-KIND-004) | Yes | Yes | Yes |
+| `DescriptorMetaTypeCorrespondence` (DS-KIND-005) | Yes | Yes | Yes |
+| `NoInheritedMemberRedeclaration` (DS-CONTRACT-001) | Yes | Yes | Yes |
+| `UniqueSemanticMemberNames` (DS-CONTRACT-002) | Yes | Yes | Yes |
+| `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) | Yes | Partial [1] | Partial [1] |
+| `ContractMemberKindCompatibility` (DS-CONTRACT-004) | Yes | Yes | Yes |
+| `InheritedValueConstraintNonRelaxation` (DS-CONSTRAINT-001) | Yes | Yes | Yes |
+| `DefaultsRequireRequiredProperties` (DS-DEFAULT-001) | Yes | Yes | Yes |
+| `DefaultValueConformance` (DS-DEFAULT-002) | Yes | Yes | Yes |
+| `InverseEndpointCorrespondence` (DS-REL-002) | No | No | No [8] |
+| `DirectionalDeletionDeclarations` (DS-REL-003) | No | No | No [8] |
+| `EffectiveKeyRuleSelection` (DS-KEY-001) | No | Partial [3] | No |
+| `KeyRuleTargetCompatibility` (DS-KEY-002) | No | Partial [3] | No |
+| `ExplicitKeylessBaseline` (DS-KEY-003) | No | No [4] | No |
+| `EnumMemberNamesUnique` (DS-ENUM-001) | Yes | Yes | Yes |
+| `AbstractMemberMinimumEnforcement` (DS-CONFORM-002) | Yes | Yes | Yes [7] |
+| `UniquePropertyMemberBinding` (DS-BIND-001) | Yes | Yes | Yes |
+| `RelationshipOccurrenceGrouping` (DS-OCC-001) | No | No | No [8] |
+| `AdditionalRelationshipPolicy` (DS-OCC-004) | No | No | No [8] |
+| `ExplicitKeylessness` (DS-KEY-004) | No | Partial [3] | No |
+| `KeyPresenceAndValue` (DS-KEY-005) | No | Partial [3] | No |
+| `ConcreteDescribingType` (DS-CONFORM-001) | Yes | Yes | Yes |
+| `KeyUniqueness` (DS-KEY-006) | Yes | Yes | Yes |
+| `NoUndescribedProperties` (DS-PROP-003) | Yes | Yes | Yes |
+| `RequiredPropertyPresence` (DS-PROP-001) | Yes | Yes | Yes |
+| `PropertyValueConformance` (DS-PROP-002) | Yes | Yes | Yes [7] |
+| `BaseValueKindMatchesString` | Yes | Yes | Yes |
+| `BaseValueKindMatchesInteger` | Yes | Yes | Yes |
+| `BaseValueKindMatchesBoolean` | Yes | Yes | Yes |
+| `BaseValueKindMatchesEnum` | Yes | Yes | Yes |
+| `EnumTokenMembership` (DS-ENUM-002) | Yes | Yes | Yes |
+| `EnumTokenNonRetroactivity` (DS-ENUM-003) | No | No | No [5] |
+| `BaseValueKindMatchesBytes` | Yes | Yes | Yes |
+| `RelationshipOccurrenceBinding` (DS-BIND-002) | No | Partial [6] | Partial [6] |
+| `RelationshipEndpointCompatibility` (DS-OCC-002) | No | No | No [8] |
+| `RelationshipCollectionPolicy` (DS-OCC-003) | No | No | No [8] |
+| `RelationshipDescriptorPairing` (DS-REL-001) | No | No | No [8] |
+
+Notes:
+
+1. `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) checks structure, declarations and
+   value policies. Relationship endpoint, collection and occurrence checks remain unfinished;
+   see [typed relationship authoring](#typed-relationship-authoring-handoff) and
+   [relationship mutation consistency](#relationship-mutation-consistency-handoff).
+2. `CrossSchemaDependenciesDeclared` (DS-SCHEMA-002) was deactivated by #829. Its name remains
+   registered, but it has no implementation. Remaining work is recorded under
+   [shared dependency and adoption](#shared-dependency-and-adoption-handoff).
+3. The shared key-rule resolver, read-only composer and configuration checker exist. These supply
+   part of DS-KEY-001/002/004/005, but Commit does not invoke those rules to enforce key conformance.
+   DS-KEY-006 is separate: Commit already checks locally visible historical key-to-lineage
+   uniqueness. The remaining key work is in
+   [semantic key authoring and persistence](#semantic-key-authoring-and-persistence-handoff).
+4. DS-KEY-003 has no registered Commit implementation. Its proposed split between kernel tests
+   and root-schema checks remains an open decision in the semantic key handoff.
+5. `EnumTokenNonRetroactivity` (DS-ENUM-003) has a registered name but no implementation or
+   attachment. Exact-version interpretation supplies the guarantee; no separate runtime check
+   is required.
+6. Commit rejects undeclared authored relationships through a built-in check. That covers part
+   of DS-BIND-002 without invoking `RelationshipOccurrenceBinding` as an attached rule.
+7. These attached handlers run, but some enforcement lives in built-in checks:
+   `PropertyValueConformance` records rule execution while the value-checking path reports value
+   violations; `AbstractMemberMinimumEnforcement` records execution while built-in member checks
+   enforce the minimums. Neither handler repeats those checks.
+8. General relationship checks were deferred to C4. Commit does not yet run these occurrence
+   and relationship-definition rules. Endpoint work is recorded under typed relationship
+   authoring; the other obligations remain under relationship mutation consistency.
+
+### Constraints
+
+This table lists the **seven concrete Core constraint types**. "Attached?" means that a
+configured instance of the type is attached through `Constraints`; declaring the type itself
+does not attach it. The production schema has **two value-constraint attachments** and
+**394 relationship-cardinality attachments**.
+
+| Constraint type | Attached? | Implemented? | Invoked by Commit? |
+| --- | --- | --- | --- |
+| `StringLengthConstraint` | Yes [1] | Yes | Yes |
+| `BytesLengthConstraint` | No [2] | Yes | No [2] |
+| `NumericRangeConstraint` | No [2] | Yes | No [2] |
+| `ItemCountConstraint` | No [2] | Yes | No [2] |
+| `UniqueItemsConstraint` | No [2] | Yes | No [2] |
+| `PositionalStringTemplateSyntaxConstraint` | Yes [3] | Yes | Yes |
+| `CardinalityConstraint` | Yes [4] | Partial [4] | No [4] |
+
+Notes:
+
+1. `Length16k` is attached to `MapStringValueType`. It was detached during early delivery and
+   restored by #811. No production attachments remain detached at this revision.
+2. These four evaluators are implemented and connected to Commit's value-checking path, but
+   the production schema has no attachments that invoke them at this revision. Test schemas
+   exercise them. A supported attachment supplied to Commit is evaluated.
+3. `ValidSyntax` is attached to `PositionalStringTemplateValueType`.
+4. The **394 occurrences are attachments, not distinct constraint types**. Configuration and
+   attachment checks exist, but there is no registered relationship-cardinality evaluator.
+   Commit does not yet walk relationship collections to count their members and evaluate these
+   constraints against the proposed result of the Commit. That enforcement was deferred to C4.
+   For example, checking that an `ExactlyOne` declaration is valid does not check that a holon
+   actually has exactly one target for that relationship.
+
+The original rollout policy was to attach a constraint only when its implementation and Commit
+integration were ready. Relationship cardinality attachments were added before that enforcement
+was delivered. Their declarations remain in the schema, with the missing enforcement recorded
+as outstanding work.
+
+### Built-in checks
+
+These checks do not need their own schema rule attachment. Some enforce parts of the named
+rules above; they are listed here to show where that enforcement actually happens.
+
+| Built-in check | Implemented? | Invoked by Commit? |
 | --- | --- | --- |
-| DS-STRUCT-002–006, DS-KIND-001–005, DS-CONFORM-001–002, DS-CONTRACT-001–004, DS-CONSTRAINT-001, DS-BIND-001, DS-PROP-001–003, BaseValueKindMatches ×5, DS-ENUM-001–002, DS-DEFAULT-001–002, DS-SCHEMA-001, DS-KEY-006 | Active | DS-CONTRACT-003 relationship portion: [5.4](#relationship-mutation-consistency-handoff); composed keys: [5.1](#semantic-key-authoring-and-persistence-handoff) |
-| DS-ENUM-003 | Not enforced; guaranteed by exact-version interpretation | No consumer needs a runtime check |
-| DS-SCHEMA-002 | Not enforced; deactivated by #829 | [5.2](#shared-dependency-and-adoption-handoff) |
-| DS-KEY-001–005 | Not enforced | [5.1](#semantic-key-authoring-and-persistence-handoff) |
-| DS-OCC-002 | Not enforced | [5.3](#typed-relationship-authoring-handoff) |
-| DS-OCC-001, -003, -004; DS-REL-001–003; DS-BIND-002 | Not enforced; the fixed undeclared-relationship check covers part of DS-BIND-002 | [5.4](#relationship-mutation-consistency-handoff) |
+| Constraint attachment applicability (DS-CONSTRAINT-002) | Yes | Yes [1] |
+| Constraint configuration validity (DS-CONSTRAINT-003) | Yes | Yes [1] |
+| Reject undeclared authored relationships | Yes | Yes [2] |
+| Reject duplicate updates to one saved source | Yes | Yes |
+| Enforce permission to create a successor version | Yes | Yes |
+| Preserve relationship membership fixed at first publication | Yes | Yes [3] |
+| Preserve the governing descriptor across versions | Yes | Yes |
+| Check supported relationship removals | Partial [4] | Partial [4] |
+| Check property values and their effective constraints | Yes | Yes [5] |
+| Check native array kinds and individual elements | Yes | Yes [5] |
+| Check every proposed node and SmartLink against PVL before the first write | No [6] | No [6] |
 
-### Fixed checks
+Notes:
 
-| Check | Codes |
-| --- | --- |
-| Constraint declarations ([design spec §7.4](commit-validation-design-spec.md#74-constraint-declaration-assessment)) | DS-CONSTRAINT-002, DS-CONSTRAINT-003 |
-| Undeclared authored relationships | `UndeclaredRelationship` |
-| Lifecycle admission | `DuplicateSavedSource`, `InstanceVersioningDenied`, `FixedMembershipChanged`, `FixedMembershipPolicyUnavailable`, `GoverningDescriptorContinuity` |
-| Relationship removal | `UnsupportedRelationshipRemoval`, coordination required |
-| Value traversal | `UnresolvedLocalDependency`; unsupported reached constraints fail closed |
+1. These checks assess declarations, separately from checking actual values or relationship
+   counts. A well-formed constraint can pass declaration checks even when no evaluator exists.
+   [Design spec §7.4](commit-validation-design-spec.md#74-constraint-declaration-assessment)
+   defines the checked declarations and reporting.
+2. Reports `UndeclaredRelationship`; this is the partial DS-BIND-002 coverage in the rule table.
+3. Reports `FixedMembershipChanged` or blocks with `FixedMembershipPolicyUnavailable`.
+   The other lifecycle checks report `DuplicateSavedSource`, `InstanceVersioningDenied` and
+   `GoverningDescriptorContinuity`.
+4. #834 delivered bounded removal support, not general relationship validation. Unsupported
+   removals produce `UnsupportedRelationshipRemoval`; cases needing unavailable coordination
+   also block. General cardinality and occurrence-policy enforcement remain unfinished.
+5. Commit checks applicable property values, array elements and reached value constraints.
+   Missing required inputs produce an explaining blocker such as `UnresolvedLocalDependency`.
+   A reached constraint with no compatible evaluator blocks with `UnsupportedConstraintType`.
+   These checks do not walk relationship collections.
+6. Storage already performs defensive PVL checks during persistence; a failure aborts the whole
+   call. The missing step is checking the complete proposed write set before starting writes;
+   see [persistence-boundary hardening](#persistence-boundary-hardening-handoff).
 
-### Known limits
+### Validation required on operations outside Commit
 
-- `DS-CONTRACT-003` is enforced for structure, declarations and value policies. Its endpoint,
-  collection and occurrence policies arrive with [5.3](#typed-relationship-authoring-handoff) and
-  [5.4](#relationship-mutation-consistency-handoff).
-- `holon_storage_persist`, `smartlink_put` and `smartlink_delete` remain production externs that
-  bypass Commit ([§6](#6-final-coverage-and-convergence-target)).
-- PVL failures are caught by storage's defensive checks during Pass 1 or 2, which aborts the whole
-  call; there is no pre-write PVL check.
-- Production SpaceProfile creation, replacement and revival stay gated on effective selection and
-  prospective inverse cardinality.
-- Unknown-outcome recovery is deferred; `OutcomeUnknown` prevents unsafe replay only.
+These are obligations of operations that currently execute without Commit. "Enforced today?"
+asks whether the operation actually performs the check at the recorded baseline. Being outside
+the Commit implementation scope does not mean an operation has no validation obligations.
+
+| Operation and required check | Implemented? | Enforced today? |
+| --- | --- | --- |
+| `DeleteHolon`: honor the type's `InstanceDeletionAllowed` policy | Yes | Yes [1] |
+| `DeleteHolon`: require an existing exact version and refuse a version with a visible successor | Yes | Yes [1] |
+| `DeleteHolon`: validate the structural deletion target | Yes | Yes [2] |
+| `DeleteHolon`: apply relationship deletion policies (`Allow` / `Block` / `Cascade`) | No [3] | No [3] |
+| `DeleteHolon`: assess effects on affected relationships and other changes in the same transaction | No [3] | No [3] |
+| Direct storage writes: apply the semantic checks required for creates, updates and relationship mutations | Partial [4] | No [4] |
+
+Notes:
+
+1. Deletion is immediate. The transaction mutation facade checks `InstanceDeletionAllowed`, and
+   the guest service checks the saved version and visible successors. An existing visible Delete
+   is treated as success rather than writing another Delete. These checks do not provide general
+   relationship deletion semantics.
+2. Descriptor-independent PVL checks that the Delete targets a `Create` or `Update` action for a
+   `HolonNode`. This is a structural check, listed again by execution location in the next table;
+   it does not establish permission under relationship policies.
+3. Semantic deletion work remains deferred. The deletion design must settle `Allow` / `Block` /
+   `Cascade`, affected-relationship assessment and whether deletion should be staged through
+   Commit. These are outstanding requirements and design decisions, not completed validation.
+   See the [deletion boundary in the design spec](commit-validation-design-spec.md#2-design-invariants).
+4. Some semantic checking code exists in Commit, but the direct storage entry points do not run
+   that assessment. The remedy is to internalize or restrict those entry points, rather than add
+   another semantic validator. [Section 6](#6-remaining-commit-bypasses) lists the bypasses.
+
+### Checks performed elsewhere
+
+This table identifies checking mechanisms and where they execute. A check here may protect an
+operation above or a write initiated by Commit. Its existence does not establish that every
+semantic obligation of that operation has been implemented.
+
+| Check | Where it runs | Implemented? | Runs today? |
+| --- | --- | --- | --- |
+| Node and SmartLink PVL checks at the storage write boundary | Coordinator storage code | Yes | Yes [1] |
+| Descriptor-independent structural and lifecycle PVL checks, including deletion-target validity | Holochain Integrity validation | Yes | Yes [2] |
+| Verification of generated schema artifacts | Schema verification and CI | Yes | Yes [3] |
+| Authored source binding and direct cross-schema dependencies (#914) | Planned static `map-schema` verification and CI | No [4] | No [4] |
+
+Notes:
+
+1. Storage checks each node or SmartLink as it is written. These checks are separate from the
+   unfinished Commit step that would check the complete write set before the first write.
+   Storage refusal aborts the outer Commit call, preventing partial publication.
+2. Integrity validates descriptor-independent storage facts. It does not resolve schema
+   descriptors or enforce `Allow` / `Block` / `Cascade`. Coordinator preflight reuses shared pure
+   rules but does not replace Integrity's operation routing and target-dependency checks. See
+   the [PVL design](pvl-design-spec.md) and [PVL implementation plan](pvl-impl-plan.md).
+3. Baseline CI includes schema artifact verification. Passing it does not establish the new
+   source-binding and direct-dependency guarantees assigned to #914.
+4. #914 tracks a static check of authored references against each Schema's dependency scope,
+   including direct dependencies for cross-schema references. A prototype found no violations
+   in the 13 canonical import packages; the production verification/CI check remains outstanding.
+   It selects no runtime versions and does not replace runtime DS-SCHEMA-002 enforcement in #836.
+   See [section 5.2](#shared-dependency-and-adoption-handoff).
+
+### What passing Commit validation means, and what remains open
+
+Before writing changes, Commit collects the validation findings in an internal validation report
+and uses it to decide whether the proposed changes pass validation. Any finding rejects the
+changes. The report itself stays internal; its findings are included in the Commit response.
+Passing validation allows persistence to proceed, but does not establish that saving succeeded.
+
+Passing validation means the required checks passed for the data Commit actually examined.
+It does not prove that every declared rule or attached constraint was enforced. If Commit
+encounters a required rule or constraint it cannot execute, it blocks; that protection cannot
+detect constraints on relationships it does not yet examine. See
+[design spec §7.3](commit-validation-design-spec.md#73-coverage-and-staged-delivery).
+
+Other limits remain:
+
+- `holon_storage_persist`, `smartlink_put` and `smartlink_delete` are production entry points
+  that can bypass Commit. Their restriction is part of the
+  [remaining Commit bypasses and entry-point inventory](#6-remaining-commit-bypasses).
+- Production SpaceProfile creation, replacement and revival remain gated on effective version
+  selection and prospective inverse-cardinality enforcement.
+- `OutcomeUnknown` prevents unsafe replay after an uncertain result. Recovery from that state
+  remains deferred.
 
 ---
 
 ## 4. Delivery principles
 
-These govern every functional capability that extends Commit validation.
+These principles guide planning and delivery from this closeout forward. Use them when assigning
+the remaining work and planning new features: each feature delivers the validation needed to
+support its behavior. They describe how future work should be delivered; sections 2 and 3 record
+what has already been delivered and what Commit currently checks.
 
 - A capability is complete only when it shows an observable accept or reject outcome for a real
   holon through a real consumer path, with its validation running on public Commit.
@@ -213,23 +452,91 @@ These govern every functional capability that extends Commit validation.
 
 ---
 
-## 5. Functional handoffs
+<a id="5-functional-handoffs"></a>
 
-Each handoff names an owner, the foundations to reuse, its obligations, the acceptance it retains
-from the original capabilities, and its open gates. Where no issue exists, the handoff section is
-the requirement destination until an owner publishes one. Performance proposals and their owners
-are in [Proposed Commit Validation Optimizations](commit-validation-proposed-optimizations.md).
+## 5. Remaining obligations and feature-driven delivery
 
-| Handoff | Tracking | Owner |
+This section preserves the unfinished work from the old plan and the evidence still required to
+show it is complete. The groups below organize requirements; they are not replacement projects
+for C3 or C4. Feature priorities determine when the work is implemented. A feature that introduces
+or expands supported behavior must deliver the validation that behavior requires.
+
+A known consumer identifies a reason to implement an obligation. It does not assign the work to
+that feature's owner or schedule it. Obligations without a scheduled consumer remain explicitly
+deferred here. Existing issues retain their tracking role; this edit does not assign owners or
+change their status. Core Schema release prerequisites and persistence integrity gaps also remain
+explicit, even where they need a priority decision separate from a domain feature.
+
+| Remaining work | Known consumer or delivery trigger | Tracking and status |
 | --- | --- | --- |
-| [5.1 Semantic key authoring and persistence](#semantic-key-authoring-and-persistence-handoff) | To be created | Pending assignment |
-| [5.2 Shared dependency and adoption](#shared-dependency-and-adoption-handoff) | [#914](https://github.com/evomimic/map-holons/issues/914) (static source binding and direct dependencies); [#836](https://github.com/evomimic/map-holons/issues/836) (runtime DS-SCHEMA-002) | Pending assignment |
-| [5.3 Typed relationship authoring](#typed-relationship-authoring-handoff) | [#839](https://github.com/evomimic/map-holons/issues/839) | Pending assignment |
-| [5.4 Relationship mutation consistency](#relationship-mutation-consistency-handoff) | RC2/RC3 ([#894](https://github.com/evomimic/map-holons/issues/894), [#895](https://github.com/evomimic/map-holons/issues/895)); Holon Evolution ([#897](https://github.com/evomimic/map-holons/issues/897), [#898](https://github.com/evomimic/map-holons/issues/898)) | Pending assignment |
-| [5.5 Persistence-boundary hardening](#persistence-boundary-hardening-handoff) | To be created | Pending assignment |
-| [5.6 Related tracked work](#56-related-tracked-work) | [#913](https://github.com/evomimic/map-holons/issues/913), [#903](https://github.com/evomimic/map-holons/issues/903), [#816](https://github.com/evomimic/map-holons/issues/816), DAHN | Per issue |
+| [5.1 Key authoring and enforcement](#semantic-key-authoring-and-persistence-handoff) | Producer APIs, keyless populations, Theme assignments and Agent Spaces; Core alignment before schema stabilization | Deferred except where adopted by a feature or release plan; relevant decisions remain in DevDocs #87 |
+| [5.2 Source binding and dependencies](#shared-dependency-and-adoption-handoff) | Schema verification, dependency-driven loading and runtime schema authoring | #914 tracks static verification; #836 tracks runtime DS-SCHEMA-002; shared dependency design remains authoritative |
+| [5.3 Typed relationship authoring](#typed-relationship-authoring-handoff) | Authoring relationships with compatible endpoints | #839 tracks the feature and its required enforcement |
+| [5.4 Relationship obligations](#relationship-mutation-consistency-handoff) | SpaceProfile lifecycle, typed relationships and supported collection operations | Deferred unless adopted by a consuming feature; RC2/RC3 (#894/#895) and Holon Evolution (#897/#898) supply related infrastructure |
+| [5.5 Persistence integrity and Commit entry points](#persistence-boundary-hardening-handoff) | Guaranteeing pre-write refusal and making Commit the sole persistence gate | Outstanding; needs an explicit priority, owner and tracking decision before delivery is committed |
+| [5.6 Other tracked work](#56-related-tracked-work) | Update staging, measured performance needs and DAHN Theme behavior | Tracked in the linked issues and owning plans |
 
-### Semantic key authoring and persistence handoff
+### How a feature takes on an obligation
+
+When planning a feature:
+
+1. Name the behavior being delivered, its production mutation paths and the invariants it relies
+   on. Identify the obligations below that it must satisfy, including effects on other holons
+   through inverse relationships.
+2. Put those obligations and their applicable acceptance criteria in the feature's issue or plan,
+   with an accountable owner. A feature cannot omit a required check merely to keep its scope
+   small; narrow the supported behavior or deliver the prerequisite instead.
+3. Implement reusable checks in the shared validation and Commit machinery. For example,
+   SpaceProfile may drive cardinality support, but the result belongs in shared relationship
+   validation. Reuse existing selection, occurrence and persistence engines.
+4. Prove acceptance and rejection through the feature's public Commit path. If a new traversal
+   reaches additional attached constraints, evaluate all of them or block; do not silently skip
+   constraints outside the feature's immediate example. Record that broader effect before
+   activating the traversal.
+5. Update section 3 and the obligations below with what was delivered, its evidence and what
+   remains deferred. Completing one feature does not establish completion of all former C3/C4
+   acceptance criteria.
+
+Retained acceptance below is cumulative: it remains outstanding until delivery evidence satisfies
+it, whether one feature or several provide that evidence. Performance proposals in
+[Proposed Commit Validation Optimizations](commit-validation-proposed-optimizations.md) follow
+the feature that needs the affected work. Their groups do not establish a delivery sequence.
+
+### Evidence required from each delivery
+
+Each feature records the runtime revision, schema scope, supported behavior and mutation paths
+being tested. Its evidence must show:
+
+- Valid changes are accepted and invalid changes are rejected before persistence, including
+  violations affecting related holons through inverse relationships. Missing required inputs or
+  unsupported required checks block the changes.
+- Every applicable rule and constraint reached by the feature is checked, including attachments
+  newly reached by shared machinery. Each reached constraint has a compatible evaluator; each
+  active rule binding reaches a compatible implementation. Bindings follow the family-root
+  convention and do not sit on bare `TypeDescriptor`.
+- Any guarantee supplied by the design instead of a dedicated check, such as exact-version enum
+  interpretation, has supporting evidence.
+- Section 3 matches the delivered TDL schema, generated artifacts and code. It distinguishes
+  declarations, attachments, checking code and actual Commit execution, and identifies remaining
+  gaps and unsupported behavior. Deferred obligations stay recorded until evidence closes them.
+
+Source binding and strict-bootstrap key conformance remain acceptance requirements for the
+corresponding work in sections 5.1 and 5.2. Changes affecting Core Schema bootstrap must show
+that the designated Space and Core graph are validated and persisted through the ordinary loader
+and Commit. Each delivery supplies the relevant root checks, formatting, unit, WASM and Sweettest
+evidence. Record any checks that could not run. These requirements belong to the affected delivery;
+there is no aggregate validation milestone.
+
+<a id="semantic-key-authoring-and-persistence-handoff"></a>
+
+### 5.1 Key authoring and enforcement obligations
+
+Producer APIs and populations that need keyless or composed-key behavior drive this work. A
+feature takes on the applicable producer, lookup and enforcement requirements together, rather
+than waiting for every key-related obligation below to be complete. PersonAgent belongs with
+Agent Spaces, and Theme assignment keys belong with Theme delivery. Core corpus alignment remains
+a prerequisite for stabilizing and pinning the Core Schema; extension alignment can follow its
+consuming feature. The full original acceptance below remains outstanding across those deliveries.
 
 **Reuse.** The C3c-2 resolver, read-only composer, configuration checker and declaring-owner
 preparation; DS-KEY-006 key evidence; #834's keyless Space delivery. Commit stays read-only with
@@ -311,7 +618,14 @@ write, and accepts the corrections. The manifest-selected corpus commits with ze
 strict bootstrap with key enforcement active, and failed imports surface through `LoadHolons`
 diagnostics. Key uniqueness evidence claims only locally visible associations.
 
-### Shared dependency and adoption handoff
+<a id="shared-dependency-and-adoption-handoff"></a>
+
+### 5.2 Source binding and dependency obligations
+
+Schema verification drives the static source-binding check in #914. Dependency-driven loading
+drives loader integration with the shared dependency model. Runtime schema authoring drives
+DS-SCHEMA-002 enforcement in #836. These are distinct deliveries; none establishes completion of
+the others. Keep the relevant validation in each feature's acceptance criteria.
 
 [KEA](../architecture/knowledge-evolution-architecture.md#14-dependency-and-adoption-architecture)
 owns dependency and adoption semantics across knowledge artifacts. The
@@ -337,7 +651,13 @@ separates exact references, independent selection and adopted configuration sele
 combined successful load or ordinary saved-key lookup is not accepted as proof of scoped binding.
 Record the supported import scope and its limits until dependency-driven loading lands.
 
-### Typed relationship authoring handoff
+<a id="typed-relationship-authoring-handoff"></a>
+
+### 5.3 Typed relationship authoring
+
+The feature in #839 must support authoring relationships with compatible endpoints and reject
+incompatible ones. Endpoint validation is part of that feature's delivery, together with the
+schema and consumer repairs below. It need not wait for every other relationship obligation.
 
 Before activating DS-OCC-002, reconcile descriptor-valued endpoints with the uniform
 `EndpointCompatible(H, R) iff R ∈ L(D(H))` rule in #839. Align Schema Design §8.5a, §8.5 and §10,
@@ -349,7 +669,27 @@ qualified relationship keys before enforcement.
 **Retained acceptance.** Public Commit rejects an incompatible endpoint before any write, with
 corrected declarations, keys and inverses across the canonical corpus.
 
-### Relationship mutation consistency handoff
+<a id="relationship-mutation-consistency-handoff"></a>
+
+### 5.4 Deferred relationship obligations
+
+This is the register of unfinished relationship work from C4. It has no aggregate delivery owner,
+schedule or completion milestone. Each requirement stays deferred until a consuming feature takes
+it on, subject to the production gates below. Related infrastructure issues do not implicitly own
+all of these obligations.
+
+| Obligation | Known consumer or trigger |
+| --- | --- |
+| Compatible endpoints and paired relationship declarations | Typed relationship authoring (#839) |
+| Occurrence grouping, ordering and duplicate policy | Features exposing the corresponding collection operations; coordinate with RC2/RC3 |
+| Prospective forward and inverse cardinality | Production SpaceProfile creation, replacement and revival is a known consumer |
+| Exactly-one ownership on first publication | Any feature activating `OwnedBy` cardinality must first close the ownership-stamping gap below |
+| Directional deletion declarations and validation of removals | Features relying on those relationship policies; holon deletion remains separately deferred |
+| Extension-rule dispatch and affected-aggregate scheduling | An extension feature requiring those checks; no delivery is scheduled here |
+
+The implementation requirements and acceptance criteria below remain in force when a feature
+takes on the corresponding obligation. Building shared cardinality support may activate more than
+the initiating feature's constraints; its delivery plan must account for every attachment reached.
 
 **Reuse.** #834's exact removal preparation, fixed-membership and atomic-outcome guarantees;
 #896 version selection; #898 stored navigation evidence; RC2/RC3 occurrence and order engines.
@@ -387,11 +727,13 @@ Commit owns the prospective overlay and affected buckets, not another resolver.
   scheduling) before implementing it; the
   [extension-authoring contract](validation-schema-design-spec.md#extension-authoring) stands.
 
-**Activation gates.** #898 and RC3 may activate supported reads and writes without completing this
-handoff; RC3 still enforces its own occurrence identity, position, capacity and intent contracts.
-Production SpaceProfile creation, replacement and revival remain gated on effective selection and
-this handoff's prospective inverse-cardinality enforcement; basic profile fixtures do not satisfy
-the gate. Holon deletion stays out of scope.
+**Production gates.** #898 and RC3 may activate supported reads and writes without completing
+every obligation in this register; RC3 still enforces its own occurrence identity, position,
+capacity and intent contracts. Production SpaceProfile creation, replacement and revival remain
+gated on effective selection and the prospective inverse-cardinality enforcement those operations
+need. Basic profile fixtures do not satisfy the gate. SpaceProfile need not complete unrelated
+relationship obligations, but its delivery must include every check its supported behavior requires.
+Holon deletion stays out of scope.
 
 **Retained acceptance.** A fixture proves cardinality failure only when the Commit-local view is
 supplied, rejects before any relationship write, and proves conjunctive constraints. An accepted
@@ -399,14 +741,24 @@ fixture persists the prepared directions. Strict bootstrap succeeds with the car
 registered. A multi-cell fixture rejects with `RelationshipCoordinationRequired`, while deferred
 remote inverse realization leaves a local Commit complete.
 
-### Persistence-boundary hardening handoff
+<a id="persistence-boundary-hardening-handoff"></a>
+
+### 5.5 Persistence integrity obligations
+
+These gaps affect publication integrity and whether all writes go through Commit. They remain
+explicit even if no domain feature naturally drives them. Choose their priority and release
+requirements directly, and assign an owner and tracking issue when committing to delivery.
+Foundation closeout neither completes nor schedules this work. Atomic rollback already protects
+against partial publication; it does not provide the pre-write checks or remove the bypasses below.
 
 - Run the existing PVL node and SmartLink tag checks over the exact publication workset before the
   first write, using the prepared plan. Refuse the whole Commit and project the refusal without a
   `DS-*` finding. PVL stays descriptor-independent; storage keeps its defensive checks.
 - Internalize `holon_storage_persist`, `smartlink_put` and `smartlink_delete`, or restrict them to
   Commit execution.
-- Holon deletion and unknown-outcome recovery keep their separately deferred contracts.
+- Holon deletion retains the separate obligations and design decisions in the
+  [outside-Commit operations table](#validation-required-on-operations-outside-commit).
+  Unknown-outcome recovery also remains separately deferred.
 
 **Retained acceptance.** Multi-candidate worksets with a later PVL failure (a string within its
 grapheme bound but over the byte ceiling, an oversized node, an oversized SmartLink tag) write
@@ -424,37 +776,37 @@ nothing, and the response distinguishes the refusal from semantic rejection.
 
 ---
 
-## 6. Final coverage and convergence target
+## 6. Remaining Commit bypasses
 
-This is outstanding target acceptance, not a closeout gate. The claim that Commit is the sole gate
-for create, update and relationship-occurrence mutation becomes available only when every item
-holds. Holon deletion is outside the claim.
+Three production storage entry points can write data without going through Commit:
+`holon_storage_persist`, `smartlink_put` and `smartlink_delete`. They must be made internal or
+restricted to Commit execution, as recorded in [section 5.5](#persistence-boundary-hardening-handoff).
+Until then, public create, update and relationship-occurrence mutations do not all pass through
+Commit. Holon deletion has its own
+[validation obligations](#validation-required-on-operations-outside-commit); it is not classified
+as a create, update or relationship-mutation bypass here.
 
-- Every Core constraint type reachable in the canonical corpus has a compatible evaluator; no
-  attachment is detached for want of an evaluator or unreached for want of a traversal.
-- Every authored `ValidationBindings` occurrence has a compatible registered handler, sits at its
-  family root, and none is on bare `TypeDescriptor`.
-- The seeded inventory matches canonical TDL and generated projections, with seeded identities,
-  active bindings, fixed checks and implemented handlers reported separately.
-- Source binding is verified against the shared dependency contract, and strict bootstrap gates key
-  conformance for the supported corpus in CI.
-- Deterministic node and SmartLink PVL failures stop public Commit before any write.
-- Every public create, update and relationship-occurrence path converges on Commit. The production
-  coordinator exports, recorded in `happ/coordinator-surface.toml`, are dispositioned:
+Removing these bypasses does not implement missing validation checks. Likewise, pre-write PVL
+checks remain a separate obligation in section 5.5; atomic rollback already protects against
+partial publication.
 
-  | Export | Disposition |
-  | --- | --- |
-  | `dance`, `dance_adapter` | Supported; every mutation dispatched here uses Commit |
-  | `holon_storage_persist`, `smartlink_put`, `smartlink_delete` | Direct Commit bypasses; internalize or restrict |
-  | `delete_holon_node` (internal, reached through `delete_holon_dance`) | Out-of-scope deletion surface |
-  | `holon_storage_get`, `holon_storage_get_many`, `smartlink_expand`, `smartlink_expand_all`, `smartlink_expand_by_key` | Read-only |
-  | `get_holon_node_by_path`, `get_original_holon_node`, `get_original_holon_node_with_details`, `get_all_deletes_for_holon_node`, `get_oldest_delete_for_holon_node` | Legacy read-only ingress |
+### Production entry-point inventory
 
-  Test probes stay outside the production surface by construction (`npm run check:happ-artifacts`).
-  A future inventory update records each export's call path as well as its disposition.
-- Core Schema bootstrap validates and persists the designated Space and Core graph through the
-  ordinary loader and Commit.
-- Root checks, formatting, unit, WASM and relevant Sweettests pass.
+The production coordinator exports at the recorded baseline are listed in
+`happ/coordinator-surface.toml`:
+
+| Export | Disposition |
+| --- | --- |
+| `dance`, `dance_adapter` | Supported; every mutation dispatched here uses Commit |
+| `holon_storage_persist`, `smartlink_put`, `smartlink_delete` | Direct Commit bypasses; internalize or restrict |
+| `delete_holon_node` (internal, reached through `delete_holon_dance`) | Out-of-scope deletion surface |
+| `holon_storage_get`, `holon_storage_get_many`, `smartlink_expand`, `smartlink_expand_all`, `smartlink_expand_by_key` | Read-only |
+| `get_holon_node_by_path`, `get_original_holon_node`, `get_original_holon_node_with_details`, `get_all_deletes_for_holon_node`, `get_oldest_delete_for_holon_node` | Legacy read-only ingress |
+
+When removing a bypass, trace the affected production entry points to their write paths and
+demonstrate that callers cannot use them to persist changes outside Commit. Update the inventory
+with those call paths and the resulting restrictions. Test probes must remain outside the
+packaged production surface (`npm run check:happ-artifacts`).
 
 ---
 
