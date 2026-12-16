@@ -30,6 +30,7 @@ specifications:
 | Concern | Authoritative document |
 |---|---|
 | Semantic, descriptor-aware decision to persist a staged Nursery | [Commit Validation Design Specification](commit-validation-design-spec.md) |
+| Foundation subject discovery and registration-based feature activation | [Commit algorithm and activation contract](commit-validation-design-spec.md#1-algorithm-overview) |
 | Incremental delivery of Commit Validation | [Commit Validation Implementation Plan](commit-validation-impl-plan.md) |
 | Validation-extension schema shape and its Core boundary | [Validation Extension Schema Design Specification](validation-schema-design-spec.md) |
 | Descriptor conformance and effective-contract semantics | [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) |
@@ -64,6 +65,13 @@ The architecture distinguishes:
 - fixed platform invariants; and
 - temporal governance or evolution policy.
 
+Within Commit, foundation checks protect workset identity, descriptor structure and usable
+interpretation. They execute directly and cannot be disabled; their stable diagnostic codes need
+no schema attachment or feature registration. Feature obligations are additional semantic
+requirements whose attachments declare applicability and whose registrations control enforcement.
+A built-in implementation is not necessarily a foundation check: classification depends on what
+it protects, not where the checking code lives.
+
 `ValidationRule` is therefore a declarative mechanism, not a universal representation of every
 validation requirement. Focused specifications decide which concerns are configured constraints,
 which remain rule holons or fixed algorithms, how they are scheduled, and which context is
@@ -79,7 +87,7 @@ executes `ValidationRule` holons.
 
 | Architectural layer or concern | `ValidationRule` role |
 |---|---|
-| Commit Validation | Evaluates effective `Constraints` and applicable `ValidationBindings` / `ValidationRule` identities, as specified by the Commit Validation Design Specification. |
+| Commit Validation | Runs foundation checks unconditionally, discovers effective `Constraints` and `ValidationBindings`, evaluates enabled feature obligations, and records disabled obligations separately. |
 | Runtime Recognition | May later reuse rule identities or execution machinery, but has no defined `ValidationRule` execution contract yet. Its focused design must establish one if needed. |
 | Application, agreement, and social layers | May adopt `ValidationRule` where declarative, inspectable commitments are useful; they may also enforce workflow, authorization, or governance requirements through their own models. |
 | Descriptor kernel and other fixed Core semantics | Implement fixed semantic algorithms and invariants. They need not be represented by executable rule holons. |
@@ -96,11 +104,22 @@ implementations, result/evidence, `Validate`, rule sets, and non-Commit rule fam
 rule commitments applicable. Its exact Commit selection semantics are defined by the Commit
 Validation Design Specification.
 
+Declaration, attachment, registration and evaluation are separate. An obligation may be defined
+and attached before its evaluator exists, provided the runtime has an explicit disabled feature
+entry. A missing registration is an unexpected gap, not another way to disable a check. Static
+Commit activation is release-defined runtime metadata; it is not selected by a schema author,
+caller, transaction, or AgentSpace governance policy. The extension's future dynamic
+implementation model remains separate.
+
 ### 2.5 Validation results are contextual evidence
 
 A result records that a rule was evaluated over an identified subject in a particular context and
 produced an outcome. It does not, by itself, establish that the rule was appropriate, the context
 was complete, the implementation was trustworthy, or the result is still current.
+
+A disabled-obligation observation instead records that an applicable feature obligation was not
+evaluated. It is not evidence of conformance and is not a violation solely because enforcement
+was disabled.
 
 ## 3. Validation guarantee model
 
@@ -111,6 +130,9 @@ MAP distinguishes the following guarantees.
 Descriptor-relative validation establishes that a subject conforms to its applicable effective
 descriptor contract. Depending on scope, this can include required and permitted properties,
 value-kind and value constraints, local relationship typing, and instantiability.
+
+The stated scope matters: acceptance by a runtime with disabled feature obligations does not
+establish complete conformance to every declared descriptor requirement.
 
 It does not establish that the descriptor is currently recognized, socially legitimate, or active
 in every AgentSpace.
@@ -141,6 +163,13 @@ Commit validation establishes whether a complete staged Nursery may become persi
 It is a semantic acceptance decision for the local Commit, not peer consensus and not Runtime
 Recognition. The Commit Validation Design Specification defines this guarantee, including its
 descriptor-aware rule traversal and bounded relationship scope.
+
+Acceptance requires applicable foundation checks and enabled feature obligations to complete
+without findings. Applicable disabled obligations are recorded as unenforced; they do not become
+findings or imply conformance. Enabled checks with unavailable required context block. Complete
+subject discovery is foundation behavior, independent of evaluator activation; missing subjects
+cannot be excused as disabled obligations. The implementation plan records unfinished shared
+discovery and activation machinery separately from feature evaluator delivery.
 
 ### 3.5 Runtime Recognition
 
@@ -198,16 +227,25 @@ rules, dependency model, and resource limits.
 
 ### 4.2 Commit
 
-Commit is the semantic persistence boundary. Every producer—including loader, API, Dance,
-migration, and programmatic callers—may stage content differently, but no producer owns a separate
-semantic acceptance gate. The Commit Validation Design Specification defines the complete-Nursery
-algorithm and its failure/persistence semantics.
+Commit is the target semantic persistence boundary for create, update and relationship-occurrence
+mutation. Producers—including loader, API, Dance, migration and programmatic callers—may stage
+content differently, but do not own separate semantic acceptance gates. Core Schema bootstrap uses
+the ordinary loader and Commit. Report-only assessment reuses checking without installing outcomes
+or persisting data. The Commit Validation Design Specification defines the complete-Nursery
+algorithm and its failure/persistence semantics; the implementation plan records remaining bypasses.
+
+`DeleteHolon` has a separate immediate-deletion path. Its semantic deletion policies and possible
+future staging remain separately scoped. Operations outside Commit still have validation
+obligations. PVL checks performed by storage or Integrity are distinct from those operations'
+semantic requirements: a structurally valid Delete target does not establish `Allow` / `Block` /
+`Cascade` policy conformance.
 
 ### 4.3 Runtime Recognition
 
 Runtime Recognition applies activation, governance, diagnostic, and recognition policy when data
 is read, navigated, projected, or used. A future focused specification must define its inputs,
 outcomes, caching/revalidation policy, and treatment of later cross-Space inverse conflicts.
+Its descriptor/type activation is not the release-defined enabling of Commit feature evaluators.
 
 ### 4.4 Application, agreement, and social layers
 
@@ -228,12 +266,20 @@ need to navigate upward into their containing object.
 | Holon | its governing HolonDescriptor |
 | Property | the applicable PropertyType |
 | Value | the selected ValueType |
+| Array element | the exact selected ElementValueType, with indexed subject provenance |
 | Declared relationship | the DeclaredRelationshipType |
+| Relationship collection | an affected directional bucket, including an empty bucket or an inverse collection on an unstaged endpoint |
 | Multi-hop pattern | a bounded occurrence/graph scope |
 
 The Commit Validation Design Specification defines the exact inputs, dependency direction, rule
 selection, and canonical traversal for these subjects. In particular, it keeps intrinsic value
 validation independent of the property and holon that happen to contain that value.
+
+The foundation determines subjects before feature activation is applied. Relationship discovery
+includes additions, removals, omitted successor memberships and affected inverse endpoints.
+Features can add specialized prospective-membership inputs through shared preparation interfaces.
+Those inputs are required for enabled consumers; discovering a subject does not require executing
+its disabled evaluator. A supporting read alone does not schedule a holon or justify a whole-Space scan.
 
 ### 5.1 Reference identity and pending collections
 
@@ -258,9 +304,21 @@ uniqueness remain distinct obligations.
 the remaining declarative rule applicability. Both effective collections may accumulate through
 ordinary descriptor relationship semantics. Constraint applicability is declared by concrete
 constraint types through `ApplicableToDescriptorTypes` and evaluated against the constrained
-descriptor's `Extends` lineage; malformed attachment, the handling of unbound rules, and the
-failure behavior of unsupported attached constraints and active rules are defined by focused Commit and schema
-specifications.
+descriptor's `Extends` lineage. Malformed declarations remain independently blocking. Neither
+effective collection enables enforcement by its mere presence.
+
+| Check or registration state | Commit behavior |
+| --- | --- |
+| Foundation check | Run directly, regardless of attachments or feature state; a violation blocks |
+| Applicable feature obligation with Enabled registration | Prepare required context and evaluate; a violation or inability to complete blocks |
+| Applicable feature obligation with Disabled registration | Record subject, obligation, provenance and reason as unenforced; demand no evaluator-only inputs |
+| Applicable feature obligation with missing registration | Block as unsupported; never silently treat it as disabled |
+
+A historical rule identity can name a foundation diagnostic without requiring optional dispatch.
+The [Commit registration contract](commit-validation-design-spec.md#5-resolve-feature-registrations)
+owns keys, static population, implementation routes and exact lookup behavior. Rules select entries
+by encountered rule key; constraints select by concrete type, covering all applicable configured
+instances that entry selects. Enabling a shared evaluator does not permit per-instance exemptions.
 
 Above-PVL validation reuses shared effective-schema computation rather than
 independently traversing inheritance per rule. The
@@ -277,6 +335,10 @@ Implementation modes may include:
 - future Dance-mediated or WASM execution;
 - diagnostic or advisory execution; and
 - human or social review.
+
+These modes describe the broader landscape. Commit currently specifies static release-defined
+registration selection; its disabled state is not advisory execution. Dynamic selection, caller
+profiles and other engines are not introduced by that state.
 
 An implementation mode must state its context requirements, determinism bounds, authority, and
 evidence semantics. No mode may silently strengthen a result beyond what its available context
@@ -305,6 +367,11 @@ owns the corresponding schema model.
 Commit validation uses transient runtime state and diagnostics to decide persistence. That state is
 not automatically part of persisted holon content. Other layers may persist evidence when a
 separate design establishes why it is useful and how it is interpreted.
+
+Completed Commit assessments distinguish blocking findings from disabled-obligation observations.
+The latter identify unenforced requirements separately on accepted and rejected responses and do
+not contribute to violation counts. Outcomes are relative to the runtime release/registration
+configuration; enabling an obligation does not retrospectively certify previously accepted data.
 
 Possible durable evidence includes signed import reports, steward approvals, external audits,
 publication certification, deferred-review completion, and dispute records. Receipt verification
