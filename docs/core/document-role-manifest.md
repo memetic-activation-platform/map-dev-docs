@@ -91,7 +91,9 @@ whole type system or runtime.
 | Commit validation behavior | `validation/commit-validation-design-spec.md` | Normative Commit assessment, outcome, state, and public persistence-gate contract |
 | Relationship occurrence persistence | `transactions/relationship-persistence-design-spec.md` | Normative local bucket, paired persistence, concurrency retry, and deferred cross-Space inverse contract |
 | Validation rule vocabulary and inventory | `validation/validation-schema-design-spec.md` | Core/extension package boundary, rule identities, bindings, and current/target corpus inventory |
-| Commit-validation delivery status | `validation/commit-validation-impl-plan.md` | Foundation closeout, status ledger, enforcement inventory, functional handoffs, convergence target and decision record |
+| Commit-validation delivery closeout | `validation/commit-validation-closeout.md` | Closeout checklist and decision, baseline evidence, full enforcement inventory, transferred obligations and delivery history |
+| Commit-validation foundation implementation | `validation/commit-validation-impl-plan.md` | Candidate PR bundles and dependencies for completing the shared foundation; references design-spec contracts |
+| Validation obligation progress | `validation/validation-obligation-status.md` | Current unfinished obligations, consuming delivery references and completion evidence; not a validation-track implementation sequence |
 | Core Schema bootstrap | `core-schema-bootstrap/core-schema-bootstrap-design-spec.md` | One-time first-space provisioning of the keyless first Space and the Core Schema, readiness, recovery, and later-space schema-source contracts |
 | Agent and AgentSpace domain model | `agent-spaces/agent-spaces-design-spec.md` | Authoritative Agent/Space semantics, Local Sovereign Constitution and lifecycle; remaining design gates are explicit. |
 | MAP Client Security | `security/map-client-security-design-spec.md` | Shared security authority and required guarantees; minimum local implementation contract remains open. |

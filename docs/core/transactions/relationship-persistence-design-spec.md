@@ -241,8 +241,10 @@ source ID, including copied relationships; it leaves predecessor relationships u
 Staging ancestry becomes a persisted Predecessor only for a published successor. The two
 outcomes are alternative dispositions of the same candidate, not coexisting sibling snapshots.
 
-Delivery status and temporary enforcement limits remain in the
-[Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#9-obligation-status-tables).
+The [Commit Validation closeout record](../validation/commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
+preserves baseline enforcement and its limits. The
+[foundation plan](../validation/commit-validation-impl-plan.md) proposes shared validation PRs; the
+[status register](../validation/validation-obligation-status.md) tracks obligation progress for consuming deliveries.
 
 ### Removal effects and retained retry
 

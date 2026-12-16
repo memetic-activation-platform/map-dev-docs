@@ -7,7 +7,7 @@
 > distinction remains useful, but attachment-gated execution assumptions are superseded by the
 > [Commit activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract).
 > Foundation completion and remaining runtime work are tracked in the
-> [current validation plan](commit-validation-impl-plan.md#31-unfinished-foundation-delivery).
+> [current validation plan](commit-validation-impl-plan.md#2-candidate-prs).
 > DOC task completion is not evidence that the validation foundation is complete.
 
 ## Purpose

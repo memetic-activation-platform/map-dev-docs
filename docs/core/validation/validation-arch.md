@@ -31,7 +31,9 @@ specifications:
 |---|---|
 | Semantic, descriptor-aware decision to persist a staged Nursery | [Commit Validation Design Specification](commit-validation-design-spec.md) |
 | Foundation subject discovery and registration-based feature activation | [Commit algorithm and activation contract](commit-validation-design-spec.md#1-algorithm-overview) |
-| Incremental delivery of Commit Validation | [Commit Validation Implementation Plan](commit-validation-impl-plan.md) |
+| Candidate PRs for completing the validation foundation | [Commit Validation Implementation Plan](commit-validation-impl-plan.md) |
+| Current progress on unfinished validation obligations | [Validation Obligation Status](validation-obligation-status.md) |
+| Delivered Commit baseline, history and phase closeout | [Commit Validation Delivery Closeout](commit-validation-closeout.md) |
 | Validation-extension schema shape and its Core boundary | [Validation Extension Schema Design Specification](validation-schema-design-spec.md) |
 | Descriptor conformance and effective-contract semantics | [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) |
 | Relationship persistence and cross-Space inverse materialization | [Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md) |
@@ -291,9 +293,10 @@ Commit may separately prepare prospective relationship collections from actual p
 including graph-only edits and required local inverses. Such collection preparation does not
 substitute descriptor content or establish validity. The
 [Commit reference contract](commit-validation-design-spec.md#33-exact-references-and-subject-identity)
-states the detailed semantics. Its
-[implementation plan](commit-validation-impl-plan.md#9-obligation-status-tables)
-records delivery status and temporary enforcement limits. Each check names its subject and required
+states the detailed semantics. The
+[closeout record](commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
+preserves baseline enforcement and limits; the [implementation plan](commit-validation-impl-plan.md)
+proposes foundation PRs; the [status register](validation-obligation-status.md) tracks obligation progress. Each check names its subject and required
 supporting inputs; a supporting read neither schedules that holon's validation nor justifies a
 whole-Schema scan. Schema cycles, subject-local cross-schema references, and local-Space key
 uniqueness remain distinct obligations.

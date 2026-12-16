@@ -619,7 +619,7 @@ Discrete actions:
 
 The read-only key composition action returns a composed key, explicit
 keylessness, or a composition failure. The
-[producer delivery unit](../validation/commit-validation-impl-plan.md#74-key-authoring-and-enforcement-obligations)
+[producer delivery unit](../validation/commit-validation-closeout.md#c2-key-authoring-and-enforcement)
 assigns the action name.
 
 Discrete actions:
@@ -668,7 +668,7 @@ These may remain available as internal/runtime APIs without becoming command-lev
 
 The explicit compose-and-set action sets the staged key or clears it for
 explicit keylessness. Composition failure leaves the staged key intact. The
-[producer delivery unit](../validation/commit-validation-impl-plan.md#74-key-authoring-and-enforcement-obligations)
+[producer delivery unit](../validation/commit-validation-closeout.md#c2-key-authoring-and-enforcement)
 assigns the action name.
 
 Discrete actions:

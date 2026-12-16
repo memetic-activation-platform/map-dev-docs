@@ -12,8 +12,9 @@ observations are separate from findings.
 > **Status:** Draft — target design
 >
 > This specification states intended semantics, not a claim of completed runtime delivery.
-> Delivery status and temporary enforcement limits belong in the
-> [implementation plan](commit-validation-impl-plan.md#9-obligation-status-tables).
+> The [closeout record](commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
+> preserves the delivered baseline and its limits. The [implementation plan](commit-validation-impl-plan.md)
+> proposes foundation PRs; the [status register](validation-obligation-status.md) tracks obligation progress.
 >
 > This specification defines MAP's semantic, descriptor-aware Commit Validation: the validation
 > that determines whether a complete staged Nursery may be persisted.
@@ -457,7 +458,7 @@ No whole-Schema membership scan or lineage-head discovery is implied. How declar
 are represented remains an open design question tracked in
 [map-holons #836](https://github.com/evomimic/map-holons/issues/836). The feature registration's activation
 status and priority remain in the
-[implementation plan](commit-validation-impl-plan.md#75-source-binding-and-dependency-obligations).
+[implementation plan](commit-validation-closeout.md#c3-source-binding-and-dependencies).
 
 <a id="diagnostic-consequences"></a>
 
@@ -2171,7 +2172,8 @@ It relies on:
   for relationship occurrence persistence and cross-Space inverse materialization.
 
 The [Commit Validation Implementation Plan](commit-validation-impl-plan.md)
-defines the incremental delivery of this target design.
+defines candidate PRs for completing the shared foundation. Feature plans deliver obligation-specific
+enforcement; the [status register](validation-obligation-status.md) tracks progress.
 
 This specification does not define descriptor-independent PVL, dynamic rule implementation
 loading, persisted validation evidence, Runtime Recognition protocol, or cross-Space inverse
