@@ -11,7 +11,9 @@ It is organized around the four jobs assigned to the kernel:
 The shared Holon Validator is the reusable validation entry point. It selects validation scope and
 context, coordinates applicable rules, accumulates violations, and invokes the descriptor kernel
 for the computations and predicates defined here. The validation framework must not independently
-reimplement these semantics.
+reimplement these semantics. The [Commit validation specification](../validation/commit-validation-design-spec.md)
+owns that operation's triggers, traversal, activation and enforcement; this document owns the
+semantic conditions it consumes.
 
 Callers supply an explicit holonic representation. How that representation was authored,
 transported, completed, or staged is outside the kernel's semantic authority.
@@ -50,8 +52,8 @@ kernel must explicitly validate. Explanatory text supplies motivation and conseq
 creating a second version of the computation or rule.
 
 Rule IDs use `DS-<AREA>-<NUMBER>`. Moving a rule does not change its ID, and a retired ID is not
-reused. The index in Section 7 is the implementation checklist for independently testable kernel
-validations.
+reused. The index in Section 7 catalogs independently testable semantic requirements; it does not
+report implementation or activation status.
 
 ### 1.2 Describing Type
 
@@ -1569,12 +1571,11 @@ All applicable constraints must pass, so additive subtype contributions can only
 the admitted collection. `DS-CARD-001` is the stable validation and diagnostic identity for this
 evaluation; it is not a second store of cardinality parameters.
 
-For Commit validation, that collection is the prospective occurrence collection of the current MAP
-Space: locally committed occurrences, minus locally removed or superseded occurrences in the
-Commit, plus locally staged declared occurrences and locally derived inverse occurrences. A
-cross-space inverse occurrence is outside this scope. Its later materialization or recognition does
-not retroactively change the validation result of the declaring Commit. The cross-space commit
-boundary is defined by the [Relationship Occurrence Persistence Design Spec](../transactions/relationship-persistence-design-spec.md).
+The caller supplies the final collection; the kernel does not construct a transaction view.
+For Commit, [prospective occurrence preparation](../validation/commit-validation-design-spec.md#67-prospective-commit-local-occurrence-collections)
+owns the affected buckets, staged and saved contributions, removals, and local inverse effects.
+The [relationship persistence specification](../transactions/relationship-persistence-design-spec.md)
+owns the cross-Space boundary.
 
 Distinct contributions that normalize to one effective occurrence count once when duplicates are
 disallowed. Retained duplicates count separately when duplicates are allowed. Provenance remains
@@ -1713,16 +1714,23 @@ They do not require a separate semantic IR or a persisted effective-descriptor r
 
 ### 6.5 Enforcement Traceability
 
-Implementation staging may defer enforcement of an identified invariant, but it does not change the
-normative semantics. A deferred validator may temporarily assume that loaded schema definitions
-satisfy the invariant. Later validation must implement the rule as written rather than inventing a
-replacement semantic.
+This document defines validity, not which checks a release enforces. Stable `DS-*` identifiers
+name semantic requirements; they do not encode foundation or feature classification, enabled
+state, or implementation status.
 
-This specification does not designate any `DS-*` rule as optional. The implementation plan's
-rule-enforcement matrix is the sole authority for delivery timing and assigns both unified
-descriptor-hierarchy validation and prohibition on abstract describing types to the initial
-kernel/Holon Validator work. Proposed semantics that do not yet have a normative rule are identified
-as proposed where discussed; they are not deferred exceptions to existing rules.
+The [Commit validation specification](../validation/commit-validation-design-spec.md#12-foundation-checks-and-feature-obligations)
+owns that consumer's enforcement contract: interpretation checks run unconditionally, while
+feature obligations are selected by attachments and enabled through explicit registrations.
+Disabling enforcement does not change the invariant or establish conformance. A successful
+Commit assessment proves only its foundation and applicable enabled checks passed; it must
+retain observations for disabled obligations separately from findings. Full conformance, as
+defined here, still requires every applicable semantic condition to hold.
+
+The kernel owns definitions and predicates. Commit owns triggers, subject discovery, bounded
+prospective inputs, obligation discovery, registration lookup, invocation and result aggregation.
+Commit must reuse kernel computations and predicates rather than define competing semantics.
+The [implementation plan](../validation/commit-validation-impl-plan.md) records delivery status
+and the unfinished foundation; this rule index is not evidence of completed enforcement.
 
 ## 7. Validation Rule Index
 

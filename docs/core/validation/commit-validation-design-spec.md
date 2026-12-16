@@ -18,6 +18,11 @@ observations are separate from findings.
 > This specification defines MAP's semantic, descriptor-aware Commit Validation: the validation
 > that determines whether a complete staged Nursery may be persisted.
 
+The [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) define
+what makes descriptors and holons valid. This specification defines how Commit discovers subjects,
+selects checks, prepares inputs and enforces those semantics. Semantic summaries here identify
+consumers of the kernel contract; they do not define a second set of rules.
+
 ## Contents
 
 1. [Algorithm overview](#1-algorithm-overview)
@@ -450,7 +455,7 @@ definitions, and the source Schema's direct declared dependency on each foreign 
 Owning Schemas and referenced definitions supply evidence, not additional validation subjects.
 No whole-Schema membership scan or lineage-head discovery is implied. How declared dependencies
 are represented remains an open design question tracked in
-[map-holons #836](https://github.com/evomimic/map-holons/issues/836). The binding's activation
+[map-holons #836](https://github.com/evomimic/map-holons/issues/836). The feature registration's activation
 status and priority remain in the
 [implementation plan](commit-validation-impl-plan.md#75-source-binding-and-dependency-obligations).
 
@@ -488,8 +493,8 @@ status and priority remain in the
    protocol, which is not defined here.
 4. **Multi-Space recognition.** Recognition through another Space's `ExternalId` and authority to
    version those definitions remain outside this contract until multi-Space design is settled.
-5. **Dependency-check coverage.** DS-SCHEMA-002 remains part of the target design; its inactive
-   delivery status and restoration are recorded in the implementation plan linked above.
+5. **Dependency-check coverage.** DS-SCHEMA-002 remains part of the target design; its delivery
+   and registration-activation evidence are recorded in the implementation plan linked above.
 6. **Effective-specification representation.** The planned EffectiveDescriptor representation
    requires reconciliation with [descriptor semantics §4.2](../type-system/descriptor-semantics-rules.md#42-effective-specification).
    It must represent the existing computed semantics without changing them implicitly. That
@@ -588,7 +593,7 @@ and member-local defects.
 
 | Defect condition | Classification and consumer behavior |
 | --- | --- |
-| Distinct property or relationship definitions claim the same effective name; a member lacks a usable name | Contract-vocabulary guard. Block contract-dependent traversal; never select a contribution. An effective `UniquePropertyMemberBinding` binding attributes one `DS-BIND-001` finding per populated colliding property name, naming the descriptors and owners, and records dispatch. When the rule is not effectively bound, the subject populates no colliding name, or the vocabulary is unusable for another cause, retain the generic blocker. The binding never gates rejection. Independent structural and declaration checks continue. |
+| Distinct property or relationship definitions claim the same effective name; a member lacks a usable name | Direct foundation contract-vocabulary guard. Block dependent traversal; never select a contribution. Attribute one `DS-BIND-001` finding per populated colliding property name to the historical `UniquePropertyMemberBinding` identity, naming descriptors and owners, without requiring a binding or feature dispatch. If the subject populates no colliding name or another vocabulary defect prevents interpretation, retain the generic blocker. Historical bindings never gate rejection or cause duplicate checking. Independent checks continue. |
 | A concrete property has zero or multiple authored `ValueType` targets, or its target cannot be interpreted as a ValueType | Member-value guard. Block only that property's value checks; requiredness and sibling checks continue when their own inputs are usable. |
 | A property or declared relationship member has an incompatible descriptor category | Member guard. Do not interpret that member as the expected category. Other members continue if the vocabulary remains unambiguous. |
 | A relationship member lacks exactly one usable `SourceType` or `TargetType` | Relationship-member guard. Block checks consuming those endpoints; independent checks continue. |
@@ -617,8 +622,9 @@ rejection guarantees; changes to these guarantees require an explicit design ame
 | Governing lineage | Valid `Extends` lineage of the governor | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor |
 | Contract ambiguity | No contract-wide conflict, such as conflicting declarations of one member name | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor; the defect classification above determines scope |
 | Member value contract | Exactly one usable `ValueType` for a consumed property | That property's value checks | The existing per-property finding |
-| Binding dispatch | Registered implementation; compatible level, family, declaring role, and native kind | That binding only | `UnsupportedValidationRule` or `IncompatibleValidationBinding`; a missing prepared role stays an implementation error |
-| Constraint attachment | Exactly one describer, usable concrete ConstraintType lineage, applicable attachment, usable configuration, and subject-compatible evaluator | That attachment only | Subject-side `UnresolvedLocalDependency` for authored structural, applicability, or configuration defects; `UnsupportedConstraintType` only for a well-formed applicable attachment without a compatible evaluator |
+| Feature binding lookup | Known explicit registration; if enabled, compatible implementation, level, family, declaring role and native kind | That feature obligation | Missing entry or missing enabled implementation: `UnsupportedValidationRule`; enabled incompatibility: `IncompatibleValidationBinding`. Disabled entries record observations and need no evaluator-only role preparation. A missing fact required by preparation remains an implementation error. |
+| Constraint declaration | Exactly one describer, usable concrete ConstraintType lineage, applicable attachment and usable configuration | The defective contribution and checks requiring its interpretation | Foundation declaration findings and explaining subject-side `UnresolvedLocalDependency` apply regardless of evaluator activation. |
+| Constraint subject evaluation | Known explicit concrete-type registration; if enabled, compatible evaluator and required context | That feature obligation | Missing entry or missing compatible support for an enabled entry: `UnsupportedConstraintType`; missing enabled context: dependency/coordination finding. Disabled entries record non-evaluation without demanding subject-evaluator inputs. |
 | Schema ownership | None for member checks | Nothing beyond membership grouping | `SchemaOwnership` on the member |
 
 An undescribed constraint attachment is an authored defect, not an operational read failure.
@@ -654,7 +660,7 @@ Holon Validation is governed by `D(H)`, the staged holon's governing descriptor.
 whole-holon rules and orchestrates downward delegation; it does not make property or value rules
 depend on the holon itself.
 
-Its rules include, as implemented and bound:
+Its feature rules include, when applicable and enabled:
 
 - instantiability of the governing type;
 - rejection of populated properties not represented by the effective instance contract; and
@@ -667,42 +673,31 @@ absent properties, and separately enumerates declared relationship occurrences.
 
 ### 3.9 Property subjects and contextual value selection
 
-Property Validation is governed by the concrete `PropertyType` declaration and its shared
-derived commitments. No PropertyType may extend a concrete PropertyType: concrete properties are
-leaves. Abstract property families may contribute inherited constraints and bindings. Property
-name and ValueType are fixed concrete declarations, not inherited override products.
-Requiredness is the property's own `IsValueRequired` value or, when absent, the `DefaultValue`
-its governing meta-type declares for `IsValueRequired`; it is not inherited (see [Property
-requiredness](../type-system/schema-design-spec.md#property-requiredness)). Its subject consists
-of the property identity, that descriptor, and an optional value. Shared core contextual
-ValueType resolution uses the bound holder before constructing the narrower validation
-subject; it does not enlarge that subject's authority. Property Validation determines
-required-property presence and other property-level commitments without receiving its containing
-holon.
+Property subjects use the kernel's [property declaration semantics](../type-system/descriptor-semantics-rules.md#23-relationship-specific-cycle-policy),
+[property conformance](../type-system/descriptor-semantics-rules.md#55-property-conformance), and
+[contextual ValueType resolution](../type-system/descriptor-semantics-rules.md#contextual-valuetype-resolution).
+Those sections own concrete-property leaf restrictions, requiredness and default typing.
 
-For a present value, validation consumes the contextual ValueType resolved by shared core,
-creates the narrower Value Validation input, and delegates. Ordinary properties resolve to
-their declared `ValueType`. For a default declaration, the existing DS-DEFAULT-002 semantics
-resolve the carrying PropertyType's selected `ValueType`. An absent optional property does not
-enter Value Validation, although its contextual type can still be resolved for presentation.
+Commit prepares a property identity, its concrete PropertyType descriptor and an optional value.
+Shared core resolves the contextual ValueType using the bound holder before constructing this
+narrower subject; the property evaluator receives no containing holon. For a present value,
+Commit creates the narrower Value Validation input using that resolved type. An absent optional
+property enters no value evaluation.
 
-The [core contextual ValueType model](../type-system/descriptor-semantics-rules.md#contextual-valuetype-resolution)
-owns this derivation. Validation's prepared descriptor packages and structural diagnoses
-supply its facts to the same interpretation used by ordinary core consumers. Resolution
-does not require successful EHD construction or a read of the field's actual value.
-`DefaultValueConformance` consumes the shared target and delegates to ordinary value
-assessment; it does not maintain a second DefaultValue-specific type-resolution algorithm.
-Missing, ambiguous, or unusable dependencies retain their attributed findings and operational
-failure distinctions. They do not cause validation to fall back to BaseValue's broad contract.
+Prepared packages supply the facts to shared resolution without successful EHD construction or
+a read of the field's actual value. `DefaultValueConformance` consumes the same shared target
+and delegates to ordinary value assessment. Missing, ambiguous or unusable dependencies retain
+their attributed findings and operational failure distinctions; Commit cannot fall back to
+BaseValue's broad contract.
 
-`PropertyValueConformance` (`DS-PROP-002`) dispatches for execution evidence and
+When enabled, `PropertyValueConformance` (`DS-PROP-002`) dispatches for execution evidence and
 binding-compatibility proof. It records no independent findings in scalar value validation.
 The fixed property traversal records `UnresolvedLocalDependency` for a populated property without
 exactly one usable authored `ValueType` or usable contextual resolution. The contextual value
 descriptor governs the value. This selection is distinct from inherited property-member
 contributions in a HolonType contract, whose repetitions and conflicts retain their evidence.
-Native-kind rules own representation mismatch findings; fixed attachment traversal owns value
-evaluation. The property handler repeats neither. Value-constraint findings use the canonical
+Enabled native-kind rules own representation mismatch findings; the shared attachment traversal
+evaluates enabled constraint registrations. The property handler repeats neither. Value-constraint findings use the canonical
 `PropertyValueConformance` identity as `rule_key` whether or not its handler is bound; binding
 neither activates nor suppresses evaluation.
 
@@ -713,8 +708,8 @@ neither activates nor suppresses evaluation.
 Value Validation is governed by the contextual ValueType supplied by shared core resolution.
 It receives the resolved ValueDescriptor and value, not authority to rediscover the holder or
 reinterpret DefaultValue semantics. It assesses intrinsic validity of the value for that type,
-including native `BaseValue`/`ValueType` kind compatibility and every effective configured value constraint, such as length, range, pattern, or
-allowed values. Enum membership and other fixed type semantics remain rules or descriptor-kernel
+including native `BaseValue`/`ValueType` kind compatibility and configured value constraints
+whose registrations are enabled. Enum membership and other fixed type semantics remain rules or descriptor-kernel
 algorithms where they are not configured constraints.
 
 Native-kind handlers own kind compatibility; the fixed attachment traversal owns configured
@@ -725,9 +720,9 @@ for that value, as described in [Invocation contracts](#71-typed-invocation-and-
 Array values follow the [Value Array contract](../type-system/value-array-design-spec.md#descriptors-and-validation).
 A populated array is flat, homogeneous and non-empty. Its exact selected ElementValueType governs
 each scalar element; shared preparation retains that descriptor, effective element constraints
-and enum membership without per-element schema derivation. The shared value path checks native
-array kind, every element, ItemCountConstraint and UniqueItemsConstraint, preserving order and
-duplicates unless a configured constraint rejects them. Element findings retain their indexed
+and enum membership without per-element schema derivation. The shared value path discovers array and element obligations and evaluates those with enabled
+registrations, including native kind, ItemCountConstraint and UniqueItemsConstraint checks. It
+preserves order and duplicates unless an enabled constraint rejects them. Element findings retain their indexed
 ArrayElement paths and contribution provenance. Absent optional arrays enter no value evaluation;
 array defaults use ordinary contextual ValueType resolution and the same checks.
 
@@ -745,8 +740,8 @@ A Value Validator does not know which property holds the value or which holon ow
 
 Relationship Validation is governed by the resolved `DeclaredRelationshipType`. Its subject is one
 declared occurrence plus the bounded local occurrence context required by its rule. It evaluates
-declaredness, endpoint compatibility, ordering, duplicate policy, applicable configured
-constraints, and other single-occurrence commitments.
+declaredness unconditionally; endpoint compatibility, ordering, duplicate policy, configured
+constraints and other feature commitments follow registration activation.
 
 It does not assume that inverse occurrences have already been persisted. Rules that need more than
 one occurrence use the Multi-hop Relationship Validation scope.
@@ -1256,8 +1251,9 @@ interpretation; universal contracts retain the exact governing meta-type's membe
 Candidate-uniqueness preparation uses exact Space-qualified saved source identities
 before relationship assessment. Reject distinct duplicate-source candidates without
 using their deltas to license coexistence or hydrating unrelated endpoint graphs.
-Retain target-binding and bounded occurrence evidence only where an applicable
-relationship check needs it. Schema dependency
+Foundation discovery retains relationship identities, target binding, affected bucket scope and
+change provenance even when evaluators are disabled. Additional membership and target content is
+prepared only for named foundation or enabled feature consumers. Schema dependency
 cycle assessment declares `DependsOn` demand; discovery does not independently justify it.
 Constraint declaration assessment consumes prepared contributions, retains configuration and
 provenance for findings, and preserves inherited obligations. DS-KEY-006 service evidence remains
@@ -1435,8 +1431,9 @@ committed occurrences in the Commit-local bucket
 ```
 
 This view supports source- and inverse-side local cardinality, duplicates, ordering, endpoint
-compatibility, and bounded cross-relationship obligations. `DS-CARD-001` evaluates every effective
-applicable `CardinalityConstraint` against the relevant directional bucket; all must pass. The
+compatibility, and bounded cross-relationship obligations. When the CardinalityConstraint
+registration is enabled, `DS-CARD-001` evaluates every effective applicable contribution against
+the relevant directional bucket; all must pass. The
 declared update is the event Commit accepts or rejects, so applicable local inverse constraints are
 included before acceptance.
 
@@ -1470,7 +1467,7 @@ sovereign effective absence never authorizes reacquisition.
 This saved-read contract does not replace the prospective Commit-local collection above. Retain
 bound staged/transient references, explicitly staged successors and required derived inverse
 effects. Do not resolve uncommitted candidates through a saved-only registry or add a staged
-overlay to saved navigation. Validate every applicable cardinality against the appropriate
+overlay to saved navigation. Evaluate every applicable cardinality with an enabled registration against the appropriate
 prospective/effective input, preserving binding, duplicates, occurrence provenance and semantic
 inheritance. Raw history remains available to assessment/persistence requiring historical facts.
 
@@ -1787,6 +1784,7 @@ pub struct CommitValidationReport {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DisabledObligationObservation {
     pub obligation_key: String, // rule key or concrete constraint-type key
+    pub obligation_identity: String, // exact encountered rule or concrete constraint-type identity
     pub configured_constraint_identity: Option<String>,
     pub declaring_descriptor_identity: String,
     pub subject: ValidationSubjectPath,
@@ -1860,8 +1858,9 @@ validation.
 
 The Commit orchestrator makes the only result transitions: descriptor resolution failure produces
 `NoDescriptor`; a blocking local or aggregate finding produces `Invalid`; a holon whose applicable
-local checks pass becomes `Validated`. Every Commit runs the aggregate Commit-local relationship
-pass, including for holons whose prior state was `Validated`.
+foundation and enabled feature checks pass becomes `Validated`. Every Commit discovers affected
+relationship subjects and runs their enabled aggregate checks, including for holons whose prior
+state was `Validated`. Disabled aggregates remain observations rather than evaluator invocations.
 
 `holons_core` exposes only the descriptor/validation facade required by this orchestration:
 effective targets with provenance, constraint and binding convenience accessors, subtype
@@ -2029,8 +2028,8 @@ Feature registrations select Enabled or Disabled; this catalog specifies no rele
 | `PositionalStringTemplateSyntaxConstraint` | Presence-only template grammar obligation | Prepared value parameters and actual string |
 | `CardinalityConstraint` | Configured directional relationship count | Prepared configuration and prospective selected collection; DS-CARD-001 attribution |
 
-The concrete type selects the registration; a configured instance supplies parameters. All
-applicable contributions remain distinct and conjunctive. Declaration validity is checked
+The concrete type selects the registration; a configured instance supplies parameters. When that
+registration is enabled, all applicable contributions remain distinct and conjunctive. Declaration validity is checked
 independently of whether that type's subject evaluator is enabled. Non-Commit literal consumers
 retain their own contracts; a disabled Commit entry does not disable the shared pure evaluator.
 
@@ -2166,7 +2165,8 @@ It relies on:
   [Validation Extension Schema Design Specification](validation-schema-design-spec.md) for
   constraint/rule vocabulary and the one-way extension's implementation/result vocabulary;
 - the [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) and
-  descriptor runtime for effective contracts and descriptor semantics; and
+  descriptor runtime for effective contracts and descriptor semantics. Those documents own the
+  predicates; summaries here identify their Commit consumers and must not redefine them; and
 - the [Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md)
   for relationship occurrence persistence and cross-Space inverse materialization.
 

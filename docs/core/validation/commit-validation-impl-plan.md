@@ -7,8 +7,8 @@
 > **Status, December 16, 2026: foundation closeout remains pending.** The delivered baseline is
 > map-holons `919a24e`; it does not implement the revised activation model. General relationship
 > subject discovery and registration-based feature activation are unfinished foundation work.
-> Foundation checks remain always on. Feature obligations may be declared and attached before
-> implementation, but become enforced only through enabled registrations. Their evaluators and
+> In the target model, foundation checks are unconditional. Feature obligations may be declared
+> and attached before implementation, but become enforced only through enabled registrations. Their evaluators and
 > specialized context ship with the features that need them. Original C3/C4 obligations and public
 > Commit bypass removal remain outstanding.
 
@@ -80,13 +80,15 @@ closeout. Completing the shared relationship-subject discovery and activation me
 feature evaluator is not. The current baseline is partial foundation delivery, not evidence that
 the revised foundation is complete. Demonstrated regressions still require repair.
 
-The closeout claim is:
+After the checklist below is satisfied, the closeout statement will be:
 
-> The Commit Validation foundation is delivered and verified for its recorded enforcement scope.
+> Shared subject discovery, unconditional foundation checks and registration-based activation
+> are delivered and verified at the recorded closeout revision.
 > Remaining semantic coverage and persistence convergence are delivered with their owning
 > functional capabilities.
 
-The claim becomes available only when the checklist below is satisfied. It does not claim
+This is not the current status: `919a24e` does not complete the revised foundation. The statement
+becomes available only when the checklist below is satisfied. It does not claim
 complete C3/C4 coverage, enforcement of all TDL semantics, or Commit as the sole public
 production persistence gate.
 
@@ -1122,7 +1124,7 @@ implementation evidence is recorded.
 | Gate 4: declaring-owner evidence from exact authored forward occurrences | 2026-11-29 | [Schema Design](../type-system/schema-design-spec.md#declaring-owner-evidence); delivered by #888 |
 | Gate 6: canonical key-rule instances and instance-only selection; keyless, non-versionable HolonSpace | 2026-11-29 | Schema Design §9.4; delivered by #888 and #834 |
 | Atomic Commit outcomes and `OutcomeUnknown` | 2026-12-10 | [Transactions §7](../transactions/transactions-design-spec.md#commit-outcomes-and-resubmission) |
-| Close the validation foundation; deliver remaining validation with functional capabilities | 2026-12-14 | [foundation closeout](#11-foundation-closeout); DevDocs #121 |
+| Adopt foundation closeout as the delivery direction; remaining validation follows features (closeout still pending under the December 16 model) | 2026-12-14 | [foundation closeout](#11-foundation-closeout); DevDocs #121 |
 | Gate 3: static source-binding check in `map-schema` | 2026-12-14 | [7.5](#75-source-binding-and-dependency-obligations) |
 | Retire file-based `load_with`; dependency-driven loads; `DependsOn` targets may be external or mirrored | 2026-12-14 | [7.5](#75-source-binding-and-dependency-obligations) |
 | Report-only key audit replaces the recorded family-policy matrix | 2026-12-14 | [7.4](#74-key-authoring-and-enforcement-obligations); DevDocs #87 |
@@ -1185,8 +1187,10 @@ foundation check. Do not infer current registration activation from this table.
 | `RelationshipEndpointCompatibility` | DS-OCC-002 | Planned | Relationship family root | 7.6 |
 | Remaining DS-OCC, DS-REL, `RelationshipOccurrenceBinding` (DS-BIND-002), DS-CARD-001 | Relationship conformance | Planned: relationship traversal and aggregate pass | Relationship family roots | 7.7 |
 
-A mandatory contextual check with missing context fails closed. Reclassify a seeded family or level
-before binding rather than binding a value-family rule below its family root.
+At the recorded baseline, a reached mandatory check with missing context blocks. Under the target
+model, foundation and enabled feature checks retain that behavior; explicitly disabled entries
+produce observations. Reclassify incompatible feature families before enabling their registrations;
+an attachment alone does not activate them.
 
 <a id="4-delivery-principles"></a>
 

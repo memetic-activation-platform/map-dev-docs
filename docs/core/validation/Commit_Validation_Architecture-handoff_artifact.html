@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Commit Validation Architecture</title>
+<title>Commit Validation Architecture — historical baseline snapshot</title>
 <meta name="claude:search" content="A technical reference for MAP's Commit Validation: the steps a Commit runs, its possible outcomes, which validation rules and constraints are enforced, the evidence each step prepares, and where unfinished work is owned. It reads like an engineering manual with a contents rail, status pills, filterable tables and flow diagrams. Also an architecture snapshot and status report.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -192,13 +192,13 @@ html { scroll-behavior: smooth; }
 
   <main>
     <header class="masthead" id="overview">
-      <div class="eyebrow">MAP · holons_validation · reference snapshot</div>
+      <div class="eyebrow">MAP · holons_validation · historical snapshot · December 14, 2026</div>
       <h1>Commit Validation Architecture</h1>
-      <p class="lede">What Commit does and guarantees at map-holons <code>919a24e</code>, the merge that completed #834: the steps it runs, the outcomes it can return, the rules it actually enforces, the evidence it prepares, and who owns the work that remains. Use it to check today's guarantees and to decide where new evidence belongs.</p>
+      <p class="lede">What Commit does and guarantees at map-holons <code>919a24e</code>, the merge that completed #834: the steps it runs, the outcomes it can return, the rules it actually enforces, the evidence it prepares, and who owns the work that remains. Use it to inspect the recorded baseline; consult the current plan for remaining work.</p>
       <div class="meta">
         <span>As of <b>2026-12-14</b></span>
         <span>Code <b>map-holons 919a24e</b> (PR #910 merge)</span>
-        <span>Design <b>commit-validation-impl-plan v4</b> (DevDocs #121 closeout)</span>
+        <span>Design context <b>pre-December 16 revision</b> (DevDocs #121 closeout proposal)</span>
       </div>
       <div class="legend" aria-label="Status legend">
         <span class="pill s-done">Delivered</span>
@@ -211,8 +211,9 @@ html { scroll-behavior: smooth; }
 
     <section>
       <div class="callout">
-        <p><b>Authority.</b> The design spec (<code>commit-validation-design-spec.md</code>) and implementation plan (<code>commit-validation-impl-plan.md</code>) in map-dev-docs are authoritative. This page maps them onto the code at <code>919a24e</code>. Status comes from merged PRs and code inspection. The verified baseline is recorded by the foundation closeout, DevDocs <a href="https://github.com/memetic-activation-platform/map-dev-docs/issues/121">#121</a>.</p>
-        <p><b>Direction since December 14, 2026.</b> The validation foundation is being closed out. Remaining semantic coverage ships with the functional capabilities that need it, not as further validation-led capabilities.</p>
+        <p><b>Historical snapshot, not current design.</b> This page records the December 14 baseline at <code>919a24e</code>. The December 16 model supersedes its activation and handoff assumptions: foundation checks run directly, feature attachments declare applicability, and explicit registrations enable enforcement. The <a href="commit-validation-design-spec.md">current design spec</a> and <a href="commit-validation-impl-plan.md">implementation plan</a> are authoritative.</p>
+        <p><b>Foundation closeout is still pending.</b> General relationship-subject discovery and registration-based activation remain unfinished foundation work. “Active” pills below describe baseline execution, not an Enabled registration. Baseline evidence is recorded in the plan; it does not verify the revised foundation.</p>
+        <p><b>Historical direction.</b> The December 14 replan proposed foundation closeout and feature-driven enforcement. The revised plan preserves outstanding acceptance, separates shared foundation work from feature evaluators, and does not recreate C4 as a replacement project.</p>
         <p><b>The core guarantee:</b> after construction, package and instance validation make no schema-side backend relationship queries. Instance reads stay separate and bounded. Each prepared input has a named consumer.</p>
       </div>
 
@@ -224,7 +225,7 @@ html { scroll-behavior: smooth; }
         <div class="stat"><div class="v">394</div><p><code>CardinalityConstraint</code> attachments on relationship descriptors, not reached: no relationship traversal yet</p></div>
       </div>
 
-      <h3>What Commit guarantees today</h3>
+      <h3>What the recorded Commit baseline guarantees</h3>
       <ul class="plain">
         <li>Every public Commit assesses every live candidate in the Nursery before any write. Any finding returns <code>Rejected</code> with no writes.</li>
         <li>A persistence failure aborts the whole outer call with a verified payload, and the conductor rolls back everything. The host keeps its pre-call candidates for explicit resubmission.</li>
@@ -621,7 +622,7 @@ html { scroll-behavior: smooth; }
       <h2>Decisions</h2>
       <h3>Settled on December 14, 2026</h3>
       <ol class="decisions">
-        <li><b>Close the foundation.</b> Validation follows functional delivery from here; DevDocs #121 records the closeout.</li>
+        <li><b>Proposed closeout direction (December 14).</b> Feature priorities drive remaining evaluators. The December 16 revision keeps foundation closeout pending discovery and activation delivery; DevDocs #121 is not evidence that closeout occurred.</li>
         <li><b>Gate 3: option A.</b> A static <code>map-schema</code> check verifies that each authored reference binds to exactly one definition within its Schema's transitive <code>DependsOn</code> closure. It selects no versions.</li>
         <li><b>Loading.</b> File-based <code>load_with</code> is retired in favour of dependency-driven loads. A <code>DependsOn</code> target need not be in the loading Space; external references or local mirror holons can satisfy it.</li>
         <li><b>Key policy record.</b> A report-only key audit replaces the recorded family-policy matrix.</li>
@@ -652,7 +653,7 @@ html { scroll-behavior: smooth; }
       </div>
     </section>
 
-    <footer>Snapshot at map-holons 919a24e. Update the status pills, the enforcement inventory and the change log as functional capabilities land.</footer>
+    <footer>Historical snapshot at map-holons 919a24e. Consult the current design specification and implementation plan for the revised foundation, activation model and delivery status; this snapshot is not a live status inventory.</footer>
   </main>
 </div>
 

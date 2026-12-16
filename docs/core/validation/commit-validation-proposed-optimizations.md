@@ -4,7 +4,7 @@
 [Commit Validation Design Specification](commit-validation-design-spec.md) and the
 [Commit Validation Implementation Plan](commit-validation-impl-plan.md) remain authoritative. Each
 group below becomes binding only when the issue or plan section that owns it adopts it. Retire this
-document once #903 is delivered and the owning functional issues have adopted Groups C and D.
+document once #903 is delivered and the relevant foundation and feature issues have adopted Groups C and D.
 
 **Baseline:** map-holons `main` at `919a24e`, the PR #910 (#834) merge. Reviewed 2026-12-14.
 Measurements come from the recorded captures under [performance evidence](../performance/evidence/)
@@ -24,7 +24,8 @@ The remaining waste is mostly repetition rather than over-broad demand:
 - several checks rebuild the same per-candidate facts independently.
 
 Persistence reads for links that could not exist, or that Commit had just written, were removed in
-#892. This document records the remaining opportunities and assigns each one to an owner.
+#892. This document records opportunities and their adopting issues or requirement destinations. A
+destination label is not an assigned delivery owner or a replacement C4 project.
 
 ## Where Commit time goes
 
@@ -86,21 +87,26 @@ zero-read regression test, following the existing preparation tests.
 Code locations are map-holons functions. Line numbers drift, so search by function name. The table
 gives each item's status and owner; the notes below it give the detail. **Planned** means an open
 issue adopts the item. **Proposed** means no issue or plan section has adopted it yet. Owners
-named as handoffs refer to the implementation plan's functional handoffs:
+named as destinations refer to the implementation plan's feature obligations:
 [semantic key authoring and persistence](commit-validation-impl-plan.md#74-key-authoring-and-enforcement-obligations)
-and [relationship mutation consistency](commit-validation-impl-plan.md#77-deferred-relationship-obligations).
+and [relationship feature obligations](commit-validation-impl-plan.md#77-deferred-relationship-obligations).
+The [unfinished foundation delivery](commit-validation-impl-plan.md#31-unfinished-foundation-delivery)
+owns unconditional subject discovery. These proposals do not establish that the foundation is
+complete. Foundation-required identity/scope facts remain separate from optional evaluator demand;
+disabled registrations must not trigger evaluator-only reads. An optimization is not itself a
+foundation closeout requirement.
 
-| ID | Optimization | Status | Owner |
+| ID | Optimization | Status | Issue or requirement destination |
 | --- | --- | --- | --- |
 | O1 | Candidate table | Lifecycle part delivered; the rest proposed | #834; then the semantic key handoff |
 | O2 | Owner-evidence reverse index | Delivered | #888 |
-| O3 | Authored occurrence index | Proposed | Relationship mutation consistency |
-| O4 | Relationship facts on `PreparedRelationship` | First facts delivered; the rest planned or proposed | #834; #897; relationship mutation consistency |
+| O3 | Authored occurrence index | Proposed | Foundation discovery where adopted; consuming relationship features |
+| O4 | Relationship facts on `PreparedRelationship` | First facts delivered; the rest planned or proposed | #834; #897; consuming relationship features |
 | O5 | Key-rule products | Proposed | Semantic key handoff |
 | O6 | Composition input provider | Proposed | Semantic key handoff |
-| O7 | Target table | Proposed | Key inputs: semantic key handoff; endpoints: relationship mutation consistency |
+| O7 | Target table | Proposed | Key inputs: semantic key handoff; endpoints: consuming relationship features |
 | O8 | Per-governor vocabulary | Not tracked separately | When `assess_holon` changes |
-| O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) relationship mutation consistency, coordinated with RC3 (#895) |
+| O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) consuming relationship features, coordinated with RC3 (#895) |
 | O10 | Navigation reads | (a) planned; (b) undecided | (a) #903; (b) after measuring (a) |
 | O11 | Space `Owns` reads | (a)–(c) delivered; (d) planned | (a)–(c) #892; (d) #903 |
 
@@ -161,8 +167,10 @@ it too.
 
 ### O7 — Target table
 
-Collect every exact target reached by occurrences and key inputs, deduplicate, and read each saved
-target once during construction. It holds facts about targets; order and repetition stay in O3.
+Collect exact targets required by foundation discovery or enabled-check demand, deduplicate and
+read each required saved target once during construction. Do not hydrate targets or acquire key
+inputs merely because an obligation is attached but disabled. The table holds facts about targets;
+order and repetition stay in O3.
 
 - **Lineage roots** come from SmartLink metadata once #897 lands, without reading the target.
 - **Describing types** can be shared by all versions in a lineage, because #834 enforces one exact
@@ -182,7 +190,7 @@ target once during construction. It holds facts about targets; order and repetit
   first write, and use it for prospective cardinality, the PVL preflight, and Pass 2. It holds the
   saved links each affected bucket depends on, exact deletions, and encoded insertions. #834 already
   prepares exact removal effects before the first write; extend that preparation rather than adding
-  a parallel one. RC3 (map-holons #895) is likely to land before relationship mutation consistency.
+  a parallel one. RC3 (map-holons #895) is likely to land before consuming relationship features.
   If it does, it should also prepare sequence positions before the first write, so later work
   extends that plan instead of adding a second. A plan is valid for one call; a resubmission after a
   confirmed abort validates again and builds a new one.
@@ -226,17 +234,19 @@ It needs no startup index.
 
 ## Delivery groups
 
-| Group | Contents | Owner | Status |
+| Group | Contents | Issue or requirement destination | Status |
 | --- | --- | --- | --- |
 | A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892) | Delivered |
 | B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
 | C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-impl-plan.md#74-key-authoring-and-enforcement-obligations) | Proposed |
-| D | O3, the rest of O4 and O7, O9 (d) | [Relationship mutation consistency handoff](commit-validation-impl-plan.md#77-deferred-relationship-obligations), coordinated with RC3 ([#895](https://github.com/evomimic/map-holons/issues/895)) | Proposed |
+| D | O3, the rest of O4 and O7, O9 (d) | [Foundation discovery](commit-validation-impl-plan.md#31-unfinished-foundation-delivery) for required subject facts; [consuming relationship features](commit-validation-impl-plan.md#77-deferred-relationship-obligations) for evaluation context; coordinate with RC3 (#895) | Proposed |
 | E | O1's lifecycle table and O4's first facts | [map-holons #834](https://github.com/evomimic/map-holons/issues/834), [PR #910](https://github.com/evomimic/map-holons/pull/910) | Delivered |
 | F | O10 (b) | Decide after Group B is measured | Undecided |
 
-Group B is independent and can proceed whenever a functional workload, such as bulk import, makes
-validation reads worth removing. Groups C and D ship with the functional capability that owns them.
+Group B is independent and can proceed when a functional workload makes validation reads worth
+removing. Groups C and D are proposal buckets, not aggregate projects. Feature evaluators adopt
+the inputs they need; foundation discovery may adopt shared indexing needed for subject identity
+and affected-set scope. Neither adoption schedules every proposal in the group.
 
 ### Group A — Persistence reads
 
@@ -271,7 +281,9 @@ each key-input target once. Add these inputs to the key row of the
 [DescriptorPackage preparation demand](commit-validation-impl-plan.md#62-prepared-input-status-by-obligation)
 table.
 
-### Group D — Relationship mutation consistency
+<a id="group-d--relationship-mutation-consistency"></a>
+
+### Group D — Shared relationship inputs
 
 Build the occurrence index and target table for DS-OCC and endpoint checks. Extend
 `PreparedRelationship` with the remaining facts. Build prospective buckets from them, and use one

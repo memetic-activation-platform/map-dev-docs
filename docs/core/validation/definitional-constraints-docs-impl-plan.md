@@ -3,6 +3,13 @@
 > **Status:** In progress — DOC3 is complete; DOC6 final consistency/build verification remains
 > for [Issue 23](https://github.com/memetic-activation-platform/map-dev-docs/issues/23).
 
+> **Historical scope:** this plan records the Issue 23 documentation work. Its constraint/rule
+> distinction remains useful, but attachment-gated execution assumptions are superseded by the
+> [Commit activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract).
+> Foundation completion and remaining runtime work are tracked in the
+> [current validation plan](commit-validation-impl-plan.md#31-unfinished-foundation-delivery).
+> DOC task completion is not evidence that the validation foundation is complete.
+
 ## Purpose
 
 This plan updates MAP's documentation so that Schema 2.0 has one coherent account of

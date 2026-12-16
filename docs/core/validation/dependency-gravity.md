@@ -89,7 +89,8 @@ focused designs must state exactly what proposition each outcome establishes.
 
 A semantic commitment and its executor are separate:
 
-- a configured `Constraint` is an intrinsic mandatory part of a type definition;
+- a configured `Constraint` declares an intended invariant of a type definition; attachment makes
+  it applicable, while its concrete-type registration controls Commit enforcement;
 - a `ValidationRule` gives a stable identity to a non-constraint commitment when the schema model
   calls for one;
 - a fixed kernel or PVL invariant need not be represented by a `ValidationRule`; and
@@ -101,10 +102,17 @@ obtained its ordinary effective products. The handler receives the narrow typed 
 its subject. It does not perform a second lineage traversal, infer a broader snapshot, or promote an
 incomplete observation to a pass.
 
-All current Commit rules and configured constraints are blocking. Missing support for an effective
-constraint or authored binding fails closed. Durable validation evidence is a separate future use
-of `ValidationResult`; transient Commit assessment uses `CommitValidationReport` and
-`CommitValidationViolation`.
+Commit foundation checks run directly and cannot be disabled. Applicable enabled feature rules
+and constraints must evaluate or block; missing registrations also block. Explicitly disabled
+entries are discovered and recorded as unenforced without demanding evaluator-only inputs.
+They are not violations or evidence of conformance. Complete subject discovery, including affected
+relationship collections and inverse endpoints, is foundation work independent of evaluator
+activation. The [Commit activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract)
+owns these decisions; the implementation plan records their unfinished delivery.
+
+Static Commit registration state is release-defined, not Runtime Recognition/TypeActivation or a
+caller-controlled profile. Durable evidence remains a separate future use of `ValidationResult`;
+transient assessment separates findings from disabled-obligation observations.
 
 ## 5. Seven dependency classes
 
