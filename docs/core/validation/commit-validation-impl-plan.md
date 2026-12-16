@@ -1,11 +1,13 @@
 # Commit Validation Implementation Plan v4.0
 ## Foundation Closeout and Functional Capability Handoffs
 
-> **Status, December 15, 2026: foundation closeout pending owner assignment.** The descriptor-aware
-> Commit Validation foundation is delivered through map-holons `919a24e`. Original C3 key
-> enforcement, C4 relationship conformance and removal of public Commit bypasses are not complete.
-> They now ship with the functional capabilities that need them, each delivering its behavior and
-> validation together. Transferred acceptance criteria remain outstanding.
+> **Status, December 16, 2026: foundation closeout remains pending.** The delivered baseline is
+> map-holons `919a24e`; it does not implement the revised activation model. General relationship
+> subject discovery and registration-based feature activation are unfinished foundation work.
+> Foundation checks remain always on. Feature obligations may be declared and attached before
+> implementation, but become enforced only through enabled registrations. Their evaluators and
+> specialized context ship with the features that need them. Original C3/C4 obligations and public
+> Commit bypass removal remain outstanding.
 
 The [Commit Validation Design Specification](commit-validation-design-spec.md) is the target
 authority; its guarantees are not reduced to match delivery. This plan owns dated status,
@@ -42,7 +44,10 @@ Close this foundation phase after reconciling delivery evidence, recording enfor
 assigning unfinished obligations and citing verification evidence for the runtime baseline
 ([DevDocs #121](https://github.com/memetic-activation-platform/map-dev-docs/issues/121)). New key
 APIs, general relationship cardinality and a new dependency mechanism are not prerequisites for
-closeout. Demonstrated regressions in delivered behavior still require repair.
+closeout. Completing the shared relationship-subject discovery and activation mechanism in
+[section 5.0](#50-unfinished-foundation-work) is a foundation requirement; implementing every
+feature evaluator is not. The current baseline is partial foundation delivery, not evidence that
+the revised foundation is complete. Demonstrated regressions still require repair.
 
 The closeout claim is:
 
@@ -60,6 +65,10 @@ Documentation alone does not close any original issue or milestone.
 
 - [ ] Record the exact runtime revision and bootstrap release, and reconcile the
   [status ledger](#2-status-ledger) against merged evidence.
+- [ ] Deliver and verify [unfinished foundation work](#50-unfinished-foundation-work): complete
+  subject discovery, unconditional foundation checks, explicit feature registrations and separate
+  disabled-obligation reporting. Record the new runtime revision and its evidence before claiming
+  the revised foundation is complete. Relationship evaluator completion is not required.
 - [ ] Confirm the [enforcement inventory](#3-enforcement-inventory-at-baseline) against code at
   that revision: seeded identities, active bindings, fixed checks, implemented handlers and
   evaluators, and untraversed subjects, each reported separately.
@@ -87,8 +96,9 @@ Documentation alone does not close any original issue or milestone.
 | Plan and specification revision | Pending: DevDocs merge of this revision |
 | Decision date | Pending |
 
-The baseline needs no fresh test run: this closeout changes no runtime code, and every check below
-ran on the baseline or its reviewed head before merge.
+The evidence below covers the recorded delivered baseline. This documentation change needs no
+fresh runtime test run on that unchanged baseline. It does not verify the new discovery or
+activation machinery; delivering section 5.0 requires new evidence at its implementation revision.
 
 | Evidence | Covers | Source |
 | --- | --- | --- |
@@ -157,6 +167,14 @@ The first three tables cover checks inside Commit. Two further tables distinguis
 required by operations that currently run outside Commit from checks performed by other
 components. An operation's semantic obligations and the location of a structural check are
 different questions: storage-level PVL checks do not establish that deletion policies are enforced.
+
+**Delivered behavior, not the revised target:** at `919a24e`, there are no explicit Enabled/Disabled
+feature registrations. The tables below describe attachments, available checking code and actual
+execution at that revision. "Active" in historical evidence means bound and executed under that
+older mechanism. It is not a stored activation state. Foundation classification, unconditional
+execution and registration-based feature activation are delivery work in section 5.0. In
+particular, the general relationship subjects are not yet discovered; their absence is a foundation
+gap, separate from the deferred evaluators for their obligations.
 
 ### From declaration to enforcement
 
@@ -288,15 +306,17 @@ Notes:
 3. `ValidSyntax` is attached to `PositionalStringTemplateValueType`.
 4. The **394 occurrences are attachments, not distinct constraint types**. Configuration and
    attachment checks exist, but there is no registered relationship-cardinality evaluator.
-   Commit does not yet walk relationship collections to count their members and evaluate these
-   constraints against the proposed result of the Commit. That enforcement was deferred to C4.
+   General relationship-subject discovery is unfinished foundation work (section 5.0).
+   Cardinality evaluation and its specialized prospective context remain feature obligations
+   (section 5.4). The new disabled-registration model is not present at this baseline.
    For example, checking that an `ExactlyOne` declaration is valid does not check that a holon
    actually has exactly one target for that relationship.
 
 The original rollout policy was to attach a constraint only when its implementation and Commit
 integration were ready. Relationship cardinality attachments were added before that enforcement
-was delivered. Their declarations remain in the schema, with the missing enforcement recorded
-as outstanding work.
+was delivered. The revised target separates attachment from activation: preserve those declarations,
+discover the affected subjects and register the unfinished feature evaluators as explicitly
+disabled. Until section 5.0 is delivered, that target must not be described as current behavior.
 
 ### Built-in checks
 
@@ -413,6 +433,11 @@ encounters a required rule or constraint it cannot execute, it blocks; that prot
 detect constraints on relationships it does not yet examine. See
 [design spec §7.3](commit-validation-design-spec.md#73-coverage-and-staged-delivery).
 
+Under the revised target, acceptance requires all applicable foundation and enabled feature checks
+to pass. Applicable disabled feature obligations are reported separately as unenforced. The
+existing baseline does not yet produce that disabled-obligation record or provide complete
+relationship-subject discovery.
+
 Other limits remain:
 
 - `holon_storage_persist`, `smartlink_put` and `smartlink_delete` are production entry points
@@ -436,14 +461,15 @@ what has already been delivered and what Commit currently checks.
   holon through a real consumer path, with its validation running on public Commit.
 - Supported behavior and its applicable enforcement ship together. There is no advisory or
   skip-validation mode, and no capability replaces earlier rule selection or result semantics.
-- Bind a rule once, at the family root named by the
-  [binding-placement convention](validation-schema-design-spec.md), in the same delivery as its
-  compatible handler. A coverage test requires every active binding to select an implemented
-  registration.
-- Detach a canonical `Constraints` occurrence only when a delivered traversal would reach it
-  without a compatible evaluator. The capability that delivers the evaluator restores it, with
-  Commit integration and accept/reject tests. Adding an attachment or a traversal tightens
-  acceptance; after production that needs explicit versioning, migration or reset.
+- Introduce feature obligations by declaring and attaching them at the intended family roots,
+  with explicit registrations. An unfinished obligation has a disabled entry and remains visible
+  in the backlog. Foundation checks execute directly and are never disabled or gated by bindings.
+- Activate a feature obligation only when its affected subjects, evaluator, required context and
+  public-path acceptance/rejection tests are ready. Every applicable enabled obligation must run
+  or block. Missing registrations are errors, not implicit disabled entries.
+- Preserve intended constraint attachments while their registrations are disabled. Do not detach
+  obligations to avoid unfinished enforcement. Enabling a registration can tighten acceptance;
+  production adoption must address existing data through versioning, migration or reset as needed.
 - Extend the shared validator, registry, preparation demand and diagnostics. Add each new input to
   [Appendix B](#appendix-b-preparation-demand) with a post-construction zero-read regression.
 - Re-count corpus snapshots before implementing against them; recorded counts are not targets.
@@ -458,8 +484,9 @@ what has already been delivered and what Commit currently checks.
 
 This section preserves the unfinished work from the old plan and the evidence still required to
 show it is complete. The groups below organize requirements; they are not replacement projects
-for C3 or C4. Feature priorities determine when the work is implemented. A feature that introduces
-or expands supported behavior must deliver the validation that behavior requires.
+for C3 or C4. Section 5.0 records the shared foundation still to deliver. Feature priorities
+determine when feature evaluators and specialized context are implemented and enabled. A feature
+that introduces or expands supported behavior must deliver the validation that behavior requires.
 
 A known consumer identifies a reason to implement an obligation. It does not assign the work to
 that feature's owner or schedule it. Obligations without a scheduled consumer remain explicitly
@@ -469,6 +496,7 @@ explicit, even where they need a priority decision separate from a domain featur
 
 | Remaining work | Known consumer or delivery trigger | Tracking and status |
 | --- | --- | --- |
+| [5.0 Foundation discovery and activation](#50-unfinished-foundation-work) | Completing the shared validation algorithm independently of feature evaluator availability | Unfinished; needs bounded implementation issues, ownership and runtime evidence before foundation closeout |
 | [5.1 Key authoring and enforcement](#semantic-key-authoring-and-persistence-handoff) | Producer APIs, keyless populations, Theme assignments and Agent Spaces; Core alignment before schema stabilization | Deferred except where adopted by a feature or release plan; relevant decisions remain in DevDocs #87 |
 | [5.2 Source binding and dependencies](#shared-dependency-and-adoption-handoff) | Schema verification, dependency-driven loading and runtime schema authoring | #914 tracks static verification; #836 tracks runtime DS-SCHEMA-002; shared dependency design remains authoritative |
 | [5.3 Typed relationship authoring](#typed-relationship-authoring-handoff) | Authoring relationships with compatible endpoints | #839 tracks the feature and its required enforcement |
@@ -489,10 +517,11 @@ When planning a feature:
 3. Implement reusable checks in the shared validation and Commit machinery. For example,
    SpaceProfile may drive cardinality support, but the result belongs in shared relationship
    validation. Reuse existing selection, occurrence and persistence engines.
-4. Prove acceptance and rejection through the feature's public Commit path. If a new traversal
-   reaches additional attached constraints, evaluate all of them or block; do not silently skip
-   constraints outside the feature's immediate example. Record that broader effect before
-   activating the traversal.
+4. Prove acceptance and rejection through the feature's public Commit path, then enable its
+   registrations. Shared subject discovery runs regardless of feature activation. Every applicable
+   enabled obligation must evaluate or block; explicitly disabled obligations must be recorded as
+   unenforced. Enabling one shared constraint-type entry affects every applicable configured
+   instance it selects, not just the feature's immediate example.
 5. Update section 3 and the obligations below with what was delivered, its evidence and what
    remains deferred. Completing one feature does not establish completion of all former C3/C4
    acceptance criteria.
@@ -510,9 +539,9 @@ being tested. Its evidence must show:
 - Valid changes are accepted and invalid changes are rejected before persistence, including
   violations affecting related holons through inverse relationships. Missing required inputs or
   unsupported required checks block the changes.
-- Every applicable rule and constraint reached by the feature is checked, including attachments
-  newly reached by shared machinery. Each reached constraint has a compatible evaluator; each
-  active rule binding reaches a compatible implementation. Bindings follow the family-root
+- Every applicable enabled rule and constraint is checked. Disabled obligations remain discovered
+  and recorded separately; an unknown or missing registration blocks. Activating a shared
+  constraint-type entry covers all selected configured instances. Bindings follow the family-root
   convention and do not sit on bare `TypeDescriptor`.
 - Any guarantee supplied by the design instead of a dedicated check, such as exact-version enum
   interpretation, has supporting evidence.
@@ -526,6 +555,46 @@ that the designated Space and Core graph are validated and persisted through the
 and Commit. Each delivery supplies the relevant root checks, formatting, unit, WASM and Sweettest
 evidence. Record any checks that could not run. These requirements belong to the affected delivery;
 there is no aggregate validation milestone.
+
+### 5.0 Unfinished foundation work
+
+The runtime at `919a24e` provides holon, property and value assessment, array-element traversal and
+supported Schema aggregates. General relationship-subject discovery and explicit registration
+activation are not implemented. The foundation cannot be called complete under the revised
+design until the work below is delivered. None of it requires implementing all C4 evaluators.
+
+| Foundation work | Required result |
+| --- | --- |
+| Classify and preserve unconditional checks | Document foundation identities and invariants; run identity, structural, declaration and interpretation safeguards directly, independent of attachments or registrations. Audit historical registered checks and remove duplicate execution, retaining existing diagnostic identities. |
+| Complete relationship-subject discovery | Enumerate occurrences and affected directional collections, including empty collections, additions/removals, omitted successor membership and affected inverse endpoints on unstaged holons. Retain subject identities, bucket scope and change provenance even when all feature obligations are disabled. |
+| Introduce explicit feature registrations | Give every feature rule and concrete constraint type an Enabled/Disabled entry. Preserve existing enforced behavior during transition. Register unfinished obligations as disabled; missing entries, unknown states and enabled entries without compatible implementations block. Activation is static runtime-release metadata, not a caller option. |
+| Separate preparation and reporting | Keep required foundation discovery unconditional; prepare specialized inputs only for enabled consumers. Prevent disabled feature checks from enforcing indirectly during product preparation. Report disabled subjects and attachment provenance separately from findings in accepted and rejected responses. |
+
+Subject discovery identifies which occurrence or collection is affected and why. A feature can
+later supply the prospective selected memberships or other specialized context its evaluator
+needs through shared preparation interfaces. Discovery must not select an arbitrary version,
+scan the whole Space or pretend unavailable required discovery facts are disabled obligations.
+
+**Delivery boundaries.** Define bounded issues for classification/registration, relationship
+discovery, and preparation/reporting integration before implementation; assign owners there.
+Reuse the descriptor runtime, exact-reference semantics, RC2/RC3 occurrence evidence and Holon
+Evolution selection/evidence interfaces. Specialized cardinality computation and remote authority
+remain with their enabled consumers. Do not implement a second resolver or evaluator in discovery.
+Reconcile the companion validation architecture, schema vocabulary and descriptor documents with
+the revised activation authority as part of delivery; this revision changes the design spec and
+plan, not those runtime or companion artifacts.
+
+**Acceptance.** Prove foundation failures still reject without bindings or registrations, including
+cyclic inheritance, ambiguous member names and invalid inherited-member redeclarations. Prove
+the full relationship subject set is discovered with all corresponding feature entries disabled,
+including empty and affected inverse collections. Disabled observations must identify the subject,
+obligation, attachment provenance, reason and runtime registration configuration without becoming
+findings or requiring evaluator-only inputs. Missing registrations block. Enabled obligations with
+missing implementations or context block. Preserve all baseline enforced behavior and single
+evaluation/reporting; verify cold and warm descriptor paths and the post-construction zero-read
+contract. Accepted and rejected wire/SDK responses carry disabled metadata separately. Current
+strict bootstrap succeeds with unfinished feature entries disabled. None of these tests substitutes
+for the retained feature-specific enforcement acceptance below.
 
 <a id="semantic-key-authoring-and-persistence-handoff"></a>
 
@@ -601,7 +670,7 @@ is checked statically by [map-holons #914](https://github.com/evomimic/map-holon
 
 **Commit key conformance** (former VAL-C3f).
 
-- Implement and bind DS-KEY-001/002 through the shared resolver; resolver and composer semantic
+- Implement and enable DS-KEY-001/002 through the shared resolver; resolver and composer semantic
   failures become findings, operational failures stay errors.
 - Implement the DS-KEY-003 route and configured key-rule assessment, including unused staged rule
   instances ([gate 5](#open-decisions)).
@@ -673,7 +742,9 @@ corrected declarations, keys and inverses across the canonical corpus.
 
 ### 5.4 Deferred relationship obligations
 
-This is the register of unfinished relationship work from C4. It has no aggregate delivery owner,
+This is the register of unfinished relationship feature obligations from C4. General subject
+discovery has moved to section 5.0; it is not deferred behind these evaluators. This register has
+no aggregate delivery owner,
 schedule or completion milestone. Each requirement stays deferred until a consuming feature takes
 it on, subject to the production gates below. Related infrastructure issues do not implicitly own
 all of these obligations.
@@ -688,8 +759,9 @@ all of these obligations.
 | Extension-rule dispatch and affected-aggregate scheduling | An extension feature requiring those checks; no delivery is scheduled here |
 
 The implementation requirements and acceptance criteria below remain in force when a feature
-takes on the corresponding obligation. Building shared cardinality support may activate more than
-the initiating feature's constraints; its delivery plan must account for every attachment reached.
+takes on the corresponding obligation. Subject discovery records every applicable attachment;
+enabling shared cardinality support may activate more than the initiating feature's configured
+constraints. Its delivery plan must account for every attachment selected by that registration.
 
 **Reuse.** #834's exact removal preparation, fixed-membership and atomic-outcome guarantees;
 #896 version selection; #898 stored navigation evidence; RC2/RC3 occurrence and order engines.
@@ -701,9 +773,11 @@ Commit owns the prospective overlay and affected buckets, not another resolver.
   declarations, and DS-OCC grouping by resolved descriptor identity, ordering and duplicate
   policy. Apply them to descriptor holons as well as instances, completing the relationship
   portion of DS-CONTRACT-003.
-- Register DS-CARD-001 only for contexts with the required Commit-local view, and evaluate every
-  effective `CardinalityConstraint`, conjunctively, through the internal evaluator. Reaching the
-  394 attached occurrences is itself the tightening event; re-count before delivery.
+- Keep the `CardinalityConstraint` registration disabled until its evaluator and required
+  Commit-local view are ready. When enabled, evaluate every applicable effective constraint
+  conjunctively; unavailable context blocks rather than implicitly disabling an assessment.
+  Retain DS-CARD-001 attribution. Enabling enforcement of the 394 baseline attachments tightens
+  acceptance even though foundation discovery already records them; re-count before delivery.
 - Before enforcing `OwnedBy`'s `ExactlyOne`, guarantee that every described create reaching first
   Commit has exactly one current-Space owner. Ownership is stamped at staging, clone staging and
   `with_descriptor()`, but not when `DescribedBy` is authored directly on a staged create. Decide
@@ -738,7 +812,7 @@ Holon deletion stays out of scope.
 **Retained acceptance.** A fixture proves cardinality failure only when the Commit-local view is
 supplied, rejects before any relationship write, and proves conjunctive constraints. An accepted
 fixture persists the prepared directions. Strict bootstrap succeeds with the cardinality handler
-registered. A multi-cell fixture rejects with `RelationshipCoordinationRequired`, while deferred
+enabled. A multi-cell fixture rejects with `RelationshipCoordinationRequired`, while deferred
 remote inverse realization leaves a local Commit complete.
 
 <a id="persistence-boundary-hardening-handoff"></a>
@@ -812,6 +886,10 @@ packaged production surface (`npm run check:happ-artifacts`).
 
 ## 7. Decision record
 
+The December 16 model below supersedes attachment-gated activation in the earlier rollout.
+It is intended design; the delivered runtime inventory remains dated at `919a24e` until new
+implementation evidence is recorded.
+
 | Decision | Date | Recorded in |
 | --- | --- | --- |
 | Gate 1: semantic-name delivery follows the TDL local name contract | 2026-11-29 | [TDL spec](../type-system/tdl/tdl-spec.md#local-semantic-names); delivered by #888 |
@@ -823,6 +901,9 @@ packaged production surface (`npm run check:happ-artifacts`).
 | Gate 3: static source-binding check in `map-schema` | 2026-12-14 | [5.2](#shared-dependency-and-adoption-handoff) |
 | Retire file-based `load_with`; dependency-driven loads; `DependsOn` targets may be external or mirrored | 2026-12-14 | [5.2](#shared-dependency-and-adoption-handoff) |
 | Report-only key audit replaces the recorded family-policy matrix | 2026-12-14 | [5.1](#semantic-key-authoring-and-persistence-handoff); DevDocs #87 |
+| Foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class | 2026-12-16 | Design spec §3; [5.0](#50-unfinished-foundation-work) |
+| Relationship-subject discovery is unfinished foundation work; feature delivery supplies specialized evaluation context | 2026-12-16 | Design spec §4; [5.0](#50-unfinished-foundation-work) |
+| Attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | Design spec §7; [5.0](#50-unfinished-foundation-work) |
 
 ### Open decisions
 
@@ -846,6 +927,13 @@ packaged production surface (`npm run check:happ-artifacts`).
 
 Registrations live in `holons_validation::dispatch::registration`. Bindings are authored in Core
 TDL at the listed family roots.
+
+This is a manually maintained map of the delivered `919a24e` mechanisms and planned execution
+routes. Its "Active" labels describe observed baseline execution, not an Enabled property in
+the runtime. The target model moves foundation checks to direct unconditional execution and
+uses explicit enabled/disabled registrations for feature obligations. Section 5.0 owns that
+transition; historical schema identities can remain diagnostic names without controlling a
+foundation check. Do not infer current registration activation from this table.
 
 | Rule identity | Semantics | Route | Bound at | Status |
 | --- | --- | --- | --- | --- |
@@ -892,7 +980,8 @@ keeps the post-construction zero-backend-query regression as acceptance evidence
 | Arrays | Exact element ValueType, element constraints and enum members | Delivered (#866) |
 | DS-KEY-006 | Candidate key and lineage; keyed `Owns` saved-lineage evidence, accounted separately | Delivered (#829) |
 | Key conformance (5.1) | Selected `InstanceKeyRule` instance and strategy lineage; `TemplateString`, ordered `TemplateParameters` and their ValueTypes; pair selectors; key-input relationships and exact target versions; enum-variant and Theme declaring-owner evidence | Proposed; see optimization Group C |
-| Relationship conformance (5.3, 5.4) | Declared and inverse relationship descriptors, `HasInverse`, endpoint declarations, effective `CardinalityConstraint` configuration, affected bucket members | Proposed; see optimization Group D |
+| Relationship-subject discovery (5.0) | Occurrence and directional-bucket identities, declared/inverse descriptors, empty buckets, deltas, affected inverse endpoint scope and provenance | Unfinished foundation work; discovery is independent of enabled evaluators |
+| Relationship conformance (5.3, 5.4) | Prepared subjects from 5.0 plus effective `CardinalityConstraint` configuration, selected prospective bucket members and evaluator-specific context | Deferred feature obligations; see optimization Group D |
 
 ## Appendix C: Relationship to descriptor-independent PVL
 
