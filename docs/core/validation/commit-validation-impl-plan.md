@@ -341,7 +341,7 @@ Notes:
 
 1. These checks assess declarations, separately from checking actual values or relationship
    counts. A well-formed constraint can pass declaration checks even when no evaluator exists.
-   [Design spec §7.4](commit-validation-design-spec.md#74-constraint-declaration-assessment)
+   [Design spec §4.4](commit-validation-design-spec.md#44-validate-declarations-independently-of-activation)
    defines the checked declarations and reporting.
 2. Reports `UndeclaredRelationship`; this is the partial DS-BIND-002 coverage in the rule table.
 3. Reports `FixedMembershipChanged` or blocks with `FixedMembershipPolicyUnavailable`.
@@ -385,7 +385,7 @@ Notes:
 3. Semantic deletion work remains deferred. The deletion design must settle `Allow` / `Block` /
    `Cascade`, affected-relationship assessment and whether deletion should be staged through
    Commit. These are outstanding requirements and design decisions, not completed validation.
-   See the [deletion boundary in the design spec](commit-validation-design-spec.md#2-design-invariants).
+   See the [deletion boundary in the design spec](commit-validation-design-spec.md#2-validation-triggers-and-scope).
 4. Some semantic checking code exists in Commit, but the direct storage entry points do not run
    that assessment. The remedy is to internalize or restrict those entry points, rather than add
    another semantic validator. [Section 6](#6-remaining-commit-bypasses) lists the bypasses.
@@ -431,7 +431,7 @@ Passing validation means the required checks passed for the data Commit actually
 It does not prove that every declared rule or attached constraint was enforced. If Commit
 encounters a required rule or constraint it cannot execute, it blocks; that protection cannot
 detect constraints on relationships it does not yet examine. See
-[design spec §7.3](commit-validation-design-spec.md#73-coverage-and-staged-delivery).
+[design spec §5.2](commit-validation-design-spec.md#52-activation-and-introduction-contract).
 
 Under the revised target, acceptance requires all applicable foundation and enabled feature checks
 to pass. Applicable disabled feature obligations are reported separately as unenforced. The
@@ -901,9 +901,9 @@ implementation evidence is recorded.
 | Gate 3: static source-binding check in `map-schema` | 2026-12-14 | [5.2](#shared-dependency-and-adoption-handoff) |
 | Retire file-based `load_with`; dependency-driven loads; `DependsOn` targets may be external or mirrored | 2026-12-14 | [5.2](#shared-dependency-and-adoption-handoff) |
 | Report-only key audit replaces the recorded family-policy matrix | 2026-12-14 | [5.1](#semantic-key-authoring-and-persistence-handoff); DevDocs #87 |
-| Foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class | 2026-12-16 | Design spec §3; [5.0](#50-unfinished-foundation-work) |
-| Relationship-subject discovery is unfinished foundation work; feature delivery supplies specialized evaluation context | 2026-12-16 | Design spec §4; [5.0](#50-unfinished-foundation-work) |
-| Attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | Design spec §7; [5.0](#50-unfinished-foundation-work) |
+| Foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class | 2026-12-16 | [Design spec §1.2](commit-validation-design-spec.md#12-foundation-checks-and-feature-obligations); [5.0](#50-unfinished-foundation-work) |
+| Relationship-subject discovery is unfinished foundation work; feature delivery supplies specialized evaluation context | 2026-12-16 | [Design spec §3.2](commit-validation-design-spec.md#32-foundation-subject-discovery); [5.0](#50-unfinished-foundation-work) |
+| Attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | [Design spec §5](commit-validation-design-spec.md#5-resolve-feature-registrations); [5.0](#50-unfinished-foundation-work) |
 
 ### Open decisions
 
@@ -964,8 +964,8 @@ before binding rather than binding a value-family rule below its family root.
 ## Appendix B: Preparation demand
 
 Each capability extends declared preparation demand under the
-[preparation contract](commit-validation-design-spec.md#assessment-scoped-descriptorpackages) and
-[retention guarantees](commit-validation-design-spec.md#demand-and-retention-guarantees), and
+[preparation contract](commit-validation-design-spec.md#61-assessment-scoped-descriptorpackages) and
+[retention guarantees](commit-validation-design-spec.md#611-demand-and-retention-guarantees), and
 keeps the post-construction zero-backend-query regression as acceptance evidence.
 
 ### DescriptorPackage preparation demand

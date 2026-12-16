@@ -100,7 +100,7 @@ This avoids a separate descriptor-kind flag. `TypeDescriptor` is a descriptor be
 contains itself. An ordinary holon without `Extends` has lineage `[H]` and is not a descriptor.
 
 Core roles are recognized by the record keys of definitions reached through bound references,
-under the [Core role-recognition policy](../validation/commit-validation-design-spec.md#core-role-recognition).
+under the [Core role-recognition policy](../validation/commit-validation-design-spec.md#35-core-role-recognition).
 The subject *is* `TypeDescriptor` only when its own key is `TypeDescriptor`; a lineage *contains*
 that role when one of its members has that key. Role recognition does not resolve a separate root
 or replace the exact definitions in the lineage. Ordinary substitutability and definition
@@ -1191,7 +1191,7 @@ product; the runtime EffectiveHolonDescriptor is a derived projection of its
 HolonType subset, not a persistent semantic authority or replacement kernel.
 
 The planned EffectiveDescriptor representation requires separate reconciliation with this wording;
-see the [representation boundary](../validation/commit-validation-design-spec.md#recognition-boundaries).
+see the [representation boundary](../validation/commit-validation-design-spec.md#352-recognition-boundaries).
 
 ### 4.3 Effective Instance Contract
 

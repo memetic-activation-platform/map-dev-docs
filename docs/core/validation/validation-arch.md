@@ -244,7 +244,7 @@ reference supplies that candidate's content; update ancestry does not merge defi
 Commit may separately prepare prospective relationship collections from actual pending changes,
 including graph-only edits and required local inverses. Such collection preparation does not
 substitute descriptor content or establish validity. The
-[Commit reference contract](commit-validation-design-spec.md#prospective-reference-semantics)
+[Commit reference contract](commit-validation-design-spec.md#33-exact-references-and-subject-identity)
 states the detailed semantics. Its
 [implementation plan](commit-validation-impl-plan.md#3-enforcement-inventory-at-baseline)
 records delivery status and temporary enforcement limits. Each check names its subject and required

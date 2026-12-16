@@ -1,5 +1,14 @@
 # MAP Commit Validation Design Specification
 
+![Commit validation algorithm](../media/commit-validation-algorithm.png)
+
+[Scalable SVG version](../media/commit-validation-algorithm.svg)
+
+Subjects are discovered even when their feature obligations are disabled. Foundation checks
+are unconditional; a failed interpretation blocks dependent work while independent checks continue.
+An assessment collects all applicable subjects and obligations before its final decision. Disabled
+observations are separate from findings.
+
 > **Status:** Draft — target design
 >
 > This specification states intended semantics, not a claim of completed runtime delivery.
@@ -9,156 +18,79 @@
 > This specification defines MAP's semantic, descriptor-aware Commit Validation: the validation
 > that determines whether a complete staged Nursery may be persisted.
 
----
+## Contents
 
-## 1. Purpose and authority
+1. [Algorithm overview](#1-algorithm-overview)
+2. [Validation triggers and scope](#2-validation-triggers-and-scope)
+3. [Determine subjects and run foundation checks](#3-determine-subjects-and-run-foundation-checks)
+4. [Discover obligations](#4-discover-obligations)
+5. [Resolve feature registrations](#5-resolve-feature-registrations)
+6. [Prepare evaluation inputs](#6-prepare-evaluation-inputs)
+7. [Invoke implementations](#7-invoke-implementations)
+8. [Collect results, decide and persist](#8-collect-results-decide-and-persist)
+9. [Check catalogs](#9-check-catalogs)
 
-This specification owns descriptor-aware validation orchestration, subject boundaries, effective
-constraint and binding discovery, static dispatch, result aggregation, and the Commit acceptance
-decision.
+Appendices: [implementation boundaries](#appendix-a-shared-implementation-boundaries),
+[authority and invariants](#appendix-b-authority-and-invariants),
+[conformance scenarios](#appendix-c-conformance-scenarios).
 
-It relies on:
+<a id="6-core-commit-validation-algorithm"></a>
 
-- the [Validation Architecture](validation-arch.md) for MAP's broader validation landscape,
-  execution layers, and Runtime Recognition position;
-- Core Schema, the type-system constraint model, and the
-  [Validation Extension Schema Design Specification](validation-schema-design-spec.md) for
-  constraint/rule vocabulary and the one-way extension's implementation/result vocabulary;
-- the [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) and
-  descriptor runtime for effective contracts and descriptor semantics; and
-- the [Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md)
-  for relationship occurrence persistence and cross-Space inverse materialization.
+## 1. Algorithm overview
 
-The [Commit Validation Implementation Plan](commit-validation-impl-plan.md)
-defines the incremental delivery of this target design.
+Commit derives the live validation and node-persistence candidate set from the complete Nursery and
+executes a fresh validation pass over every candidate. It prepares replacement validation state and
+finding collections without altering operational errors and does not use prior `ValidationState`
+to skip a candidate.
 
-This specification does not define descriptor-independent PVL, dynamic rule implementation
-loading, persisted validation evidence, Runtime Recognition protocol, or cross-Space inverse
-reconciliation.
+<a id="assessment-pass"></a>
 
-### Shared dependency and reference authority
+### 1.1 Assessment algorithm
 
-Knowledge artifacts, including schemas, use the shared
-[Knowledge Evolution dependency and adoption architecture](../architecture/knowledge-evolution-architecture.md#14-dependency-and-adoption-architecture).
-Commit consumes exact bound references and the applicable shared dependency/configuration
-context; validation does not define a schema-only package resolver, alternate version-selection
-policy, or adoption mechanism. Source conversion and binding retain the provenance required to
-verify authored references against that context. A combined successful load or ordinary saved-key
-lookup does not establish source-scope consistency.
+The pass proceeds in these stages. Subject order is deterministic, and this algorithm applies to
+the complete live Nursery workset:
 
-[Holon Evolution](../architecture/holon-evolution-design-spec.md#21-standalone-lineagereference)
-separates exact pinned references from utilization-context selection. Affiliated lineages require
-the applicable adopted EU configuration; missing required configuration cannot fall back to
-independent resolution. Detailed dependency/configuration representation remains with its shared
-design authority. These boundaries do not remove source-binding or direct-dependency invariants.
+1. **Discover subjects and usable contracts.** Enumerate holons, properties, values, array elements,
+   relevant aggregates, relationship occurrences and affected directional buckets, including empty
+   buckets and inverse endpoints. Run foundation checks while resolving the exact identities,
+   governing descriptors and lossless effective contracts. Supporting reads do not by themselves
+   schedule unrelated subjects. Failure of required discovery or interpretation blocks assessment.
+2. **Discover obligations and select registrations.** Read effective constraints and rule bindings
+   for each subject. Recognize historical foundation identities without re-dispatch. Resolve feature
+   registrations using exact encountered rule keys or concrete constraint
+   type keys. Missing registrations block; disabled entries produce non-evaluation observations.
+   Discovery remains complete when obligations are disabled.
+3. **Prepare required evaluation inputs.** Prepare typed configuration, prospective selected
+   relationship views and other bounded context consumed by enabled obligations. Staged
+   descriptors, rules and configured constraints receive their own foundation and enabled checks.
+   Do not substitute saved predecessors for staged definitions or impose whole-Schema scans.
+   Missing required inputs block the affected enabled checks with explaining findings.
+4. **Evaluate enabled obligations.** Check compatible placements and dispatch registered rules
+   and constraint evaluators independently, with exact identities and contribution provenance.
+   Disabled obligations are not evaluated. Foundation checks continue directly, without bindings
+   or registrations, and cannot be disabled by the feature state.
+5. **Evaluate bounded aggregates.** Run enabled multi-subject checks over the prepared Commit-local
+   view, including affected inverse buckets. Required unavailable authority produces a dependency
+   or coordination finding. A deferred remote inverse does not by itself make local publication
+   incomplete.
+6. **Decide and persist.** Accept only when required foundation and enabled checks completed
+   without findings. Any finding rejects the complete workset before writing. Record disabled
+   obligations separately, without adding to the violation count. Replace validation state and
+   findings together; a `Validated` observation means success under this assessment's activation
+   configuration, not conformance to disabled obligations. Persist only this attempt's assessed
+   workset. Entries committed by an earlier successful call are not revisited, and confirmed
+   rollback leaves no committed prefix to resume.
 
-### Domain declarations and shared security
+Mutations may mark a prior observed result `ValidationRequired`. Commit does not use that state
+to select or omit work. Aggregate checks may invalidate a previously `Validated` holon.
 
-Consumers such as Agent Spaces own their declarative domain commitments, including historical sovereign continuity. Reusable relationship/historical assessment, evidence inputs, extension dispatch and affected-endpoint scheduling remain shared validation/relationship/persistence concerns, not consumer-specific validators. Any missing evaluator contract remains an explicit shared prerequisite, not implied implementation. [Client Security](../security/map-client-security-design-spec.md) separately owns caller authorization; successful semantic assessment grants no authority and supplies no physical commitment guarantee.
+Resolving exactly one usable `DescribedBy` is an unconditional interpretation requirement.
+Generic relationship-cardinality evaluation remains a separate feature obligation. Disabling
+that evaluator cannot make an absent or ambiguous governing descriptor usable.
 
-## 2. Design invariants
+<a id="foundation-checks-and-feature-obligations"></a>
 
-- Commit is the target sole public production persistence gate for creation, update, and
-  relationship-occurrence mutation. Every public producer of those mutations ultimately reaches
-  this boundary. Internal node/entry persistence and SmartLink creation or removal are not
-  independently callable persistence paths.
-- The Nursery and its `StagedHolon` states are the authoritative Commit workset. Commit may derive
-  ephemeral inputs from that workset as needed; no separate Commit-plan representation is
-  required. `Abandoned` and already `Committed` entries remain observable lifecycle records in the
-  Nursery and are not live validation or node-persistence candidates. After confirmed rollback,
-  retry uses the host's pre-attempt editable candidates rather than guest Committed state.
-- [Core Schema bootstrap](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#first-space-bootstrap)
-  stages one keyless HolonSpace, designates it for the load, and stages the Core Schema graph
-  through the ordinary loader, as the
-  [loader provisioning contract](../holon-data-loader-design-spec.md#contextual-target-loading_space)
-  defines. Commit validates and persists the Space and graph together. The
-  [internal provisioning mode](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#bootstrap-authorization-boundary)
-  begins without a saved current Space and authorizes the fixed `LocalHolonSpace` infrastructure
-  locator write after the graph commits, within the same outer call.
-- Holon deletion is outside this specification. Current `DeleteHolon` paths perform immediate
-  deletion without Commit, while descriptor-independent PVL validates the structural deletion
-  target. A future deletion-semantics design must define `Allow` / `Block` / `Cascade` behavior
-  and decide whether deletion is staged and routed through Commit. Deletion convergence is not an
-  activation prerequisite for the create, update, and relationship-occurrence gate defined here.
-- Commit derives and validates every live validation and node-persistence candidate from the
-  complete Nursery before any persistence write.
-- Every Commit runs descriptor-aware validation for every such candidate.
-  `ValidationState` is an observation from an earlier or current pass, never a scheduling cache
-  that permits Commit to skip a holon.
-- Foundation checks establish usable subject identity, descriptor structure and interpretation.
-  They execute directly and unconditionally, with stable diagnostic identifiers; they require
-  neither schema attachments nor feature registrations and cannot be disabled.
-- A type's effective `Constraints` and `ValidationBindings` declare applicable feature obligations.
-  Attachments express the intended contract; they do not by themselves enable enforcement.
-  Constraint configuration and non-constraint rule bindings remain distinct paths.
-- Feature registrations explicitly select `Enabled` or `Disabled`. Every applicable enabled
-  obligation is mandatory and blocking. Disabled obligations are discovered and recorded as
-  unenforced, without a violation finding solely for being disabled. A missing registration is
-  an unexpected gap and blocks Commit. Activation is fixed by the runtime release, not selected
-  by the caller, transaction or schema author.
-- Semantic findings retain `Error` severity. Disabled is a delivery state, not advisory evaluation,
-  a severity override or a request-level skip-validation mode. Accepting changes proves foundation
-  checks and applicable enabled obligations passed; it does not certify disabled obligations.
-- Constraint holons and validation-rule holons are ordinary staged subjects. When either is staged,
-  Commit validates it through its own governing `DescribedBy` type before relying on it as schema
-  data for another subject.
-- An unbound feature `ValidationRule` is not applicable. A bound rule with no registration, or
-  with an enabled registration but no implementation, produces `UnsupportedValidationRule`
-  before any rule-describer read. A disabled registration is recognized explicitly, not treated
-  as an unsupported implementation. Declaration and foundation checks still apply. An enabled
-  rule with incompatible placement produces `IncompatibleValidationBinding`. Both findings block
-  Commit; foundation failures are never suppressed by a feature's disabled state.
-- Validation uses ordinary descriptor-runtime effective-member products. It has no binding
-  catalog or separate lineage walk.
-- Lower-level validators receive only the dependencies needed to validate their own subjects. They
-  do not traverse upward to a containing property, holon, or Nursery.
-- Validation state and diagnostics are transient `StagedHolon` Commit state. They are not persisted
-  content of the holon under assessment.
-- Each check identifies its validation subject, supporting inputs, and required traversal. Reading
-  another holon as evidence does not make that holon a validation subject or prerequisite.
-  Staging a descriptor does not by itself schedule reassessment of all members of its Schema.
-
-## 3. Terms and relationship model
-
-`Constraints` is the additive declared relationship from an applicable type to configured
-constraint holons. `ValidationBindings` is the additive declared relationship from an applicable
-type to compatible non-constraint `ValidationRule` holons.
-
-```text
-Applicable Type —Constraints→ Constraint
-Applicable Type —ValidationBindings→ ValidationRule
-```
-
-The generic relationship contracts are Core-owned. An attachment is declared on the actual
-applicable type, not generically on `TypeDescriptor`. Its ordinary effective relationship surface
-carries inherited commitments. Constraint applicability is validated from the concrete constraint
-type's `ApplicableToDescriptorTypes` targets and the constrained descriptor's `Extends` lineage;
-malformed attachment remains a descriptor/schema self-conformance invariant.
-
-Semantic validation consumes shared descriptor-runtime effective products. For
-HolonType instance schemas, EffectiveHolonDescriptor supplies the inherited
-collections and lookup surface; candidate projections remain assessment-local.
-Constraint and binding access must not create a separate lineage walk per rule.
-Their lightweight declaring-origin evidence comes from the same accumulation.
-Repeated candidate targets remain repeated so validators can reject local
-duplication and ancestor redeclaration. Validated schema is trusted to be unique;
-construction and reads do not deduplicate or rerun semantic validation.
-
-The internal kernel primitives continue to serve non-Holon descriptor categories
-and minimal construction/bootstrap prerequisites. This does not widen
-EffectiveHolonDescriptor to represent effective PropertyType or RelationshipType
-specifications. All such consumers reuse prepared lineages/products as applicable.
-The [descriptor runtime contract](../core-runtime/descriptors/descriptors-design-spec.md#145-lightweight-provenance-and-validation)
-owns acquisition and evidence reuse; descriptor-independent PVL remains separate.
-Navigation vocabulary reports permitted outbound schema references, not populated
-constraint or binding targets and not an authorization grant.
-
-The **governing descriptor** is the descriptor whose effective commitments govern a particular
-validation subject. The **prospective Commit-local occurrence collection** is the bounded
-relationship view for buckets whose writes are owned by the cell and source chain executing
-Commit. The relationship-persistence specification owns this authority boundary.
-
-### Foundation checks and feature obligations
+### 1.2 Foundation checks and feature obligations
 
 A **foundation check** is required to interpret the workset and run assessment reliably. Examples
 include missing or ambiguous governing descriptors, cyclic or otherwise unusable inheritance,
@@ -193,7 +125,98 @@ all required inputs and authority, and demonstrated valid acceptance, invalid re
 blocking when required context is unavailable through the public operation path. Enabling a
 shared constraint-type registration enables all applicable configured instances it selects.
 
-## 4. Validation subjects and dependency direction
+## 2. Validation triggers and scope
+
+A trigger identifies the operation requesting validation and the workset it supplies. This spec
+fully defines the Commit pipeline. Separate deletion, storage integrity and report-only assessment
+contracts retain their existing boundaries; listing them does not route them through Commit.
+
+| Trigger or execution path | Subjects and scope | Relationship to this algorithm |
+| --- | --- | --- |
+| Public Commit | Complete live Nursery, plus affected relationship and aggregate subjects | Runs the full pipeline before persistence; prior validation state never skips assessment |
+| Core Schema bootstrap load | Designated first Space and manifest-selected Core graph in the bootstrap transaction | Uses the ordinary loader and Commit; bootstrap does not disable foundation checks |
+| Report-only assessment | Caller-supplied candidate cohort and the affected subjects derived from it | Reuses assessment without installing validation state or persisting changes |
+| `DeleteHolon` | Exact saved target under the separate immediate-deletion path | Not a Commit validation trigger; its semantic deletion design and possible future staging remain deferred |
+| Storage/Integrity PVL and static schema verification | Their own storage operations or authored schema inputs | Independent checks; they neither dispatch Commit feature obligations nor replace this assessment |
+
+Caller authorization is a separate Client Security concern. New triggers require an explicit
+subject-selection and operation-result contract; they are not implied by a new evaluator.
+
+<a id="52-validator-entry-points-and-verbs"></a>
+
+### 2.1 Commit and report-only entry points
+
+Function names in `holons_validation` use these verbs:
+
+| Verb | Meaning |
+|---|---|
+| validate | Decide and install each candidate's `ValidationState` and findings. Only the Commit entry validates. |
+| assess | Record findings and observations into a `ValidationCollector`. Never decides an outcome or mutates a subject. |
+| evaluate | Apply one configured constraint to a subject ([Invocation contracts](#71-typed-invocation-and-implementation-routes)). |
+| dispatch | Invoke the registered handler for an effective validation binding. |
+| require | Reject invalid caller input with an operational error; records no findings. |
+| prepare / construct | Build assessment-scoped inputs, such as DescriptorPackages. |
+
+The public entry points share one assessment path:
+
+```rust
+/// Assesses the complete candidate set, then installs every candidate's outcome.
+pub fn validate_commit_candidates(
+    context: &Arc<TransactionContext>,
+    candidates: &[StagedReference],
+) -> Result<CommitValidationReport, HolonError>;
+
+/// The same assessment without installation: report and observations only.
+pub fn assess_commit_candidates(
+    context: &Arc<TransactionContext>,
+    candidates: &[StagedReference],
+) -> Result<CommitAssessment, HolonError>;
+```
+
+An assessment reads only through ordinary bound references and its
+[assessment-scoped DescriptorPackages](#61-assessment-scoped-descriptorpackages). It holds no mutable
+staging state, binding catalog, or unbounded remote resolver.
+
+Validation alone replaces `StagedHolon.validation_state` and `StagedHolon.validation_findings`.
+After the whole assessment succeeds, it installs each candidate's new state and identity-only
+finding set together through the controlled `holons_core` replacement operation. An operational
+error abandons the assessment without installing anything; operational errors stay separate from
+findings.
+
+Within an assessment, `assess_holon`, `assess_property`, `assess_value`, and `assess_relationship`
+each receive only the subject and bounded context stated in
+[Subject contracts](#31-subjects-and-dependency-direction). Context flows downward: an assessment
+appends findings to the collector and never navigates to or mutates its parent subject.
+
+The aggregate phase, `assess_prospective_relationships`, receives a distinct, read-only
+`ProspectiveLocalRelationshipView`. Commit constructs that view from Commit-local snapshots and
+normalized staged deltas; relationship assessments do not construct it themselves.
+
+<a id="14-non-goals-and-deferred-work"></a>
+
+### 2.2 Scope exclusions and deferred triggers
+
+This capability does not define:
+
+- Runtime Recognition inputs, recognition outcomes, activation, or governance protocol;
+- cross-Space inverse reconciliation, conflict resolution, or repair;
+- dynamic or extension-loaded rule executors;
+- persisted validation evidence, receipts, rule sets, or generic profiles; or
+- descriptor-independent PVL and Integrity callback behavior.
+
+Runtime Recognition remains distinct: it establishes whether a current AgentSpace recognizes data
+under its current activation and governance state. It is temporal, revocable, AgentSpace-specific,
+and does not reinterpret immutable Commit validity.
+
+## 3. Determine subjects and run foundation checks
+
+Subject determination is foundation behavior. It finds what may be affected before looking at
+feature activation. Intrinsic identity, structure and interpretation checks run as part of this
+step. Later sections describe obligation lookup and evaluator-specific preparation.
+
+<a id="4-validation-subjects-and-dependency-direction"></a>
+
+### 3.1 Subjects and dependency direction
 
 Architectural validator contracts use standard MAP reference or wrapper types at subsystem
 boundaries. Rust implementations may borrow those wrappers internally, but raw `&Holon` and parent
@@ -209,7 +232,9 @@ Commit runtime; it is represented below as `StagedHolonHandle`.
 | Relationship collection | one affected declared directional bucket, including an empty bucket | exact relationship identity and bounded source/bucket scope | a populated occurrence as a prerequisite for discovery |
 | Multi-hop | bounded occurrence pattern | prospective Commit-local view | state outside the committing cell's authority |
 
-### Foundation subject discovery
+<a id="foundation-subject-discovery"></a>
+
+### 3.2 Foundation subject discovery
 
 The foundation enumerates live staged holons, effective properties (including absent values),
 populated values and array elements, relevant Schema aggregates, relationship occurrences and
@@ -256,118 +281,897 @@ ConstraintInvocation<Subject>
   execution_context: Subject-appropriate context
 ```
 
-## 5. Rust validation contracts
+<a id="prospective-reference-semantics"></a>
 
-The first implementation defines orchestration contracts in the separate WASM-safe
-`holons_validation` crate. Dependency-safe finding primitives live in `core_types` so
-`StagedHolon` can store findings without depending upward on validator contexts or registries.
-`core_types` is the correct home because it already sits below `holons_core` and above
-`integrity_core_types`. Commit finding contracts stay in `core_types`. Dependency-safe domain
-error contracts may live in `integrity_core_types` when they use only dependency-safe payloads,
-such as strings for descriptor identities and semantic codes. They must not depend on
-descriptor-runtime types, bound references, validator contexts, or registries. These contracts
-do not introduce schema navigation or validation logic; their presence does not authorize
-descriptor-aware execution in Integrity/PVL.
-`holons_validation` consumes standard shared-object and descriptor-runtime wrappers; it must not
-introduce a parallel graph model, raw-holon public API, or validation-specific descriptor cache.
+### 3.3 Exact references and subject identity
 
-`ValidationResult` is a future schema/evidence holon. It is not the transient Rust result type for
-Commit. The Rust contracts below describe only the in-memory decision and diagnostics of one
-Commit attempt.
+Descriptor traversal uses ordinary bound references. A saved reference names its exact saved
+version; an explicit staged reference names that staged candidate. Publishing a successor does not
+replace the predecessor, redirect references to it, or change its effective descriptor contract.
+No universal saved-source-to-staged-successor replacement index or descriptor content selector is
+part of assessment.
 
-### Crate organization
+For example, let `Book v1` be a saved HolonType descriptor and `Title v1` a saved PropertyType
+descriptor, connected by `Book v1 -[InstanceProperties]-> Title v1`. This relationship is
+definitional (`IsDefinitional: true`) and Version-bound (`target_binding: Version`). Staging or
+committing `Title v2` leaves that occurrence targeting `Title v1`; assessment of Book's saved
+contract continues to use `Title v1`. To adopt `Title v2`, the caller must explicitly change the
+`InstanceProperties` occurrence to reference it. Because this membership change is definitional,
+it publishes `Book v2`. If both successors are staged together, Book's staged successor must
+explicitly reference staged `Title v2`; after Commit, the saved `Book v2` occurrence targets the
+saved `Title v2` version.
 
-`shared_crates/holons_validation/src/` groups Commit assessment, bound rules, and
-constraint assessment. The target layout includes settled scalar and relationship modules;
-delivery status belongs in the implementation plan:
+Definitional status and target binding govern separate decisions. Changing a non-definitional
+relationship's membership can instead be graph-only work against the existing source version.
+A Version-bound occurrence still names its specific target until explicitly changed; publishing
+the target's successor alone does not retarget it. The approved fixed-association inverses
+Owns, IsInteriorOf, HasSpaceProfile and Instances are Lineage-bound; DescribedBy, declared Space associations and
+VariantOf remain Version-bound. LineageReference never substitutes an unstated staged successor. See
+[target binding](../type-system/relationship-constraints-design-spec.md#target-binding).
+Descriptor traversal preserves the actual references for `DescribedBy`, `Extends`, ValueTypes,
+constraints, validation bindings, rule-family descriptors, and ownership as well.
+
+Four identities serve different purposes:
+
+| Identity | Meaning |
+| --- | --- |
+| Candidate | One transaction-local staged candidate, identified by its own temporary ID, including no-op and graph-only candidates. |
+| Definition/version | One exact saved version or version-producing staged candidate. No-op and graph-only candidates retain their saved source's definition identity. |
+| Lineage | The logical holon across its versions and branches, established by staging constructors and saved lineage metadata. |
+| Key | The complete semantic key, without the pool's version qualifier; equal keys do not establish definition or lineage identity. |
+
+Contract products, visited sets, dependencies, and provenance preserve exact definition identities.
+Candidate-associated findings and pending relationship inputs retain their candidate identities;
+sharing an immutable saved-definition product must not install one candidate's pending snapshot as
+another candidate's content. Mutable references remain compatible with the active transaction.
+Contribution provenance retains the actual member and its declaring descriptor.
+
+`stage_new_version` retains the source lineage even when the key changes. `stage_new_holon`
+(`stage_new`) and `stage_new_from_clone` establish new lineages even when keys match. After cloning,
+`stage_new_version` replaces the copied `Predecessor` with a reference to the exact saved source,
+consistent with `versioned_source_id`. The latter records the saved baseline, not necessarily the
+lineage root, and does not confer identity equivalence. Recording ancestry does not itself force
+publication or add a new predecessor edge to a graph-only saved source.
+
+Repeated candidate IDs reject without overwriting pool entries. Distinct candidates
+remain enumerable for diagnostics, but two derived from the same Space-qualified
+exact saved source violate the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source),
+regardless of NoAction, graph-only or successor-producing disposition. Preserve the
+original retained work; do not merge or hide its peer. Independent clones and
+candidates from different exact saved versions remain distinct, even within one
+lineage. Saved reads and immutable descriptor products do not consume staging slots.
+
+A prerequisite exists only where an identified check consumes an input from an actual definition.
+An unrelated finding on that definition does not create one. An invalid staged successor does not
+become a prerequisite of a consumer referencing its saved predecessor solely because they share
+ancestry. A saved governing definition is assumed to have been validated at publication; reading it
+does not revalidate it. An explicitly referenced staged definition supplies its own products to its
+consumers, and its own findings reject Commit independently. Each prerequisite needs a stated check
+and reason, rather than being inferred from discovery alone. A Commit containing an invalid staged
+candidate rejects as a whole without reinterpreting another candidate's saved contract. Blocking
+follows the [readiness and blocking](#36-interpretation-guards-and-blocking) rules.
+
+<a id="candidate-conflicts-and-preparation-failures"></a>
+
+### 3.4 Candidate conflicts and preparation failures
+
+Commit enforces the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source)
+independently of caller construction. Group update candidates by Space-qualified exact saved
+source identity, not by key or common lineage root. Distinct candidates from the same exact
+source within this transaction produce blocking candidate findings before any node/link write.
+Reject even apparently compatible/disjoint edits, empty deltas, NoAction candidates and mixed
+graph-only/successor dispositions; retained host work or reconstructed inputs do not bypass it.
+Repeated appearances of the same candidate identity do not create a second distinct candidate.
+
+Common ancestry alone does not make candidates from different exact saved sources conflicting
+replacements. Different transactions may independently stage the same source; this local check
+neither prevents cross-transaction branches nor reconciles them. Other constraints, including
+prospective affected-bucket conflicts, continue to apply to otherwise permitted candidates.
+Findings remain deterministic and identify the involved candidates; no multi-snapshot composition
+or independent staging-conflict protocol is introduced.
+
+A required input that cannot be read remains an operational assessment failure, preserving prior
+outcomes. Missing semantic prerequisites encountered through bound references produce the
+applicable blocking findings. Assessment performs no independent Core-anchor discovery and has no
+assessment-wide missing-anchor or same-key-anchor-ambiguity error. Independent lookup APIs retain
+their own specified behavior; this does not authorize choosing arbitrary content for them.
+Split bootstrap uses saved references and explicitly staged definitions without source/successor
+identity equivalence. The source/successor distinction remains exact: the single staged candidate is not an implicit
+replacement for reads of its saved source. This does not permit duplicate candidates from that
+same source within one transaction.
+
+<a id="core-role-recognition"></a>
+
+### 3.5 Core role recognition
+
+**Keys identify roles and select implementation handlers. Relationships supply the definitions
+that are interpreted.** Assessment recognizes Core roles on definitions reached through bound
+references, without resolving a catalog of Core definitions ahead of subject preparation.
+
+Version-bound relationships supply exact immutable definitions. A staged successor never
+substitutes for a saved predecessor. Lineage identity is derived from exact references; recognizing
+that identity does not select a version to interpret. Existing references retain their
+definitions. Explicitly referenced successors are assessed using their own content, under the
+supported implementation semantics. Versioning a Core definition alone is not a rejection reason.
+
+Role recognition reads a definition's **record key**, through its bound reference. For a saved
+reference this explicitly bypasses the cached `smart_property_values` key; staged and transient
+references read their own records. A cached link key is not an interchangeable source without a
+separately established construction invariant. Malformed required keys and failed record reads
+retain their operational errors.
+
+Structural diagnosis records each lineage member's key alongside its exact reference, once per
+diagnosis. Small predicates over that diagnosed, ordered lineage answer whether it contains a Core
+role and return the actual member with that role. The subject's own key answers whether it *is*
+that role. These propositions remain distinct: a descendant whose lineage contains
+`TypeDescriptor` is a descriptor, but is not itself the `TypeDescriptor` root. This adds no parallel
+inheritance implementation or closure cache. Exact definition identity remains authoritative for
+products, caches, cycle detection, findings, provenance, and ordinary definition comparisons;
+key equivalence is confined to these Core-role and handler-selection decisions.
+
+The following consumer/input matrix replaces independently discovered readiness identities while
+retaining the products and checks they serve. The former names identify migration inputs, not
+additional runtime services. The `ReadinessContext.kinds`, `.contracts`, and `.constraints` fields
+are expanded into their constituent roots below.
+
+| Former input or consumer | Check served | Input reached through bound references |
+| --- | --- | --- |
+| `DescriptorKindRoots.type_descriptor` | DS-STRUCT-004/005; descriptor classification; DS-KIND-003 root exception | Diagnose the subject lineage once. For a completed parented lineage (`len > 1`), require a terminal member keyed `TypeDescriptor`; an ordinary unparented holon remains structurally valid. Separately reject a `TypeDescriptor`-role member with local parents. Classify by lineage containment; apply the root exception only to the subject's own key. |
+| `DescriptorKindRoots.holon_type` | DS-KIND-004 default category | When no instance-kind anchor applies, require the fixed `HolonType.TypeDescriptor` role in the governing lineage. |
+| `DescriptorKindRoots.meta_type` | Meta-type classification; DS-KIND-005 | Recognize `MetaTypeDescriptor.HolonType` in the governing lineage. |
+| `DescriptorKindRoots.meta_holon_type` | DS-KIND-004 root category | Independently require `MetaHolonType.MetaTypeDescriptor` in the root subject's governing lineage. Never derive this expectation from the describer the root already selects. |
+| Nearest instance-kind anchor and its describer | DS-KIND-001/002/004 | Keep the ordered lineage walk, local `DefinesInstanceTypeKind`, and the anchor's actual describer reference. Category compatibility here uses exact definition identity. |
+| `ContractKindRoots.property`, `.relationship`, `.value` | DS-CONTRACT-004 | Recognize `PropertyType.TypeDescriptor`, `DeclaredRelationshipType.RelationshipType`, or `ValueType.TypeDescriptor` in each member's lineage after its kind anchor, retaining member identity. |
+| `ConstraintDeclarationRoots.type_descriptor`, `.constraint_type` | Structural diagnosis of constraint types; concrete constraint-type classification | Diagnose the actual constraint type's lineage with the `TypeDescriptor` termination/root roles and require the `ConstraintType.HolonType` role. Concreteness still requires `IsAbstractType` false. |
+| `ConstraintDeclarationRoots.bounded`, `.cardinality`, `.unique_items` | Constraint-family classification | Recognize the four bounded families (`StringLengthConstraint.ConstraintType`, `BytesLengthConstraint.ConstraintType`, `NumericRangeConstraint.ConstraintType`, `ItemCountConstraint.ConstraintType`), `CardinalityConstraint.ConstraintType`, and `UniqueItemsConstraint.ConstraintType` in the actual constraint type's lineage. Configuration checks are unchanged. |
+| `ReadinessContext.schema`, `.rule` | Schema and Rule subject classification; Schema ownership | Recognize `Schema.HolonType` or `Rule.HolonType` in governing lineages. Check an actual owner's describing lineage for the Schema role. Constraint instances also require Rule ownership through their `ConstraintType.HolonType` classification. |
+| `ReadinessContext.universal` | Abstract-descriptor exemption in `EnforceMinimum` | Use the actual `MetaTypeDescriptor.HolonType` member in the subject's governing lineage and its effective contract, retaining exact member identities and provenance. Prepare only for descriptor subjects and reuse by exact meta-type definition identity. |
+| `ReadinessContext.values`; `BindingRoots` rule, family, declaring-descriptor, level, and route entries | Binding compatibility, native-kind checks, and dispatch | Keep the transaction context; select static registration metadata by the encountered rule's key. Check the actual rule describer, declaring descriptor, level, and native kind. No independently resolved rule-identity comparison remains. |
+| Required-anchor inventory and anchor-lineage evidence | Interim successor prohibition | No replacement input: there is no anchor-inventory scan or prohibition. Retain exact predecessor/successor interpretation. |
+| Cross-schema dependency binding (DS-SCHEMA-002) | Component/Rule subject applicability and dependency declaration | Classify Components by `TypeDescriptor` in their subject lineage and Rules by `Rule.HolonType` or `ConstraintType.HolonType` in their governing lineage. Read exact ownership and dependency evidence only for applicable subjects, as described below. |
+
+For the universal contract, construction prepares the actual meta-type ancestor's effective
+property and relationship member inputs. If multiple governing-lineage members carry the
+`MetaTypeDescriptor.HolonType` role, the nearest member in self-first order supplies this contract.
+Identity-set assembly may be deferred only if it uses those prepared inputs and adds no schema-side backend reads. Minimum enforcement consumes the
+prepared descriptor-classification flag; it does not rewalk classification. `IsAbstractType` is
+read lazily when enforcing a minimum, preserving missing-value error timing. An ordinary holon
+carrying that property gains no exemption. A universal member remains required by exact identity;
+a distinct category-specific member with the same name remains category-specific. Without a
+meta-type-role member, no abstract exemption applies: minimum enforcement fails closed.
+
+DS-SCHEMA-002 applicability is established by subject classification, independently of successful
+ownership resolution. Components supply `ComponentOf`; Rules supply `RuleOf`. Each requires
+exactly one valid Schema owner, whose governing lineage contains `Schema.HolonType`. Missing,
+multiple, invalid, or malformed ownership retains the `SchemaOwnership` finding; it never turns
+a Component or Rule into a non-applicable subject. Other subjects are non-applicable. Dependency
+evidence consists of the subject's authored references, the exact owners of the source and reached
+definitions, and the source Schema's direct declared dependency on each foreign owning Schema.
+Owning Schemas and referenced definitions supply evidence, not additional validation subjects.
+No whole-Schema membership scan or lineage-head discovery is implied. How declared dependencies
+are represented remains an open design question tracked in
+[map-holons #836](https://github.com/evomimic/map-holons/issues/836). The binding's activation
+status and priority remain in the
+[implementation plan](commit-validation-impl-plan.md#shared-dependency-and-adoption-handoff).
+
+<a id="diagnostic-consequences"></a>
+
+#### 3.5.1 Diagnostic consequences
+
+- An absent Core no longer causes an assessment-wide “bootstrap or upgrade the Core Schema”
+  error. An encountered missing `DescribedBy` produces `NoDescriptor` / `MissingDescribedBy`;
+  a parented lineage that lacks the required terminal role produces DS-STRUCT-004. An unrelated
+  missing Core rule does not prevent validation.
+- Assessment has no same-key-anchor ambiguity because it never selects an anchor by key. This
+  does not merge same-key definitions or change independent Query/loader lookup contracts.
+- An unknown bound rule, or an enabled one without implementation, reports
+  `UnsupportedValidationRule` even when its describer is missing or ambiguous, because dispatch
+  eligibility is checked first.
+- An abstract descriptor with a valid governing lineage that lacks the meta-type role receives
+  DS-KIND-005 and may also receive DS-PROP-001 for missing category members: the abstract minimum
+  exemption is unavailable. Defective or missing governing lineages still block dependent checks.
+- Required reads retain operational failures, including unreadable referenced definitions,
+  malformed commitment keys, and failed backend reads. These failures preserve prior outcomes;
+  they are not converted into semantic findings.
+
+<a id="recognition-boundaries"></a>
+
+#### 3.5.2 Recognition boundaries
+
+1. **Impersonation and Core corruption.** An authored definition with a Core role key is recognized
+   as that role. Schema-authority defenses are outside this contract; shared schemas and rules are
+   expected to be established through future TrustChannel agreements.
+2. **Core upgrade compatibility.** Mixed Core versions are interpreted exactly. There is no check
+   for a single consistent Core version in a Space or for a successor's content remaining within
+   supported handler semantics. Recognition alone does not make an arbitrary Core upgrade supported.
+3. **Stable role keys.** Core role keys are stable vocabulary. Renaming one requires an upgrade
+   protocol, which is not defined here.
+4. **Multi-Space recognition.** Recognition through another Space's `ExternalId` and authority to
+   version those definitions remain outside this contract until multi-Space design is settled.
+5. **Dependency-check coverage.** DS-SCHEMA-002 remains part of the target design; its inactive
+   delivery status and restoration are recorded in the implementation plan linked above.
+6. **Effective-specification representation.** The planned EffectiveDescriptor representation
+   requires reconciliation with [descriptor semantics §4.2](../type-system/descriptor-semantics-rules.md#42-effective-specification).
+   It must represent the existing computed semantics without changing them implicitly. That
+   representation reconciliation is separate from role recognition.
+
+<a id="readiness-and-blocking"></a>
+
+### 3.6 Interpretation guards and blocking
+
+**A check proceeds when its required inputs have a defined, usable interpretation. An unrelated
+finding does not block it. An applicable foundation or enabled assessment that cannot complete
+is accounted for by a finding on the affected candidate or by an explicitly scoped aggregate finding.**
+
+Examples involving feature-rule findings below assume those registrations are enabled.
+
+Commit decides atomically: any finding rejects the complete assessed candidate set before any write
+([Assessment algorithm](#11-assessment-algorithm), step 6). A staged governing definition's own finding
+therefore prevents persistence of every holon it describes without blocking those holons' checks.
+Blocking an otherwise assessable consumer does not strengthen that rejection; it only replaces the
+consumer's own findings with a less specific one. Atomic rejection is the final safeguard, not a
+substitute for complete coverage. It cannot compensate for an omitted obligation, a lost aggregate
+finding, or an ambiguous contract interpreted arbitrarily.
+
+**Usability is decided by explicit interpretation guards.** Effective products are lossless and
+retain invalid declarations, so successful construction does not establish usability. Guards are
+ordinary conditions over prepared facts, not a dependency scheduler:
+
+- An unresolvable or ambiguous governing contract blocks the subject's contract-dependent checks.
+  Examples are a missing or multiple `DescribedBy`, a malformed `Extends` lineage, and a
+  contract-wide ambiguity such as conflicting declarations of one member name.
+- An unusable member contract blocks that member's operations. For example, a property without
+  exactly one usable `ValueType` blocks that property's value assessment; other properties
+  continue.
+- An unusable binding or constraint declaration is checked independently of evaluator activation.
+  Disabling subject evaluation does not excuse an invalid declaration. Discovery and remaining
+  enabled evaluations continue where their required interpretation is usable.
+
+A guard never resolves a conflict by choosing one contribution, such as the first matching name.
+Where recovering further diagnostics would require substantial machinery, conservative local
+blocking is acceptable, provided it is accounted for.
+
+**Ownership alone does not block assessment.** A Schema's own failure, such as a DS-SCHEMA-001
+dependency cycle, is reported on that Schema and rejects Commit; its staged Components and Rules
+continue their own checks. A `SchemaOwnership` defect belongs to the member's own ownership
+declaration: it is reported on that member, whose other checks continue. A check that consumes
+Schema evidence states the condition it requires. A dependency cycle and an unreadable or ambiguous
+dependency set are distinct conditions.
+
+**Mutual description needs no readiness order.** Checks consume products and usable facts, not
+other definitions' validation results. A peer's later finding does not invalidate an earlier check
+that consumed the peer's usable product, and no post-hoc dependent blocker is added. A check that
+genuinely requires another check's result is recorded as an explicit prerequisite with its reason.
+
+**Saved supporting definitions are trusted, not revalidated.** A consumer applies the guards it
+needs to interpret a saved definition. Independently required supporting-contract checks may also
+report semantic defects without making the saved definition a full validation subject. Those
+findings reject Commit even when consumers can continue; interpretation guards determine which
+consumer operations are blocked. Reached constraints and bindings still follow the fail-closed
+rules of [Invocation contracts](#71-typed-invocation-and-implementation-routes) and
+[Obligation discovery](#4-discover-obligations). Commit does not
+establish that a saved definition satisfies rules introduced after its publication; retroactive
+assessment of saved data is outside Commit.
+
+Retrying unchanged inputs cannot repair an immutable saved contract. Recovery requires a corrected
+successor and explicit reference changes along the governing path that needs the correction.
+Publishing a successor alone does not retarget existing references.
+
+**Accounting.** Every applicable foundation or enabled assessment completes or has a finding;
+every applicable disabled obligation has a separate non-evaluation observation:
+
+- One finding may explain several checks blocked by the same unusable input.
+- An existing finding on the same candidate that already accounts for the failure is sufficient.
+  For example, `NoDescriptor` explains why descriptor-dependent checks did not run.
+- When the cause is reported only on another definition, the affected candidate receives its own
+  blocking finding naming that cause. Otherwise an incompletely assessed candidate could be marked
+  `Validated`.
+- An inapplicable check is not blocked. An absent optional value requires no finding because
+  value evaluation does not apply.
+- An explicitly disabled feature obligation is not a failed evaluation. Missing registration,
+  unusable foundation inputs and missing context for enabled checks remain blocking.
+
+**Errors are classified by condition, not by where they arise.** Malformed authored data produces
+a finding. A missing prepared fact that preparation should have supplied is an implementation
+error. A failed required read is an operational failure that preserves prior outcomes. None of
+these is converted into another category merely because of the code path that raised it.
+
+<a id="interpretation-guard-inventory"></a>
+
+#### 3.6.1 Interpretation-guard inventory
+
+This inventory defines the check/prerequisite contract. Each guard names the usable fact a
+consumer needs, the scope it blocks, and the finding that accounts for it. The following
+classifications apply to conditions diagnosed during governing-contract and effective-schema
+preparation. Classify by defect, not diagnostic code: one code can describe both contract-wide
+and member-local defects.
+
+| Defect condition | Classification and consumer behavior |
+| --- | --- |
+| Distinct property or relationship definitions claim the same effective name; a member lacks a usable name | Contract-vocabulary guard. Block contract-dependent traversal; never select a contribution. An effective `UniquePropertyMemberBinding` binding attributes one `DS-BIND-001` finding per populated colliding property name, naming the descriptors and owners, and records dispatch. When the rule is not effectively bound, the subject populates no colliding name, or the vocabulary is unusable for another cause, retain the generic blocker. The binding never gates rejection. Independent structural and declaration checks continue. |
+| A concrete property has zero or multiple authored `ValueType` targets, or its target cannot be interpreted as a ValueType | Member-value guard. Block only that property's value checks; requiredness and sibling checks continue when their own inputs are usable. |
+| A property or declared relationship member has an incompatible descriptor category | Member guard. Do not interpret that member as the expected category. Other members continue if the vocabulary remains unambiguous. |
+| A relationship member lacks exactly one usable `SourceType` or `TargetType` | Relationship-member guard. Block checks consuming those endpoints; independent checks continue. |
+| Repeated exact contributions or inherited redeclaration, with otherwise unambiguous interpretation | Semantic guarantee. Preserve every contribution and report the violation without blanket consumer blocking. Any resulting name ambiguity is handled by the vocabulary guard. |
+| Duplicate, unnamed, or wrong-category Dance/Command/navigation entries | Preserve the existing vocabulary violation. Block only consumers needing the affected lookup or category; property/value checks do not depend on that vocabulary. |
+| Unusable kind designation, requiredness, or universal-member identity | Interpretation guard for the checks requiring that fact. Do not invent defaults or broaden abstract-member exemptions; retain independent checks. |
+
+Preserve the existing effective-contract checks for saved governors as assessment-scoped
+supporting-contract checks, including semantic guarantees that do not block consumers. When these
+checks find defects in a saved governor that is not itself a staged assessment subject, retain the
+single generic aggregate finding, "Saved governing contract has invalid effective member
+definitions", once per exact saved governing definition per assessment. Do not expand it into the
+detailed DS-CONTRACT findings. This preserves the existing rejection guarantee without scheduling
+full revalidation of the saved definition.
+
+Retain the prepared defect facts internally to determine which consumer operations remain usable;
+the generic aggregate finding itself does not block consumers. If a candidate's assessment is
+incomplete, also supply its explaining finding unless one already accounts for it. Candidates whose
+required inputs remain usable receive no additional blocker. Staged-definition diagnostics retain
+their candidate/contribution attribution. Removing broad propagation does not remove these delivered
+rejection guarantees; changes to these guarantees require an explicit design amendment.
+
+| Guard | Required usable fact | Scope blocked | Accounted for by |
+| --- | --- | --- | --- |
+| Governing descriptor | Exactly one `DescribedBy` | The subject's descriptor-dependent checks | `NoDescriptor` on the candidate |
+| Governing lineage | Valid `Extends` lineage of the governor | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor |
+| Contract ambiguity | No contract-wide conflict, such as conflicting declarations of one member name | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor; the defect classification above determines scope |
+| Member value contract | Exactly one usable `ValueType` for a consumed property | That property's value checks | The existing per-property finding |
+| Binding dispatch | Registered implementation; compatible level, family, declaring role, and native kind | That binding only | `UnsupportedValidationRule` or `IncompatibleValidationBinding`; a missing prepared role stays an implementation error |
+| Constraint attachment | Exactly one describer, usable concrete ConstraintType lineage, applicable attachment, usable configuration, and subject-compatible evaluator | That attachment only | Subject-side `UnresolvedLocalDependency` for authored structural, applicability, or configuration defects; `UnsupportedConstraintType` only for a well-formed applicable attachment without a compatible evaluator |
+| Schema ownership | None for member checks | Nothing beyond membership grouping | `SchemaOwnership` on the member |
+
+An undescribed constraint attachment is an authored defect, not an operational read failure.
+Record a subject-side `UnresolvedLocalDependency` naming its declaring descriptor and continue
+independent assessment. The constraint declaration's own finding does not replace that blocker.
+Backend acquisition failures still abort assessment.
+
+<a id="fixed-authored-relationship-preparation-invariant"></a>
+
+### 3.7 Authored relationship declaredness
+
+Independently authored relationship occurrences must belong to the source's effective declared
+contract. Before candidate persistence, Commit checks every nonempty authored relationship
+collection on every live candidate, independently of touched-name persistence scope. Names absent
+from that contract, including inverse names, produce blocking
+`RuleViolation { code: "UndeclaredRelationship" }` findings with a relationship subject identifying
+source, name, and target. This check requires no target-contract or materialized inverse-index
+inference and is not controlled by `ValidationBindings`.
+
+The source descriptor is resolved for both this check and ordinary conformance assessment. Missing
+or ambiguous descriptors retain `NoDescriptor`; other assessment errors preserve prior outcomes.
+Preparation and conformance findings are accumulated before replacement outcomes are installed.
+Loader assembly may preserve invalid input until this common boundary. A rejected invocation
+writes no candidate nodes or relationships, and sources retain actionable findings for correction.
+Required inverse persistence is derived internally from declared occurrences, never independently
+authorized by this check. See [transaction semantics](../transactions/transactions-design-spec.md#8-semantic-cloning-and-staging).
+
+<a id="8-holon-validation"></a>
+
+### 3.8 Holon subjects
+
+Holon Validation is governed by `D(H)`, the staged holon's governing descriptor. It evaluates
+whole-holon rules and orchestrates downward delegation; it does not make property or value rules
+depend on the holon itself.
+
+Its rules include, as implemented and bound:
+
+- instantiability of the governing type;
+- rejection of populated properties not represented by the effective instance contract; and
+- other whole-holon commitments of `D(H)`.
+
+After its own rules, the Holon Validator enumerates the effective property contract, including
+absent properties, and separately enumerates declared relationship occurrences.
+
+<a id="9-property-validation"></a>
+
+### 3.9 Property subjects and contextual value selection
+
+Property Validation is governed by the concrete `PropertyType` declaration and its shared
+derived commitments. No PropertyType may extend a concrete PropertyType: concrete properties are
+leaves. Abstract property families may contribute inherited constraints and bindings. Property
+name and ValueType are fixed concrete declarations, not inherited override products.
+Requiredness is the property's own `IsValueRequired` value or, when absent, the `DefaultValue`
+its governing meta-type declares for `IsValueRequired`; it is not inherited (see [Property
+requiredness](../type-system/schema-design-spec.md#property-requiredness)). Its subject consists
+of the property identity, that descriptor, and an optional value. Shared core contextual
+ValueType resolution uses the bound holder before constructing the narrower validation
+subject; it does not enlarge that subject's authority. Property Validation determines
+required-property presence and other property-level commitments without receiving its containing
+holon.
+
+For a present value, validation consumes the contextual ValueType resolved by shared core,
+creates the narrower Value Validation input, and delegates. Ordinary properties resolve to
+their declared `ValueType`. For a default declaration, the existing DS-DEFAULT-002 semantics
+resolve the carrying PropertyType's selected `ValueType`. An absent optional property does not
+enter Value Validation, although its contextual type can still be resolved for presentation.
+
+The [core contextual ValueType model](../type-system/descriptor-semantics-rules.md#contextual-valuetype-resolution)
+owns this derivation. Validation's prepared descriptor packages and structural diagnoses
+supply its facts to the same interpretation used by ordinary core consumers. Resolution
+does not require successful EHD construction or a read of the field's actual value.
+`DefaultValueConformance` consumes the shared target and delegates to ordinary value
+assessment; it does not maintain a second DefaultValue-specific type-resolution algorithm.
+Missing, ambiguous, or unusable dependencies retain their attributed findings and operational
+failure distinctions. They do not cause validation to fall back to BaseValue's broad contract.
+
+`PropertyValueConformance` (`DS-PROP-002`) dispatches for execution evidence and
+binding-compatibility proof. It records no independent findings in scalar value validation.
+The fixed property traversal records `UnresolvedLocalDependency` for a populated property without
+exactly one usable authored `ValueType` or usable contextual resolution. The contextual value
+descriptor governs the value. This selection is distinct from inherited property-member
+contributions in a HolonType contract, whose repetitions and conflicts retain their evidence.
+Native-kind rules own representation mismatch findings; fixed attachment traversal owns value
+evaluation. The property handler repeats neither. Value-constraint findings use the canonical
+`PropertyValueConformance` identity as `rule_key` whether or not its handler is bound; binding
+neither activates nor suppresses evaluation.
+
+<a id="10-value-validation"></a>
+
+### 3.10 Values and array elements
+
+Value Validation is governed by the contextual ValueType supplied by shared core resolution.
+It receives the resolved ValueDescriptor and value, not authority to rediscover the holder or
+reinterpret DefaultValue semantics. It assesses intrinsic validity of the value for that type,
+including native `BaseValue`/`ValueType` kind compatibility and every effective configured value constraint, such as length, range, pattern, or
+allowed values. Enum membership and other fixed type semantics remain rules or descriptor-kernel
+algorithms where they are not configured constraints.
+
+Native-kind handlers own kind compatibility; the fixed attachment traversal owns configured
+constraint evaluation over the actual `BaseValue`. Ordinary instance fields and descriptor fields
+use this same path. A value-kind mismatch produces a result and prevents type-specific evaluation
+for that value, as described in [Invocation contracts](#71-typed-invocation-and-implementation-routes).
+
+Array values follow the [Value Array contract](../type-system/value-array-design-spec.md#descriptors-and-validation).
+A populated array is flat, homogeneous and non-empty. Its exact selected ElementValueType governs
+each scalar element; shared preparation retains that descriptor, effective element constraints
+and enum membership without per-element schema derivation. The shared value path checks native
+array kind, every element, ItemCountConstraint and UniqueItemsConstraint, preserving order and
+duplicates unless a configured constraint rejects them. Element findings retain their indexed
+ArrayElement paths and contribution provenance. Absent optional arrays enter no value evaluation;
+array defaults use ordinary contextual ValueType resolution and the same checks.
+
+Validation never converts a string to an enum, an integer list to bytes, or an incompatible array
+to another native kind. Source parsing supplies explicit native representations before descriptor
+attachment; descriptors assess their conformance. Evaluation performs no backend acquisition or
+new schema derivation. A required native-kind failure or unsupported enabled constraint remains blocking;
+array support does not imply array key interpolation or general array query operators.
+
+A Value Validator does not know which property holds the value or which holon owns that property.
+
+<a id="11-relationship-validation"></a>
+
+### 3.11 Relationship occurrences
+
+Relationship Validation is governed by the resolved `DeclaredRelationshipType`. Its subject is one
+declared occurrence plus the bounded local occurrence context required by its rule. It evaluates
+declaredness, endpoint compatibility, ordering, duplicate policy, applicable configured
+constraints, and other single-occurrence commitments.
+
+It does not assume that inverse occurrences have already been persisted. Rules that need more than
+one occurrence use the Multi-hop Relationship Validation scope.
+
+Cardinality consumers follow [effective cardinality constraint consumption](../type-system/relationship-constraints-design-spec.md#effective-cardinality-constraint-consumption).
+
+<a id="selected-post-commit-target-and-candidate-validation"></a>
+
+### 3.12 Affected targets and candidate validation
+
+Assess prospective inverse cardinality on the target version selected for its lineage after the
+proposed Commit. Superseded versions keep historical evidence but are not independently assessed
+for effective inverse cardinality; a lineage selecting no target has no selected target subject
+for that assessment. Preserve affected targets in scheduling so selection is established rather
+than assumed. Existing sibling branches can leave an ancestor selected or produce no applicable
+target under the shared resolution rules.
+
+Every staged candidate still receives applicable content and structural validation, even if it
+will not be selected. This is a scope rule for effective inverse cardinality, not a general
+permission to skip candidate validation or violate declared content/structural commitments.
+
+<a id="binding-aware-inverse-anchor-scope"></a>
+
+### 3.13 Binding-aware inverse anchor scope
+
+Use the same applicability rule as ordinary combined exact-version/root navigation. A forward
+Version occurrence contributes its inverse at the exact target; a forward Lineage occurrence
+contributes at the normalized target root. The latter's inverse cardinality is assessed over
+root-addressed effective membership, not independently against empty successor buckets.
+Descriptor contracts provide the constraints and validate actual metadata agreement; navigation
+need not acquire descriptors to classify retrieved evidence.
+
+Construct the prospective view with committed occurrences, proposed additions/removals and
+derived inverses, including copied declared relationships on successors. Determine applicable
+source-lineage selection for the proposed publication, including existing branches; then apply
+exact participation filtering or the approved fixed-association invariant before counting.
+Preserve genuine occurrence multiplicity and assess coincident root/exact anchors once. Do not
+use a saved-only registry determination in place of prospective inputs. Required evidence or
+coordination failures remain failures, not absence.
+
+For Lineage-bound Orders / Version-bound OrderedBy, a new Order successor inherits the same
+root-addressed assessment scope without copying inverse links or requiring a Person successor.
+Its empty exact bucket alone is not an ExactlyOne violation. Two effective participating Person
+lineages, or none where one is required, still violate that constraint. Version-forward inverse
+constraints retain exact-target scope.
+
+<a id="omitted-successor-membership-and-inverse-minima"></a>
+
+### 3.14 Removed predecessor targets remain affected
+
+For declared Variants and inverse VariantOf, staging E3 from E2 initially copies its V1 target.
+Removing V1 explicitly leaves V1 in the affected inverse assessment even though E3's final
+collection omits it. If V1 remains the selected target, prospective selection chooses E3, and
+V1's exact inverse evidence contains
+only E1/E2, its effective VariantOf is empty. ExactlyOne rejects that proposed publication before
+writes. Scheduling must preserve removed predecessor targets; no physical E3 inverse addition
+is necessary to identify that obligation. Historical inverse evidence remains intact. This is
+the same general prospective mechanism used for inverse maxima, with no enum-specific evaluator.
+
+<a id="retraction-aware-affected-relationship-discovery"></a>
+
+### 3.15 Retraction boundary and stored occurrence evidence
+
+**Deferred proposal.** Staged retraction through Commit and its bounded discovery/assessment
+adapter are not accepted validation requirements. The [investigation draft](../transactions/issues/staged-retraction-through-commit-draft.md)
+needs further review. Existing DeleteHolon remains outside this gate as stated in section 2; no new
+retraction candidate, coupled-write protocol or activation prerequisite is introduced here.
+Selected-target inverse assessment for the supported create/update/relationship-occurrence
+workset remains distinct from that future deletion design. Valid observed Delete evidence still
+affects saved resolution; that does not imply staged deletion is implemented or required now.
+
+Prospective input preparation uses stored_related_holons / all_stored_related_holons for the
+underlying exact graph, together with explicit staged deltas and derived effects. It does not
+substitute related_holons navigation results for authored or historical occurrence evidence.
+Preserve relationship properties, physical anchors and occurrence provenance through preparation;
+the shared prospective assessment owns subsequent selection/counting and required errors.
+
+For saved input acquisition, validation consumes the internal stored-evidence form of the runtime
+fetch path: extended FetchedRelationship supplies stored members, aligned direction/own-binding/
+paired-forward-binding/target-root facts and physical bucket context. This is the same retained
+evidence on cold fetch and cache hit, not access to private cache implementation state. Public
+stored-read collections remain unchanged. Required saved navigation metadata failures propagate;
+do not recover every candidate's root through record hydration merely because the public
+collection omits internal facts. Other validation may still require exact records. Combine these
+facts with authored staged state and prepared derived effects before prospective selection/counting;
+never substitute ordinary resolved navigation or fabricate staged LinkTags. The
+[runtime handoff contract](../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
+owns the internal evidence boundary.
+
+<a id="7-obligation-discovery-activation-and-evaluation"></a>
+
+<a id="7-mandatory-constraint-evaluation-and-validation-binding-dispatch"></a>
+
+## 4. Discover obligations
+
+For each subject, discover the effective attachments through the shared descriptor runtime.
+Preserve inherited contributions, exact identities and declaring provenance. Attachments establish
+applicability, not enabled state. Known historical foundation identities are recognized without
+requiring feature registrations or running foundation checks twice.
+
+<a id="3-terms-and-relationship-model"></a>
+
+### 4.1 Schema relationships and effective contributions
+
+`Constraints` is the additive declared relationship from an applicable type to configured
+constraint holons. `ValidationBindings` is the additive declared relationship from an applicable
+type to compatible non-constraint `ValidationRule` holons.
 
 ```text
-src/
-  lib.rs
-  commitments.rs
-  dispatch.rs
-  diagnostics.rs
-  transient_contract.rs
-  assessment/
-    mod.rs
-    commit.rs
-    phases.rs
-    subjects.rs
-    descriptor_package.rs
-    schema_view.rs
-    structural_diagnoses.rs
-    key_evidence.rs
-    graph_only_deltas.rs
-    support.rs
-    outcomes.rs
-    relationships.rs
-  rules/
-    mod.rs
-    conformance.rs
-    descriptor.rs
-    schema.rs
-    relationships.rs
-  constraints/
-    mod.rs
-    declarations.rs
-    values.rs
-    relationships.rs
-  tests/
-    mod.rs
-    support.rs
-    subjects.rs
-    schema.rs
-    constraint_declarations.rs
-    key_uniqueness.rs
-    graph_only_deltas.rs
-    core_successors.rs
-    preparation_characterization.rs
+Applicable Type —Constraints→ Constraint
+Applicable Type —ValidationBindings→ ValidationRule
 ```
 
-- `assessment/` prepares inputs and sealed structural diagnoses, assesses subjects in
-  deterministic order behind scoped interpretation guards, and installs completed outcomes.
-  Read-only assessment and controlled outcome installation remain distinct;
-  `PreparedAssessment` and staged-subject mutation stay in `assessment/outcomes.rs`.
-  Phase events, preparation metrics, and scoped observation helpers stay together in
-  `assessment/phases.rs`.
-- `rules/` implements non-constraint judgments selected through effective `ValidationBindings`.
-  `rules/descriptor.rs` also holds `ContractInterpretation`, built during construction and
-  consumed during assessment.
-- `constraints/` assesses constraint declarations and owns Commit-side constraint dispatch and
-  finding attribution. Declaration validity remains distinct from
-  subject evaluation support.
-- `dispatch.rs` owns invocation contracts, handler types, dispatch keys, subject compatibility
-  metadata, and per-rule registrations. A registration selects implementation logic; it does not
-  establish descriptor identity, authority, or validity.
-- `commitments.rs` holds prepared contributions (`ResolvedValidationBinding` and
-  `ResolvedConstraint`), not dispatch metadata.
-- `diagnostics.rs` owns finding construction, collection, observations, and completed reports;
-  it does not mutate staged subjects.
-- `transient_contract.rs` validates transient Dance inputs and derived graphs without installing
-  Commit outcomes.
-- `tests/` uses ordinary test-only module wiring and explicit imports, with shared fixtures in
-  `tests/support.rs`. Inline unit tests remain with their implementations.
+The generic relationship contracts are Core-owned. An attachment is declared on the actual
+applicable type, not generically on `TypeDescriptor`. Its ordinary effective relationship surface
+carries inherited commitments. Constraint applicability is validated from the concrete constraint
+type's `ApplicableToDescriptorTypes` targets and the constrained descriptor's `Extends` lineage;
+malformed attachment remains a descriptor/schema self-conformance invariant.
 
-`lib.rs` and each `mod.rs` contain only wiring and re-exports. Descriptor acquisition,
-inheritance, and reuse remain in the shared descriptor runtime. Dispatch stays focused on
-execution contracts and lookup; substantial relationship-specific prepared products belong
-alongside relationship assessment.
+Semantic validation consumes shared descriptor-runtime effective products. For
+HolonType instance schemas, EffectiveHolonDescriptor supplies the inherited
+collections and lookup surface; candidate projections remain assessment-local.
+Constraint and binding access must not create a separate lineage walk per rule.
+Their lightweight declaring-origin evidence comes from the same accumulation.
+Repeated candidate targets remain repeated so validators can reject local
+duplication and ancestor redeclaration. Validated schema is trusted to be unique;
+construction and reads do not deduplicate or rerun semantic validation.
 
-The following locations define responsibility boundaries for scalar and relationship capabilities.
+The internal kernel primitives continue to serve non-Holon descriptor categories
+and minimal construction/bootstrap prerequisites. This does not widen
+EffectiveHolonDescriptor to represent effective PropertyType or RelationshipType
+specifications. All such consumers reuse prepared lineages/products as applicable.
+The [descriptor runtime contract](../core-runtime/descriptors/descriptors-design-spec.md#145-lightweight-provenance-and-validation)
+owns acquisition and evidence reuse; descriptor-independent PVL remains separate.
+Navigation vocabulary reports permitted outbound schema references, not populated
+constraint or binding targets and not an authorization grant.
 
-| Capability | Location |
-| --- | --- |
-| Scalar evaluators, typed parameters, and common configuration parser | `holons_core`, next to the descriptor runtime |
-| Commit-side scalar dispatch and finding attribution | `constraints/values.rs` |
-| Enum membership and property conformance | `rules/conformance.rs` |
-| Enum/default definition checks | `rules/descriptor.rs` |
-| Relationship traversal and bounded aggregate assessment | `assessment/relationships.rs` |
-| Occurrence and relationship rules | `rules/relationships.rs` |
-| Configured cardinality dispatch and assessment | `constraints/relationships.rs`, using shared configuration parsing in `holons_core` |
-| DS-SCHEMA-002 applicability and implementation | Registration in `dispatch.rs`; `rules/schema.rs` |
-| Additional evaluator variants and compatible invocation routes | `dispatch.rs` |
+The **governing descriptor** is the descriptor whose effective commitments govern a particular
+validation subject. The **prospective Commit-local occurrence collection** is the bounded
+relationship view for buckets whose writes are owned by the cell and source chain executing
+Commit. The relationship-persistence specification owns this authority boundary.
 
-### Assessment-scoped DescriptorPackages
+The foundation discovers effective `Constraints` and `ValidationBindings` for every affected
+subject independently of activation. Attachments make feature obligations applicable;
+registrations determine whether to enforce them. Foundation checks run directly and are always
+blocking. A rule binding is never required to discover a constraint.
+
+### 4.2 Non-constraint validation rules
+
+A rule is a schema holon with a stable identity, a describing rule-family type and defined
+semantics. The applicable type authors `ValidationBindings` to that rule at the intended family
+root. Effective relationship accumulation supplies inherited bindings. An unbound feature rule
+is not applicable. The binding carries no constraint-parameter overrides.
+
+The encountered rule key selects its feature registration. The schema declaration and attachment
+remain ordinary exact-bound holons and relationships; a matching key does not prove definition
+identity, authority or version equivalence.
+
+### 4.3 Configured constraints
+
+A concrete constraint type defines a parameterized invariant. A configured constraint is an
+instance described by that type and supplies the configuration, such as a length bound. An
+applicable value or relationship type attaches the configured instance through `Constraints`.
+The configured instance, its concrete type and the declaring descriptor all remain identifiable.
+Inherited constraints retain their contributions; no validation-rule binding is required to
+discover them. The concrete type key, rather than the configured instance's name, selects the
+evaluator registration.
+
+<a id="74-constraint-declaration-assessment"></a>
+
+### 4.4 Validate declarations independently of activation
+
+Declaration assessment checks whether constraint declarations are well formed. It is separate
+from subject constraint evaluation and never requires an evaluator: a well-formed attachment whose
+constraint type has no subject evaluator passes declaration assessment.
+An explicit disabled registration permits non-evaluation of that attachment on a subject.
+`UnsupportedConstraintType` is reserved for missing registration or missing compatible support
+for an enabled subject evaluation. Declaration checks themselves remain foundation checks.
+
+| Check | Route | Subject |
+| --- | --- | --- |
+| `DS-CONSTRAINT-001` inherited-obligation preservation | Direct foundation declaration check; retains the historical `InheritedValueConstraintNonRelaxation` identity for attribution | Constrained descriptor |
+| `DS-CONSTRAINT-002` attachment applicability | Direct foundation declaration check; no binding or feature registration required | Constrained descriptor |
+| `DS-CONSTRAINT-003` configuration validity | Direct foundation declaration check; no binding or feature registration required | Configured constraint holon |
+
+Assessment consumes prepared package contributions through exact bound references, without
+saved-source substitution. It covers configured constraints reached through descriptor
+attachments and staged constraints owned by a Schema without an attachment. Schema scope organizes
+the results; it does not enumerate every Schema member or revalidate unstaged saved definitions.
+A reusable dependency-owned constraint is checked once in each relevant Schema scope, and
+declaration assessment never changes `RuleOf` or `ComponentOf` ownership.
+
+Preservation compares selected constraint identities and their original declaring descriptors,
+not local intervals. A broader local contribution is valid when the inherited obligation is
+retained. Configuration checks cover declared parameter membership, the family-specific
+non-negative bounds and conditional inclusivity defined by `DS-CONSTRAINT-003`, the cardinality
+exception, and presence-only uniqueness. Requiredness and native-kind checks of the constraint's
+own contract remain with ordinary subject validation.
+
+Findings use one Schema-scoped collector, never a candidate's collector. The first encounter of a
+configured constraint emits findings against that constraint, even when it is reached through
+another descriptor; later encounters reuse the result. Before outcomes are installed, findings are
+routed by structured subject identity to the corresponding live staged candidate. Findings without
+a staged subject go to the response carrier. Attribution does not depend on candidate order, and
+the whole Schema collector is never installed on the candidate that encountered a constraint first.
+
+`DS-CONSTRAINT-003` parameter membership and `DS-PROP-003` may both report the same populated
+undeclared parameter. Both findings are retained without cross-rule deduplication; neither check
+executes twice.
+
+A malformed but readable declaration produces findings, and dependent attachment checks report
+blocking findings where needed. An operational read failure invalidates the whole assessment. A
+corrected retry builds a fresh scope from the referenced saved versions and explicit staged
+candidates.
+
+Declaration observations count effective attachments visited (`constraint_attachment_count`) and
+distinct configured constraints checked (`constraint_declaration_count`). Neither increments
+`effective_constraint_count`, which counts subject evaluation only.
+
+### 4.5 Resolved obligation references
+
+An effective constraint is represented as its typed occurrence, rather than as reconstructed
+descriptor-property parameters. It retains the configured instance and contribution provenance
+needed for diagnostics. An effective rule binding is represented as a typed occurrence rather than
+as an unqualified rule reference. It retains rule identity and binding provenance; it does not
+carry constraint parameter overrides.
+
+```rust
+pub struct ResolvedValidationBinding {
+    pub rule: ValidationRuleReference,
+    pub declaring_descriptor: HolonDescriptorReference,
+}
+
+pub struct ResolvedConstraint {
+    pub constraint: ConstraintReference,
+    pub constraint_type: ConstraintTypeReference,
+    pub declaring_descriptor: HolonDescriptorReference,
+}
+```
+
+## 5. Resolve feature registrations
+
+A registry is the runtime's static mapping from an obligation key to a registration entry.
+It is not a database of schema definitions or an inventory inferred from which attachments exist.
+Entries are populated in Rust source and compiled into the runtime release. Adding a schema holon
+does not insert an entry; implementing a function does not register it automatically.
+
+| Registry | Lookup key | Entry | How an implementation is attached |
+| --- | --- | --- | --- |
+| Feature-rule registry, exposed by `registration` | Encountered rule key recognized as a feature-rule name | `RuleRegistration` | Source entry selects a typed handler, descriptor-product route or Schema aggregate handler |
+| Constraint evaluator registry, `StaticConstraintRegistry` | Encountered configured constraint's concrete type key | `ConstraintRegistration` | Source entry supplies a subject-compatible typed evaluator |
+
+Known unfinished feature obligations have explicit disabled entries. Unknown keys do not default
+to disabled. Foundation checks execute directly and need no entry in either registry.
+
+### 5.1 Registration types and static population
+
+```rust
+/// Release-defined state; callers cannot override it for an individual assessment.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ObligationActivation {
+    Enabled,
+    Disabled { reason: &'static str },
+}
+
+pub struct RuleRegistration {
+    pub activation: ObligationActivation,
+    pub implementation: Option<RuleImplementation>,
+    pub level: SubjectLevel,
+    pub family: CoreDefinitionRole,
+    pub declaring: CoreDefinitionRole,
+    pub native_kind: Option<BaseValueKind>,
+    pub code: &'static str,
+    pub applicability: SubjectApplicability,
+}
+
+pub struct ConstraintRegistration {
+    pub activation: ObligationActivation,
+    pub implementation: Option<StaticConstraintEvaluator>,
+    // Subject/context compatibility and preparation requirements accompany this entry.
+}
+
+/// One explicit entry per known feature rule, including disabled placeholders.
+fn registration(name: CoreValidationRuleName) -> RuleRegistration;
+
+impl StaticConstraintRegistry {
+    pub fn lookup(
+        type_key: &ConstraintTypeKey,
+    ) -> Option<ConstraintRegistration>;
+}
+```
+
+Rule registrations are static Rust tables or an exhaustive `match` over known feature-rule
+names. Each entry supplies its activation state, implementation or prepared-product route,
+compatible subject level, expected family and declaring-descriptor roles, optional native kind,
+diagnostic code, applicability and preparation requirements. A disabled entry is distinct from
+an absent entry and may omit the future implementation. An enabled entry must have a compatible
+execution route. Foundation checks do not acquire an activation flag or require these entries.
+
+A rule key selects Rust implementation logic only. It does not establish definition identity,
+authority, validity or version equivalence. Encountered rules, constraints and their attachments
+retain exact references and contribution provenance. Neither registry is a schema catalog,
+dynamic implementation loader or alternate definition resolver.
+
+Constraint registrations are likewise static entries keyed by concrete constraint type. The
+registration's state applies to all configured instances selected by that key. Execution additionally
+checks the subject level and bounded context. The shared literal evaluators in `holons_core`
+remain usable by QueryCore independently: a Commit registration's disabled state does not turn
+off `ValueDescriptor::validate_literal` or change other consumers' contracts.
+
+<a id="73-introduction-activation-and-acceptance"></a>
+
+<a id="73-coverage-and-staged-delivery"></a>
+
+### 5.2 Activation and introduction contract
+
+**Introducing an obligation** requires defined semantics and subject scope, a schema declaration,
+an attachment and an explicit feature registration. An unfinished implementation is represented
+by a disabled entry with a reason, not by removing the intended attachment or omitting the entry.
+
+**Activating an obligation** requires:
+
+- Complete discovery of the subjects affected within its supported scope.
+- A compatible evaluator or rule implementation and complete preparation of its required
+  prospective inputs and authority.
+- Evidence through the public operation path of valid acceptance, invalid rejection and blocking
+  when required context is unavailable.
+- Enabling the registration for every applicable attachment it selects. Activation of a shared
+  concrete constraint type cannot silently exempt other configured instances.
+
+**Acceptance** means all applicable foundation checks and enabled feature obligations completed
+without findings. Each enabled assessment either completes or has an explaining blocking finding.
+Any finding rejects Commit. Disabled-obligation observations are separate metadata: they neither
+count as violations nor imply conformance. A missing registration, unknown activation state or
+incomplete discovery is not an implicit disabled state.
+
+Subject discovery is part of the foundation even when every obligation discovered on a subject is
+disabled. Relationship occurrences, empty collections and affected inverse endpoints must not be
+omitted to avoid unsupported evaluators. The implementation plan records the unfinished
+foundation discovery and activation machinery separately from feature evaluator delivery.
+
+Enabled state is static, release-defined registration metadata, not an attribute of the attached
+schema instance or a caller-selected profile. Every assessment uses one consistent registration
+configuration. Enabling a check can tighten acceptance of later mutations without changing the
+authored schema. Release adoption must account for previously accepted data: enabling does not
+audit, migrate or retrospectively certify it. Production transitions preserve the shared schema
+versioning, adoption, migration or reset requirements as applicable.
+
+A valid declaration is distinct from subject conformance. Declaration assessment and foundation
+interpretation remain required while a feature evaluator is disabled. The implementation plan
+records runtime delivery and activation evidence, not exceptions to enabled obligations.
+
+<a id="72-effective-validation-bindings"></a>
+
+### 5.3 Lookup for rule bindings
+
+The foundation discovers effective `ValidationBindings` through ordinary inherited relationships.
+Each binding declares applicability of its target non-constraint feature rule. It does not enable
+the rule. An unbound rule is not applicable.
+
+Commit resolves each encountered rule key to its registration. A missing entry or an enabled entry
+without implementation blocks with `UnsupportedValidationRule` before any rule-describer read.
+A disabled entry records the binding's subject, exact identity, provenance and reason for
+non-evaluation. An enabled entry verifies level, family, declaring role and native kind before
+dispatch. Incompatibility produces `IncompatibleValidationBinding`; missing required context
+blocks rather than silently skipping the rule.
+
+Foundation checks that historically had rule names may retain those identities for diagnostics.
+They execute directly, even without bindings. Their historical registrations do not become
+disable controls or a second execution path. A retained binding to a known foundation identity is
+recognized through the foundation inventory rather than treated as a missing feature registration.
+
+<a id="71-effective-constraints"></a>
+
+### 5.4 Lookup for constraint attachments
+
+For each subject, the foundation discovers effective configured constraints with the configured
+instance, concrete type, constrained subject and declaring provenance. It performs foundation
+and declaration checks, then looks up the concrete type's registration:
+
+1. A missing entry records blocking `UnsupportedConstraintType` with both configured-instance and
+   concrete-type identities. It is never interpreted as disabled.
+2. An explicitly disabled entry records a disabled-obligation observation with its reason and
+   subject. No subject evaluator runs and no evaluator-only preparation is demanded.
+3. An enabled entry requires a compatible evaluator and complete bounded inputs. Missing support
+   produces `UnsupportedConstraintType`; missing usable context produces an explaining dependency
+   or coordination finding. Valid declarations alone do not establish executable support.
+4. The evaluator checks the invariant, immediately or in its bounded aggregate phase. Violations
+   and authoritative inability to complete enabled assessment block Commit.
+
+Malformed declarations remain independently blocking under declaration assessment. Native-kind
+failure does not suppress discovery or disabled observations. Findings retain the configured
+instance, concrete type, subject and contribution provenance; they do not require a separate
+`ValidationRule` binding. Constraint types carry no per-instance severity or caller-controlled
+activation policy. The concrete-type registration is the Commit activation boundary.
+
+### 5.5 Compatibility and missing registrations
+
+For a rule binding, Commit reads the encountered rule key and resolves its registration:
+a missing registration, or an enabled entry without implementation, records
+`UnsupportedValidationRule` before a rule-describer read. A disabled entry records the exact
+binding and subject as unenforced. Foundation and declaration-validity checks still run; the
+disabled branch does not perform evaluator-only compatibility or input preparation.
+For an enabled entry, Commit verifies the unique rule describer, subject level, family role,
+declaring role and native kind. Incompatibility records `IncompatibleValidationBinding`.
+Missing required context produces an explaining dependency or coordination finding.
+
+For a constraint attachment, discovery obtains its identity and concrete type and retains its
+provenance. Foundation checks and declaration assessment validate readable structure,
+applicability and configuration independently of subject-evaluator activation. A malformed
+declaration is not excused by a disabled evaluator. A missing registration produces
+`UnsupportedConstraintType`; an enabled entry without a compatible evaluator also blocks.
+A disabled entry records non-evaluation and does not demand subject-evaluator inputs. An enabled
+entry prepares typed parameters and bounded subject/context inputs, then evaluates the invariant.
+
+## 6. Prepare evaluation inputs
+
+Discovery prepares the identities, contracts and usable facts required by the foundation.
+After registration lookup, enabled consumers declare any specialized input demand. Disabled
+obligations do not demand evaluator-only inputs. The following contracts govern reuse, retention
+and prospective relationship context without introducing another resolver or descriptor cache.
+
+<a id="assessment-scoped-descriptorpackages"></a>
+
+### 6.1 Assessment-scoped DescriptorPackages
 
 A DescriptorPackage is a prepared runtime contract rooted in one HolonType descriptor.
 It owns the organization of that type's effective validation contract, with bound
@@ -387,7 +1191,7 @@ has a named consumer; reaching a definition does not by itself make it a prepara
 itself schedule that constituent's validation. Construction retains malformed inputs for diagnosis
 rather than treating construction as acceptance: effective products are lossless and may contain
 invalid declarations, so a successfully constructed product does not establish that a consumer can
-use it (see [Readiness and blocking](#readiness-and-blocking)). Construction follows actual saved
+use it (see [Readiness and blocking](#36-interpretation-guards-and-blocking)). Construction follows actual saved
 or staged references; common update ancestry does not select different descriptor content.
 Ordinary instance relationship targets do not recursively become package members.
 
@@ -433,7 +1237,7 @@ contract includes descriptor holons assessed as validation subjects.
 
 Discovery edges are not validation prerequisites, and membership in a Schema does not create a
 prerequisite by itself. Checks consume prepared products and usable facts rather than other
-definitions' validation results, under the [readiness and blocking](#readiness-and-blocking)
+definitions' validation results, under the [readiness and blocking](#36-interpretation-guards-and-blocking)
 rules. Mutually describing definitions therefore need no group-readiness order or provisional
 acceptance of peers: a peer's later finding rejects Commit without invalidating a check that
 consumed the peer's usable product. A check that genuinely requires another check's result must be
@@ -459,7 +1263,9 @@ Constraint declaration assessment consumes prepared contributions, retains confi
 provenance for findings, and preserves inherited obligations. DS-KEY-006 service evidence remains
 separate from schema-side demand.
 
-#### Demand and retention guarantees
+<a id="demand-and-retention-guarantees"></a>
+
+#### 6.1.1 Demand and retention guarantees
 
 Requesting the same definition first for governing-contract use and then for subject
 conformance, or in reverse order, must acquire its complete supported payload once within the
@@ -488,7 +1294,422 @@ A product restored from the registry and the same product computed from the cand
 interchangeable. Both yield the same definition identities, provenance, guard facts and check
 behavior, including navigation discovery for a saved type with a pending local `SourceOf` inverse.
 
-### 5.1 Violation and report types
+### 6.2 Prepared evaluator parameters
+
+`ValueConstraintParameters` contains typed, owned scalar or array parameters parsed once per exact
+constraint identity during preparation. The single registry checks both concrete constraint type
+and evaluation-subject compatibility; registration for another subject level is not support.
+Evaluation depends only on those parameters and the actual `BaseValue`.
+The evaluator receives neither live references nor a findings collector. Subject traversal reads
+the prepared constraint outcome, which can retain an authored defect instead of a resolved type.
+The `ResolvedConstraint` schematic above represents only a successfully resolved contribution;
+it is not the outcome type for every reached attachment. The orchestrator retains the prepared
+constraint identity and type outcome, subject path, and contribution provenance, and translates
+evaluation results into attributed findings.
+
+Typed constraint parameters, the common configuration parser, and pure value evaluators belong
+in `holons_core`, next to the descriptor runtime; evaluators take only prepared parameters and a
+value, with no live references, schema navigation, or findings. `holons_validation` owns Commit
+preparation, dispatch, subject compatibility, and finding attribution, while QueryCore reaches
+the same semantics through
+`ValueDescriptor::validate_literal(&BaseValue) -> Result<(), HolonError>`.
+
+`ConstraintEvaluationOutcome` distinguishes satisfaction, violation details without provenance,
+and incompatible native representation. A decline is not a passed constraint. Every declined or
+skipped enabled evaluation requires an explaining finding: a native-kind finding where one
+exists, otherwise an `UnresolvedLocalDependency` blocker. Relationship and aggregate evaluators
+extend the same registry with their own bounded, prepared inputs; a relationship bucket is not a
+property value.
+
+An explicitly disabled obligation instead produces a disabled-obligation observation. It does not
+invoke its evaluator or demand evaluator-only inputs. This does not suppress foundation or
+declaration checks, nor excuse missing registration identity or unreadable required discovery data.
+
+<a id="pending-relationship-collections"></a>
+
+### 6.3 Pending relationship collections
+
+Prospective collection preparation describes actual pending operations, rather than substituted
+definitions. Property or definitional changes publish a distinct version. Graph-only changes can
+modify a non-definitional occurrence collection against the existing saved source anchor without
+publishing a new node. Candidate identity and affected persistence-bucket identity are separate.
+
+Where an applicable check requires a collection, prepare its saved occurrences plus actual staged
+additions, removals, supersessions, and required local inverse effects under the relationship
+persistence contract. Preserve binding-governed identity: mutable/structural Version-bound
+inverses retain exact evidence, including Components and Rules; approved fixed Lineage-bound
+inverses retain supported shared root membership. Ordinary effective counts follow the applicable
+hybrid projection; structural/historical reads and candidate assessment retain their actual
+occurrences. Publishing a successor neither deletes historical ownership/key evidence nor
+implicitly replaces exact Schema membership.
+A new Schema version does not automatically inherit the predecessor's materialized inverse
+memberships; membership follows the authored occurrences and the directional binding contract.
+Identify affected directional collections from actual relationship changes. Prepare or assess an
+unstaged owner's collection only when an applicable delivered check requires that collection;
+Schema membership alone does not require reading every member's authored references.
+
+The [relationship persistence specification](../transactions/relationship-persistence-design-spec.md)
+owns directional target binding, Commit-local bucket authority, and retry behavior. `Lineage`
+binding anchors an occurrence to a lineage; it does not imply selection of an uncommitted successor.
+Pending collection preparation does not rewrite stored references or stage additional definitions.
+Each assessment attempt prepares fresh inputs before evaluation and permits no intervening mutation.
+
+Distinct non-abandoned candidates derived from one exact saved source reject before persistence,
+even if their edits are disjoint or cancel to empty deltas. A graph-only candidate
+and a version-producing candidate from that source are not a supported sibling
+pair. Multiple edits and retained retries use the one registered candidate; do not
+compose competing snapshots or choose an effect by processing order.
+
+Within that candidate, prepare actual accepted removals under effective binding,
+duplicate, ordering and idempotence semantics. Retain multiplicity evidence until
+identity, authority and paired effects are established or the operation rejects.
+A target-only request is not implicit permission for arbitrary occurrence editing.
+Different permitted saved sources still require combined affected-bucket assessment
+under their bindings. Approved fixed Lineage inverses retain historical root membership;
+forbidden declared membership changes reject without historical support scans. Version
+inverses preserve exact paired effects. Source uniqueness alone neither establishes safe
+physical deletion nor removes any required current-Commit inverse effect.
+
+<a id="fixed-membership-and-governing-contract-admission"></a>
+
+### 6.4 Fixed-membership and governing-contract admission
+
+Apply the authoritative [fixed-membership policy](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
+against saved-source evidence before writes, including reconstructed worksets.
+Forbidden ownership removal/reassignment cannot enter cleanup; a proposed retype
+cannot weaken the policy authorizing its own admission. Preserve initial creation,
+binding-equivalent no-ops and retained retry. Other supported paths must still
+retain initial Owns/key discovery and historical reservations. Delivery of
+particular removal forms remains an implementation-plan concern.
+
+<a id="key-composition-evidence"></a>
+
+### 6.5 Key composition evidence
+
+For `ForCreate` and `ForUpdateNewVersion`, assess the subject's authored key
+with the [shared composition contract](../type-system/schema-design-spec.md#96-key-composition-and-identity-contract).
+Collect required declaring-owner evidence from final authored forward occurrences
+of live candidates in the assessment. Match the exact subject candidate and
+retain the declaring candidate's lineage, stored key, and occurrence provenance.
+Map missing or conflicting required evidence to a `DS-KEY-005` finding on the
+subject. Incomplete preparation leaves the check unevaluable and must block the affected candidate under the
+readiness and blocking rules. Operational read failures remain errors.
+
+<a id="key-uniqueness-evidence"></a>
+
+### 6.6 Key uniqueness evidence
+
+`DS-KEY-006` is a Holon-level, Contextual check in the local HolonSpace. A create or
+version-producing candidate's complete semantic key must not be associated with a different
+lineage in saved data or among live Commit candidates. Same-lineage versions and branches do not
+conflict solely because their keys match. A committed key remains associated with its lineage
+after rekeying; uncommitted intermediate keys and abandoned candidates reserve nothing. Key release
+or reassignment requires a separately defined operation.
+
+The check uses the completed candidate's key, excluding only the pool version qualifier. Key
+composition and checking agreement with generating inputs are separate obligations. No-op and
+graph-only candidates do not trigger uniqueness checking or retrospective recomposition: a key
+change, including changes to key-producing relationship inputs, is definitional.
+
+Evidence consists of bounded saved key-to-lineage associations and relevant live candidate claims,
+reused per distinct key within assessment. Already committed candidates cease to be live claims,
+but associations from earlier successful calls remain evidence. A confirmed abort adds no saved
+claims; retained host candidates are assessed again. Unknown publication is not a retry path. Historical
+keyed `Owns` entries expose saved lineage associations through the Reference Layer; version/head
+selection is not a uniqueness predicate. Multiple heads of one lineage are not a collision.
+Neither Space enumeration nor validation of supporting holons is required. The result is limited
+to locally visible evidence, not globally serialized uniqueness.
+
+<a id="121-prospective-commit-local-occurrence-collection"></a>
+
+### 6.7 Prospective Commit-local occurrence collections
+
+The scope is each affected Commit-local occurrence bucket:
+
+```text
+committed occurrences in the Commit-local bucket
+− removed or superseded occurrences in this Commit
++ staged declared occurrences
++ derived inverse occurrences whose source is Commit-local
+```
+
+This view supports source- and inverse-side local cardinality, duplicates, ordering, endpoint
+compatibility, and bounded cross-relationship obligations. `DS-CARD-001` evaluates every effective
+applicable `CardinalityConstraint` against the relevant directional bucket; all must pass. The
+declared update is the event Commit accepts or rejects, so applicable local inverse constraints are
+included before acceptance.
+
+Commit does not rebuild the entire Space graph. It evaluates only the directional occurrence
+buckets affected by the staged relationship deltas. A bucket is conceptually identified by:
+
+```text
+(source_holon_identity, relationship_descriptor_identity)
+```
+
+For `A —R→ B`, the affected buckets are `(A, R)` and, when `B` is Commit-local, `(B, R⁻¹)`.
+If `B` belongs to the committing Space but its bucket is owned by another cell, Commit rejects
+with `RelationshipCoordinationRequired` rather than treating the inverse as deferred.
+
+<a id="1211-resolution-and-prospective-cardinality"></a>
+
+### 6.8 Version selection and prospective cardinality
+
+The [Holon Evolution design](../architecture/holon-evolution-design-spec.md) governs ordinary
+saved navigation of known-unaffiliated lineages. Saved cardinality consumes resolved exact
+membership: omit only successful absence and propagate errors. Effective Version-bound inverse
+results select the whole source lineage before filtering applicable materialized occurrences.
+Branching is settled to common ancestry, not counted as an unresolved reference.
+For approved Lineage-bound fixed inverses, resolve distinct root memberships directly; required
+cross-version fixed association establishes participation. Enforce that association through generic
+descriptor-level validation before publication. Reject removal/transfer; do not use historical
+support scans to permit it. Shared inverse history remains after retraction. Additional Owns key
+rows never increase cardinality. Profile replacement/revival uses prospective resolved counts;
+sovereign effective absence never authorizes reacquisition.
+
+This saved-read contract does not replace the prospective Commit-local collection above. Retain
+bound staged/transient references, explicitly staged successors and required derived inverse
+effects. Do not resolve uncommitted candidates through a saved-only registry or add a staged
+overlay to saved navigation. Validate every applicable cardinality against the appropriate
+prospective/effective input, preserving binding, duplicates, occurrence provenance and semantic
+inheritance. Raw history remains available to assessment/persistence requiring historical facts.
+
+Commit accepts observations permitted by existing cache policy and does not add a separate
+active-target availability evaluator or force RequireFresh. A later retraction does not
+retroactively invalidate prior Commit results. Unknown affiliation or unsupported EU
+configuration selection cannot silently use independent resolution.
+
+Publication must establish that every authored Predecessor and required materialized Successor
+stays in the native lineage. The read resolver trusts this membership invariant, while actual
+required reads and malformed evidence retain their errors. Persistence follows the atomic Commit outcome contract: Complete or Rejected responses,
+confirmed rollback with retained host work, and separately classified unknown outcomes.
+
+Cardinality refers to the number of holons after shared version selection has narrowed each
+lineage to zero or one selected version. Ordinary saved related-holon retrieval performs that
+resolution before returning its HolonCollection. Neither historical versions nor unresolved
+lineage entries inflate the count. Prospective assessment must account for a proposed publication
+that restores an earlier lineage while another applicable lineage occupies a maximum-one
+relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
+
+Navigation and constraint enforcement are distinct. The shared validator assesses cardinality
+against correctly scoped occurrence inputs; ordinary navigation does not manufacture a member
+to satisfy a minimum or itself constitute an accepted conformance report. Metadata/position
+validity and required persistence safety remain independent obligations. An optional profile
+workflow must not claim safe creation/replacement without its required prospective enforcement.
+
+<a id="122-normalize-declared-relationship-deltas"></a>
+
+### 6.9 Normalize declared relationship deltas
+
+Before evaluating constraints, Commit normalizes staged relationship mutations into logical deltas
+over semantic relationship occurrences:
+
+```text
+Add(occurrence)
+Remove(semantic_occurrence_identity)
+Replace(old_occurrence, new_occurrence)
+```
+
+`Replace` normalizes to removal plus addition. Multiple mutations to the same semantic occurrence
+within one Commit must collapse to their net effect; for example, add followed by remove produces
+no net delta. An occurrence carries the semantic information required for validation and paired
+materialization: its identity, directional descriptor, source, target, ordering/properties where
+applicable, and whether it is declared or locally derived inverse state.
+
+<a id="123-derive-and-validate-local-inverse-deltas"></a>
+
+### 6.10 Derive and validate local inverse deltas
+
+For every normalized declared delta, Commit resolves the inverse descriptor through `HasInverse`.
+When the target is Commit-local, Commit derives the corresponding inverse delta with the same
+semantic occurrence identity and reversed endpoints:
+
+| Declared delta | Derived local inverse delta |
+|---|---|
+| Add `A —R→ B` | Add `B —R⁻¹→ A` |
+| Remove `A —R→ B` | Remove `B —R⁻¹→ A` |
+| Replace target `B₁` with `B₂` | Remove `B₁ —R⁻¹→ A`; add `B₂ —R⁻¹→ A` |
+
+Commit applies the ordinary relationship validation rules independently to every affected
+directional occurrence and bucket. This includes occurrence shape, declaredness, endpoint
+compatibility, duplicate policy, ordering, and cardinality. Inverse validation is not a special
+inverse-cardinality rule; it is ordinary relationship validation applied to a derived occurrence
+under the inverse descriptor.
+
+An unavailable target or descriptor needed for an applicable local rule is a normal unresolved
+validation dependency and must not be treated as evidence that the rule passed.
+
+## 7. Invoke implementations
+
+For each discovered feature obligation, use its resolved registration and prepared subject:
+record disabled entries separately; for enabled entries, verify compatibility and required inputs,
+then invoke the selected implementation. Collect findings without changing subject content.
+Schedule aggregate implementations after their bounded inputs are prepared. No dynamic module
+loading is implied by lookup or dispatch; implementations are statically linked Rust code.
+
+<a id="53-rule-invocation-and-internal-constraint-evaluation"></a>
+
+### 7.1 Typed invocation and implementation routes
+
+Handlers receive inputs that the assessment prepared through ordinary bound references and
+assessment preparation. They never receive a reference from which to navigate to a containing
+subject or read schema state:
+
+```rust
+pub enum ValidationInvocation<'a> {
+    /// Holon, property, or value facts selected for one subject.
+    Prepared {
+        binding: &'a ResolvedValidationBinding,
+        code: &'static str,
+        path: &'a ValidationSubjectPath,
+        subject: &'a PreparedRuleSubject,
+    },
+    /// Aggregate products computed once per affected Schema.
+    Schema {
+        binding: &'a ResolvedValidationBinding,
+        code: &'static str,
+        path: &'a ValidationSubjectPath,
+        products: &'a SchemaRuleProducts,
+    },
+}
+
+pub enum RuleOutcome {
+    Continue,
+    /// A native-kind mismatch makes type-specific evaluation of this value meaningless.
+    StopValueEvaluation,
+}
+
+pub type StaticRuleHandler =
+    fn(ValidationInvocation<'_>, &mut ValidationCollector) -> Result<RuleOutcome, HolonError>;
+
+/// Evaluates typed, owned scalar or array parameters without schema access.
+pub type StaticValueConstraintEvaluator =
+    fn(&ValueConstraintParameters, &BaseValue) -> ConstraintEvaluationOutcome;
+
+pub enum StaticConstraintEvaluator {
+    Value(StaticValueConstraintEvaluator),
+}
+
+pub enum ConstraintEvaluationOutcome {
+    Satisfied,
+    Violated(ConstraintViolationDetail),
+    IncompatibleValueKind,
+}
+
+pub enum RuleImplementation {
+    Subject(StaticRuleHandler),
+    DescriptorProduct,
+    SchemaAggregate(StaticRuleHandler),
+}
+```
+
+<a id="12-multi-hop-relationship-validation"></a>
+
+### 7.2 Bounded aggregate and inverse evaluation
+
+Multi-hop Relationship Validation evaluates bounded patterns and aggregate commitments after the
+per-holon traversal. It includes local pre-commit inverse validation: before accepting a declared
+relationship update, Commit evaluates every required Commit-local inverse occurrence as though it
+were already materialized. A required same-Space inverse owned by another cell cannot be assessed
+or persisted atomically and produces `RelationshipCoordinationRequired`. Commit does not persist
+either direction until this evaluation has passed.
+
+For a declared occurrence:
+
+```text
+A —R→ B
+```
+
+whose inverse descriptor is `R⁻¹`, the prospective local view also contains:
+
+```text
+B —R⁻¹→ A
+```
+
+when `B`, the source of the inverse occurrence, is Commit-local. `R` and `R⁻¹`
+are distinct directional descriptors and may carry different cardinality, duplicate, ordering,
+endpoint, or other constraints. Validating only the declared direction is therefore insufficient.
+
+<a id="lifecycle-policy-assessment"></a>
+
+### 7.3 Lifecycle policy assessment
+
+Before persistence, validate [instance versioning permission](../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
+[fixed declared membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
+and [exact governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity).
+Prepare authoritative saved-source and descriptor-ancestry evidence through the existing shared
+assessment path. Versioning uses restrictive AND with local default true; fixed membership uses
+restrictive OR with local default false. Neither changes the kernel's Local rule. Defaults do
+not conceal missing/unreadable evidence. A candidate's proposed weaker governor cannot select
+the policy used to assess its own continuity. Reconstructed inputs and retained host work
+receive the same checks; permitted no-op, graph-only and first-create paths retain their semantics.
+
+Fixed membership and exact governor become durable with successful atomic publication of the
+whole local Commit write set. If persistence fails, propagate a real outer zome error and retain
+host pre-attempt work. Retry validates that editable workset again; do not require a new admission
+record, trust an adopted provisional saved ID, or invent relationship-only continuation for a
+rolled-back candidate. Existing governor continuity checks against saved sources remain required.
+A missing response does not prove rollback or establish permission to choose another association.
+
+Violations are blocking descriptor-level candidate findings, not new PVL rules or a
+relationship-name-specific validator. Shared Lineage-bound fixed inverses rely on this enforcement,
+not on historical support scans to permit forbidden membership changes.
+
+### 7.4 Evaluation outcomes and prepared diagnostics
+
+A native-kind mismatch blocks required dependent evaluation without suppressing obligation
+discovery. Enabled obligations that cannot run have explaining findings; disabled obligations
+have observations, never fabricated success. Each applicable enabled contribution is evaluated
+once per subject. Constraint findings identify the subject, configured constraint, concrete type
+and declaring provenance. Diagnostic attribution may retain a governing rule identity without
+requiring that rule's binding.
+
+Descriptor products may compute foundation diagnostics before binding discovery. Reporting those
+defects is unconditional; disabling a feature registration cannot hide them or turn them into a
+different optional rule. Reused semantic results belonging to feature obligations are reported
+according to those obligations' activation states. The foundation must separate usable-fact
+construction, unconditional interpretation guards and optional feature evaluation, rather than
+letting preparation enforce a disabled feature indirectly.
+
+<a id="persisted-smartlink-navigation-metadata"></a>
+
+### 7.5 Validate actual SmartLink navigation metadata
+
+Relationship validation and Commit preparation derive each directional SmartLink's declared/inverse
+role and target binding from the applicable exact relationship descriptor. Descriptor-level
+validation MUST validate the links themselves, not merely the intended values used to construct
+them: check the actual link name, direction, target binding, inverse paired-forward target binding, endpoint compatibility and paired
+inverse agreement against that contract. Validate supplied persisted-link metadata as well as
+proposed link evidence when it is part of the assessment; correctly populated writer output is
+not a substitute for this check. Mismatches fail descriptor-level validation. Callers cannot
+override these facts through tag flags. This does not require descriptor lookup on every ordinary
+saved traversal or an unbounded scan of unrelated persisted links.
+The compact representation is owned by the [storage specification](../guest/storage-layer-services/storage-layer-design-spec.md):
+direction, own binding, conditional root presence and inverse paired-forward binding share
+the post-prefix flags byte. Bit 5 records the declared descriptor's binding on inverse links;
+declared links canonically clear it. Validate inverse placement at the normalized forward target
+(exact target for Version, root for Lineage), not the originally supplied pre-normalized version.
+No additional source-record lookup is implied for descriptor-independent PVL by this obligation. Commit reuses
+publication VersionMetadata and existing saved metadata to establish the decoded target root.
+
+PVL independently verifies intrinsic encoding and local target-root consistency, including that a
+Lineage-bound target is a root. Descriptor-level validation enforces link agreement through the existing
+validation/Commit boundary; descriptor-aware peer validation is not part of the design. PVL structural
+acceptance alone does not certify arbitrary peer-authored metadata against the descriptor graph.
+Transient navigation and staged stored reads retain authored references. Ordinary staged reads
+resolve saved Lineage-bound targets through committed selection while preserving authored anchors;
+Version-bound and unsaved targets remain authored. Local reads use existing relationship semantics,
+not fabricated tags or prospective graph selection. No new in-memory collection is required.
+
+## 8. Collect results, decide and persist
+
+The orchestrator separates semantic findings, disabled-obligation observations and operational
+errors. Only a completed assessment installs replacement validation outcomes. Acceptance permits
+persistence; the transaction contract separately determines atomic publication and recovery.
+
+<a id="51-violation-and-report-types"></a>
+
+### 8.1 Findings and assessment metadata
 
 Commit uses four distinct outcome types:
 
@@ -505,7 +1726,7 @@ outward in the staged-holon wire projection, so it must be serializable and must
 never serialized, never projected into the Commit response, and never read by a host or client.
 
 The report stays internal. Disabled-obligation observations have a separate identity-only wire
-projection, described in section 13; they are not serialized as violations or as the report itself.
+projection, described in section 8.3; they are not serialized as violations or as the report itself.
 Representative internal and finding shapes are:
 
 ```rust
@@ -601,7 +1822,7 @@ distinguish two properties of one holon that fail the same shared constraint; th
 keeps those findings independently attributable. `rule_key` may
 attribute the governing rule, such as `PropertyValueConformance`, whether or not that rule is
 bound. One finding is recorded per failed subject and contribution
-([Section 5.3](#53-rule-invocation-and-internal-constraint-evaluation)).
+([Invocation contracts](#71-typed-invocation-and-implementation-routes)).
 
 Every current violation has `Error` severity and derives a rejected decision; severity is retained
 for diagnostics and future evidence compatibility, not current blocking policy. The validation
@@ -615,237 +1836,9 @@ report and are projected into transient `CommitValidationFinding.Projection` hol
 response's `HasValidationFinding` relationship. They do not become operational errors. The
 report's violation count includes both destinations.
 
-### 5.2 Validator entry points and verbs
+<a id="54-state-transition-ownership"></a>
 
-Function names in `holons_validation` use these verbs:
-
-| Verb | Meaning |
-|---|---|
-| validate | Decide and install each candidate's `ValidationState` and findings. Only the Commit entry validates. |
-| assess | Record findings and observations into a `ValidationCollector`. Never decides an outcome or mutates a subject. |
-| evaluate | Apply one configured constraint to a subject ([Section 5.3](#53-rule-invocation-and-internal-constraint-evaluation)). |
-| dispatch | Invoke the registered handler for an effective validation binding. |
-| require | Reject invalid caller input with an operational error; records no findings. |
-| prepare / construct | Build assessment-scoped inputs, such as DescriptorPackages. |
-
-The public entry points share one assessment path:
-
-```rust
-/// Assesses the complete candidate set, then installs every candidate's outcome.
-pub fn validate_commit_candidates(
-    context: &Arc<TransactionContext>,
-    candidates: &[StagedReference],
-) -> Result<CommitValidationReport, HolonError>;
-
-/// The same assessment without installation: report and observations only.
-pub fn assess_commit_candidates(
-    context: &Arc<TransactionContext>,
-    candidates: &[StagedReference],
-) -> Result<CommitAssessment, HolonError>;
-```
-
-An assessment reads only through ordinary bound references and its
-[assessment-scoped DescriptorPackages](#assessment-scoped-descriptorpackages). It holds no mutable
-staging state, binding catalog, or unbounded remote resolver.
-
-Validation alone replaces `StagedHolon.validation_state` and `StagedHolon.validation_findings`.
-After the whole assessment succeeds, it installs each candidate's new state and identity-only
-finding set together through the controlled `holons_core` replacement operation. An operational
-error abandons the assessment without installing anything; operational errors stay separate from
-findings.
-
-Within an assessment, `assess_holon`, `assess_property`, `assess_value`, and `assess_relationship`
-each receive only the subject and bounded context stated in
-[Section 4](#4-validation-subjects-and-dependency-direction). Context flows downward: an assessment
-appends findings to the collector and never navigates to or mutates its parent subject.
-
-The aggregate phase, `assess_prospective_relationships`, receives a distinct, read-only
-`ProspectiveLocalRelationshipView`. Commit constructs that view from Commit-local snapshots and
-normalized staged deltas; relationship assessments do not construct it themselves.
-
-### 5.3 Rule invocation and internal constraint evaluation
-
-An effective constraint is represented as its typed occurrence, rather than as reconstructed
-descriptor-property parameters. It retains the configured instance and contribution provenance
-needed for diagnostics. An effective rule binding is represented as a typed occurrence rather than
-as an unqualified rule reference. It retains rule identity and binding provenance; it does not
-carry constraint parameter overrides.
-
-Handlers receive inputs that the assessment prepared through ordinary bound references and
-assessment preparation. They never receive a reference from which to navigate to a containing
-subject or read schema state:
-
-```rust
-pub struct ResolvedValidationBinding {
-    pub rule: ValidationRuleReference,
-    pub declaring_descriptor: HolonDescriptorReference,
-}
-
-pub struct ResolvedConstraint {
-    pub constraint: ConstraintReference,
-    pub constraint_type: ConstraintTypeReference,
-    pub declaring_descriptor: HolonDescriptorReference,
-}
-
-pub enum ValidationInvocation<'a> {
-    /// Holon, property, or value facts selected for one subject.
-    Prepared {
-        binding: &'a ResolvedValidationBinding,
-        code: &'static str,
-        path: &'a ValidationSubjectPath,
-        subject: &'a PreparedRuleSubject,
-    },
-    /// Aggregate products computed once per affected Schema.
-    Schema {
-        binding: &'a ResolvedValidationBinding,
-        code: &'static str,
-        path: &'a ValidationSubjectPath,
-        products: &'a SchemaRuleProducts,
-    },
-}
-
-pub enum RuleOutcome {
-    Continue,
-    /// A native-kind mismatch makes type-specific evaluation of this value meaningless.
-    StopValueEvaluation,
-}
-
-pub type StaticRuleHandler =
-    fn(ValidationInvocation<'_>, &mut ValidationCollector) -> Result<RuleOutcome, HolonError>;
-
-/// Evaluates typed, owned scalar or array parameters without schema access.
-pub type StaticValueConstraintEvaluator =
-    fn(&ValueConstraintParameters, &BaseValue) -> ConstraintEvaluationOutcome;
-
-pub enum StaticConstraintEvaluator {
-    Value(StaticValueConstraintEvaluator),
-}
-
-pub enum ConstraintEvaluationOutcome {
-    Satisfied,
-    Violated(ConstraintViolationDetail),
-    IncompatibleValueKind,
-}
-
-pub enum RuleImplementation {
-    Subject(StaticRuleHandler),
-    DescriptorProduct,
-    SchemaAggregate(StaticRuleHandler),
-}
-
-/// Release-defined state; callers cannot override it for an individual assessment.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ObligationActivation {
-    Enabled,
-    Disabled { reason: &'static str },
-}
-
-pub struct RuleRegistration {
-    pub activation: ObligationActivation,
-    pub implementation: Option<RuleImplementation>,
-    pub level: SubjectLevel,
-    pub family: CoreDefinitionRole,
-    pub declaring: CoreDefinitionRole,
-    pub native_kind: Option<BaseValueKind>,
-    pub code: &'static str,
-    pub applicability: SubjectApplicability,
-}
-
-pub struct ConstraintRegistration {
-    pub activation: ObligationActivation,
-    pub implementation: Option<StaticConstraintEvaluator>,
-    // Subject/context compatibility and preparation requirements accompany this entry.
-}
-
-/// One explicit entry per known feature rule, including disabled placeholders.
-fn registration(name: CoreValidationRuleName) -> RuleRegistration;
-
-impl StaticConstraintRegistry {
-    pub fn lookup(
-        type_key: &ConstraintTypeKey,
-    ) -> Option<ConstraintRegistration>;
-}
-```
-
-`ValueConstraintParameters` contains typed, owned scalar or array parameters parsed once per exact
-constraint identity during preparation. The single registry checks both concrete constraint type
-and evaluation-subject compatibility; registration for another subject level is not support.
-Evaluation depends only on those parameters and the actual `BaseValue`.
-The evaluator receives neither live references nor a findings collector. Subject traversal reads
-the prepared constraint outcome, which can retain an authored defect instead of a resolved type.
-The `ResolvedConstraint` schematic above represents only a successfully resolved contribution;
-it is not the outcome type for every reached attachment. The orchestrator retains the prepared
-constraint identity and type outcome, subject path, and contribution provenance, and translates
-evaluation results into attributed findings.
-
-Typed constraint parameters, the common configuration parser, and pure value evaluators belong
-in `holons_core`, next to the descriptor runtime; evaluators take only prepared parameters and a
-value, with no live references, schema navigation, or findings. `holons_validation` owns Commit
-preparation, dispatch, subject compatibility, and finding attribution, while QueryCore reaches
-the same semantics through
-`ValueDescriptor::validate_literal(&BaseValue) -> Result<(), HolonError>`.
-
-`ConstraintEvaluationOutcome` distinguishes satisfaction, violation details without provenance,
-and incompatible native representation. A decline is not a passed constraint. Every declined or
-skipped enabled evaluation requires an explaining finding: a native-kind finding where one
-exists, otherwise an `UnresolvedLocalDependency` blocker. Relationship and aggregate evaluators
-extend the same registry with their own bounded, prepared inputs; a relationship bucket is not a
-property value.
-
-An explicitly disabled obligation instead produces a disabled-obligation observation. It does not
-invoke its evaluator or demand evaluator-only inputs. This does not suppress foundation or
-declaration checks, nor excuse missing registration identity or unreadable required discovery data.
-
-Rule registrations are static Rust tables or an exhaustive `match` over known feature-rule
-names. Each entry supplies its activation state, implementation or prepared-product route,
-compatible subject level, expected family and declaring-descriptor roles, optional native kind,
-diagnostic code, applicability and preparation requirements. A disabled entry is distinct from
-an absent entry and may omit the future implementation. An enabled entry must have a compatible
-execution route. Foundation checks do not acquire an activation flag or require these entries.
-
-A rule key selects Rust implementation logic only. It does not establish definition identity,
-authority, validity or version equivalence. Encountered rules, constraints and their attachments
-retain exact references and contribution provenance. Neither registry is a schema catalog,
-dynamic implementation loader or alternate definition resolver.
-
-Constraint registrations are likewise static entries keyed by concrete constraint type. The
-registration's state applies to all configured instances selected by that key. Execution additionally
-checks the subject level and bounded context. The shared literal evaluators in `holons_core`
-remain usable by QueryCore independently: a Commit registration's disabled state does not turn
-off `ValueDescriptor::validate_literal` or change other consumers' contracts.
-
-For a rule binding, Commit reads the encountered rule key and resolves its registration:
-a missing registration, or an enabled entry without implementation, records
-`UnsupportedValidationRule` before a rule-describer read. A disabled entry records the exact
-binding and subject as unenforced. Foundation and declaration-validity checks still run; the
-disabled branch does not perform evaluator-only compatibility or input preparation.
-For an enabled entry, Commit verifies the unique rule describer, subject level, family role,
-declaring role and native kind. Incompatibility records `IncompatibleValidationBinding`.
-Missing required context produces an explaining dependency or coordination finding.
-
-For a constraint attachment, discovery obtains its identity and concrete type and retains its
-provenance. Foundation checks and declaration assessment validate readable structure,
-applicability and configuration independently of subject-evaluator activation. A malformed
-declaration is not excused by a disabled evaluator. A missing registration produces
-`UnsupportedConstraintType`; an enabled entry without a compatible evaluator also blocks.
-A disabled entry records non-evaluation and does not demand subject-evaluator inputs. An enabled
-entry prepares typed parameters and bounded subject/context inputs, then evaluates the invariant.
-
-A native-kind mismatch blocks required dependent evaluation without suppressing obligation
-discovery. Enabled obligations that cannot run have explaining findings; disabled obligations
-have observations, never fabricated success. Each applicable enabled contribution is evaluated
-once per subject. Constraint findings identify the subject, configured constraint, concrete type
-and declaring provenance. Diagnostic attribution may retain a governing rule identity without
-requiring that rule's binding.
-
-Descriptor products may compute foundation diagnostics before binding discovery. Reporting those
-defects is unconditional; disabling a feature registration cannot hide them or turn them into a
-different optional rule. Reused semantic results belonging to feature obligations are reported
-according to those obligations' activation states. The foundation must separate usable-fact
-construction, unconditional interpretation guards and optional feature evaluation, rather than
-letting preparation enforce a disabled feature indirectly.
-
-### 5.4 State transition ownership
+### 8.2 State transition ownership
 
 `ValidationState` remains the existing runtime enum on `StagedHolon`:
 
@@ -877,998 +1870,9 @@ replacement and readback. Candidate classification belongs on the reference faca
 callers. Commit and `holons_validation` must not bypass references or add parallel mutation, lookup,
 or persistence operations.
 
-### Fixed authored-relationship preparation invariant
+<a id="13-results-state-and-persistence-decision"></a>
 
-Independently authored relationship occurrences must belong to the source's effective declared
-contract. Before candidate persistence, Commit checks every nonempty authored relationship
-collection on every live candidate, independently of touched-name persistence scope. Names absent
-from that contract, including inverse names, produce blocking
-`RuleViolation { code: "UndeclaredRelationship" }` findings with a relationship subject identifying
-source, name, and target. This check requires no target-contract or materialized inverse-index
-inference and is not controlled by `ValidationBindings`.
-
-The source descriptor is resolved for both this check and ordinary conformance assessment. Missing
-or ambiguous descriptors retain `NoDescriptor`; other assessment errors preserve prior outcomes.
-Preparation and conformance findings are accumulated before replacement outcomes are installed.
-Loader assembly may preserve invalid input until this common boundary. A rejected invocation
-writes no candidate nodes or relationships, and sources retain actionable findings for correction.
-Required inverse persistence is derived internally from declared occurrences, never independently
-authorized by this check. See [transaction semantics](../transactions/transactions-design-spec.md#8-semantic-cloning-and-staging).
-
-## 6. Core Commit validation algorithm
-
-Commit derives the live validation and node-persistence candidate set from the complete Nursery and
-executes a fresh validation pass over every candidate. It prepares replacement validation state and
-finding collections without altering operational errors and does not use prior `ValidationState`
-to skip a candidate.
-
-### Prospective reference semantics
-
-Descriptor traversal uses ordinary bound references. A saved reference names its exact saved
-version; an explicit staged reference names that staged candidate. Publishing a successor does not
-replace the predecessor, redirect references to it, or change its effective descriptor contract.
-No universal saved-source-to-staged-successor replacement index or descriptor content selector is
-part of assessment.
-
-For example, let `Book v1` be a saved HolonType descriptor and `Title v1` a saved PropertyType
-descriptor, connected by `Book v1 -[InstanceProperties]-> Title v1`. This relationship is
-definitional (`IsDefinitional: true`) and Version-bound (`target_binding: Version`). Staging or
-committing `Title v2` leaves that occurrence targeting `Title v1`; assessment of Book's saved
-contract continues to use `Title v1`. To adopt `Title v2`, the caller must explicitly change the
-`InstanceProperties` occurrence to reference it. Because this membership change is definitional,
-it publishes `Book v2`. If both successors are staged together, Book's staged successor must
-explicitly reference staged `Title v2`; after Commit, the saved `Book v2` occurrence targets the
-saved `Title v2` version.
-
-Definitional status and target binding govern separate decisions. Changing a non-definitional
-relationship's membership can instead be graph-only work against the existing source version.
-A Version-bound occurrence still names its specific target until explicitly changed; publishing
-the target's successor alone does not retarget it. The approved fixed-association inverses
-Owns, IsInteriorOf, HasSpaceProfile and Instances are Lineage-bound; DescribedBy, declared Space associations and
-VariantOf remain Version-bound. LineageReference never substitutes an unstated staged successor. See
-[target binding](../type-system/relationship-constraints-design-spec.md#target-binding).
-Descriptor traversal preserves the actual references for `DescribedBy`, `Extends`, ValueTypes,
-constraints, validation bindings, rule-family descriptors, and ownership as well.
-
-Four identities serve different purposes:
-
-| Identity | Meaning |
-| --- | --- |
-| Candidate | One transaction-local staged candidate, identified by its own temporary ID, including no-op and graph-only candidates. |
-| Definition/version | One exact saved version or version-producing staged candidate. No-op and graph-only candidates retain their saved source's definition identity. |
-| Lineage | The logical holon across its versions and branches, established by staging constructors and saved lineage metadata. |
-| Key | The complete semantic key, without the pool's version qualifier; equal keys do not establish definition or lineage identity. |
-
-Contract products, visited sets, dependencies, and provenance preserve exact definition identities.
-Candidate-associated findings and pending relationship inputs retain their candidate identities;
-sharing an immutable saved-definition product must not install one candidate's pending snapshot as
-another candidate's content. Mutable references remain compatible with the active transaction.
-Contribution provenance retains the actual member and its declaring descriptor.
-
-`stage_new_version` retains the source lineage even when the key changes. `stage_new_holon`
-(`stage_new`) and `stage_new_from_clone` establish new lineages even when keys match. After cloning,
-`stage_new_version` replaces the copied `Predecessor` with a reference to the exact saved source,
-consistent with `versioned_source_id`. The latter records the saved baseline, not necessarily the
-lineage root, and does not confer identity equivalence. Recording ancestry does not itself force
-publication or add a new predecessor edge to a graph-only saved source.
-
-Repeated candidate IDs reject without overwriting pool entries. Distinct candidates
-remain enumerable for diagnostics, but two derived from the same Space-qualified
-exact saved source violate the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source),
-regardless of NoAction, graph-only or successor-producing disposition. Preserve the
-original retained work; do not merge or hide its peer. Independent clones and
-candidates from different exact saved versions remain distinct, even within one
-lineage. Saved reads and immutable descriptor products do not consume staging slots.
-
-A prerequisite exists only where an identified check consumes an input from an actual definition.
-An unrelated finding on that definition does not create one. An invalid staged successor does not
-become a prerequisite of a consumer referencing its saved predecessor solely because they share
-ancestry. A saved governing definition is assumed to have been validated at publication; reading it
-does not revalidate it. An explicitly referenced staged definition supplies its own products to its
-consumers, and its own findings reject Commit independently. Each prerequisite needs a stated check
-and reason, rather than being inferred from discovery alone. A Commit containing an invalid staged
-candidate rejects as a whole without reinterpreting another candidate's saved contract. Blocking
-follows the [readiness and blocking](#readiness-and-blocking) rules.
-
-#### Pending relationship collections
-
-Prospective collection preparation describes actual pending operations, rather than substituted
-definitions. Property or definitional changes publish a distinct version. Graph-only changes can
-modify a non-definitional occurrence collection against the existing saved source anchor without
-publishing a new node. Candidate identity and affected persistence-bucket identity are separate.
-
-Where an applicable check requires a collection, prepare its saved occurrences plus actual staged
-additions, removals, supersessions, and required local inverse effects under the relationship
-persistence contract. Preserve binding-governed identity: mutable/structural Version-bound
-inverses retain exact evidence, including Components and Rules; approved fixed Lineage-bound
-inverses retain supported shared root membership. Ordinary effective counts follow the applicable
-hybrid projection; structural/historical reads and candidate assessment retain their actual
-occurrences. Publishing a successor neither deletes historical ownership/key evidence nor
-implicitly replaces exact Schema membership.
-A new Schema version does not automatically inherit the predecessor's materialized inverse
-memberships; membership follows the authored occurrences and the directional binding contract.
-Identify affected directional collections from actual relationship changes. Prepare or assess an
-unstaged owner's collection only when an applicable delivered check requires that collection;
-Schema membership alone does not require reading every member's authored references.
-
-The [relationship persistence specification](../transactions/relationship-persistence-design-spec.md)
-owns directional target binding, Commit-local bucket authority, and retry behavior. `Lineage`
-binding anchors an occurrence to a lineage; it does not imply selection of an uncommitted successor.
-Pending collection preparation does not rewrite stored references or stage additional definitions.
-Each assessment attempt prepares fresh inputs before evaluation and permits no intervening mutation.
-
-Distinct non-abandoned candidates derived from one exact saved source reject before persistence,
-even if their edits are disjoint or cancel to empty deltas. A graph-only candidate
-and a version-producing candidate from that source are not a supported sibling
-pair. Multiple edits and retained retries use the one registered candidate; do not
-compose competing snapshots or choose an effect by processing order.
-
-Within that candidate, prepare actual accepted removals under effective binding,
-duplicate, ordering and idempotence semantics. Retain multiplicity evidence until
-identity, authority and paired effects are established or the operation rejects.
-A target-only request is not implicit permission for arbitrary occurrence editing.
-Different permitted saved sources still require combined affected-bucket assessment
-under their bindings. Approved fixed Lineage inverses retain historical root membership;
-forbidden declared membership changes reject without historical support scans. Version
-inverses preserve exact paired effects. Source uniqueness alone neither establishes safe
-physical deletion nor removes any required current-Commit inverse effect.
-
-#### Fixed-membership and governing-contract admission
-
-Apply the authoritative [fixed-membership policy](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
-and [governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
-against saved-source evidence before writes, including reconstructed worksets.
-Forbidden ownership removal/reassignment cannot enter cleanup; a proposed retype
-cannot weaken the policy authorizing its own admission. Preserve initial creation,
-binding-equivalent no-ops and retained retry. Other supported paths must still
-retain initial Owns/key discovery and historical reservations. Delivery of
-particular removal forms remains an implementation-plan concern.
-
-#### Key composition evidence
-
-For `ForCreate` and `ForUpdateNewVersion`, assess the subject's authored key
-with the [shared composition contract](../type-system/schema-design-spec.md#96-key-composition-and-identity-contract).
-Collect required declaring-owner evidence from final authored forward occurrences
-of live candidates in the assessment. Match the exact subject candidate and
-retain the declaring candidate's lineage, stored key, and occurrence provenance.
-Map missing or conflicting required evidence to a `DS-KEY-005` finding on the
-subject. Incomplete preparation leaves the check unevaluable and must block the affected candidate under the
-readiness and blocking rules. Operational read failures remain errors.
-
-#### Key uniqueness evidence
-
-`DS-KEY-006` is a Holon-level, Contextual check in the local HolonSpace. A create or
-version-producing candidate's complete semantic key must not be associated with a different
-lineage in saved data or among live Commit candidates. Same-lineage versions and branches do not
-conflict solely because their keys match. A committed key remains associated with its lineage
-after rekeying; uncommitted intermediate keys and abandoned candidates reserve nothing. Key release
-or reassignment requires a separately defined operation.
-
-The check uses the completed candidate's key, excluding only the pool version qualifier. Key
-composition and checking agreement with generating inputs are separate obligations. No-op and
-graph-only candidates do not trigger uniqueness checking or retrospective recomposition: a key
-change, including changes to key-producing relationship inputs, is definitional.
-
-Evidence consists of bounded saved key-to-lineage associations and relevant live candidate claims,
-reused per distinct key within assessment. Already committed candidates cease to be live claims,
-but associations from earlier successful calls remain evidence. A confirmed abort adds no saved
-claims; retained host candidates are assessed again. Unknown publication is not a retry path. Historical
-keyed `Owns` entries expose saved lineage associations through the Reference Layer; version/head
-selection is not a uniqueness predicate. Multiple heads of one lineage are not a collision.
-Neither Space enumeration nor validation of supporting holons is required. The result is limited
-to locally visible evidence, not globally serialized uniqueness.
-
-#### Lifecycle policy assessment
-
-Before persistence, validate [instance versioning permission](../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
-[fixed declared membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
-and [exact governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity).
-Prepare authoritative saved-source and descriptor-ancestry evidence through the existing shared
-assessment path. Versioning uses restrictive AND with local default true; fixed membership uses
-restrictive OR with local default false. Neither changes the kernel's Local rule. Defaults do
-not conceal missing/unreadable evidence. A candidate's proposed weaker governor cannot select
-the policy used to assess its own continuity. Reconstructed inputs and retained host work
-receive the same checks; permitted no-op, graph-only and first-create paths retain their semantics.
-
-Fixed membership and exact governor become durable with successful atomic publication of the
-whole local Commit write set. If persistence fails, propagate a real outer zome error and retain
-host pre-attempt work. Retry validates that editable workset again; do not require a new admission
-record, trust an adopted provisional saved ID, or invent relationship-only continuation for a
-rolled-back candidate. Existing governor continuity checks against saved sources remain required.
-A missing response does not prove rollback or establish permission to choose another association.
-
-Violations are blocking descriptor-level candidate findings, not new PVL rules or a
-relationship-name-specific validator. Shared Lineage-bound fixed inverses rely on this enforcement,
-not on historical support scans to permit forbidden membership changes.
-
-#### Candidate conflicts and preparation failures
-
-Commit enforces the [one-candidate staging invariant](../transactions/transactions-design-spec.md#one-staged-candidate-per-exact-saved-source)
-independently of caller construction. Group update candidates by Space-qualified exact saved
-source identity, not by key or common lineage root. Distinct candidates from the same exact
-source within this transaction produce blocking candidate findings before any node/link write.
-Reject even apparently compatible/disjoint edits, empty deltas, NoAction candidates and mixed
-graph-only/successor dispositions; retained host work or reconstructed inputs do not bypass it.
-Repeated appearances of the same candidate identity do not create a second distinct candidate.
-
-Common ancestry alone does not make candidates from different exact saved sources conflicting
-replacements. Different transactions may independently stage the same source; this local check
-neither prevents cross-transaction branches nor reconciles them. Other constraints, including
-prospective affected-bucket conflicts, continue to apply to otherwise permitted candidates.
-Findings remain deterministic and identify the involved candidates; no multi-snapshot composition
-or independent staging-conflict protocol is introduced.
-
-A required input that cannot be read remains an operational assessment failure, preserving prior
-outcomes. Missing semantic prerequisites encountered through bound references produce the
-applicable blocking findings. Assessment performs no independent Core-anchor discovery and has no
-assessment-wide missing-anchor or same-key-anchor-ambiguity error. Independent lookup APIs retain
-their own specified behavior; this does not authorize choosing arbitrary content for them.
-Split bootstrap uses saved references and explicitly staged definitions without source/successor
-identity equivalence. The source/successor distinction remains exact: the single staged candidate is not an implicit
-replacement for reads of its saved source. This does not permit duplicate candidates from that
-same source within one transaction.
-
-### Core role recognition
-
-**Keys identify roles and select implementation handlers. Relationships supply the definitions
-that are interpreted.** Assessment recognizes Core roles on definitions reached through bound
-references, without resolving a catalog of Core definitions ahead of subject preparation.
-
-Version-bound relationships supply exact immutable definitions. A staged successor never
-substitutes for a saved predecessor. Lineage identity is derived from exact references; recognizing
-that identity does not select a version to interpret. Existing references retain their
-definitions. Explicitly referenced successors are assessed using their own content, under the
-supported implementation semantics. Versioning a Core definition alone is not a rejection reason.
-
-Role recognition reads a definition's **record key**, through its bound reference. For a saved
-reference this explicitly bypasses the cached `smart_property_values` key; staged and transient
-references read their own records. A cached link key is not an interchangeable source without a
-separately established construction invariant. Malformed required keys and failed record reads
-retain their operational errors.
-
-Structural diagnosis records each lineage member's key alongside its exact reference, once per
-diagnosis. Small predicates over that diagnosed, ordered lineage answer whether it contains a Core
-role and return the actual member with that role. The subject's own key answers whether it *is*
-that role. These propositions remain distinct: a descendant whose lineage contains
-`TypeDescriptor` is a descriptor, but is not itself the `TypeDescriptor` root. This adds no parallel
-inheritance implementation or closure cache. Exact definition identity remains authoritative for
-products, caches, cycle detection, findings, provenance, and ordinary definition comparisons;
-key equivalence is confined to these Core-role and handler-selection decisions.
-
-The following consumer/input matrix replaces independently discovered readiness identities while
-retaining the products and checks they serve. The former names identify migration inputs, not
-additional runtime services. The `ReadinessContext.kinds`, `.contracts`, and `.constraints` fields
-are expanded into their constituent roots below.
-
-| Former input or consumer | Check served | Input reached through bound references |
-| --- | --- | --- |
-| `DescriptorKindRoots.type_descriptor` | DS-STRUCT-004/005; descriptor classification; DS-KIND-003 root exception | Diagnose the subject lineage once. For a completed parented lineage (`len > 1`), require a terminal member keyed `TypeDescriptor`; an ordinary unparented holon remains structurally valid. Separately reject a `TypeDescriptor`-role member with local parents. Classify by lineage containment; apply the root exception only to the subject's own key. |
-| `DescriptorKindRoots.holon_type` | DS-KIND-004 default category | When no instance-kind anchor applies, require the fixed `HolonType.TypeDescriptor` role in the governing lineage. |
-| `DescriptorKindRoots.meta_type` | Meta-type classification; DS-KIND-005 | Recognize `MetaTypeDescriptor.HolonType` in the governing lineage. |
-| `DescriptorKindRoots.meta_holon_type` | DS-KIND-004 root category | Independently require `MetaHolonType.MetaTypeDescriptor` in the root subject's governing lineage. Never derive this expectation from the describer the root already selects. |
-| Nearest instance-kind anchor and its describer | DS-KIND-001/002/004 | Keep the ordered lineage walk, local `DefinesInstanceTypeKind`, and the anchor's actual describer reference. Category compatibility here uses exact definition identity. |
-| `ContractKindRoots.property`, `.relationship`, `.value` | DS-CONTRACT-004 | Recognize `PropertyType.TypeDescriptor`, `DeclaredRelationshipType.RelationshipType`, or `ValueType.TypeDescriptor` in each member's lineage after its kind anchor, retaining member identity. |
-| `ConstraintDeclarationRoots.type_descriptor`, `.constraint_type` | Structural diagnosis of constraint types; concrete constraint-type classification | Diagnose the actual constraint type's lineage with the `TypeDescriptor` termination/root roles and require the `ConstraintType.HolonType` role. Concreteness still requires `IsAbstractType` false. |
-| `ConstraintDeclarationRoots.bounded`, `.cardinality`, `.unique_items` | Constraint-family classification | Recognize the four bounded families (`StringLengthConstraint.ConstraintType`, `BytesLengthConstraint.ConstraintType`, `NumericRangeConstraint.ConstraintType`, `ItemCountConstraint.ConstraintType`), `CardinalityConstraint.ConstraintType`, and `UniqueItemsConstraint.ConstraintType` in the actual constraint type's lineage. Configuration checks are unchanged. |
-| `ReadinessContext.schema`, `.rule` | Schema and Rule subject classification; Schema ownership | Recognize `Schema.HolonType` or `Rule.HolonType` in governing lineages. Check an actual owner's describing lineage for the Schema role. Constraint instances also require Rule ownership through their `ConstraintType.HolonType` classification. |
-| `ReadinessContext.universal` | Abstract-descriptor exemption in `EnforceMinimum` | Use the actual `MetaTypeDescriptor.HolonType` member in the subject's governing lineage and its effective contract, retaining exact member identities and provenance. Prepare only for descriptor subjects and reuse by exact meta-type definition identity. |
-| `ReadinessContext.values`; `BindingRoots` rule, family, declaring-descriptor, level, and route entries | Binding compatibility, native-kind checks, and dispatch | Keep the transaction context; select static registration metadata by the encountered rule's key. Check the actual rule describer, declaring descriptor, level, and native kind. No independently resolved rule-identity comparison remains. |
-| Required-anchor inventory and anchor-lineage evidence | Interim successor prohibition | No replacement input: there is no anchor-inventory scan or prohibition. Retain exact predecessor/successor interpretation. |
-| Cross-schema dependency binding (DS-SCHEMA-002) | Component/Rule subject applicability and dependency declaration | Classify Components by `TypeDescriptor` in their subject lineage and Rules by `Rule.HolonType` or `ConstraintType.HolonType` in their governing lineage. Read exact ownership and dependency evidence only for applicable subjects, as described below. |
-
-For the universal contract, construction prepares the actual meta-type ancestor's effective
-property and relationship member inputs. If multiple governing-lineage members carry the
-`MetaTypeDescriptor.HolonType` role, the nearest member in self-first order supplies this contract.
-Identity-set assembly may be deferred only if it uses those prepared inputs and adds no schema-side backend reads. Minimum enforcement consumes the
-prepared descriptor-classification flag; it does not rewalk classification. `IsAbstractType` is
-read lazily when enforcing a minimum, preserving missing-value error timing. An ordinary holon
-carrying that property gains no exemption. A universal member remains required by exact identity;
-a distinct category-specific member with the same name remains category-specific. Without a
-meta-type-role member, no abstract exemption applies: minimum enforcement fails closed.
-
-DS-SCHEMA-002 applicability is established by subject classification, independently of successful
-ownership resolution. Components supply `ComponentOf`; Rules supply `RuleOf`. Each requires
-exactly one valid Schema owner, whose governing lineage contains `Schema.HolonType`. Missing,
-multiple, invalid, or malformed ownership retains the `SchemaOwnership` finding; it never turns
-a Component or Rule into a non-applicable subject. Other subjects are non-applicable. Dependency
-evidence consists of the subject's authored references, the exact owners of the source and reached
-definitions, and the source Schema's direct declared dependency on each foreign owning Schema.
-Owning Schemas and referenced definitions supply evidence, not additional validation subjects.
-No whole-Schema membership scan or lineage-head discovery is implied. How declared dependencies
-are represented remains an open design question tracked in
-[map-holons #836](https://github.com/evomimic/map-holons/issues/836). The binding's activation
-status and priority remain in the
-[implementation plan](commit-validation-impl-plan.md#shared-dependency-and-adoption-handoff).
-
-#### Diagnostic consequences
-
-- An absent Core no longer causes an assessment-wide “bootstrap or upgrade the Core Schema”
-  error. An encountered missing `DescribedBy` produces `NoDescriptor` / `MissingDescribedBy`;
-  a parented lineage that lacks the required terminal role produces DS-STRUCT-004. An unrelated
-  missing Core rule does not prevent validation.
-- Assessment has no same-key-anchor ambiguity because it never selects an anchor by key. This
-  does not merge same-key definitions or change independent Query/loader lookup contracts.
-- An unknown bound rule, or an enabled one without implementation, reports
-  `UnsupportedValidationRule` even when its describer is missing or ambiguous, because dispatch
-  eligibility is checked first.
-- An abstract descriptor with a valid governing lineage that lacks the meta-type role receives
-  DS-KIND-005 and may also receive DS-PROP-001 for missing category members: the abstract minimum
-  exemption is unavailable. Defective or missing governing lineages still block dependent checks.
-- Required reads retain operational failures, including unreadable referenced definitions,
-  malformed commitment keys, and failed backend reads. These failures preserve prior outcomes;
-  they are not converted into semantic findings.
-
-#### Recognition boundaries
-
-1. **Impersonation and Core corruption.** An authored definition with a Core role key is recognized
-   as that role. Schema-authority defenses are outside this contract; shared schemas and rules are
-   expected to be established through future TrustChannel agreements.
-2. **Core upgrade compatibility.** Mixed Core versions are interpreted exactly. There is no check
-   for a single consistent Core version in a Space or for a successor's content remaining within
-   supported handler semantics. Recognition alone does not make an arbitrary Core upgrade supported.
-3. **Stable role keys.** Core role keys are stable vocabulary. Renaming one requires an upgrade
-   protocol, which is not defined here.
-4. **Multi-Space recognition.** Recognition through another Space's `ExternalId` and authority to
-   version those definitions remain outside this contract until multi-Space design is settled.
-5. **Dependency-check coverage.** DS-SCHEMA-002 remains part of the target design; its inactive
-   delivery status and restoration are recorded in the implementation plan linked above.
-6. **Effective-specification representation.** The planned EffectiveDescriptor representation
-   requires reconciliation with [descriptor semantics §4.2](../type-system/descriptor-semantics-rules.md#42-effective-specification).
-   It must represent the existing computed semantics without changing them implicitly. That
-   representation reconciliation is separate from role recognition.
-
-### Readiness and blocking
-
-**A check proceeds when its required inputs have a defined, usable interpretation. An unrelated
-finding does not block it. An applicable foundation or enabled assessment that cannot complete
-is accounted for by a finding on the affected candidate or by an explicitly scoped aggregate finding.**
-
-Examples involving feature-rule findings below assume those registrations are enabled.
-
-Commit decides atomically: any finding rejects the complete assessed candidate set before any write
-([Assessment pass](#assessment-pass), step 6). A staged governing definition's own finding
-therefore prevents persistence of every holon it describes without blocking those holons' checks.
-Blocking an otherwise assessable consumer does not strengthen that rejection; it only replaces the
-consumer's own findings with a less specific one. Atomic rejection is the final safeguard, not a
-substitute for complete coverage. It cannot compensate for an omitted obligation, a lost aggregate
-finding, or an ambiguous contract interpreted arbitrarily.
-
-**Usability is decided by explicit interpretation guards.** Effective products are lossless and
-retain invalid declarations, so successful construction does not establish usability. Guards are
-ordinary conditions over prepared facts, not a dependency scheduler:
-
-- An unresolvable or ambiguous governing contract blocks the subject's contract-dependent checks.
-  Examples are a missing or multiple `DescribedBy`, a malformed `Extends` lineage, and a
-  contract-wide ambiguity such as conflicting declarations of one member name.
-- An unusable member contract blocks that member's operations. For example, a property without
-  exactly one usable `ValueType` blocks that property's value assessment; other properties
-  continue.
-- An unusable binding or constraint declaration is checked independently of evaluator activation.
-  Disabling subject evaluation does not excuse an invalid declaration. Discovery and remaining
-  enabled evaluations continue where their required interpretation is usable.
-
-A guard never resolves a conflict by choosing one contribution, such as the first matching name.
-Where recovering further diagnostics would require substantial machinery, conservative local
-blocking is acceptable, provided it is accounted for.
-
-**Ownership alone does not block assessment.** A Schema's own failure, such as a DS-SCHEMA-001
-dependency cycle, is reported on that Schema and rejects Commit; its staged Components and Rules
-continue their own checks. A `SchemaOwnership` defect belongs to the member's own ownership
-declaration: it is reported on that member, whose other checks continue. A check that consumes
-Schema evidence states the condition it requires. A dependency cycle and an unreadable or ambiguous
-dependency set are distinct conditions.
-
-**Mutual description needs no readiness order.** Checks consume products and usable facts, not
-other definitions' validation results. A peer's later finding does not invalidate an earlier check
-that consumed the peer's usable product, and no post-hoc dependent blocker is added. A check that
-genuinely requires another check's result is recorded as an explicit prerequisite with its reason.
-
-**Saved supporting definitions are trusted, not revalidated.** A consumer applies the guards it
-needs to interpret a saved definition. Independently required supporting-contract checks may also
-report semantic defects without making the saved definition a full validation subject. Those
-findings reject Commit even when consumers can continue; interpretation guards determine which
-consumer operations are blocked. Reached constraints and bindings still follow the fail-closed
-rules of [Section 5.3](#53-rule-invocation-and-internal-constraint-evaluation) and
-[Section 7](#7-mandatory-constraint-evaluation-and-validation-binding-dispatch). Commit does not
-establish that a saved definition satisfies rules introduced after its publication; retroactive
-assessment of saved data is outside Commit.
-
-Retrying unchanged inputs cannot repair an immutable saved contract. Recovery requires a corrected
-successor and explicit reference changes along the governing path that needs the correction.
-Publishing a successor alone does not retarget existing references.
-
-**Accounting.** Every applicable foundation or enabled assessment completes or has a finding;
-every applicable disabled obligation has a separate non-evaluation observation:
-
-- One finding may explain several checks blocked by the same unusable input.
-- An existing finding on the same candidate that already accounts for the failure is sufficient.
-  For example, `NoDescriptor` explains why descriptor-dependent checks did not run.
-- When the cause is reported only on another definition, the affected candidate receives its own
-  blocking finding naming that cause. Otherwise an incompletely assessed candidate could be marked
-  `Validated`.
-- An inapplicable check is not blocked. An absent optional value requires no finding because
-  value evaluation does not apply.
-- An explicitly disabled feature obligation is not a failed evaluation. Missing registration,
-  unusable foundation inputs and missing context for enabled checks remain blocking.
-
-**Errors are classified by condition, not by where they arise.** Malformed authored data produces
-a finding. A missing prepared fact that preparation should have supplied is an implementation
-error. A failed required read is an operational failure that preserves prior outcomes. None of
-these is converted into another category merely because of the code path that raised it.
-
-#### Interpretation-guard inventory
-
-This inventory defines the check/prerequisite contract. Each guard names the usable fact a
-consumer needs, the scope it blocks, and the finding that accounts for it. The following
-classifications apply to conditions diagnosed during governing-contract and effective-schema
-preparation. Classify by defect, not diagnostic code: one code can describe both contract-wide
-and member-local defects.
-
-| Defect condition | Classification and consumer behavior |
-| --- | --- |
-| Distinct property or relationship definitions claim the same effective name; a member lacks a usable name | Contract-vocabulary guard. Block contract-dependent traversal; never select a contribution. An effective `UniquePropertyMemberBinding` binding attributes one `DS-BIND-001` finding per populated colliding property name, naming the descriptors and owners, and records dispatch. When the rule is not effectively bound, the subject populates no colliding name, or the vocabulary is unusable for another cause, retain the generic blocker. The binding never gates rejection. Independent structural and declaration checks continue. |
-| A concrete property has zero or multiple authored `ValueType` targets, or its target cannot be interpreted as a ValueType | Member-value guard. Block only that property's value checks; requiredness and sibling checks continue when their own inputs are usable. |
-| A property or declared relationship member has an incompatible descriptor category | Member guard. Do not interpret that member as the expected category. Other members continue if the vocabulary remains unambiguous. |
-| A relationship member lacks exactly one usable `SourceType` or `TargetType` | Relationship-member guard. Block checks consuming those endpoints; independent checks continue. |
-| Repeated exact contributions or inherited redeclaration, with otherwise unambiguous interpretation | Semantic guarantee. Preserve every contribution and report the violation without blanket consumer blocking. Any resulting name ambiguity is handled by the vocabulary guard. |
-| Duplicate, unnamed, or wrong-category Dance/Command/navigation entries | Preserve the existing vocabulary violation. Block only consumers needing the affected lookup or category; property/value checks do not depend on that vocabulary. |
-| Unusable kind designation, requiredness, or universal-member identity | Interpretation guard for the checks requiring that fact. Do not invent defaults or broaden abstract-member exemptions; retain independent checks. |
-
-Preserve the existing effective-contract checks for saved governors as assessment-scoped
-supporting-contract checks, including semantic guarantees that do not block consumers. When these
-checks find defects in a saved governor that is not itself a staged assessment subject, retain the
-single generic aggregate finding, "Saved governing contract has invalid effective member
-definitions", once per exact saved governing definition per assessment. Do not expand it into the
-detailed DS-CONTRACT findings. This preserves the existing rejection guarantee without scheduling
-full revalidation of the saved definition.
-
-Retain the prepared defect facts internally to determine which consumer operations remain usable;
-the generic aggregate finding itself does not block consumers. If a candidate's assessment is
-incomplete, also supply its explaining finding unless one already accounts for it. Candidates whose
-required inputs remain usable receive no additional blocker. Staged-definition diagnostics retain
-their candidate/contribution attribution. Removing broad propagation does not remove these delivered
-rejection guarantees; changes to these guarantees require an explicit design amendment.
-
-| Guard | Required usable fact | Scope blocked | Accounted for by |
-| --- | --- | --- | --- |
-| Governing descriptor | Exactly one `DescribedBy` | The subject's descriptor-dependent checks | `NoDescriptor` on the candidate |
-| Governing lineage | Valid `Extends` lineage of the governor | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor |
-| Contract ambiguity | No contract-wide conflict, such as conflicting declarations of one member name | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor; the defect classification above determines scope |
-| Member value contract | Exactly one usable `ValueType` for a consumed property | That property's value checks | The existing per-property finding |
-| Binding dispatch | Registered implementation; compatible level, family, declaring role, and native kind | That binding only | `UnsupportedValidationRule` or `IncompatibleValidationBinding`; a missing prepared role stays an implementation error |
-| Constraint attachment | Exactly one describer, usable concrete ConstraintType lineage, applicable attachment, usable configuration, and subject-compatible evaluator | That attachment only | Subject-side `UnresolvedLocalDependency` for authored structural, applicability, or configuration defects; `UnsupportedConstraintType` only for a well-formed applicable attachment without a compatible evaluator |
-| Schema ownership | None for member checks | Nothing beyond membership grouping | `SchemaOwnership` on the member |
-
-An undescribed constraint attachment is an authored defect, not an operational read failure.
-Record a subject-side `UnresolvedLocalDependency` naming its declaring descriptor and continue
-independent assessment. The constraint declaration's own finding does not replace that blocker.
-Backend acquisition failures still abort assessment.
-
-### Assessment pass
-
-The pass proceeds in these stages. Subject order is deterministic, and this algorithm applies to
-the complete live Nursery workset:
-
-1. **Discover subjects and usable contracts.** Enumerate holons, properties, values, array elements,
-   relevant aggregates, relationship occurrences and affected directional buckets, including empty
-   buckets and inverse endpoints. Run foundation checks while resolving the exact identities,
-   governing descriptors and lossless effective contracts. Supporting reads do not by themselves
-   schedule unrelated subjects. Failure of required discovery or interpretation blocks assessment.
-2. **Discover obligations and select registrations.** Read effective constraints and rule bindings
-   for each subject. Recognize historical foundation identities without re-dispatch. Resolve feature
-   registrations using exact encountered rule keys or concrete constraint
-   type keys. Missing registrations block; disabled entries produce non-evaluation observations.
-   Discovery remains complete when obligations are disabled.
-3. **Prepare required evaluation inputs.** Prepare typed configuration, prospective selected
-   relationship views and other bounded context consumed by enabled obligations. Staged
-   descriptors, rules and configured constraints receive their own foundation and enabled checks.
-   Do not substitute saved predecessors for staged definitions or impose whole-Schema scans.
-   Missing required inputs block the affected enabled checks with explaining findings.
-4. **Evaluate enabled obligations.** Check compatible placements and dispatch registered rules
-   and constraint evaluators independently, with exact identities and contribution provenance.
-   Disabled obligations are not evaluated. Foundation checks continue directly, without bindings
-   or registrations, and cannot be disabled by the feature state.
-5. **Evaluate bounded aggregates.** Run enabled multi-subject checks over the prepared Commit-local
-   view, including affected inverse buckets. Required unavailable authority produces a dependency
-   or coordination finding. A deferred remote inverse does not by itself make local publication
-   incomplete.
-6. **Decide and persist.** Accept only when required foundation and enabled checks completed
-   without findings. Any finding rejects the complete workset before writing. Record disabled
-   obligations separately, without adding to the violation count. Replace validation state and
-   findings together; a `Validated` observation means success under this assessment's activation
-   configuration, not conformance to disabled obligations. Persist only this attempt's assessed
-   workset. Entries committed by an earlier successful call are not revisited, and confirmed
-   rollback leaves no committed prefix to resume.
-
-Mutations may mark a prior observed result `ValidationRequired`. Commit does not use that state
-to select or omit work. Aggregate checks may invalidate a previously `Validated` holon.
-
-Resolving exactly one usable `DescribedBy` is an unconditional interpretation requirement.
-Generic relationship-cardinality evaluation remains a separate feature obligation. Disabling
-that evaluator cannot make an absent or ambiguous governing descriptor usable.
-
-<a id="7-mandatory-constraint-evaluation-and-validation-binding-dispatch"></a>
-
-## 7. Obligation discovery, activation and evaluation
-
-The foundation discovers effective `Constraints` and `ValidationBindings` for every affected
-subject independently of activation. Attachments make feature obligations applicable;
-registrations determine whether to enforce them. Foundation checks run directly and are always
-blocking. A rule binding is never required to discover a constraint.
-
-### 7.1 Effective constraints
-
-For each subject, the foundation discovers effective configured constraints with the configured
-instance, concrete type, constrained subject and declaring provenance. It performs foundation
-and declaration checks, then looks up the concrete type's registration:
-
-1. A missing entry records blocking `UnsupportedConstraintType` with both configured-instance and
-   concrete-type identities. It is never interpreted as disabled.
-2. An explicitly disabled entry records a disabled-obligation observation with its reason and
-   subject. No subject evaluator runs and no evaluator-only preparation is demanded.
-3. An enabled entry requires a compatible evaluator and complete bounded inputs. Missing support
-   produces `UnsupportedConstraintType`; missing usable context produces an explaining dependency
-   or coordination finding. Valid declarations alone do not establish executable support.
-4. The evaluator checks the invariant, immediately or in its bounded aggregate phase. Violations
-   and authoritative inability to complete enabled assessment block Commit.
-
-Malformed declarations remain independently blocking under declaration assessment. Native-kind
-failure does not suppress discovery or disabled observations. Findings retain the configured
-instance, concrete type, subject and contribution provenance; they do not require a separate
-`ValidationRule` binding. Constraint types carry no per-instance severity or caller-controlled
-activation policy. The concrete-type registration is the Commit activation boundary.
-
-### 7.2 Effective validation bindings
-
-The foundation discovers effective `ValidationBindings` through ordinary inherited relationships.
-Each binding declares applicability of its target non-constraint feature rule. It does not enable
-the rule. An unbound rule is not applicable.
-
-Commit resolves each encountered rule key to its registration. A missing entry or an enabled entry
-without implementation blocks with `UnsupportedValidationRule` before any rule-describer read.
-A disabled entry records the binding's subject, exact identity, provenance and reason for
-non-evaluation. An enabled entry verifies level, family, declaring role and native kind before
-dispatch. Incompatibility produces `IncompatibleValidationBinding`; missing required context
-blocks rather than silently skipping the rule.
-
-Foundation checks that historically had rule names may retain those identities for diagnostics.
-They execute directly, even without bindings. Their historical registrations do not become
-disable controls or a second execution path. A retained binding to a known foundation identity is
-recognized through the foundation inventory rather than treated as a missing feature registration.
-
-<a id="73-coverage-and-staged-delivery"></a>
-
-### 7.3 Introduction, activation and acceptance
-
-**Introducing an obligation** requires defined semantics and subject scope, a schema declaration,
-an attachment and an explicit feature registration. An unfinished implementation is represented
-by a disabled entry with a reason, not by removing the intended attachment or omitting the entry.
-
-**Activating an obligation** requires:
-
-- Complete discovery of the subjects affected within its supported scope.
-- A compatible evaluator or rule implementation and complete preparation of its required
-  prospective inputs and authority.
-- Evidence through the public operation path of valid acceptance, invalid rejection and blocking
-  when required context is unavailable.
-- Enabling the registration for every applicable attachment it selects. Activation of a shared
-  concrete constraint type cannot silently exempt other configured instances.
-
-**Acceptance** means all applicable foundation checks and enabled feature obligations completed
-without findings. Each enabled assessment either completes or has an explaining blocking finding.
-Any finding rejects Commit. Disabled-obligation observations are separate metadata: they neither
-count as violations nor imply conformance. A missing registration, unknown activation state or
-incomplete discovery is not an implicit disabled state.
-
-Subject discovery is part of the foundation even when every obligation discovered on a subject is
-disabled. Relationship occurrences, empty collections and affected inverse endpoints must not be
-omitted to avoid unsupported evaluators. The implementation plan records the unfinished
-foundation discovery and activation machinery separately from feature evaluator delivery.
-
-Enabled state is static, release-defined registration metadata, not an attribute of the attached
-schema instance or a caller-selected profile. Every assessment uses one consistent registration
-configuration. Enabling a check can tighten acceptance of later mutations without changing the
-authored schema. Release adoption must account for previously accepted data: enabling does not
-audit, migrate or retrospectively certify it. Production transitions preserve the shared schema
-versioning, adoption, migration or reset requirements as applicable.
-
-A valid declaration is distinct from subject conformance. Declaration assessment and foundation
-interpretation remain required while a feature evaluator is disabled. The implementation plan
-records runtime delivery and activation evidence, not exceptions to enabled obligations.
-
-### 7.4 Constraint declaration assessment
-
-Declaration assessment checks whether constraint declarations are well formed. It is separate
-from subject constraint evaluation and never requires an evaluator: a well-formed attachment whose
-constraint type has no subject evaluator passes declaration assessment.
-An explicit disabled registration permits non-evaluation of that attachment on a subject.
-`UnsupportedConstraintType` is reserved for missing registration or missing compatible support
-for an enabled subject evaluation. Declaration checks themselves remain foundation checks.
-
-| Check | Route | Subject |
-| --- | --- | --- |
-| `DS-CONSTRAINT-001` inherited-obligation preservation | Direct foundation declaration check; retains the historical `InheritedValueConstraintNonRelaxation` identity for attribution | Constrained descriptor |
-| `DS-CONSTRAINT-002` attachment applicability | Direct foundation declaration check; no binding or feature registration required | Constrained descriptor |
-| `DS-CONSTRAINT-003` configuration validity | Direct foundation declaration check; no binding or feature registration required | Configured constraint holon |
-
-Assessment consumes prepared package contributions through exact bound references, without
-saved-source substitution. It covers configured constraints reached through descriptor
-attachments and staged constraints owned by a Schema without an attachment. Schema scope organizes
-the results; it does not enumerate every Schema member or revalidate unstaged saved definitions.
-A reusable dependency-owned constraint is checked once in each relevant Schema scope, and
-declaration assessment never changes `RuleOf` or `ComponentOf` ownership.
-
-Preservation compares selected constraint identities and their original declaring descriptors,
-not local intervals. A broader local contribution is valid when the inherited obligation is
-retained. Configuration checks cover declared parameter membership, the family-specific
-non-negative bounds and conditional inclusivity defined by `DS-CONSTRAINT-003`, the cardinality
-exception, and presence-only uniqueness. Requiredness and native-kind checks of the constraint's
-own contract remain with ordinary subject validation.
-
-Findings use one Schema-scoped collector, never a candidate's collector. The first encounter of a
-configured constraint emits findings against that constraint, even when it is reached through
-another descriptor; later encounters reuse the result. Before outcomes are installed, findings are
-routed by structured subject identity to the corresponding live staged candidate. Findings without
-a staged subject go to the response carrier. Attribution does not depend on candidate order, and
-the whole Schema collector is never installed on the candidate that encountered a constraint first.
-
-`DS-CONSTRAINT-003` parameter membership and `DS-PROP-003` may both report the same populated
-undeclared parameter. Both findings are retained without cross-rule deduplication; neither check
-executes twice.
-
-A malformed but readable declaration produces findings, and dependent attachment checks report
-blocking findings where needed. An operational read failure invalidates the whole assessment. A
-corrected retry builds a fresh scope from the referenced saved versions and explicit staged
-candidates.
-
-Declaration observations count effective attachments visited (`constraint_attachment_count`) and
-distinct configured constraints checked (`constraint_declaration_count`). Neither increments
-`effective_constraint_count`, which counts subject evaluation only.
-
-## 8. Holon Validation
-
-Holon Validation is governed by `D(H)`, the staged holon's governing descriptor. It evaluates
-whole-holon rules and orchestrates downward delegation; it does not make property or value rules
-depend on the holon itself.
-
-Its rules include, as implemented and bound:
-
-- instantiability of the governing type;
-- rejection of populated properties not represented by the effective instance contract; and
-- other whole-holon commitments of `D(H)`.
-
-After its own rules, the Holon Validator enumerates the effective property contract, including
-absent properties, and separately enumerates declared relationship occurrences.
-
-## 9. Property Validation
-
-Property Validation is governed by the concrete `PropertyType` declaration and its shared
-derived commitments. No PropertyType may extend a concrete PropertyType: concrete properties are
-leaves. Abstract property families may contribute inherited constraints and bindings. Property
-name and ValueType are fixed concrete declarations, not inherited override products.
-Requiredness is the property's own `IsValueRequired` value or, when absent, the `DefaultValue`
-its governing meta-type declares for `IsValueRequired`; it is not inherited (see [Property
-requiredness](../type-system/schema-design-spec.md#property-requiredness)). Its subject consists
-of the property identity, that descriptor, and an optional value. Shared core contextual
-ValueType resolution uses the bound holder before constructing the narrower validation
-subject; it does not enlarge that subject's authority. Property Validation determines
-required-property presence and other property-level commitments without receiving its containing
-holon.
-
-For a present value, validation consumes the contextual ValueType resolved by shared core,
-creates the narrower Value Validation input, and delegates. Ordinary properties resolve to
-their declared `ValueType`. For a default declaration, the existing DS-DEFAULT-002 semantics
-resolve the carrying PropertyType's selected `ValueType`. An absent optional property does not
-enter Value Validation, although its contextual type can still be resolved for presentation.
-
-The [core contextual ValueType model](../type-system/descriptor-semantics-rules.md#contextual-valuetype-resolution)
-owns this derivation. Validation's prepared descriptor packages and structural diagnoses
-supply its facts to the same interpretation used by ordinary core consumers. Resolution
-does not require successful EHD construction or a read of the field's actual value.
-`DefaultValueConformance` consumes the shared target and delegates to ordinary value
-assessment; it does not maintain a second DefaultValue-specific type-resolution algorithm.
-Missing, ambiguous, or unusable dependencies retain their attributed findings and operational
-failure distinctions. They do not cause validation to fall back to BaseValue's broad contract.
-
-`PropertyValueConformance` (`DS-PROP-002`) dispatches for execution evidence and
-binding-compatibility proof. It records no independent findings in scalar value validation.
-The fixed property traversal records `UnresolvedLocalDependency` for a populated property without
-exactly one usable authored `ValueType` or usable contextual resolution. The contextual value
-descriptor governs the value. This selection is distinct from inherited property-member
-contributions in a HolonType contract, whose repetitions and conflicts retain their evidence.
-Native-kind rules own representation mismatch findings; fixed attachment traversal owns value
-evaluation. The property handler repeats neither. Value-constraint findings use the canonical
-`PropertyValueConformance` identity as `rule_key` whether or not its handler is bound; binding
-neither activates nor suppresses evaluation.
-
-## 10. Value Validation
-
-Value Validation is governed by the contextual ValueType supplied by shared core resolution.
-It receives the resolved ValueDescriptor and value, not authority to rediscover the holder or
-reinterpret DefaultValue semantics. It assesses intrinsic validity of the value for that type,
-including native `BaseValue`/`ValueType` kind compatibility and every effective configured value constraint, such as length, range, pattern, or
-allowed values. Enum membership and other fixed type semantics remain rules or descriptor-kernel
-algorithms where they are not configured constraints.
-
-Native-kind handlers own kind compatibility; the fixed attachment traversal owns configured
-constraint evaluation over the actual `BaseValue`. Ordinary instance fields and descriptor fields
-use this same path. A value-kind mismatch produces a result and prevents type-specific evaluation
-for that value, as described in [Section 5.3](#53-rule-invocation-and-internal-constraint-evaluation).
-
-Array values follow the [Value Array contract](../type-system/value-array-design-spec.md#descriptors-and-validation).
-A populated array is flat, homogeneous and non-empty. Its exact selected ElementValueType governs
-each scalar element; shared preparation retains that descriptor, effective element constraints
-and enum membership without per-element schema derivation. The shared value path checks native
-array kind, every element, ItemCountConstraint and UniqueItemsConstraint, preserving order and
-duplicates unless a configured constraint rejects them. Element findings retain their indexed
-ArrayElement paths and contribution provenance. Absent optional arrays enter no value evaluation;
-array defaults use ordinary contextual ValueType resolution and the same checks.
-
-Validation never converts a string to an enum, an integer list to bytes, or an incompatible array
-to another native kind. Source parsing supplies explicit native representations before descriptor
-attachment; descriptors assess their conformance. Evaluation performs no backend acquisition or
-new schema derivation. A required native-kind failure or unsupported enabled constraint remains blocking;
-array support does not imply array key interpolation or general array query operators.
-
-A Value Validator does not know which property holds the value or which holon owns that property.
-
-## 11. Relationship Validation
-
-Relationship Validation is governed by the resolved `DeclaredRelationshipType`. Its subject is one
-declared occurrence plus the bounded local occurrence context required by its rule. It evaluates
-declaredness, endpoint compatibility, ordering, duplicate policy, applicable configured
-constraints, and other single-occurrence commitments.
-
-It does not assume that inverse occurrences have already been persisted. Rules that need more than
-one occurrence use the Multi-hop Relationship Validation scope.
-
-Cardinality consumers follow [effective cardinality constraint consumption](../type-system/relationship-constraints-design-spec.md#effective-cardinality-constraint-consumption).
-
-## 12. Multi-hop Relationship Validation
-
-Multi-hop Relationship Validation evaluates bounded patterns and aggregate commitments after the
-per-holon traversal. It includes local pre-commit inverse validation: before accepting a declared
-relationship update, Commit evaluates every required Commit-local inverse occurrence as though it
-were already materialized. A required same-Space inverse owned by another cell cannot be assessed
-or persisted atomically and produces `RelationshipCoordinationRequired`. Commit does not persist
-either direction until this evaluation has passed.
-
-For a declared occurrence:
-
-```text
-A —R→ B
-```
-
-whose inverse descriptor is `R⁻¹`, the prospective local view also contains:
-
-```text
-B —R⁻¹→ A
-```
-
-when `B`, the source of the inverse occurrence, is Commit-local. `R` and `R⁻¹`
-are distinct directional descriptors and may carry different cardinality, duplicate, ordering,
-endpoint, or other constraints. Validating only the declared direction is therefore insufficient.
-
-### 12.1 Prospective Commit-local occurrence collection
-
-The scope is each affected Commit-local occurrence bucket:
-
-```text
-committed occurrences in the Commit-local bucket
-− removed or superseded occurrences in this Commit
-+ staged declared occurrences
-+ derived inverse occurrences whose source is Commit-local
-```
-
-This view supports source- and inverse-side local cardinality, duplicates, ordering, endpoint
-compatibility, and bounded cross-relationship obligations. `DS-CARD-001` evaluates every effective
-applicable `CardinalityConstraint` against the relevant directional bucket; all must pass. The
-declared update is the event Commit accepts or rejects, so applicable local inverse constraints are
-included before acceptance.
-
-Commit does not rebuild the entire Space graph. It evaluates only the directional occurrence
-buckets affected by the staged relationship deltas. A bucket is conceptually identified by:
-
-```text
-(source_holon_identity, relationship_descriptor_identity)
-```
-
-For `A —R→ B`, the affected buckets are `(A, R)` and, when `B` is Commit-local, `(B, R⁻¹)`.
-If `B` belongs to the committing Space but its bucket is owned by another cell, Commit rejects
-with `RelationshipCoordinationRequired` rather than treating the inverse as deferred.
-
-### 12.1.1 Resolution and prospective cardinality
-
-The [Holon Evolution design](../architecture/holon-evolution-design-spec.md) governs ordinary
-saved navigation of known-unaffiliated lineages. Saved cardinality consumes resolved exact
-membership: omit only successful absence and propagate errors. Effective Version-bound inverse
-results select the whole source lineage before filtering applicable materialized occurrences.
-Branching is settled to common ancestry, not counted as an unresolved reference.
-For approved Lineage-bound fixed inverses, resolve distinct root memberships directly; required
-cross-version fixed association establishes participation. Enforce that association through generic
-descriptor-level validation before publication. Reject removal/transfer; do not use historical
-support scans to permit it. Shared inverse history remains after retraction. Additional Owns key
-rows never increase cardinality. Profile replacement/revival uses prospective resolved counts;
-sovereign effective absence never authorizes reacquisition.
-
-This saved-read contract does not replace the prospective Commit-local collection above. Retain
-bound staged/transient references, explicitly staged successors and required derived inverse
-effects. Do not resolve uncommitted candidates through a saved-only registry or add a staged
-overlay to saved navigation. Validate every applicable cardinality against the appropriate
-prospective/effective input, preserving binding, duplicates, occurrence provenance and semantic
-inheritance. Raw history remains available to assessment/persistence requiring historical facts.
-
-Commit accepts observations permitted by existing cache policy and does not add a separate
-active-target availability evaluator or force RequireFresh. A later retraction does not
-retroactively invalidate prior Commit results. Unknown affiliation or unsupported EU
-configuration selection cannot silently use independent resolution.
-
-Publication must establish that every authored Predecessor and required materialized Successor
-stays in the native lineage. The read resolver trusts this membership invariant, while actual
-required reads and malformed evidence retain their errors. Persistence follows the atomic Commit outcome contract: Complete or Rejected responses,
-confirmed rollback with retained host work, and separately classified unknown outcomes.
-
-Cardinality refers to the number of holons after shared version selection has narrowed each
-lineage to zero or one selected version. Ordinary saved related-holon retrieval performs that
-resolution before returning its HolonCollection. Neither historical versions nor unresolved
-lineage entries inflate the count. Prospective assessment must account for a proposed publication
-that restores an earlier lineage while another applicable lineage occupies a maximum-one
-relationship. This remains a general affected-inverse assessment, not a SpaceProfile exception.
-
-Navigation and constraint enforcement are distinct. The shared validator assesses cardinality
-against correctly scoped occurrence inputs; ordinary navigation does not manufacture a member
-to satisfy a minimum or itself constitute an accepted conformance report. Metadata/position
-validity and required persistence safety remain independent obligations. An optional profile
-workflow must not claim safe creation/replacement without its required prospective enforcement.
-
-#### Selected post-Commit target and candidate validation
-
-Assess prospective inverse cardinality on the target version selected for its lineage after the
-proposed Commit. Superseded versions keep historical evidence but are not independently assessed
-for effective inverse cardinality; a lineage selecting no target has no selected target subject
-for that assessment. Preserve affected targets in scheduling so selection is established rather
-than assumed. Existing sibling branches can leave an ancestor selected or produce no applicable
-target under the shared resolution rules.
-
-Every staged candidate still receives applicable content and structural validation, even if it
-will not be selected. This is a scope rule for effective inverse cardinality, not a general
-permission to skip candidate validation or violate declared content/structural commitments.
-
-#### Binding-aware inverse anchor scope
-
-Use the same applicability rule as ordinary combined exact-version/root navigation. A forward
-Version occurrence contributes its inverse at the exact target; a forward Lineage occurrence
-contributes at the normalized target root. The latter's inverse cardinality is assessed over
-root-addressed effective membership, not independently against empty successor buckets.
-Descriptor contracts provide the constraints and validate actual metadata agreement; navigation
-need not acquire descriptors to classify retrieved evidence.
-
-Construct the prospective view with committed occurrences, proposed additions/removals and
-derived inverses, including copied declared relationships on successors. Determine applicable
-source-lineage selection for the proposed publication, including existing branches; then apply
-exact participation filtering or the approved fixed-association invariant before counting.
-Preserve genuine occurrence multiplicity and assess coincident root/exact anchors once. Do not
-use a saved-only registry determination in place of prospective inputs. Required evidence or
-coordination failures remain failures, not absence.
-
-For Lineage-bound Orders / Version-bound OrderedBy, a new Order successor inherits the same
-root-addressed assessment scope without copying inverse links or requiring a Person successor.
-Its empty exact bucket alone is not an ExactlyOne violation. Two effective participating Person
-lineages, or none where one is required, still violate that constraint. Version-forward inverse
-constraints retain exact-target scope.
-
-#### Omitted successor membership and inverse minima
-
-For declared Variants and inverse VariantOf, staging E3 from E2 initially copies its V1 target.
-Removing V1 explicitly leaves V1 in the affected inverse assessment even though E3's final
-collection omits it. If V1 remains the selected target, prospective selection chooses E3, and
-V1's exact inverse evidence contains
-only E1/E2, its effective VariantOf is empty. ExactlyOne rejects that proposed publication before
-writes. Scheduling must preserve removed predecessor targets; no physical E3 inverse addition
-is necessary to identify that obligation. Historical inverse evidence remains intact. This is
-the same general prospective mechanism used for inverse maxima, with no enum-specific evaluator.
-
-#### Retraction-aware affected relationship discovery
-
-**Deferred proposal.** Staged retraction through Commit and its bounded discovery/assessment
-adapter are not accepted validation requirements. The [investigation draft](../transactions/issues/staged-retraction-through-commit-draft.md)
-needs further review. Existing DeleteHolon remains outside this gate as stated in §2; no new
-retraction candidate, coupled-write protocol or activation prerequisite is introduced here.
-Selected-target inverse assessment for the supported create/update/relationship-occurrence
-workset remains distinct from that future deletion design. Valid observed Delete evidence still
-affects saved resolution; that does not imply staged deletion is implemented or required now.
-
-Prospective input preparation uses stored_related_holons / all_stored_related_holons for the
-underlying exact graph, together with explicit staged deltas and derived effects. It does not
-substitute related_holons navigation results for authored or historical occurrence evidence.
-Preserve relationship properties, physical anchors and occurrence provenance through preparation;
-the shared prospective assessment owns subsequent selection/counting and required errors.
-
-For saved input acquisition, validation consumes the internal stored-evidence form of the runtime
-fetch path: extended FetchedRelationship supplies stored members, aligned direction/own-binding/
-paired-forward-binding/target-root facts and physical bucket context. This is the same retained
-evidence on cold fetch and cache hit, not access to private cache implementation state. Public
-stored-read collections remain unchanged. Required saved navigation metadata failures propagate;
-do not recover every candidate's root through record hydration merely because the public
-collection omits internal facts. Other validation may still require exact records. Combine these
-facts with authored staged state and prepared derived effects before prospective selection/counting;
-never substitute ordinary resolved navigation or fabricate staged LinkTags. The
-[runtime handoff contract](../core-runtime/runtime-shared-types.md#relationship-read-apis-and-occurrence-metadata)
-owns the internal evidence boundary.
-
-### 12.2 Normalize declared relationship deltas
-
-Before evaluating constraints, Commit normalizes staged relationship mutations into logical deltas
-over semantic relationship occurrences:
-
-```text
-Add(occurrence)
-Remove(semantic_occurrence_identity)
-Replace(old_occurrence, new_occurrence)
-```
-
-`Replace` normalizes to removal plus addition. Multiple mutations to the same semantic occurrence
-within one Commit must collapse to their net effect; for example, add followed by remove produces
-no net delta. An occurrence carries the semantic information required for validation and paired
-materialization: its identity, directional descriptor, source, target, ordering/properties where
-applicable, and whether it is declared or locally derived inverse state.
-
-### 12.3 Derive and validate local inverse deltas
-
-For every normalized declared delta, Commit resolves the inverse descriptor through `HasInverse`.
-When the target is Commit-local, Commit derives the corresponding inverse delta with the same
-semantic occurrence identity and reversed endpoints:
-
-| Declared delta | Derived local inverse delta |
-|---|---|
-| Add `A —R→ B` | Add `B —R⁻¹→ A` |
-| Remove `A —R→ B` | Remove `B —R⁻¹→ A` |
-| Replace target `B₁` with `B₂` | Remove `B₁ —R⁻¹→ A`; add `B₂ —R⁻¹→ A` |
-
-Commit applies the ordinary relationship validation rules independently to every affected
-directional occurrence and bucket. This includes occurrence shape, declaredness, endpoint
-compatibility, duplicate policy, ordering, and cardinality. Inverse validation is not a special
-inverse-cardinality rule; it is ordinary relationship validation applied to a derived occurrence
-under the inverse descriptor.
-
-An unavailable target or descriptor needed for an applicable local rule is a normal unresolved
-validation dependency and must not be treated as evidence that the rule passed.
-
-### 12.4 Relationship persistence and concurrency
-
-The
-[Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md)
-owns authoritative Commit-local buckets, declared/inverse preparation, normal-order zome-call
-persistence, source-chain conflict reload/revalidation, and retry/failure behavior. Commit
-Validation supplies the assessed prospective deltas and accepted report; it does not redefine
-concurrency or the SmartLink persistence protocol.
-
-Each candidate carries the relationship persistence scope that Pass 1 selects for it. `Full`
-applies to creates and version-producing updates: Pass 2 persists every commit-eligible
-relationship collection. `TouchedOnly` applies to graph-only updates: Pass 2 applies net deltas
-within the touched collections only. The scope and the touched relationship names survive wire
-projection, binding and rebinding without broadening, so a corrected retry after rejection persists
-the same relationship set an unrejected attempt would have. The staged wire form
-requires the scope, so graph-only work cannot default to `Full`, and the SDK guard rejects
-unknown values. Empty collections perform no descriptor resolution or persistence work under
-either scope.
-
-### 12.5 Cross-Space boundary
-
-An inverse whose source belongs to another MAP Space may be materialized later through MAP's pull
-model. Commit neither waits for that work, pushes it, reserves remote capacity, nor reports a
-successful local forward Commit as provisional. A later remote conflict is a future Runtime
-Recognition, governance, reconciliation, or repair concern; it does not retroactively invalidate
-the immutable version accepted by the declaring Commit.
-
-That ordinary inverse deferral does not permit an incomplete observation to satisfy a rule that
-actually requires multi-cell aggregate authority. When an applicable rule cannot be assessed from
-the Commit-local buckets and explicitly requires such coordination, Commit emits the
-`RelationshipCoordinationRequired` `Error`-severity finding and rejects the Commit. Cross-cell DHT
-reads are not treated as a serializable snapshot. Multi-cell relationship coordination is deferred
-to a future Relationship Coordination capability.
-
-## 13. Results, state, and persistence decision
+### 8.3 Results and Commit response
 
 Validation accumulates stable, actionable findings with rule identity, severity, and a subject
 path. The parent orchestrator may attach broader provenance to a finding returned by a
@@ -1935,21 +1939,335 @@ to resume a persisted prefix after confirmed rollback. A genuine zome abort is d
 network timeout or undecodable response; only confirmed rollback establishes that no attempt
 writes survived.
 
-## 14. Non-goals and deferred work
+<a id="124-relationship-persistence-and-concurrency"></a>
 
-This capability does not define:
+### 8.4 Relationship persistence and concurrency
 
-- Runtime Recognition inputs, recognition outcomes, activation, or governance protocol;
-- cross-Space inverse reconciliation, conflict resolution, or repair;
-- dynamic or extension-loaded rule executors;
-- persisted validation evidence, receipts, rule sets, or generic profiles; or
-- descriptor-independent PVL and Integrity callback behavior.
+The
+[Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md)
+owns authoritative Commit-local buckets, declared/inverse preparation, normal-order zome-call
+persistence, source-chain conflict reload/revalidation, and retry/failure behavior. Commit
+Validation supplies the assessed prospective deltas and accepted report; it does not redefine
+concurrency or the SmartLink persistence protocol.
 
-Runtime Recognition remains distinct: it establishes whether a current AgentSpace recognizes data
-under its current activation and governance state. It is temporal, revocable, AgentSpace-specific,
-and does not reinterpret immutable Commit validity.
+Each candidate carries the relationship persistence scope that Pass 1 selects for it. `Full`
+applies to creates and version-producing updates: Pass 2 persists every commit-eligible
+relationship collection. `TouchedOnly` applies to graph-only updates: Pass 2 applies net deltas
+within the touched collections only. The scope and the touched relationship names survive wire
+projection, binding and rebinding without broadening, so a corrected retry after rejection persists
+the same relationship set an unrejected attempt would have. The staged wire form
+requires the scope, so graph-only work cannot default to `Full`, and the SDK guard rejects
+unknown values. Empty collections perform no descriptor resolution or persistence work under
+either scope.
 
-## 15. Conformance scenarios
+<a id="125-cross-space-boundary"></a>
+
+### 8.5 Cross-Space boundary
+
+An inverse whose source belongs to another MAP Space may be materialized later through MAP's pull
+model. Commit neither waits for that work, pushes it, reserves remote capacity, nor reports a
+successful local forward Commit as provisional. A later remote conflict is a future Runtime
+Recognition, governance, reconciliation, or repair concern; it does not retroactively invalidate
+the immutable version accepted by the declaring Commit.
+
+That ordinary inverse deferral does not permit an incomplete observation to satisfy a rule that
+actually requires multi-cell aggregate authority. When an applicable rule cannot be assessed from
+the Commit-local buckets and explicitly requires such coordination, Commit emits the
+`RelationshipCoordinationRequired` `Error`-severity finding and rejects the Commit. Cross-cell DHT
+reads are not treated as a serializable snapshot. Multi-cell relationship coordination is deferred
+to a future Relationship Coordination capability.
+
+## 9. Check catalogs
+
+These tables index the intended check families and their execution contracts. They do not
+report delivered implementation or enabled status; the implementation plan owns that dated
+inventory. Stable identifiers name the invariants and do not encode activation classification.
+A historical schema rule name can attribute a foundation finding without making that check
+a registered feature obligation.
+
+### 9.1 Foundation checks
+
+| Check or identity | Foundation requirement | Contract |
+| --- | --- | --- |
+| `NoDescriptor` | Resolve one usable governing descriptor; do not assess a contract chosen arbitrarily | [Subject identity](#33-exact-references-and-subject-identity) and [interpretation guards](#36-interpretation-guards-and-blocking) |
+| DS-STRUCT-002–005 | Diagnose parent multiplicity, inheritance cycles, termination and root structure before dependent acquisition | [Role recognition](#35-core-role-recognition) and [guards](#361-interpretation-guard-inventory) |
+| DS-CONTRACT-001/002; historical `UniquePropertyMemberBinding` attribution | Preserve inherited declarations and unambiguous effective names; never select one conflicting contribution | [Foundation classification](#12-foundation-checks-and-feature-obligations) and [guards](#361-interpretation-guard-inventory) |
+| DS-CONSTRAINT-001–003 | Preserve inherited obligations and validate attachment applicability and configuration independently of evaluator activation | [Declaration assessment](#44-validate-declarations-independently-of-activation) |
+| `UndeclaredRelationship` | Independently authored relationships belong to the source's effective declared contract | [Authored declaredness](#37-authored-relationship-declaredness) |
+| `DuplicateSavedSource` and candidate identity checks | Preserve one live candidate per exact saved source; reject ambiguity before writes | [Candidate conflicts](#34-candidate-conflicts-and-preparation-failures) |
+
+The interpretation-guard inventory specifies the remaining usable-input conditions. Each check
+runs at its defined scope without an enable flag, attachment requirement or feature registration.
+
+### 9.2 Feature validation rules
+
+| Rule family or identities | Subjects and contract | Registration route |
+| --- | --- | --- |
+| `RequiredPropertyPresence`, `NoUndescribedProperties` | Holon/property contract conformance | Typed subject handler |
+| `PropertyValueConformance` | Property execution evidence; value findings retain the actual constraint/native-kind semantics | Subject route with shared value assessment |
+| `BaseValueKindMatches*`, `EnumTokenMembership`, `EnumMemberNamesUnique` | Native value kind and exact enum definitions/membership | Typed value or definition handler |
+| `DefaultsRequireRequiredProperties`, `DefaultValueConformance` | Default declarations and shared contextual ValueType resolution | Definition handler with shared value assessment |
+| DS-KEY-001–006 | Rule selection, explicit keylessness, composed-key conformance and locally visible uniqueness | Shared key semantics with prepared subject/context |
+| DS-SCHEMA-001/002 | Bounded dependency cycles and direct source-local cross-schema declarations | Schema aggregate or Component/Rule subject handler |
+| DS-OCC, DS-REL and the non-foundational portion of DS-BIND-002 | Endpoint, occurrence, collection and paired directional policies | Relationship subject or bounded aggregate handler |
+
+These are reference groups, not new registrations or an exhaustive replacement for the schema
+rule vocabulary. Direct foundation checks and historical attribution are distinguished above.
+Enum-token non-retroactivity remains guaranteed by exact-version interpretation; listing a
+semantic obligation does not require inventing an evaluator for an already structural guarantee.
+Feature registrations select Enabled or Disabled; this catalog specifies no release state.
+
+### 9.3 Constraint types and evaluators
+
+| Concrete constraint type | Configuration and subject | Evaluator contract |
+| --- | --- | --- |
+| `StringLengthConstraint` | Configured string-length bounds and inclusivity | Prepared value parameters and actual string |
+| `BytesLengthConstraint` | Configured byte-length bounds and inclusivity | Prepared value parameters and actual bytes |
+| `NumericRangeConstraint` | Configured integer bounds and inclusivity | Prepared value parameters and actual integer |
+| `ItemCountConstraint` | Configured array-size bounds and inclusivity | Prepared value parameters and actual array |
+| `UniqueItemsConstraint` | Presence-only uniqueness obligation on a value array | Prepared value parameters and actual array |
+| `PositionalStringTemplateSyntaxConstraint` | Presence-only template grammar obligation | Prepared value parameters and actual string |
+| `CardinalityConstraint` | Configured directional relationship count | Prepared configuration and prospective selected collection; DS-CARD-001 attribution |
+
+The concrete type selects the registration; a configured instance supplies parameters. All
+applicable contributions remain distinct and conjunctive. Declaration validity is checked
+independently of whether that type's subject evaluator is enabled. Non-Commit literal consumers
+retain their own contracts; a disabled Commit entry does not disable the shared pure evaluator.
+
+<a id="5-rust-validation-contracts"></a>
+
+## Appendix A: Shared implementation boundaries
+
+The first implementation defines orchestration contracts in the separate WASM-safe
+`holons_validation` crate. Dependency-safe finding primitives live in `core_types` so
+`StagedHolon` can store findings without depending upward on validator contexts or registries.
+`core_types` is the correct home because it already sits below `holons_core` and above
+`integrity_core_types`. Commit finding contracts stay in `core_types`. Dependency-safe domain
+error contracts may live in `integrity_core_types` when they use only dependency-safe payloads,
+such as strings for descriptor identities and semantic codes. They must not depend on
+descriptor-runtime types, bound references, validator contexts, or registries. These contracts
+do not introduce schema navigation or validation logic; their presence does not authorize
+descriptor-aware execution in Integrity/PVL.
+`holons_validation` consumes standard shared-object and descriptor-runtime wrappers; it must not
+introduce a parallel graph model, raw-holon public API, or validation-specific descriptor cache.
+
+`ValidationResult` is a future schema/evidence holon. It is not the transient Rust result type for
+Commit. The [invocation contracts](#71-typed-invocation-and-implementation-routes) and
+[finding contracts](#81-findings-and-assessment-metadata) describe only the in-memory decision
+and diagnostics of one Commit attempt.
+
+<a id="crate-organization"></a>
+
+### A.1 Crate organization
+
+`shared_crates/holons_validation/src/` groups Commit assessment, bound rules, and
+constraint assessment. The target layout includes settled scalar and relationship modules;
+delivery status belongs in the implementation plan:
+
+```text
+src/
+  lib.rs
+  commitments.rs
+  dispatch.rs
+  diagnostics.rs
+  transient_contract.rs
+  assessment/
+    mod.rs
+    commit.rs
+    phases.rs
+    subjects.rs
+    descriptor_package.rs
+    schema_view.rs
+    structural_diagnoses.rs
+    key_evidence.rs
+    graph_only_deltas.rs
+    support.rs
+    outcomes.rs
+    relationships.rs
+  rules/
+    mod.rs
+    conformance.rs
+    descriptor.rs
+    schema.rs
+    relationships.rs
+  constraints/
+    mod.rs
+    declarations.rs
+    values.rs
+    relationships.rs
+  tests/
+    mod.rs
+    support.rs
+    subjects.rs
+    schema.rs
+    constraint_declarations.rs
+    key_uniqueness.rs
+    graph_only_deltas.rs
+    core_successors.rs
+    preparation_characterization.rs
+```
+
+- `assessment/` prepares inputs and sealed structural diagnoses, assesses subjects in
+  deterministic order behind scoped interpretation guards, and installs completed outcomes.
+  Read-only assessment and controlled outcome installation remain distinct;
+  `PreparedAssessment` and staged-subject mutation stay in `assessment/outcomes.rs`.
+  Phase events, preparation metrics, and scoped observation helpers stay together in
+  `assessment/phases.rs`.
+- `rules/` implements non-constraint judgments selected through effective `ValidationBindings`.
+  `rules/descriptor.rs` also holds `ContractInterpretation`, built during construction and
+  consumed during assessment.
+- `constraints/` assesses constraint declarations and owns Commit-side constraint dispatch and
+  finding attribution. Declaration validity remains distinct from
+  subject evaluation support.
+- `dispatch.rs` owns invocation contracts, handler types, dispatch keys, subject compatibility
+  metadata, and per-rule registrations. A registration selects implementation logic; it does not
+  establish descriptor identity, authority, or validity.
+- `commitments.rs` holds prepared contributions (`ResolvedValidationBinding` and
+  `ResolvedConstraint`), not dispatch metadata.
+- `diagnostics.rs` owns finding construction, collection, observations, and completed reports;
+  it does not mutate staged subjects.
+- `transient_contract.rs` validates transient Dance inputs and derived graphs without installing
+  Commit outcomes.
+- `tests/` uses ordinary test-only module wiring and explicit imports, with shared fixtures in
+  `tests/support.rs`. Inline unit tests remain with their implementations.
+
+`lib.rs` and each `mod.rs` contain only wiring and re-exports. Descriptor acquisition,
+inheritance, and reuse remain in the shared descriptor runtime. Dispatch stays focused on
+execution contracts and lookup; substantial relationship-specific prepared products belong
+alongside relationship assessment.
+
+The following locations define responsibility boundaries for scalar and relationship capabilities.
+
+| Capability | Location |
+| --- | --- |
+| Scalar evaluators, typed parameters, and common configuration parser | `holons_core`, next to the descriptor runtime |
+| Commit-side scalar dispatch and finding attribution | `constraints/values.rs` |
+| Enum membership and property conformance | `rules/conformance.rs` |
+| Enum/default definition checks | `rules/descriptor.rs` |
+| Relationship traversal and bounded aggregate assessment | `assessment/relationships.rs` |
+| Occurrence and relationship rules | `rules/relationships.rs` |
+| Configured cardinality dispatch and assessment | `constraints/relationships.rs`, using shared configuration parsing in `holons_core` |
+| DS-SCHEMA-002 applicability and implementation | Registration in `dispatch.rs`; `rules/schema.rs` |
+| Additional evaluator variants and compatible invocation routes | `dispatch.rs` |
+
+<a id="1-purpose-and-authority"></a>
+
+## Appendix B: Authority and invariants
+
+This specification owns descriptor-aware validation orchestration, subject boundaries, effective
+constraint and binding discovery, static dispatch, result aggregation, and the Commit acceptance
+decision.
+
+It relies on:
+
+- the [Validation Architecture](validation-arch.md) for MAP's broader validation landscape,
+  execution layers, and Runtime Recognition position;
+- Core Schema, the type-system constraint model, and the
+  [Validation Extension Schema Design Specification](validation-schema-design-spec.md) for
+  constraint/rule vocabulary and the one-way extension's implementation/result vocabulary;
+- the [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) and
+  descriptor runtime for effective contracts and descriptor semantics; and
+- the [Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md)
+  for relationship occurrence persistence and cross-Space inverse materialization.
+
+The [Commit Validation Implementation Plan](commit-validation-impl-plan.md)
+defines the incremental delivery of this target design.
+
+This specification does not define descriptor-independent PVL, dynamic rule implementation
+loading, persisted validation evidence, Runtime Recognition protocol, or cross-Space inverse
+reconciliation.
+
+<a id="shared-dependency-and-reference-authority"></a>
+
+### B.1 Shared dependency and reference authority
+
+Knowledge artifacts, including schemas, use the shared
+[Knowledge Evolution dependency and adoption architecture](../architecture/knowledge-evolution-architecture.md#14-dependency-and-adoption-architecture).
+Commit consumes exact bound references and the applicable shared dependency/configuration
+context; validation does not define a schema-only package resolver, alternate version-selection
+policy, or adoption mechanism. Source conversion and binding retain the provenance required to
+verify authored references against that context. A combined successful load or ordinary saved-key
+lookup does not establish source-scope consistency.
+
+[Holon Evolution](../architecture/holon-evolution-design-spec.md#21-standalone-lineagereference)
+separates exact pinned references from utilization-context selection. Affiliated lineages require
+the applicable adopted EU configuration; missing required configuration cannot fall back to
+independent resolution. Detailed dependency/configuration representation remains with its shared
+design authority. These boundaries do not remove source-binding or direct-dependency invariants.
+
+<a id="domain-declarations-and-shared-security"></a>
+
+### B.2 Domain declarations and shared security
+
+Consumers such as Agent Spaces own their declarative domain commitments, including historical sovereign continuity. Reusable relationship/historical assessment, evidence inputs, extension dispatch and affected-endpoint scheduling remain shared validation/relationship/persistence concerns, not consumer-specific validators. Any missing evaluator contract remains an explicit shared prerequisite, not implied implementation. [Client Security](../security/map-client-security-design-spec.md) separately owns caller authorization; successful semantic assessment grants no authority and supplies no physical commitment guarantee.
+
+<a id="2-design-invariants"></a>
+
+### B.3 Design invariants
+
+- Commit is the target sole public production persistence gate for creation, update, and
+  relationship-occurrence mutation. Every public producer of those mutations ultimately reaches
+  this boundary. Internal node/entry persistence and SmartLink creation or removal are not
+  independently callable persistence paths.
+- The Nursery and its `StagedHolon` states are the authoritative Commit workset. Commit may derive
+  ephemeral inputs from that workset as needed; no separate Commit-plan representation is
+  required. `Abandoned` and already `Committed` entries remain observable lifecycle records in the
+  Nursery and are not live validation or node-persistence candidates. After confirmed rollback,
+  retry uses the host's pre-attempt editable candidates rather than guest Committed state.
+- [Core Schema bootstrap](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#first-space-bootstrap)
+  stages one keyless HolonSpace, designates it for the load, and stages the Core Schema graph
+  through the ordinary loader, as the
+  [loader provisioning contract](../holon-data-loader-design-spec.md#contextual-target-loading_space)
+  defines. Commit validates and persists the Space and graph together. The
+  [internal provisioning mode](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md#bootstrap-authorization-boundary)
+  begins without a saved current Space and authorizes the fixed `LocalHolonSpace` infrastructure
+  locator write after the graph commits, within the same outer call.
+- Holon deletion is outside this specification. Current `DeleteHolon` paths perform immediate
+  deletion without Commit, while descriptor-independent PVL validates the structural deletion
+  target. A future deletion-semantics design must define `Allow` / `Block` / `Cascade` behavior
+  and decide whether deletion is staged and routed through Commit. Deletion convergence is not an
+  activation prerequisite for the create, update, and relationship-occurrence gate defined here.
+- Commit derives and validates every live validation and node-persistence candidate from the
+  complete Nursery before any persistence write.
+- Every Commit runs descriptor-aware validation for every such candidate.
+  `ValidationState` is an observation from an earlier or current pass, never a scheduling cache
+  that permits Commit to skip a holon.
+- Foundation checks establish usable subject identity, descriptor structure and interpretation.
+  They execute directly and unconditionally, with stable diagnostic identifiers; they require
+  neither schema attachments nor feature registrations and cannot be disabled.
+- A type's effective `Constraints` and `ValidationBindings` declare applicable feature obligations.
+  Attachments express the intended contract; they do not by themselves enable enforcement.
+  Constraint configuration and non-constraint rule bindings remain distinct paths.
+- Feature registrations explicitly select `Enabled` or `Disabled`. Every applicable enabled
+  obligation is mandatory and blocking. Disabled obligations are discovered and recorded as
+  unenforced, without a violation finding solely for being disabled. A missing registration is
+  an unexpected gap and blocks Commit. Activation is fixed by the runtime release, not selected
+  by the caller, transaction or schema author.
+- Semantic findings retain `Error` severity. Disabled is a delivery state, not advisory evaluation,
+  a severity override or a request-level skip-validation mode. Accepting changes proves foundation
+  checks and applicable enabled obligations passed; it does not certify disabled obligations.
+- Constraint holons and validation-rule holons are ordinary staged subjects. When either is staged,
+  Commit validates it through its own governing `DescribedBy` type before relying on it as schema
+  data for another subject.
+- An unbound feature `ValidationRule` is not applicable. A bound rule with no registration, or
+  with an enabled registration but no implementation, produces `UnsupportedValidationRule`
+  before any rule-describer read. A disabled registration is recognized explicitly, not treated
+  as an unsupported implementation. Declaration and foundation checks still apply. An enabled
+  rule with incompatible placement produces `IncompatibleValidationBinding`. Both findings block
+  Commit; foundation failures are never suppressed by a feature's disabled state.
+- Validation uses ordinary descriptor-runtime effective-member products. It has no binding
+  catalog or separate lineage walk.
+- Lower-level validators receive only the dependencies needed to validate their own subjects. They
+  do not traverse upward to a containing property, holon, or Nursery.
+- Validation state and diagnostics are transient `StagedHolon` Commit state. They are not persisted
+  content of the holon under assessment.
+- Each check identifies its validation subject, supporting inputs, and required traversal. Reading
+  another holon as evidence does not make that holon a validation subject or prerequisite.
+  Staging a descriptor does not by itself schedule reassessment of all members of its Schema.
+
+<a id="15-conformance-scenarios"></a>
+
+## Appendix C: Conformance scenarios
 
 The implementation and its tests must demonstrate at least:
 
@@ -2024,31 +2342,3 @@ The implementation and its tests must demonstrate at least:
 - response fixtures distinguish rejection from operational failure, derive the violation count
   from the report, prove that a rejected holon's identity-only findings arrive with the returned
   staged pool, and prove that abandonment remains visible only through staged state.
-
-## Persisted SmartLink navigation metadata
-
-Relationship validation and Commit preparation derive each directional SmartLink's declared/inverse
-role and target binding from the applicable exact relationship descriptor. Descriptor-level
-validation MUST validate the links themselves, not merely the intended values used to construct
-them: check the actual link name, direction, target binding, inverse paired-forward target binding, endpoint compatibility and paired
-inverse agreement against that contract. Validate supplied persisted-link metadata as well as
-proposed link evidence when it is part of the assessment; correctly populated writer output is
-not a substitute for this check. Mismatches fail descriptor-level validation. Callers cannot
-override these facts through tag flags. This does not require descriptor lookup on every ordinary
-saved traversal or an unbounded scan of unrelated persisted links.
-The compact representation is owned by the [storage specification](../guest/storage-layer-services/storage-layer-design-spec.md):
-direction, own binding, conditional root presence and inverse paired-forward binding share
-the post-prefix flags byte. Bit 5 records the declared descriptor's binding on inverse links;
-declared links canonically clear it. Validate inverse placement at the normalized forward target
-(exact target for Version, root for Lineage), not the originally supplied pre-normalized version.
-No additional source-record lookup is implied for descriptor-independent PVL by this obligation. Commit reuses
-publication VersionMetadata and existing saved metadata to establish the decoded target root.
-
-PVL independently verifies intrinsic encoding and local target-root consistency, including that a
-Lineage-bound target is a root. Descriptor-level validation enforces link agreement through the existing
-validation/Commit boundary; descriptor-aware peer validation is not part of the design. PVL structural
-acceptance alone does not certify arbitrary peer-authored metadata against the descriptor graph.
-Transient navigation and staged stored reads retain authored references. Ordinary staged reads
-resolve saved Lineage-bound targets through committed selection while preserving authored anchors;
-Version-bound and unsaved targets remain authored. Local reads use existing relationship semantics,
-not fabricated tags or prospective graph selection. No new in-memory collection is required.

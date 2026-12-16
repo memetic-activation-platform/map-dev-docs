@@ -415,7 +415,7 @@ contributed the constraint. Current findings have `Error` severity. A governing 
 such as `PropertyValueConformance.ValidationRule` for value constraints or `DS-CARD-001` for
 cardinality, may attribute the finding even when its handler is not bound; binding does not
 activate or suppress constraint evaluation. See the
-[Commit Validation Design Specification](commit-validation-design-spec.md#51-violation-and-report-types)
+[Commit Validation Design Specification](commit-validation-design-spec.md#81-findings-and-assessment-metadata)
 for the finding contract.
 
 `PropertyValueConformance.ValidationRule` dispatches for execution evidence and binding-compatibility
@@ -460,7 +460,7 @@ or an exhaustive `match`. It supplies all of the following:
 
 A rule key selects implementation logic only. It never establishes definition identity, authority,
 version equivalence, or validity. Family and declaring roles are checked on the actual reached
-definitions under the [Core role-recognition policy](commit-validation-design-spec.md#core-role-recognition).
+definitions under the [Core role-recognition policy](commit-validation-design-spec.md#35-core-role-recognition).
 The encountered rule and binding references remain authoritative for interpretation, provenance,
 and diagnostics. No independently resolved canonical rule is compared for definition equality.
 Direct descriptor-product dispatch preserves binding provenance and the existing `Violation` and
@@ -472,7 +472,7 @@ to Component and Rule subjects. Components are recognized by the `TypeDescriptor
 subject lineage; Rules by `Rule.HolonType` or `ConstraintType.HolonType` in the governing lineage.
 Classification precedes ownership checks: missing or malformed `ComponentOf` or `RuleOf` produces
 `SchemaOwnership`, rather than making such a subject non-applicable. Exact ownership and direct
-dependency evidence are specified in the [consumer/input matrix](commit-validation-design-spec.md#core-role-recognition).
+dependency evidence are specified in the [consumer/input matrix](commit-validation-design-spec.md#35-core-role-recognition).
 The [implementation plan](commit-validation-impl-plan.md#shared-dependency-and-adoption-handoff)
 records the binding's deferred activation and dependency-representation work.
 

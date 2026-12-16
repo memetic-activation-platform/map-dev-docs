@@ -197,7 +197,7 @@ relationship found. In `usage`, that is 3 `SourceOf` queries and 64 `SourceType`
   navigation, yet the registry-hit capture still makes all 67 queries. The estimated saving is
   about 50 ms per ordinary Commit. Findings for valid saved data do not change. The design
   specification's
-  [demand rules](commit-validation-design-spec.md#demand-and-retention-guarantees) permit both
+  [demand rules](commit-validation-design-spec.md#611-demand-and-retention-guarantees) permit both
   changes.
 - **(b) Limit vocabulary checks on saved governors.** A saved governor's navigation changes in a
   Commit only when a staged relationship names it as `SourceType`. Skipping the others would remove
