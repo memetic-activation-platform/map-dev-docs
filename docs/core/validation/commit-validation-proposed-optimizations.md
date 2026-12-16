@@ -87,8 +87,8 @@ Code locations are map-holons functions. Line numbers drift, so search by functi
 gives each item's status and owner; the notes below it give the detail. **Planned** means an open
 issue adopts the item. **Proposed** means no issue or plan section has adopted it yet. Owners
 named as handoffs refer to the implementation plan's functional handoffs:
-[semantic key authoring and persistence](commit-validation-impl-plan.md#semantic-key-authoring-and-persistence-handoff)
-and [relationship mutation consistency](commit-validation-impl-plan.md#relationship-mutation-consistency-handoff).
+[semantic key authoring and persistence](commit-validation-impl-plan.md#74-key-authoring-and-enforcement-obligations)
+and [relationship mutation consistency](commit-validation-impl-plan.md#77-deferred-relationship-obligations).
 
 | ID | Optimization | Status | Owner |
 | --- | --- | --- | --- |
@@ -230,8 +230,8 @@ It needs no startup index.
 | --- | --- | --- | --- |
 | A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892) | Delivered |
 | B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
-| C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-impl-plan.md#semantic-key-authoring-and-persistence-handoff) | Proposed |
-| D | O3, the rest of O4 and O7, O9 (d) | [Relationship mutation consistency handoff](commit-validation-impl-plan.md#relationship-mutation-consistency-handoff), coordinated with RC3 ([#895](https://github.com/evomimic/map-holons/issues/895)) | Proposed |
+| C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-impl-plan.md#74-key-authoring-and-enforcement-obligations) | Proposed |
+| D | O3, the rest of O4 and O7, O9 (d) | [Relationship mutation consistency handoff](commit-validation-impl-plan.md#77-deferred-relationship-obligations), coordinated with RC3 ([#895](https://github.com/evomimic/map-holons/issues/895)) | Proposed |
 | E | O1's lifecycle table and O4's first facts | [map-holons #834](https://github.com/evomimic/map-holons/issues/834), [PR #910](https://github.com/evomimic/map-holons/pull/910) | Delivered |
 | F | O10 (b) | Decide after Group B is measured | Undecided |
 
@@ -268,7 +268,7 @@ with zero or several `SourceType` targets.
 Prepare key-rule products through a KeyRule preparation role, and have Commit supply composition
 inputs from prepared products so DS-KEY-004/005 makes no schema-side reads after construction. Read
 each key-input target once. Add these inputs to the key row of the
-[DescriptorPackage preparation demand](commit-validation-impl-plan.md#descriptorpackage-preparation-demand)
+[DescriptorPackage preparation demand](commit-validation-impl-plan.md#62-prepared-input-status-by-obligation)
 table.
 
 ### Group D — Relationship mutation consistency

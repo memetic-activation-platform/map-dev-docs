@@ -242,7 +242,7 @@ Staging ancestry becomes a persisted Predecessor only for a published successor.
 outcomes are alternative dispositions of the same candidate, not coexisting sibling snapshots.
 
 Delivery status and temporary enforcement limits remain in the
-[Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#3-enforcement-inventory-at-baseline).
+[Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#9-obligation-status-tables).
 
 ### Removal effects and retained retry
 

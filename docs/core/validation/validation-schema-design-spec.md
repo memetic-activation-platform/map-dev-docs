@@ -2,7 +2,7 @@
 
 > This is intended schema and execution-boundary design. Delivered corpus counts, bindings,
 > implementations and activation status belong in the
-> [Commit Validation Implementation Plan](commit-validation-impl-plan.md#3-enforcement-inventory-at-baseline).
+> [Commit Validation Implementation Plan](commit-validation-impl-plan.md#9-obligation-status-tables).
 
 ## Purpose and authority
 
@@ -496,7 +496,7 @@ not inapplicability. Exact source-local evidence and compatibility follow the
 [role-recognition contract](commit-validation-design-spec.md#35-core-role-recognition).
 
 Registries are not schema catalogs, dynamic loaders or author-controlled policies. The
-[implementation plan](commit-validation-impl-plan.md#50-unfinished-foundation-work) records the
+[implementation plan](commit-validation-impl-plan.md#31-unfinished-foundation-delivery) records the
 unfinished transition to this model. Its dated inventory, not these target contracts, establishes
 which checking code and activation machinery are delivered.
 
