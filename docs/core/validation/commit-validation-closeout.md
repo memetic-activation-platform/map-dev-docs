@@ -434,7 +434,7 @@ Notes:
    attachment checks exist, but there is no registered relationship-cardinality evaluator.
    General relationship-subject discovery is unfinished foundation work ([foundation PRs](commit-validation-impl-plan.md#2-candidate-prs)).
    Cardinality evaluation and its specialized prospective context remain feature obligations
-   ([relationship requirements](#c5-relationship-obligations)). The new disabled-registration model is not present at this baseline.
+   ([relationship requirements](#c5-relationship-obligations)). The persistent activation model is not present at this baseline.
    For example, checking that an `ExactlyOne` declaration is valid does not check that a holon
    actually has exactly one target for that relationship.
 
