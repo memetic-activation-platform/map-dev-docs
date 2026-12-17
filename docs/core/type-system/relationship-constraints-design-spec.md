@@ -265,6 +265,12 @@ membership, governing-descriptor continuity or retained historical key claims.
 Delivery limits of particular mutation operations belong in implementation plans;
 storage support for occurrence IDs alone does not establish editing support.
 
+The [Always On removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety)
+own physical-effect preparation and persistence safety. Endpoint, collection and cardinality
+conformance remain separate obligations evaluated under their own policy and activation. A
+minimum violation does not make removal identity ambiguous, and disabling a minimum Constraint
+does not authorize an ambiguous or forbidden physical effect.
+
 ### Effective navigation and cardinality
 
 For saved navigation within [Holon Evolution's supported

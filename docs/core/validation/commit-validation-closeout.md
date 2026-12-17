@@ -12,6 +12,13 @@ implementation does not revise that historical snapshot. The forward plan owns f
 owns current obligation progress. Feature plans own obligation-specific implementation. Neither document replaces the
 [design specification](commit-validation-design-spec.md).
 
+**Target-model clarification (December 16):** the current design now puts persistent activation
+on Rule and configured Constraint holons, permits Always On implementations to use registration,
+and skips Disabled Switchable obligations without recording. Earlier proposal language in this
+historical record about registration-owned state, constraint-type-wide enablement and disabled
+reporting is superseded by the [current activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract).
+The recorded baseline inventory is unchanged; transferred semantic enforcement requirements remain.
+
 Detailed delivery task lists and measurements remain in the pinned
 [plan v3](https://github.com/memetic-activation-platform/map-dev-docs/blob/d03fd803a2d379e6668b3934f81c9b79dd1a60a1/docs/core/validation/commit-validation-impl-plan.md).
 
@@ -214,7 +221,7 @@ The production coordinator exports at the recorded baseline are listed in
 
 | Export | Disposition |
 | --- | --- |
-| `dance`, `dance_adapter` | Supported; every mutation dispatched here uses Commit |
+| `dance`, `dance_adapter` | Supported; every create, update and relationship-occurrence mutation dispatched here uses Commit. DeleteHolon retains its separate immediate path. |
 | `holon_storage_persist`, `smartlink_put`, `smartlink_delete` | Direct Commit bypasses; internalize or restrict |
 | `delete_holon_node` (internal, reached through `delete_holon_dance`) | Out-of-scope deletion surface |
 | `holon_storage_get`, `holon_storage_get_many`, `smartlink_expand`, `smartlink_expand_all`, `smartlink_expand_by_key` | Read-only |
@@ -272,6 +279,15 @@ checking code, including partial shared support. **Invoked by Commit?** describe
 actually performs the check when applicable. "Yes" does not mean the check runs on every Commit;
 it runs when the relevant data is assessed. Numbered notes explain qualifications.
 
+**Policy** is the current target enforcement assignment, Always On or Switchable. **Mechanism**
+summarizes the recorded execution path or guarantee, such as a registered check, an intrinsic
+check or a construction guarantee; a pending route is labeled as pending. Shared execution paths say "Per-obligation assignment": that is not a third policy.
+These annotations are separate from the historical Attached/Implemented/Invoked columns. The
+agreed rule assignments are explicit; broad execution paths retain their per-obligation boundary.
+"No" under Implemented/Invoked describes absence of a separate check, not absence of a documented
+construction guarantee. DS-ENUM-003 is the example: Always On, guaranteed by construction.
+
+
 <a id="rules"></a>
 
 <a id="91-declared-rule-status"></a>
@@ -284,62 +300,65 @@ although one has partial coverage. Two more are registered by name without an im
 13 have no registered rule implementation. Shared code or a built-in check can cover part of an
 unregistered rule, as the notes explain.
 
-| Rule | Attached? | Implemented? | Invoked by Commit? |
-| --- | --- | --- | --- |
-| `AtMostOneDirectParent` (DS-STRUCT-002) | Yes | Yes | Yes |
-| `AbstractPropertyParent` (DS-STRUCT-006) | Yes | Yes | Yes |
-| `AcyclicExtendsLineage` (DS-STRUCT-003) | Yes | Yes | Yes |
-| `ExtendsLineageTerminatesAtTypeDescriptor` (DS-STRUCT-004) | Yes | Yes | Yes |
-| `UniqueTypeDescriptorRoot` (DS-STRUCT-005) | Yes | Yes | Yes |
-| `SchemaDependenciesAcyclic` (DS-SCHEMA-001) | Yes | Yes | Yes |
-| `CrossSchemaDependenciesDeclared` (DS-SCHEMA-002) | No [2] | No | No |
-| `LocalInstanceKindAnchorDesignation` (DS-KIND-001) | Yes | Yes | Yes |
-| `InstanceKindAnchorsAreAbstract` (DS-KIND-002) | Yes | Yes | Yes |
-| `TypeDescriptorRootKindException` (DS-KIND-003) | Yes | Yes | Yes |
-| `DescribingCategoryCompatibility` (DS-KIND-004) | Yes | Yes | Yes |
-| `DescriptorMetaTypeCorrespondence` (DS-KIND-005) | Yes | Yes | Yes |
-| `NoInheritedMemberRedeclaration` (DS-CONTRACT-001) | Yes | Yes | Yes |
-| `UniqueSemanticMemberNames` (DS-CONTRACT-002) | Yes | Yes | Yes |
-| `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) | Yes | Partial [1] | Partial [1] |
-| `ContractMemberKindCompatibility` (DS-CONTRACT-004) | Yes | Yes | Yes |
-| `InheritedValueConstraintNonRelaxation` (DS-CONSTRAINT-001) | Yes | Yes | Yes |
-| `DefaultsRequireRequiredProperties` (DS-DEFAULT-001) | Yes | Yes | Yes |
-| `DefaultValueConformance` (DS-DEFAULT-002) | Yes | Yes | Yes |
-| `InverseEndpointCorrespondence` (DS-REL-002) | No | No | No [8] |
-| `DirectionalDeletionDeclarations` (DS-REL-003) | No | No | No [8] |
-| `EffectiveKeyRuleSelection` (DS-KEY-001) | No | Partial [3] | No |
-| `KeyRuleTargetCompatibility` (DS-KEY-002) | No | Partial [3] | No |
-| `ExplicitKeylessBaseline` (DS-KEY-003) | No | No [4] | No |
-| `EnumMemberNamesUnique` (DS-ENUM-001) | Yes | Yes | Yes |
-| `AbstractMemberMinimumEnforcement` (DS-CONFORM-002) | Yes | Yes | Yes [7] |
-| `UniquePropertyMemberBinding` (DS-BIND-001) | Yes | Yes | Yes |
-| `RelationshipOccurrenceGrouping` (DS-OCC-001) | No | No | No [8] |
-| `AdditionalRelationshipPolicy` (DS-OCC-004) | No | No | No [8] |
-| `ExplicitKeylessness` (DS-KEY-004) | No | Partial [3] | No |
-| `KeyPresenceAndValue` (DS-KEY-005) | No | Partial [3] | No |
-| `ConcreteDescribingType` (DS-CONFORM-001) | Yes | Yes | Yes |
-| `KeyUniqueness` (DS-KEY-006) | Yes | Yes | Yes |
-| `NoUndescribedProperties` (DS-PROP-003) | Yes | Yes | Yes |
-| `RequiredPropertyPresence` (DS-PROP-001) | Yes | Yes | Yes |
-| `PropertyValueConformance` (DS-PROP-002) | Yes | Yes | Yes [7] |
-| `BaseValueKindMatchesString` | Yes | Yes | Yes |
-| `BaseValueKindMatchesInteger` | Yes | Yes | Yes |
-| `BaseValueKindMatchesBoolean` | Yes | Yes | Yes |
-| `BaseValueKindMatchesEnum` | Yes | Yes | Yes |
-| `EnumTokenMembership` (DS-ENUM-002) | Yes | Yes | Yes |
-| `EnumTokenNonRetroactivity` (DS-ENUM-003) | No | No | No [5] |
-| `BaseValueKindMatchesBytes` | Yes | Yes | Yes |
-| `RelationshipOccurrenceBinding` (DS-BIND-002) | No | Partial [6] | Partial [6] |
-| `RelationshipEndpointCompatibility` (DS-OCC-002) | No | No | No [8] |
-| `RelationshipCollectionPolicy` (DS-OCC-003) | No | No | No [8] |
-| `RelationshipDescriptorPairing` (DS-REL-001) | No | No | No [8] |
+| Rule | Policy | Mechanism | Attached? | Implemented? | Invoked by Commit? |
+| --- | --- | --- | --- | --- | --- |
+| `AtMostOneDirectParent` (DS-STRUCT-002) | Always On | Descriptor product | Yes | Yes | Yes |
+| `AbstractPropertyParent` (DS-STRUCT-006) | Always On | Descriptor product | Yes | Yes | Yes |
+| `AcyclicExtendsLineage` (DS-STRUCT-003) | Always On | Descriptor product | Yes | Yes | Yes |
+| `ExtendsLineageTerminatesAtTypeDescriptor` (DS-STRUCT-004) | Always On | Descriptor product | Yes | Yes | Yes |
+| `UniqueTypeDescriptorRoot` (DS-STRUCT-005) | Always On | Descriptor product | Yes | Yes | Yes |
+| `SchemaDependenciesAcyclic` (DS-SCHEMA-001) | Always On [9] | Registered Schema aggregate | Yes | Yes | Yes |
+| `CrossSchemaDependenciesDeclared` (DS-SCHEMA-002) | Switchable | No evaluator implemented | No [2] | No | No |
+| `LocalInstanceKindAnchorDesignation` (DS-KIND-001) | Always On | Descriptor product | Yes | Yes | Yes |
+| `InstanceKindAnchorsAreAbstract` (DS-KIND-002) | Always On | Descriptor product | Yes | Yes | Yes |
+| `TypeDescriptorRootKindException` (DS-KIND-003) | Always On | Descriptor product | Yes | Yes | Yes |
+| `DescribingCategoryCompatibility` (DS-KIND-004) | Always On | Descriptor product | Yes | Yes | Yes |
+| `DescriptorMetaTypeCorrespondence` (DS-KIND-005) | Always On | Descriptor product | Yes | Yes | Yes |
+| `NoInheritedMemberRedeclaration` (DS-CONTRACT-001) | Always On | Descriptor product | Yes | Yes | Yes |
+| `UniqueSemanticMemberNames` (DS-CONTRACT-002) | Always On | Descriptor product | Yes | Yes | Yes |
+| `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) | Always On [10] | Descriptor product [1] | Yes | Partial [1] | Partial [1] |
+| `ContractMemberKindCompatibility` (DS-CONTRACT-004) | Always On | Descriptor product | Yes | Yes | Yes |
+| `InheritedValueConstraintNonRelaxation` (DS-CONSTRAINT-001) | Always On | Descriptor product | Yes | Yes | Yes |
+| `DefaultsRequireRequiredProperties` (DS-DEFAULT-001) | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `DefaultValueConformance` (DS-DEFAULT-002) | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `InverseEndpointCorrespondence` (DS-REL-002) | Switchable | No evaluator implemented | No | No | No [8] |
+| `DirectionalDeletionDeclarations` (DS-REL-003) | Switchable | No evaluator implemented | No | No | No [8] |
+| `EffectiveKeyRuleSelection` (DS-KEY-001) | Switchable | Shared helpers; Commit dispatch pending [3] | No | Partial [3] | No |
+| `KeyRuleTargetCompatibility` (DS-KEY-002) | Switchable | Shared helpers; Commit dispatch pending [3] | No | Partial [3] | No |
+| `ExplicitKeylessBaseline` (DS-KEY-003) | Switchable | No evaluator implemented | No | No [4] | No |
+| `EnumMemberNamesUnique` (DS-ENUM-001) | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `AbstractMemberMinimumEnforcement` (DS-CONFORM-002) | Always On [11] | `MinimumApplies` target; baseline evidence handler [7] | Yes | Yes | Yes [7] |
+| `UniquePropertyMemberBinding` (DS-BIND-001) | Always On | Contract guard | Yes | Yes | Yes |
+| `RelationshipOccurrenceGrouping` (DS-OCC-001) | Switchable | No evaluator implemented | No | No | No [8] |
+| `AdditionalRelationshipPolicy` (DS-OCC-004) | Switchable | No evaluator implemented | No | No | No [8] |
+| `ExplicitKeylessness` (DS-KEY-004) | Switchable | Shared helpers; Commit dispatch pending [3] | No | Partial [3] | No |
+| `KeyPresenceAndValue` (DS-KEY-005) | Switchable | Shared helpers; Commit dispatch pending [3] | No | Partial [3] | No |
+| `ConcreteDescribingType` (DS-CONFORM-001) | Switchable | Descriptor product | Yes | Yes | Yes |
+| `KeyUniqueness` (DS-KEY-006) | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `NoUndescribedProperties` (DS-PROP-003) | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `RequiredPropertyPresence` (DS-PROP-001) | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `PropertyValueConformance` (DS-PROP-002) | Switchable | Evidence handler + shared value checks [7] | Yes | Yes | Yes [7] |
+| `BaseValueKindMatchesString` | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `BaseValueKindMatchesInteger` | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `BaseValueKindMatchesBoolean` | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `BaseValueKindMatchesEnum` | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `EnumTokenMembership` (DS-ENUM-002) | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `EnumTokenNonRetroactivity` (DS-ENUM-003) | Always On | Guaranteed by construction [5] | No | No | No [5] |
+| `BaseValueKindMatchesBytes` | Switchable | Registered subject/value check | Yes | Yes | Yes |
+| `RelationshipOccurrenceBinding` (DS-BIND-002) | Switchable | Intrinsic declaredness guard; remainder pending [6] | No | Partial [6] | Partial [6] |
+| `RelationshipEndpointCompatibility` (DS-OCC-002) | Switchable | No evaluator implemented | No | No | No [8] |
+| `RelationshipCollectionPolicy` (DS-OCC-003) | Switchable | No evaluator implemented | No | No | No [8] |
+| `RelationshipDescriptorPairing` (DS-REL-001) | Switchable | No evaluator implemented | No | No | No [8] |
 
 Notes:
 
-1. `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) checks structure, declarations and
-   value policies. Relationship endpoint, collection and occurrence checks remain unfinished;
-   see [typed relationship authoring](#c4-typed-relationship-authoring) and
-   [relationship mutation consistency](#c5-relationship-obligations).
+1. The historical Partial statuses cover DS-CONTRACT-003's earlier, broader definition: the
+   delivered descriptor-product path checked structure, declarations and value policies while
+   relationship conformance remained incomplete. The current Rule is structural usability only;
+   see note 10. That narrowing is not evidence of completed runtime alignment. Full member-definition
+   conformance remains required through ordinary holon assessment, including the still-outstanding
+   [typed relationship](#c4-typed-relationship-authoring) and [relationship](#c5-relationship-obligations)
+   obligations. No retained semantic requirement is retired by moving it out of this Rule.
 2. `CrossSchemaDependenciesDeclared` (DS-SCHEMA-002) was deactivated by #829. Its name remains
    registered, but it has no implementation. Remaining work is recorded under
    [shared dependency and adoption](#c3-source-binding-and-dependencies).
@@ -350,9 +369,11 @@ Notes:
    [semantic key authoring and persistence](#c2-key-authoring-and-enforcement).
 4. DS-KEY-003 has no registered Commit implementation. Its proposed split between kernel tests
    and root-schema checks remains an open decision in the semantic key handoff.
-5. `EnumTokenNonRetroactivity` (DS-ENUM-003) has a registered name but no implementation or
-   attachment. Exact-version interpretation supplies the guarantee; no separate runtime check
-   is required.
+5. `EnumTokenNonRetroactivity` (DS-ENUM-003) is **Always On**, with mechanism **guaranteed by
+   construction** through exact-version interpretation. Its registered name has no separate
+   handler or attachment at the baseline; the No statuses describe that absence. The guarantee
+   is already supplied and is not an implementation gap. Its retained Rule holon carries Enabled
+   under the target property model; do not create a Disabled placeholder or require a new evaluator.
 6. Commit rejects undeclared authored relationships through a built-in check. That covers part
    of DS-BIND-002 without invoking `RelationshipOccurrenceBinding` as an attached rule.
 7. These attached handlers run, but some enforcement lives in built-in checks:
@@ -362,6 +383,23 @@ Notes:
 8. General relationship checks were deferred to C4. Commit does not yet run these occurrence
    and relationship-definition rules. Endpoint work is recorded under typed relationship
    authoring; the other obligations remain under relationship mutation consistency.
+9. **Always On is the current target enforcement policy for DS-SCHEMA-001.** It protects the
+   dependency DAG used by loading. Assess the affected Schema's bounded dependency graph;
+   independent member diagnostics continue. The Policy column annotates enforcement, not implementation or
+   persistent activation at the recorded baseline.
+
+10. DS-CONTRACT-003 is Always On for structural usability of effective member definitions only.
+    It consumes separately attributed category and Constraint-declaration safeguards without
+    repeating them. Full field/value/endpoint/collection conformance is outside this Rule and is
+    assessed under the descriptor's own meta-type and individual obligations. The Rule must not
+    turn a Disabled obligation into an indirect failure. See the [kernel definition](../type-system/descriptor-semantics-rules.md#ds-contract-003-structural-usability-of-effective-member-definitions)
+    and [member-definition conformance](../type-system/descriptor-semantics-rules.md#511-member-definition-conformance).
+11. DS-CONFORM-002's target is the Always On
+    [`MinimumApplies(H, M)` predicate](../type-system/descriptor-semantics-rules.md#ds-conform-002-member-specific-minimum-applicability).
+    It computes applicability, not requiredness or counts. Actual presence/lower-bound tests
+    belong to their underlying obligations and activation; a false result does not exempt upper
+    bounds or Always On structural guards. The Yes statuses and historical Rule name record
+    baseline execution, not verification of the revised separation.
 
 <a id="constraints"></a>
 
@@ -374,15 +412,15 @@ configured instance of the type is attached through `Constraints`; declaring the
 does not attach it. The production schema has **two value-constraint attachments** and
 **394 relationship-cardinality attachments**.
 
-| Constraint type | Attached? | Implemented? | Invoked by Commit? |
-| --- | --- | --- | --- |
-| `StringLengthConstraint` | Yes [1] | Yes | Yes |
-| `BytesLengthConstraint` | No [2] | Yes | No [2] |
-| `NumericRangeConstraint` | No [2] | Yes | No [2] |
-| `ItemCountConstraint` | No [2] | Yes | No [2] |
-| `UniqueItemsConstraint` | No [2] | Yes | No [2] |
-| `PositionalStringTemplateSyntaxConstraint` | Yes [3] | Yes | Yes |
-| `CardinalityConstraint` | Yes [4] | Partial [4] | No [4] |
+| Constraint type | Policy | Mechanism | Attached? | Implemented? | Invoked by Commit? |
+| --- | --- | --- | --- | --- | --- |
+| `StringLengthConstraint` | Switchable | Shared pure value evaluator | Yes [1] | Yes | Yes |
+| `BytesLengthConstraint` | Switchable | Shared pure value evaluator | No [2] | Yes | No [2] |
+| `NumericRangeConstraint` | Switchable | Shared pure value evaluator | No [2] | Yes | No [2] |
+| `ItemCountConstraint` | Switchable | Shared pure value evaluator | No [2] | Yes | No [2] |
+| `UniqueItemsConstraint` | Switchable | Shared pure value evaluator | No [2] | Yes | No [2] |
+| `PositionalStringTemplateSyntaxConstraint` | Switchable | Shared pure value evaluator | Yes [3] | Yes | Yes |
+| `CardinalityConstraint` | Switchable | Declaration checks; subject evaluator pending [4] | Yes [4] | Partial [4] | No [4] |
 
 Notes:
 
@@ -400,11 +438,17 @@ Notes:
    For example, checking that an `ExactlyOne` declaration is valid does not check that a holon
    actually has exactly one target for that relationship.
 
-The original rollout policy was to attach a constraint only when its implementation and Commit
-integration were ready. Relationship cardinality attachments were added before that enforcement
-was delivered. The revised target separates attachment from activation: preserve those declarations,
-discover the affected subjects and register the unfinished feature evaluators as explicitly
-disabled. Until [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) is delivered, that target must not be described as current behavior.
+The delivered rollout rule was based on **reachability**: detach a canonical constraint
+attachment only when a delivered traversal would reach it without a compatible evaluator.
+[Plan v3's VAL0 follow-up](https://github.com/memetic-activation-platform/map-dev-docs/blob/d03fd803a2d379e6668b3934f81c9b79dd1a60a1/docs/core/validation/commit-validation-impl-plan.md#val0-follow-up--superseded-rule-metadata-and-inventory-removals)
+identified exactly one temporary detachment, Length16k, later restored by #811. VAL0 deliberately
+retained the cardinality attachments as the schema's cardinality declarations while relationship
+subject traversal remained deferred. Their presence was not a violation of that delivered rule.
+
+The current target replaces reachability-based staging with complete discovery and persistent
+activation on each configured Constraint. Intended attachments remain; Disabled Switchable
+obligations are skipped without recording. Neither the persistent activation property nor general
+relationship-subject discovery is claimed as delivered at this baseline.
 
 <a id="built-in-checks"></a>
 
@@ -414,20 +458,23 @@ disabled. Until [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs)
 
 These checks do not need their own schema rule attachment. Some enforce parts of the named
 rules above; they are listed here to show where that enforcement actually happens.
+The Policy and Mechanism columns separate current enforcement assignments from implementation
+routes. Implemented/Invoked remain historical baseline facts; unassigned or multi-obligation cases
+remain explicit instead of inferring policy from built-in execution.
 
-| Built-in check | Implemented? | Invoked by Commit? |
-| --- | --- | --- |
-| Constraint attachment applicability (DS-CONSTRAINT-002) | Yes | Yes [1] |
-| Constraint configuration validity (DS-CONSTRAINT-003) | Yes | Yes [1] |
-| Reject undeclared authored relationships | Yes | Yes [2] |
-| Reject duplicate updates to one saved source | Yes | Yes |
-| Enforce permission to create a successor version | Yes | Yes |
-| Preserve relationship membership fixed at first publication | Yes | Yes [3] |
-| Preserve the governing descriptor across versions | Yes | Yes |
-| Check supported relationship removals | Partial [4] | Partial [4] |
-| Check property values and their effective constraints | Yes | Yes [5] |
-| Check native array kinds and individual elements | Yes | Yes [5] |
-| Check every proposed node and SmartLink against PVL before the first write | No [6] | No [6] |
+| Built-in check | Policy | Mechanism | Implemented? | Invoked by Commit? |
+| --- | --- | --- | --- | --- |
+| Constraint attachment applicability (DS-CONSTRAINT-002) | Always On | Intrinsic declaration check | Yes | Yes [1] |
+| Constraint configuration validity (DS-CONSTRAINT-003) | Always On | Intrinsic declaration check | Yes | Yes [1] |
+| Reject undeclared authored relationships | Always On | Intrinsic declaredness guard | Yes | Yes [2] |
+| Reject duplicate updates to one saved source | Always On | Candidate identity check | Yes | Yes |
+| Enforce permission to create a successor version | Always On [7] | Lifecycle admission | Yes | Yes |
+| Preserve relationship membership fixed at first publication | Always On [7] | Lifecycle admission | Yes | Yes [3] |
+| Preserve the governing descriptor across versions | Always On [7] | Lifecycle admission | Yes | Yes |
+| Check supported relationship removals | Always On [4] | Bounded removal-safety preparation [4] | Partial [4] | Partial [4] |
+| Check property values and their effective constraints | Per-obligation assignment [5] | Shared value/element checking | Yes | Yes [5] |
+| Check native array kinds and individual elements | Per-obligation assignment [5] | Shared value/element checking | Yes | Yes [5] |
+| Check every proposed node and SmartLink against PVL before the first write | Always On [6] | PVL preflight pending [6] | No [6] | No [6] |
 
 Notes:
 
@@ -439,16 +486,28 @@ Notes:
 3. Reports `FixedMembershipChanged` or blocks with `FixedMembershipPolicyUnavailable`.
    The other lifecycle checks report `DuplicateSavedSource`, `InstanceVersioningDenied` and
    `GoverningDescriptorContinuity`.
-4. #834 delivered bounded removal support, not general relationship validation. Unsupported
-   removals produce `UnsupportedRelationshipRemoval`; cases needing unavailable coordination
-   also block. General cardinality and occurrence-policy enforcement remain unfinished.
+4. #834 delivered bounded removal support. Its Partial statuses record limited supported scope;
+   they do not measure general cardinality or occurrence conformance. The target
+   [Always On removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety)
+   cover identity, evidence/authority, lifecycle legality, paired effects and atomic preparation/retry.
+   Unsupported removals produce `UnsupportedRelationshipRemoval`; unavailable required
+   coordination also blocks. Relationship conformance has separate obligations, activation and
+   unfinished coverage. No new safety implementation is claimed here.
 5. Commit checks applicable property values, array elements and reached value constraints.
    Missing required inputs produce an explaining blocker such as `UnresolvedLocalDependency`.
    A reached constraint with no compatible evaluator blocks with `UnsupportedConstraintType`.
-   These checks do not walk relationship collections.
+   These checks do not walk relationship collections. The shared execution path serves multiple
+   obligations; it has no single policy of its own. Each obligation keeps its own enforcement
+   assignment and activation, independently of this common mechanism.
 6. Storage already performs defensive PVL checks during persistence; a failure aborts the whole
    call. The missing step is checking the complete proposed write set before starting writes;
-   see [persistence-boundary hardening](#c7-persistence-integrity-and-entry-points).
+   see [persistence-boundary hardening](#c7-persistence-integrity-and-entry-points). The target
+   preflight policy is Always On; that does not claim delivery at the baseline or replace
+   storage/Integrity defenses.
+7. The versioning-permission, fixed-membership and governor-continuity checks are **Always On**.
+   They always enforce the applicable schema policy, rather than always denying versioning or
+   fixing every membership. They can use intrinsic or registered implementations. This current
+   policy annotation changes none of the baseline statuses above.
 
 ## 4. Outstanding work transferred at closeout
 
@@ -548,9 +607,9 @@ implementation evidence is recorded.
 | Retire file-based `load_with`; dependency-driven loads; `DependsOn` targets may be external or mirrored | 2026-12-14 | [dependency requirements](#c3-source-binding-and-dependencies) |
 | Report-only key audit replaces the recorded family-policy matrix | 2026-12-14 | [key requirements](#c2-key-authoring-and-enforcement); DevDocs #87 |
 | Closeout accounts for the existing delivery phase; completing the revised foundation is follow-on implementation, with every unfinished obligation retained | 2026-12-16 | [closeout scope](#1-delivery-phase-closeout) and [forward transition](commit-validation-impl-plan.md#1-scope-and-sequence) |
-| Foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class | 2026-12-16 | [Design spec §1.2](commit-validation-design-spec.md#12-foundation-checks-and-feature-obligations); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
-| Relationship-subject discovery is unfinished foundation work; feature delivery supplies specialized evaluation context | 2026-12-16 | [Design spec §3.2](commit-validation-design-spec.md#32-foundation-subject-discovery); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
-| Attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | [Design spec §5](commit-validation-design-spec.md#5-resolve-feature-registrations); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
+| Foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class | 2026-12-16 | [Design spec §1.2](commit-validation-design-spec.md#12-obligations-attachments-and-enforcement); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
+| Relationship-subject discovery is unfinished foundation work; feature delivery supplies specialized evaluation context | 2026-12-16 | [Design spec §3.2](commit-validation-design-spec.md#32-infrastructure-subject-discovery); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
+| Attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | [Design spec §5](commit-validation-design-spec.md#5-read-activation-and-locate-implementations); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
 
 <a id="appendix-c-baseline-rule-execution-map"></a>
 
@@ -713,6 +772,8 @@ for the retained feature-specific enforcement acceptance below.
 
 <a id="74-key-authoring-and-enforcement-obligations"></a>
 
+<a id="semantic-key-authoring-and-persistence-handoff"></a>
+
 ### C.2 Key authoring and enforcement
 
 Producer APIs and populations that need keyless or composed-key behavior drive this work. A
@@ -842,8 +903,10 @@ separates exact references, independent selection and adopted configuration sele
 - **Dependency-driven loading.** File-based `load_with` is retired, and loads move from
   manifest-driven to dependency-driven. A `DependsOn` target need not reside in the loading Space;
   external references or local mirror holons can satisfy it.
-- **DS-SCHEMA-002.** Reassess #836 against the shared model before implementation. Direct
-  dependency declarations and exact source binding remain distinct obligations.
+- **DS-SCHEMA-002.** [#836](https://github.com/evomimic/map-holons/issues/836) now owns runtime-only,
+  subject-local direct-dependency enforcement for exact staged Components and Rules. It reuses
+  #914's checked reference surface; static source binding and runtime enforcement remain distinct.
+  Richer dependency records and usage evidence retain KEA ownership.
 - **Open:** 358 generated instances (Theme instances, design tokens, visualizers) have no
   `ComponentOf` or `RuleOf`. Dependency-driven loading needs a Schema owner or another unit for
   them; until then the source-binding check treats the manifest import package as their unit.
@@ -923,8 +986,9 @@ Commit owns the prospective overlay and affected buckets, not another resolver.
 
 - Implement DS-REL inverse pairing, mirrored effective endpoints and directional deletion
   declarations, and DS-OCC grouping by resolved descriptor identity, ordering and duplicate
-  policy. Apply them to descriptor holons as well as instances, completing the relationship
-  portion of DS-CONTRACT-003.
+  policy. Apply them to descriptor holons as well as instances, preserving member-definition
+  self-conformance formerly grouped under DS-CONTRACT-003. Those obligations now belong to
+  ordinary holon assessment, not the narrowed structural-usability Rule.
 - Keep the `CardinalityConstraint` registration disabled until its evaluator and required
   Commit-local view are ready. When enabled, evaluate every applicable effective constraint
   conjunctively; unavailable context blocks rather than implicitly disabling an assessment.

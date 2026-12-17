@@ -90,7 +90,7 @@ focused designs must state exactly what proposition each outcome establishes.
 A semantic commitment and its executor are separate:
 
 - a configured `Constraint` declares an intended invariant of a type definition; attachment makes
-  it applicable, while its concrete-type registration controls Commit enforcement;
+  it applicable, while its own persistent activation controls Switchable enforcement and its concrete type selects code;
 - a `ValidationRule` gives a stable identity to a non-constraint commitment when the schema model
   calls for one;
 - a fixed kernel or PVL invariant need not be represented by a `ValidationRule`; and
@@ -102,17 +102,17 @@ obtained its ordinary effective products. The handler receives the narrow typed 
 its subject. It does not perform a second lineage traversal, infer a broader snapshot, or promote an
 incomplete observation to a pass.
 
-Commit foundation checks run directly and cannot be disabled. Applicable enabled feature rules
-and constraints must evaluate or block; missing registrations also block. Explicitly disabled
-entries are discovered and recorded as unenforced without demanding evaluator-only inputs.
-They are not violations or evidence of conformance. Complete subject discovery, including affected
-relationship collections and inverse endpoints, is foundation work independent of evaluator
-activation. The [Commit activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract)
-owns these decisions; the implementation plan records their unfinished delivery.
+Commit Always On obligations require enforcement through their specified registered or intrinsic
+route. Rule and configured Constraint holons carry persistent Enabled/Disabled values; registries
+locate implementations. Enabled Switchable obligations evaluate or block. Disabled Switchable
+obligations are skipped without lookup, evaluator-only inputs or recording; query their definitions
+for activation state. Missing/invalid state and unavailable support for required execution block.
 
-Static Commit registration state is release-defined, not Runtime Recognition/TypeActivation or a
-caller-controlled profile. Durable evidence remains a separate future use of `ValidationResult`;
-transient assessment separates findings from disabled-obligation observations.
+Subject discovery, including affected relationship collections and inverse endpoints, is shared
+infrastructure work independent of activation. The [Commit activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract)
+owns these decisions. Persistent schema activation is separate from Runtime Recognition,
+TypeActivation and caller profiles. Durable evidence remains a distinct future use of
+`ValidationResult`; Commit does not create evidence for skipped obligations.
 
 ## 5. Seven dependency classes
 

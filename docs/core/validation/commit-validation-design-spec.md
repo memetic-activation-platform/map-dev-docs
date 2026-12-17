@@ -4,17 +4,17 @@
 
 [Scalable SVG version](../media/commit-validation-algorithm.svg)
 
-Subjects are discovered even when their feature obligations are disabled. Foundation checks
+Subjects are discovered even when their Switchable obligations are disabled. Always On checks
 are unconditional; a failed interpretation blocks dependent work while independent checks continue.
-An assessment collects all applicable subjects and obligations before its final decision. Disabled
-observations are separate from findings.
+An assessment discovers subjects and obligations before its final decision. Disabled Switchable
+obligations are skipped without recording observations, findings or response metadata.
 
 > **Status:** Draft — target design
 >
 > This specification states intended semantics, not a claim of completed runtime delivery.
 > The [closeout record](commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
 > preserves the delivered baseline and its limits. The [implementation plan](commit-validation-impl-plan.md)
-> proposes foundation PRs; the [status register](validation-obligation-status.md) tracks obligation progress.
+> proposes infrastructure PRs; the [status register](validation-obligation-status.md) tracks obligation progress.
 >
 > This specification defines MAP's semantic, descriptor-aware Commit Validation: the validation
 > that determines whether a complete staged Nursery may be persisted.
@@ -28,9 +28,9 @@ consumers of the kernel contract; they do not define a second set of rules.
 
 1. [Algorithm overview](#1-algorithm-overview)
 2. [Validation triggers and scope](#2-validation-triggers-and-scope)
-3. [Determine subjects and run foundation checks](#3-determine-subjects-and-run-foundation-checks)
+3. [Determine subjects and run Always On checks](#3-determine-subjects-and-run-always-on-checks)
 4. [Discover obligations](#4-discover-obligations)
-5. [Resolve feature registrations](#5-resolve-feature-registrations)
+5. [Resolve Switchable obligation registrations](#5-resolve-switchable-obligation-registrations)
 6. [Prepare evaluation inputs](#6-prepare-evaluation-inputs)
 7. [Invoke implementations](#7-invoke-implementations)
 8. [Collect results, decide and persist](#8-collect-results-decide-and-persist)
@@ -58,28 +58,31 @@ the complete live Nursery workset:
 
 1. **Discover subjects and usable contracts.** Enumerate holons, properties, values, array elements,
    relevant aggregates, relationship occurrences and affected directional buckets, including empty
-   buckets and inverse endpoints. Run foundation checks while resolving the exact identities,
+   buckets and inverse endpoints. Run Always On checks while resolving the exact identities,
    governing descriptors and lossless effective contracts. Supporting reads do not by themselves
    schedule unrelated subjects. Failure of required discovery or interpretation blocks assessment.
-2. **Discover obligations and select registrations.** Read effective constraints and rule bindings
-   for each subject. Recognize historical foundation identities without re-dispatch. Resolve feature
-   registrations using exact encountered rule keys or concrete constraint
-   type keys. Missing registrations block; disabled entries produce non-evaluation observations.
-   Discovery remains complete when obligations are disabled.
+2. **Discover obligations and determine enforcement.** Read effective constraints and rule bindings
+   for each subject, retaining exact obligation versions and provenance. Determine Always On or
+   Switchable policy independently of implementation lookup, and read each schema obligation's
+   persistent activation property. Missing or invalid activation data blocks; Disabled is not
+   inferred from missing support. Skip explicitly Disabled Switchable obligations without recording them.
+   For every obligation requiring evaluation, resolve its registered implementation, intrinsic
+   route or construction guarantee; missing required support blocks. Discovery remains complete when obligations are Disabled.
+
 3. **Prepare required evaluation inputs.** Prepare typed configuration, prospective selected
    relationship views and other bounded context consumed by enabled obligations. Staged
-   descriptors, rules and configured constraints receive their own foundation and enabled checks.
+   descriptors, rules and configured constraints receive their own Always On checks and enabled Switchable checks.
    Do not substitute saved predecessors for staged definitions or impose whole-Schema scans.
    Missing required inputs block the affected enabled checks with explaining findings.
 4. **Evaluate enabled obligations.** Check compatible placements and dispatch registered rules
    and constraint evaluators independently, with exact identities and contribution provenance.
-   Disabled obligations are not evaluated. Foundation checks continue directly, without bindings
-   or registrations, and cannot be disabled by the feature state.
+   Disabled Switchable obligations are skipped without recording. Always On checks use their
+   specified registered, intrinsic or construction mechanism and cannot be disabled by another obligation's state.
 5. **Evaluate bounded aggregates.** Run enabled multi-subject checks over the prepared Commit-local
    view, including affected inverse buckets. Required unavailable authority produces a dependency
    or coordination finding. A deferred remote inverse does not by itself make local publication
    incomplete.
-6. **Decide and persist.** Accept only when required foundation and enabled checks completed
+6. **Decide and persist.** Accept only when required Always On checks and enabled Switchable checks completed
    without findings. Any finding rejects the complete workset before writing. Record disabled
    obligations separately, without adding to the violation count. Replace validation state and
    findings together; a `Validated` observation means success under this assessment's activation
@@ -91,45 +94,99 @@ Mutations may mark a prior observed result `ValidationRequired`. Commit does not
 to select or omit work. Aggregate checks may invalidate a previously `Validated` holon.
 
 Resolving exactly one usable `DescribedBy` is an unconditional interpretation requirement.
-Generic relationship-cardinality evaluation remains a separate feature obligation. Disabling
+Generic relationship-cardinality evaluation remains a separate Switchable obligation. Disabling
 that evaluator cannot make an absent or ambiguous governing descriptor usable.
 
 <a id="foundation-checks-and-feature-obligations"></a>
 
-### 1.2 Foundation checks and feature obligations
+<a id="12-foundation-checks-and-feature-obligations"></a>
 
-A **foundation check** is required to interpret the workset and run assessment reliably. Examples
-include missing or ambiguous governing descriptors, cyclic or otherwise unusable inheritance,
-ambiguous effective member names and invalid inherited-member redeclarations. These checks may
-compute diagnostics while preparing descriptor products. Their stable codes identify invariants,
-not activation state; existing `DS-*` codes can be retained. No `ValidationBindings` occurrence or
-feature registration is required to execute or report a foundation check. A historical rule
-identity used for attribution does not control its enforcement or cause duplicate evaluation.
-If a retained historical binding names a foundation check, discovery recognizes that identity
-through the foundation check inventory; it does not require a feature registration or dispatch
-the check a second time. Removing redundant foundation bindings is a schema reconciliation, not
-an activation operation. The foundation inventory describes unconditional checks, not an optional
-executor registry.
+### 1.2 Obligations, attachments and enforcement
 
-A **feature obligation** defines additional semantic conformance selected by an attachment. Its
-registration supplies execution metadata and an explicit enabled state. A check is not classified
-by which crate contains it or whether it currently runs as built-in code: classify it by whether
-it protects interpretation or a feature contract. Classification is explicit documentation and
-code structure, not encoded in or inferred from the stable identifier.
+**Obligation** is the collective term for a validation **Rule** or a configured **Constraint**:
+both specify a requirement that a subject must satisfy. The term lets this specification discuss
+both without repeating "Rule or Constraint". An obligation exists independently of whether its
+enforcement is implemented or enabled. A Rule may be specified directly by the validation
+algorithm with a stable diagnostic identifier; it need not have a `ValidationRule` schema holon.
+A configured Constraint is an instance of a concrete `ConstraintType`, supplying configuration
+where that family requires it.
+
+**Attach** means to associate an obligation with a type through a schema relationship, declaring
+that obligation applicable to subjects governed by the type. An **attachment** is that authored
+relationship occurrence. A type attaches a Rule through `ValidationBindings` and a configured
+Constraint through `Constraints`. Inheritance can make an attachment effective on descendant
+types without authoring another occurrence. Attaching declares applicability; it neither
+implements nor enables enforcement.
+
+**Always On** and **Switchable** describe enforcement, for both Rules and Constraints:
+
+| Enforcement | Meaning |
+| --- | --- |
+| Always On | Enforcement is required whenever the obligation applies. It cannot be disabled; implementation may use registered evaluation, an intrinsic check or a guarantee by construction. |
+| Switchable | The persistent Enabled/Disabled property on the Rule or configured Constraint controls enforcement. An applicable obligation is evaluated when Enabled and skipped without recording when Disabled. |
+
+A check is the execution that assesses an obligation. A declaration check on a configured
+Constraint is distinct from evaluating that Constraint against a subject: the former can be
+Always On while the latter is Switchable.
+
+**Validation infrastructure** is the shared machinery for subject and obligation discovery,
+input preparation, invocation and result collection. It executes Always On checks and manages
+Switchable enforcement; infrastructure is not another enforcement category. A **consuming
+feature** is a capability whose implementation plan drives delivery of the obligations it needs.
+
+Obligation, Attach, attachment, Always On, Switchable, validation infrastructure and consuming
+feature are explanatory architectural terms, not additional holon types, schema properties or
+ontology-defined classifications. `ValidationRule`, configured `Constraint` holons,
+`ConstraintType`, `ValidationBindings` and `Constraints` are the concrete schema concepts.
+Enabled/Disabled is persistent enum data on Rule and configured Constraint holons. It is not a
+registration field, a per-attachment override or a caller-selected runtime option. The exact
+obligation version supplies its activation state. Enforcement policy, activation data and
+implementation lookup are separate: a registration identifies code and its input requirements.
+The Rule/Constraint distinction does not determine whether enforcement is Always On or Switchable.
+
+**Implementation mechanism** describes how a requirement is satisfied, independently of its
+enforcement policy. A registered evaluator is selected by lookup; an intrinsic check executes as
+part of an algorithm; a guarantee by construction follows from the representation or reference
+contract. None is a third enforcement policy. A construction guarantee needs no separate evaluator
+call or placeholder registration: assessment relies on the supplying mechanism's contract.
+DS-ENUM-003 is Always On and guaranteed by construction through exact-version interpretation.
+If its historical Rule holon remains, it carries Enabled; absence of a dedicated handler does not
+make the obligation unfinished, Disabled or unsupported.
+
+
+Always On obligations represented by schema holons must carry Enabled. Disabled is invalid
+configuration for them and blocks assessment; it never authorizes omission of the check. An
+intrinsic Always On rule with no schema holon has no activation property to read. Always On
+checks may use registered evaluation, an intrinsic check or a construction guarantee. Their
+execution contracts specify the route, and assessment runs each check once. An applicable
+Always On obligation requiring registered execution blocks if that implementation is unavailable.
+
+**Always On obligations protect interpretation, operation legality, or invariants that other
+supported operations rely upon unconditionally.** The catalog includes usable subject identity,
+descriptor interpretation, lifecycle safeguards and acyclic Schema dependencies. Existing `DS-*` identifiers retain their diagnostic meaning. Historical bindings
+can retain attribution without controlling whether an algorithm-required check is scheduled;
+using a registration does not make its enforcement Switchable. Per-check policy assignments
+remain explicit in the catalogs and interpretation guards, not inferred from the code's crate,
+implementation route or presence of a schema attachment.
+
+A Switchable obligation's attachment selects applicability. Its own activation property determines
+whether to enforce it, and a registration locates its implementation when evaluation is required.
 
 | Term | Meaning |
 | --- | --- |
 | Declared | The obligation has an identity, semantics and a subject scope. |
-| Applicable | An effective attachment selects the feature obligation for the subject, or the foundation algorithm requires the check. |
-| Enabled | The runtime registration requires enforcement of the applicable feature obligation. Foundation checks are unconditional. |
+| Applicable | An effective attachment selects the Switchable obligation for the subject, or the validation algorithm requires the check. |
+| Enabled | The Rule or configured Constraint carries the persistent Enabled value. Applicable Switchable enforcement is required; Always On enforcement cannot be switched off. |
 | Evaluated | An assessment actually performed the check on a particular subject. |
 
-Introducing a feature obligation requires its semantics, schema declaration, attachment and an
-explicit registration, initially disabled if enforcement is unfinished. Activating it requires
-complete affected-subject discovery for its scope, a compatible implementation, preparation of
-all required inputs and authority, and demonstrated valid acceptance, invalid rejection and
-blocking when required context is unavailable through the public operation path. Enabling a
-shared constraint-type registration enables all applicable configured instances it selects.
+Introducing a Switchable obligation requires its semantics, schema declaration, attachment and
+an explicit persistent activation value, initially Disabled if enforcement is unfinished.
+Registration and implementation can follow before activation. Activating it requires complete
+subject discovery, a compatible implementation and required inputs, public-path acceptance and
+rejection evidence, and an authored change to Enabled on the relevant Rule or configured
+Constraint. Different configured Constraints of one concrete type can have different states;
+sharing an evaluator does not couple their activation. Every effective attachment to the same
+exact obligation version observes the same property value.
 
 ## 2. Validation triggers and scope
 
@@ -140,10 +197,10 @@ contracts retain their existing boundaries; listing them does not route them thr
 | Trigger or execution path | Subjects and scope | Relationship to this algorithm |
 | --- | --- | --- |
 | Public Commit | Complete live Nursery, plus affected relationship and aggregate subjects | Runs the full pipeline before persistence; prior validation state never skips assessment |
-| Core Schema bootstrap load | Designated first Space and manifest-selected Core graph in the bootstrap transaction | Uses the ordinary loader and Commit; bootstrap does not disable foundation checks |
+| Core Schema bootstrap load | Designated first Space and manifest-selected Core graph in the bootstrap transaction | Uses the ordinary loader and Commit; bootstrap does not disable Always On checks |
 | Report-only assessment | Caller-supplied candidate cohort and the affected subjects derived from it | Reuses assessment without installing validation state or persisting changes |
 | `DeleteHolon` | Exact saved target under the separate immediate-deletion path | Not a Commit validation trigger; its semantic deletion design and possible future staging remain deferred |
-| Storage/Integrity PVL and static schema verification | Their own storage operations or authored schema inputs | Independent checks; they neither dispatch Commit feature obligations nor replace this assessment |
+| Storage/Integrity PVL and static schema verification | Their own storage operations or authored schema inputs | Independent checks; they neither dispatch Commit Switchable obligations nor replace this assessment |
 
 Caller authorization is a separate Client Security concern. New triggers require an explicit
 subject-selection and operation-result contract; they are not implied by a new evaluator.
@@ -214,10 +271,12 @@ Runtime Recognition remains distinct: it establishes whether a current AgentSpac
 under its current activation and governance state. It is temporal, revocable, AgentSpace-specific,
 and does not reinterpret immutable Commit validity.
 
-## 3. Determine subjects and run foundation checks
+<a id="3-determine-subjects-and-run-foundation-checks"></a>
 
-Subject determination is foundation behavior. It finds what may be affected before looking at
-feature activation. Intrinsic identity, structure and interpretation checks run as part of this
+## 3. Determine subjects and run Always On checks
+
+Subject determination is infrastructure behavior. It finds what may be affected before looking at
+Switchable obligation activation. Intrinsic identity, structure and interpretation checks run as part of this
 step. Later sections describe obligation lookup and evaluator-specific preparation.
 
 <a id="4-validation-subjects-and-dependency-direction"></a>
@@ -240,13 +299,15 @@ Commit runtime; it is represented below as `StagedHolonHandle`.
 
 <a id="foundation-subject-discovery"></a>
 
-### 3.2 Foundation subject discovery
+<a id="32-foundation-subject-discovery"></a>
 
-The foundation enumerates live staged holons, effective properties (including absent values),
+### 3.2 Infrastructure subject discovery
+
+The validation infrastructure enumerates live staged holons, effective properties (including absent values),
 populated values and array elements, relevant Schema aggregates, relationship occurrences and
 affected directional collections. Relationship discovery includes additions, removals, omitted
 successor memberships and affected inverse endpoints, even when an endpoint holon is not staged.
-It identifies subjects independently of whether their feature obligations are enabled. Empty
+It identifies subjects independently of whether their Switchable obligations are enabled. Empty
 collections remain subjects; disabled cardinality does not excuse omitting their discovery.
 
 Discovery retains exact source, occurrence, descriptor and target identities, bucket scope,
@@ -255,14 +316,14 @@ preparation interfaces. Evaluator-specific construction of a prospective selecte
 additional reads or aggregate context can arrive with a feature. Those inputs are required only
 for enabled consumers and are prepared before evaluation. Discovery does not select arbitrary
 versions, scan an entire Space or schedule unrelated holons simply because they were read as
-evidence. Missing facts required for foundational discovery block assessment; unavailable
+evidence. Missing facts required for infrastructure discovery block assessment; unavailable
 specialized context blocks an enabled consumer, not a disabled obligation.
 
 The implementation plan records the unfinished relationship-discovery delivery. This design
 requires the shared mechanism without requiring all relationship evaluators to be enabled.
 
-The subject-specific contracts below describe the semantics of enabled feature obligations.
-Foundation identity, structural and interpretation checks remain unconditional. Reusing a shared
+The subject-specific contracts below describe the semantics of enabled Switchable obligations.
+Always On identity, structural and interpretation checks remain unconditional. Reusing a shared
 descriptor computation does not change which category owns a finding.
 
 An opaque subject path may accompany a lower-level input for diagnostics. It conveys provenance; it
@@ -276,7 +337,7 @@ execution context required for that rule. A representative conceptual shape is:
 ```text
 RuleInvocation<Subject>
   rule: ValidationRuleReference
-  binding: occurrence of ValidationBindings
+  binding: optional occurrence of ValidationBindings (absent for algorithm-selected Always On rules)
   subject: Subject
   execution_context: Subject-appropriate context
 
@@ -431,7 +492,7 @@ are expanded into their constituent roots below.
 | `ConstraintDeclarationRoots.type_descriptor`, `.constraint_type` | Structural diagnosis of constraint types; concrete constraint-type classification | Diagnose the actual constraint type's lineage with the `TypeDescriptor` termination/root roles and require the `ConstraintType.HolonType` role. Concreteness still requires `IsAbstractType` false. |
 | `ConstraintDeclarationRoots.bounded`, `.cardinality`, `.unique_items` | Constraint-family classification | Recognize the four bounded families (`StringLengthConstraint.ConstraintType`, `BytesLengthConstraint.ConstraintType`, `NumericRangeConstraint.ConstraintType`, `ItemCountConstraint.ConstraintType`), `CardinalityConstraint.ConstraintType`, and `UniqueItemsConstraint.ConstraintType` in the actual constraint type's lineage. Configuration checks are unchanged. |
 | `ReadinessContext.schema`, `.rule` | Schema and Rule subject classification; Schema ownership | Recognize `Schema.HolonType` or `Rule.HolonType` in governing lineages. Check an actual owner's describing lineage for the Schema role. Constraint instances also require Rule ownership through their `ConstraintType.HolonType` classification. |
-| `ReadinessContext.universal` | Abstract-descriptor exemption in `EnforceMinimum` | Use the actual `MetaTypeDescriptor.HolonType` member in the subject's governing lineage and its effective contract, retaining exact member identities and provenance. Prepare only for descriptor subjects and reuse by exact meta-type definition identity. |
+| `ReadinessContext.universal` | Abstract-descriptor exemption in `MinimumApplies` | Use the actual `MetaTypeDescriptor.HolonType` member in the subject's governing lineage and its effective contract, retaining exact member identities and provenance. Prepare only for descriptor subjects and reuse by exact meta-type definition identity. |
 | `ReadinessContext.values`; `BindingRoots` rule, family, declaring-descriptor, level, and route entries | Binding compatibility, native-kind checks, and dispatch | Keep the transaction context; select static registration metadata by the encountered rule's key. Check the actual rule describer, declaring descriptor, level, and native kind. No independently resolved rule-identity comparison remains. |
 | Required-anchor inventory and anchor-lineage evidence | Interim successor prohibition | No replacement input: there is no anchor-inventory scan or prohibition. Retain exact predecessor/successor interpretation. |
 | Cross-schema dependency binding (DS-SCHEMA-002) | Component/Rule subject applicability and dependency declaration | Classify Components by `TypeDescriptor` in their subject lineage and Rules by `Rule.HolonType` or `ConstraintType.HolonType` in their governing lineage. Read exact ownership and dependency evidence only for applicable subjects, as described below. |
@@ -456,7 +517,7 @@ definitions, and the source Schema's direct declared dependency on each foreign 
 Owning Schemas and referenced definitions supply evidence, not additional validation subjects.
 No whole-Schema membership scan or lineage-head discovery is implied. How declared dependencies
 are represented remains an open design question tracked in
-[map-holons #836](https://github.com/evomimic/map-holons/issues/836). The feature registration's activation
+[map-holons #836](https://github.com/evomimic/map-holons/issues/836). The Rule's persistent activation
 status and priority remain in the
 [implementation plan](commit-validation-closeout.md#c3-source-binding-and-dependencies).
 
@@ -495,7 +556,7 @@ status and priority remain in the
 4. **Multi-Space recognition.** Recognition through another Space's `ExternalId` and authority to
    version those definitions remain outside this contract until multi-Space design is settled.
 5. **Dependency-check coverage.** DS-SCHEMA-002 remains part of the target design; its delivery
-   and registration-activation evidence are recorded in the implementation plan linked above.
+   and persistent-activation evidence are recorded in the implementation plan linked above.
 6. **Effective-specification representation.** The planned EffectiveDescriptor representation
    requires reconciliation with [descriptor semantics §4.2](../type-system/descriptor-semantics-rules.md#42-effective-specification).
    It must represent the existing computed semantics without changing them implicitly. That
@@ -506,10 +567,10 @@ status and priority remain in the
 ### 3.6 Interpretation guards and blocking
 
 **A check proceeds when its required inputs have a defined, usable interpretation. An unrelated
-finding does not block it. An applicable foundation or enabled assessment that cannot complete
+finding does not block it. An applicable Always On or enabled Switchable assessment that cannot complete
 is accounted for by a finding on the affected candidate or by an explicitly scoped aggregate finding.**
 
-Examples involving feature-rule findings below assume those registrations are enabled.
+Examples involving Switchable rule findings below assume those Rule holons carry Enabled.
 
 Commit decides atomically: any finding rejects the complete assessed candidate set before any write
 ([Assessment algorithm](#11-assessment-algorithm), step 6). A staged governing definition's own finding
@@ -563,8 +624,8 @@ Retrying unchanged inputs cannot repair an immutable saved contract. Recovery re
 successor and explicit reference changes along the governing path that needs the correction.
 Publishing a successor alone does not retarget existing references.
 
-**Accounting.** Every applicable foundation or enabled assessment completes or has a finding;
-every applicable disabled obligation has a separate non-evaluation observation:
+**Accounting.** Every applicable Always On or Enabled Switchable assessment completes or has
+a finding. Disabled Switchable obligations are skipped without recording:
 
 - One finding may explain several checks blocked by the same unusable input.
 - An existing finding on the same candidate that already accounts for the failure is sufficient.
@@ -574,8 +635,8 @@ every applicable disabled obligation has a separate non-evaluation observation:
   `Validated`.
 - An inapplicable check is not blocked. An absent optional value requires no finding because
   value evaluation does not apply.
-- An explicitly disabled feature obligation is not a failed evaluation. Missing registration,
-  unusable foundation inputs and missing context for enabled checks remain blocking.
+- Disabled Switchable obligations require no result or record. Missing activation, unusable
+  infrastructure inputs and unavailable implementation/context for required checks still block.
 
 **Errors are classified by condition, not by where they arise.** Malformed authored data produces
 a finding. A missing prepared fact that preparation should have supplied is an implementation
@@ -594,7 +655,7 @@ and member-local defects.
 
 | Defect condition | Classification and consumer behavior |
 | --- | --- |
-| Distinct property or relationship definitions claim the same effective name; a member lacks a usable name | Direct foundation contract-vocabulary guard. Block dependent traversal; never select a contribution. Attribute one `DS-BIND-001` finding per populated colliding property name to the historical `UniquePropertyMemberBinding` identity, naming descriptors and owners, without requiring a binding or feature dispatch. If the subject populates no colliding name or another vocabulary defect prevents interpretation, retain the generic blocker. Historical bindings never gate rejection or cause duplicate checking. Independent checks continue. |
+| Distinct property or relationship definitions claim the same effective name; a member lacks a usable name | Direct Always On contract-vocabulary guard. Block dependent traversal; never select a contribution. Attribute one `DS-BIND-001` finding per populated colliding property name to the historical `UniquePropertyMemberBinding` identity, naming descriptors and owners, without requiring a binding or dispatch for Switchable obligations. If the subject populates no colliding name or another vocabulary defect prevents interpretation, retain the generic blocker. Historical bindings never gate rejection or cause duplicate checking. Independent checks continue. |
 | A concrete property has zero or multiple authored `ValueType` targets, or its target cannot be interpreted as a ValueType | Member-value guard. Block only that property's value checks; requiredness and sibling checks continue when their own inputs are usable. |
 | A property or declared relationship member has an incompatible descriptor category | Member guard. Do not interpret that member as the expected category. Other members continue if the vocabulary remains unambiguous. |
 | A relationship member lacks exactly one usable `SourceType` or `TargetType` | Relationship-member guard. Block checks consuming those endpoints; independent checks continue. |
@@ -623,15 +684,56 @@ rejection guarantees; changes to these guarantees require an explicit design ame
 | Governing lineage | Valid `Extends` lineage of the governor | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor |
 | Contract ambiguity | No contract-wide conflict, such as conflicting declarations of one member name | The subject's contract-dependent checks | One blocking finding on the candidate naming the governor; the defect classification above determines scope |
 | Member value contract | Exactly one usable `ValueType` for a consumed property | That property's value checks | The existing per-property finding |
-| Feature binding lookup | Known explicit registration; if enabled, compatible implementation, level, family, declaring role and native kind | That feature obligation | Missing entry or missing enabled implementation: `UnsupportedValidationRule`; enabled incompatibility: `IncompatibleValidationBinding`. Disabled entries record observations and need no evaluator-only role preparation. A missing fact required by preparation remains an implementation error. |
-| Constraint declaration | Exactly one describer, usable concrete ConstraintType lineage, applicable attachment and usable configuration | The defective contribution and checks requiring its interpretation | Foundation declaration findings and explaining subject-side `UnresolvedLocalDependency` apply regardless of evaluator activation. |
-| Constraint subject evaluation | Known explicit concrete-type registration; if enabled, compatible evaluator and required context | That feature obligation | Missing entry or missing compatible support for an enabled entry: `UnsupportedConstraintType`; missing enabled context: dependency/coordination finding. Disabled entries record non-evaluation without demanding subject-evaluator inputs. |
+| Rule implementation lookup | Required execution has a compatible registered or intrinsic route | That obligation | Missing required support: `UnsupportedValidationRule`; incompatible required dispatch: `IncompatibleValidationBinding`. Disabled Switchable obligations skip lookup and evaluation. |
+| Constraint declaration | One usable concrete ConstraintType, applicable attachment, valid configuration and explicit persistent activation | The defective contribution and dependent checks | Always On declaration findings apply regardless of subject-evaluator state; Disabled does not excuse malformed data. |
+| Constraint subject evaluation | Always On or Enabled configured Constraint has compatible support and required context | That obligation | Missing required support: `UnsupportedConstraintType`; unavailable context: dependency/coordination finding. Disabled Switchable Constraints skip without recording. |
 | Schema ownership | None for member checks | Nothing beyond membership grouping | `SchemaOwnership` on the member |
 
 An undescribed constraint attachment is an authored defect, not an operational read failure.
 Record a subject-side `UnresolvedLocalDependency` naming its declaring descriptor and continue
 independent assessment. The constraint declaration's own finding does not replace that blocker.
 Backend acquisition failures still abort assessment.
+
+### 3.6.2 Structural validity and minimum applicability
+
+**DS-CONTRACT-003 requires structural usability only.** The
+[kernel definition](../type-system/descriptor-semantics-rules.md#ds-contract-003-structural-usability-of-effective-member-definitions)
+requires usable, unambiguous interpretation fields and references in an effective member view.
+Category compatibility (DS-CONTRACT-004) and Constraint applicability/configuration
+(DS-CONSTRAINT-002/003) have separate checks; reuse their results without duplicate evaluation
+or findings. DS-STRUCT-006 and DS-KIND-001–005 likewise remain separate Always On requirements.
+
+Broader [member-definition conformance](../type-system/descriptor-semantics-rules.md#511-member-definition-conformance)
+is not part of DS-CONTRACT-003. A property or relationship descriptor is assessed as a holon
+under its own describing meta-type. The normal orchestrator discovers and selects its value,
+endpoint, collection and Constraint obligations using their respective policy and activation.
+DS-CONTRACT-003 neither invokes that conformance process as an unconditional subcheck nor
+substitutes a catch-all finding for an obligation's actual attribution.
+
+For example, a member definition selecting a usable string ValueType and a well-formed Disabled
+length Constraint can pass structural usability even if the actual string violates that bound.
+Commit skips the length evaluation without recording. It still rejects missing interpretation
+facts or malformed Constraint configuration through the applicable Always On checks. Structural
+usability is not a claim of full conformance.
+
+**DS-CONFORM-002 computes Always On `MinimumApplies(H, M)`.** Use the
+[kernel predicate](../type-system/descriptor-semantics-rules.md#ds-conform-002-member-specific-minimum-applicability)
+for ordinary holons, concrete descriptors and abstract descriptors, using exact member identities. An ordinary holon cannot gain an
+abstract exemption by carrying `IsAbstractType`. The result determines whether a member minimum
+applies; it does not independently compare values or count targets, and it does not activate
+another obligation. True does not make an optional member required; false exempts only a
+presence/lower-bound test, not upper bounds or other conformance checks. Missing classification
+facts block dependent work rather than supplying an exemption.
+
+Actual required-property presence and relationship minimum evaluation follow the underlying
+Rule or configured Constraint's policy and state. A Disabled Switchable obligation remains skipped
+even when the applicability predicate is true. Always On structural requirements such as a usable
+`DescribedBy` remain mandatory through their own checks. An abstract exemption cannot suppress
+those requirements, and a missing exemption cannot reactivate a Disabled minimum obligation.
+
+Shared value and array execution paths have no single enforcement policy. Prepare Always On
+interpretation facts, then select each actual value, kind, element or constraint check by its own
+obligation. Sharing code, descriptor products or a diagnostic prefix cannot change that policy.
 
 <a id="fixed-authored-relationship-preparation-invariant"></a>
 
@@ -661,7 +763,7 @@ Holon Validation is governed by `D(H)`, the staged holon's governing descriptor.
 whole-holon rules and orchestrates downward delegation; it does not make property or value rules
 depend on the holon itself.
 
-Its feature rules include, when applicable and enabled:
+Its Switchable rules include, when applicable and enabled:
 
 - instantiability of the governing type;
 - rejection of populated properties not represented by the effective instance contract; and
@@ -710,7 +812,7 @@ Value Validation is governed by the contextual ValueType supplied by shared core
 It receives the resolved ValueDescriptor and value, not authority to rediscover the holder or
 reinterpret DefaultValue semantics. It assesses intrinsic validity of the value for that type,
 including native `BaseValue`/`ValueType` kind compatibility and configured value constraints
-whose registrations are enabled. Enum membership and other fixed type semantics remain rules or descriptor-kernel
+whose configured Constraint holons carry Enabled. Enum membership and other fixed type semantics remain rules or descriptor-kernel
 algorithms where they are not configured constraints.
 
 Native-kind handlers own kind compatibility; the fixed attachment traversal owns configured
@@ -742,7 +844,7 @@ A Value Validator does not know which property holds the value or which holon ow
 Relationship Validation is governed by the resolved `DeclaredRelationshipType`. Its subject is one
 declared occurrence plus the bounded local occurrence context required by its rule. It evaluates
 declaredness unconditionally; endpoint compatibility, ordering, duplicate policy, configured
-constraints and other feature commitments follow registration activation.
+constraints and other Switchable commitments follow persistent activation.
 
 It does not assume that inverse occurrences have already been persisted. Rules that need more than
 one occurrence use the Multi-hop Relationship Validation scope.
@@ -806,6 +908,16 @@ the same general prospective mechanism used for inverse maxima, with no enum-spe
 
 ### 3.15 Retraction boundary and stored occurrence evidence
 
+Supported relationship removals must satisfy the Always On
+[removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety):
+identify the exact effect, establish saved evidence and authority, preserve lifecycle legality,
+prepare paired effects and retain atomic retry semantics. Reuse the separately attributed
+lifecycle checks rather than report duplicate findings. Unsupported or ambiguous removals refuse
+before writes. This is distinct from evaluating endpoint, collection and cardinality obligations
+against the prospective result, each under its own policy and persistent activation. Removing the
+last member can be physically unambiguous yet violate an Enabled minimum Constraint; disabling
+that Constraint never permits a forbidden fixed-membership change or an ambiguous deletion.
+
 **Deferred proposal.** Staged retraction through Commit and its bounded discovery/assessment
 adapter are not accepted validation requirements. The [investigation draft](../transactions/issues/staged-retraction-through-commit-draft.md)
 needs further review. Existing DeleteHolon remains outside this gate as stated in section 2; no new
@@ -840,8 +952,8 @@ owns the internal evidence boundary.
 
 For each subject, discover the effective attachments through the shared descriptor runtime.
 Preserve inherited contributions, exact identities and declaring provenance. Attachments establish
-applicability, not enabled state. Known historical foundation identities are recognized without
-requiring feature registrations or running foundation checks twice.
+applicability, not enabled state. Known historical Always On identities are recognized without
+requiring Switchable obligation registrations or running Always On checks twice.
 
 <a id="3-terms-and-relationship-model"></a>
 
@@ -885,19 +997,19 @@ validation subject. The **prospective Commit-local occurrence collection** is th
 relationship view for buckets whose writes are owned by the cell and source chain executing
 Commit. The relationship-persistence specification owns this authority boundary.
 
-The foundation discovers effective `Constraints` and `ValidationBindings` for every affected
-subject independently of activation. Attachments make feature obligations applicable;
-registrations determine whether to enforce them. Foundation checks run directly and are always
-blocking. A rule binding is never required to discover a constraint.
+The validation infrastructure discovers effective `Constraints` and `ValidationBindings` for every affected
+subject independently of activation. Attachments make Switchable obligations applicable;
+their own persistent activation controls Switchable enforcement. Always On checks remain
+mandatory through their specified registered, intrinsic or construction mechanisms. A rule binding is never required to discover a constraint.
 
 ### 4.2 Non-constraint validation rules
 
 A rule is a schema holon with a stable identity, a describing rule-family type and defined
 semantics. The applicable type authors `ValidationBindings` to that rule at the intended family
-root. Effective relationship accumulation supplies inherited bindings. An unbound feature rule
+root. Effective relationship accumulation supplies inherited bindings. An unbound Switchable rule
 is not applicable. The binding carries no constraint-parameter overrides.
 
-The encountered rule key selects its feature registration. The schema declaration and attachment
+The encountered rule key selects its Switchable obligation registration. The schema declaration and attachment
 remain ordinary exact-bound holons and relationships; a matching key does not prove definition
 identity, authority or version equivalence.
 
@@ -918,15 +1030,15 @@ evaluator registration.
 Declaration assessment checks whether constraint declarations are well formed. It is separate
 from subject constraint evaluation and never requires an evaluator: a well-formed attachment whose
 constraint type has no subject evaluator passes declaration assessment.
-An explicit disabled registration permits non-evaluation of that attachment on a subject.
-`UnsupportedConstraintType` is reserved for missing registration or missing compatible support
-for an enabled subject evaluation. Declaration checks themselves remain foundation checks.
+Explicit Disabled on a Switchable configured Constraint skips its subject evaluation without recording.
+`UnsupportedConstraintType` is reserved for missing required implementation support
+for an Always On or Enabled subject evaluation. Declaration checks themselves remain Always On checks.
 
 | Check | Route | Subject |
 | --- | --- | --- |
-| `DS-CONSTRAINT-001` inherited-obligation preservation | Direct foundation declaration check; retains the historical `InheritedValueConstraintNonRelaxation` identity for attribution | Constrained descriptor |
-| `DS-CONSTRAINT-002` attachment applicability | Direct foundation declaration check; no binding or feature registration required | Constrained descriptor |
-| `DS-CONSTRAINT-003` configuration validity | Direct foundation declaration check; no binding or feature registration required | Configured constraint holon |
+| `DS-CONSTRAINT-001` inherited-obligation preservation | Always On declaration check; retains the historical `InheritedValueConstraintNonRelaxation` identity for attribution | Constrained descriptor |
+| `DS-CONSTRAINT-002` attachment applicability | Always On declaration check; registered or intrinsic route as specified | Constrained descriptor |
+| `DS-CONSTRAINT-003` configuration validity | Always On declaration check; registered or intrinsic route as specified | Configured constraint holon |
 
 Assessment consumes prepared package contributions through exact bound references, without
 saved-source substitution. It covers configured constraints reached through descriptor
@@ -974,59 +1086,73 @@ carry constraint parameter overrides.
 pub struct ResolvedValidationBinding {
     pub rule: ValidationRuleReference,
     pub declaring_descriptor: HolonDescriptorReference,
+    pub activation: ObligationActivation, // decoded from this exact Rule or Constraint holon
 }
 
 pub struct ResolvedConstraint {
     pub constraint: ConstraintReference,
     pub constraint_type: ConstraintTypeReference,
     pub declaring_descriptor: HolonDescriptorReference,
+    pub activation: ObligationActivation, // decoded from this exact Rule or Constraint holon
 }
 ```
 
-## 5. Resolve feature registrations
+<a id="5-resolve-feature-registrations"></a>
 
-A registry is the runtime's static mapping from an obligation key to a registration entry.
-It is not a database of schema definitions or an inventory inferred from which attachments exist.
-Entries are populated in Rust source and compiled into the runtime release. Adding a schema holon
-does not insert an entry; implementing a function does not register it automatically.
+<a id="5-resolve-switchable-obligation-registrations"></a>
 
-| Registry | Lookup key | Entry | How an implementation is attached |
+## 5. Read activation and locate implementations
+
+Applicability, enforcement policy, activation data and implementation lookup answer different
+questions. Attachments or the algorithm select applicable obligations. The policy says whether
+an obligation is Always On or Switchable. Its schema holon's persistent activation property
+supplies Enabled/Disabled. A registration identifies an implementation and its compatibility
+and preparation requirements; it does not enable or disable anything.
+
+Read policy and required activation data before evaluator-only preparation. Missing, unreadable
+or invalid activation data blocks assessment rather than defaulting to either value. A Disabled
+Always On obligation is invalid configuration. A well-formed Disabled Switchable obligation
+is skipped without recording, implementation lookup or evaluator-only inputs.
+For an Always On or Enabled Switchable obligation, resolve the implementation mechanism and block
+if required support is absent. A declared construction guarantee requires no separate lookup or call. Missing implementation never implies Disabled.
+
+A registry is a static Rust mapping, populated in source and compiled into the runtime release.
+It is not a schema catalog, activation store or alternate definition resolver. Adding a holon
+or a function does not automatically populate it. An Always On obligation can use either registry
+when its execution contract calls for registered dispatch; intrinsic checks may execute directly.
+
+| Registry | Lookup key | Entry | Implementation selection |
 | --- | --- | --- | --- |
-| Feature-rule registry, exposed by `registration` | Encountered rule key recognized as a feature-rule name | `RuleRegistration` | Source entry selects a typed handler, descriptor-product route or Schema aggregate handler |
-| Constraint evaluator registry, `StaticConstraintRegistry` | Encountered configured constraint's concrete type key | `ConstraintRegistration` | Source entry supplies a subject-compatible typed evaluator |
-
-Known unfinished feature obligations have explicit disabled entries. Unknown keys do not default
-to disabled. Foundation checks execute directly and need no entry in either registry.
+| Rule implementation registry, exposed by `registration` | Encountered rule key | `RuleRegistration` | Typed handler, descriptor-product route or Schema aggregate handler |
+| Constraint evaluator registry, `StaticConstraintRegistry` | Configured Constraint's concrete type key | `ConstraintRegistration` | Subject-compatible typed evaluator shared by configured instances |
 
 ### 5.1 Registration types and static population
 
 ```rust
-/// Release-defined state; callers cannot override it for an individual assessment.
+/// Runtime representation of the persistent enum property on a Rule or Constraint.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ObligationActivation {
     Enabled,
-    Disabled { reason: &'static str },
+    Disabled,
 }
 
 pub struct RuleRegistration {
-    pub activation: ObligationActivation,
     pub implementation: Option<RuleImplementation>,
     pub level: SubjectLevel,
     pub family: CoreDefinitionRole,
-    pub declaring: CoreDefinitionRole,
+    pub declaring: Option<CoreDefinitionRole>, // when attachment provenance is required
     pub native_kind: Option<BaseValueKind>,
     pub code: &'static str,
     pub applicability: SubjectApplicability,
 }
 
 pub struct ConstraintRegistration {
-    pub activation: ObligationActivation,
     pub implementation: Option<StaticConstraintEvaluator>,
     // Subject/context compatibility and preparation requirements accompany this entry.
 }
 
-/// One explicit entry per known feature rule, including disabled placeholders.
-fn registration(name: CoreValidationRuleName) -> RuleRegistration;
+/// Implementation metadata only; policy and persistent activation are read separately.
+fn registration(name: CoreValidationRuleName) -> Option<RuleRegistration>;
 
 impl StaticConstraintRegistry {
     pub fn lookup(
@@ -1035,23 +1161,17 @@ impl StaticConstraintRegistry {
 }
 ```
 
-Rule registrations are static Rust tables or an exhaustive `match` over known feature-rule
-names. Each entry supplies its activation state, implementation or prepared-product route,
-compatible subject level, expected family and declaring-descriptor roles, optional native kind,
-diagnostic code, applicability and preparation requirements. A disabled entry is distinct from
-an absent entry and may omit the future implementation. An enabled entry must have a compatible
-execution route. Foundation checks do not acquire an activation flag or require these entries.
+Registrations can serve Always On and Switchable obligations. They contain implementation routes,
+subject/family compatibility and preparation demand, not activation state. An entry without a
+compatible implementation cannot satisfy an obligation requiring evaluation. Disabled obligation
+definitions can exist before entries are authored; the explicit schema value supplies the skip
+decision, not the absence of an entry.
 
-A rule key selects Rust implementation logic only. It does not establish definition identity,
-authority, validity or version equivalence. Encountered rules, constraints and their attachments
-retain exact references and contribution provenance. Neither registry is a schema catalog,
-dynamic implementation loader or alternate definition resolver.
-
-Constraint registrations are likewise static entries keyed by concrete constraint type. The
-registration's state applies to all configured instances selected by that key. Execution additionally
-checks the subject level and bounded context. The shared literal evaluators in `holons_core`
-remain usable by QueryCore independently: a Commit registration's disabled state does not turn
-off `ValueDescriptor::validate_literal` or change other consumers' contracts.
+Exact bound references establish which Rule or Constraint version is being assessed. A matching
+key selects code only; it proves neither definition identity nor authority. The concrete type
+selects a shared Constraint evaluator, while each configured instance supplies its own activation
+and parameters. The shared pure literal evaluators remain independently usable by QueryCore;
+Commit's treatment of an obligation does not change another consumer's validation contract.
 
 <a id="73-introduction-activation-and-acceptance"></a>
 
@@ -1059,109 +1179,99 @@ off `ValueDescriptor::validate_literal` or change other consumers' contracts.
 
 ### 5.2 Activation and introduction contract
 
-**Introducing an obligation** requires defined semantics and subject scope, a schema declaration,
-an attachment and an explicit feature registration. An unfinished implementation is represented
-by a disabled entry with a reason, not by removing the intended attachment or omitting the entry.
+**Introducing a Switchable obligation** requires defined semantics, subject scope, a Rule or
+configured Constraint holon with an explicit persistent activation value, and its intended
+attachments. An unfinished implementation is represented by Disabled on that holon. Do not remove
+intended attachments or use missing state or implementation to represent Disabled.
 
-**Activating an obligation** requires:
+**Activating a Switchable obligation** requires:
 
-- Complete discovery of the subjects affected within its supported scope.
-- A compatible evaluator or rule implementation and complete preparation of its required
-  prospective inputs and authority.
-- Evidence through the public operation path of valid acceptance, invalid rejection and blocking
-  when required context is unavailable.
-- Enabling the registration for every applicable attachment it selects. Activation of a shared
-  concrete constraint type cannot silently exempt other configured instances.
+- Complete affected-subject discovery within its supported scope.
+- A compatible registered implementation and complete preparation of its required inputs.
+- Public-path evidence of valid acceptance, invalid rejection and blocking on unavailable inputs.
+- An authored change to Enabled on the relevant Rule or configured Constraint, adopted through
+  ordinary schema/reference versioning. All effective attachments to that exact obligation
+  version use the same state. Other Constraints sharing its concrete type retain their own state.
 
-**Acceptance** means all applicable foundation checks and enabled feature obligations completed
-without findings. Each enabled assessment either completes or has an explaining blocking finding.
-Any finding rejects Commit. Disabled-obligation observations are separate metadata: they neither
-count as violations nor imply conformance. A missing registration, unknown activation state or
-incomplete discovery is not an implicit disabled state.
+**Acceptance** requires every applicable Always On and Enabled Switchable obligation to complete
+without findings. Disabled Switchable obligations are ignored during subject evaluation: no
+observation, finding, count or response item is created for skipping them.
+Missing discovery, invalid activation data or unavailable support for required evaluation blocks.
+An explicitly Disabled Switchable obligation may defer implementation lookup; this is an authored
+decision, never an inference from a missing registration.
 
-Subject discovery is part of the foundation even when every obligation discovered on a subject is
-disabled. Relationship occurrences, empty collections and affected inverse endpoints must not be
-omitted to avoid unsupported evaluators. The implementation plan records the unfinished
-foundation discovery and activation machinery separately from feature evaluator delivery.
+An assessment uses activation from the same exact Rule or Constraint versions as its semantic
+inputs, including an explicitly referenced staged definition. It must not substitute a latest
+saved activation value, a process-local registry flag or a per-request override. Changes to
+activation are ordinary persistent schema-data changes governed by existing authoring and
+versioning contracts. Merely changing implementation availability does not alter those values.
+Enabling an obligation does not retrospectively certify or migrate earlier data.
 
-Enabled state is static, release-defined registration metadata, not an attribute of the attached
-schema instance or a caller-selected profile. Every assessment uses one consistent registration
-configuration. Enabling a check can tighten acceptance of later mutations without changing the
-authored schema. Release adoption must account for previously accepted data: enabling does not
-audit, migrate or retrospectively certify it. Production transitions preserve the shared schema
-versioning, adoption, migration or reset requirements as applicable.
-
-A valid declaration is distinct from subject conformance. Declaration assessment and foundation
-interpretation remain required while a feature evaluator is disabled. The implementation plan
-records runtime delivery and activation evidence, not exceptions to enabled obligations.
+Always On requirements remain mandatory independently of those data changes. A schema holon
+representing one must carry Enabled; Disabled produces an invalid-declaration finding. This does
+not decide whether its implementation is intrinsic or registered, or change their policy assignments. A guarantee by construction, such as DS-ENUM-003, requires
+no separate evaluator or lookup.
+Declaration validity and subject discovery remain required even when Switchable enforcement is
+Disabled. The infrastructure plan and status register record delivery of this target model.
 
 <a id="72-effective-validation-bindings"></a>
 
 ### 5.3 Lookup for rule bindings
 
-The foundation discovers effective `ValidationBindings` through ordinary inherited relationships.
-Each binding declares applicability of its target non-constraint feature rule. It does not enable
-the rule. An unbound rule is not applicable.
+Discover the exact Rule and binding provenance. Read its activation as required schema data and
+resolve enforcement policy independently of implementation lookup. A well-formed Switchable Rule
+with Disabled is skipped without recording or evaluator-only role preparation. A missing state is an invalid declaration, not Disabled.
 
-Commit resolves each encountered rule key to its registration. A missing entry or an enabled entry
-without implementation blocks with `UnsupportedValidationRule` before any rule-describer read.
-A disabled entry records the binding's subject, exact identity, provenance and reason for
-non-evaluation. An enabled entry verifies level, family, declaring role and native kind before
-dispatch. Incompatibility produces `IncompatibleValidationBinding`; missing required context
-blocks rather than silently skipping the rule.
+For an Enabled Switchable Rule or an Always On rule requiring registered execution, use its key
+to find the implementation. Missing registration or implementation produces
+`UnsupportedValidationRule`. Verify required family, subject level, native kind and declaring
+provenance before dispatch; incompatibility produces `IncompatibleValidationBinding`. These
+checks happen after state discovery, before evaluator-only reads or invocation.
 
-Foundation checks that historically had rule names may retain those identities for diagnostics.
-They execute directly, even without bindings. Their historical registrations do not become
-disable controls or a second execution path. A retained binding to a known foundation identity is
-recognized through the foundation inventory rather than treated as a missing feature registration.
+Always On rules can be scheduled intrinsically without an attachment. Their registered invocation
+must support algorithm-selected identity and an optional binding, rather than fabricate an
+attachment. Historical bindings and reused descriptor products never cause a second evaluation.
+If a rule has an intrinsic route, the absence of an unused registry entry is not a failure.
 
 <a id="71-effective-constraints"></a>
 
 ### 5.4 Lookup for constraint attachments
 
-For each subject, the foundation discovers effective configured constraints with the configured
-instance, concrete type, constrained subject and declaring provenance. It performs foundation
-and declaration checks, then looks up the concrete type's registration:
+Discover each configured Constraint's exact identity, concrete type, activation, subject and
+declaring provenance. Assess readable declaration structure, applicability and configuration
+independently of subject-evaluator activation. Then:
 
-1. A missing entry records blocking `UnsupportedConstraintType` with both configured-instance and
-   concrete-type identities. It is never interpreted as disabled.
-2. An explicitly disabled entry records a disabled-obligation observation with its reason and
-   subject. No subject evaluator runs and no evaluator-only preparation is demanded.
-3. An enabled entry requires a compatible evaluator and complete bounded inputs. Missing support
-   produces `UnsupportedConstraintType`; missing usable context produces an explaining dependency
-   or coordination finding. Valid declarations alone do not establish executable support.
-4. The evaluator checks the invariant, immediately or in its bounded aggregate phase. Violations
-   and authoritative inability to complete enabled assessment block Commit.
+1. A well-formed Switchable Constraint carrying Disabled is skipped without recording, evaluator
+   lookup or evaluator-only preparation. Its declaration and discovery checks remain mandatory.
+2. An Enabled Switchable or Always On Constraint selects an implementation by concrete type.
+   Missing required registration or compatible evaluator produces `UnsupportedConstraintType`,
+   retaining both configured-instance and concrete-type identities.
+3. Prepare complete bounded inputs and evaluate. Missing context or an authoritative inability to
+   complete required assessment blocks; a violation rejects Commit.
 
-Malformed declarations remain independently blocking under declaration assessment. Native-kind
-failure does not suppress discovery or disabled observations. Findings retain the configured
-instance, concrete type, subject and contribution provenance; they do not require a separate
-`ValidationRule` binding. Constraint types carry no per-instance severity or caller-controlled
-activation policy. The concrete-type registration is the Commit activation boundary.
+Two Constraints of the same concrete type can use the same evaluator with different persistent
+activation values. All effective attachments to one exact configured Constraint share its value;
+no attachment overrides it. Configured-instance activation is distinct from evaluator availability
+and does not change intrinsic declaration safeguards or the evaluator's other consumers.
 
 ### 5.5 Compatibility and missing registrations
 
-For a rule binding, Commit reads the encountered rule key and resolves its registration:
-a missing registration, or an enabled entry without implementation, records
-`UnsupportedValidationRule` before a rule-describer read. A disabled entry records the exact
-binding and subject as unenforced. Foundation and declaration-validity checks still run; the
-disabled branch does not perform evaluator-only compatibility or input preparation.
-For an enabled entry, Commit verifies the unique rule describer, subject level, family role,
-declaring role and native kind. Incompatibility records `IncompatibleValidationBinding`.
-Missing required context produces an explaining dependency or coordination finding.
+The sequence is discovery and declaration checks, policy and persistent state, then required
+implementation lookup and compatibility, followed by preparation and invocation. Unknown state
+never falls back to Disabled. Missing support blocks Always On or Enabled evaluation. An explicitly
+Disabled Switchable obligation is skipped without implementation lookup, evaluation or recording.
 
-For a constraint attachment, discovery obtains its identity and concrete type and retains its
-provenance. Foundation checks and declaration assessment validate readable structure,
-applicability and configuration independently of subject-evaluator activation. A malformed
-declaration is not excused by a disabled evaluator. A missing registration produces
-`UnsupportedConstraintType`; an enabled entry without a compatible evaluator also blocks.
-A disabled entry records non-evaluation and does not demand subject-evaluator inputs. An enabled
-entry prepares typed parameters and bounded subject/context inputs, then evaluates the invariant.
+Required rule compatibility failures retain `IncompatibleValidationBinding`; unavailable rule
+and Constraint implementations retain `UnsupportedValidationRule` and `UnsupportedConstraintType`.
+An intrinsic Always On path needs no registry entry unless its own execution contract requires one.
+Always On obligations using registration follow the same lookup guarantees as other required
+execution. Policy never selects code, and registration never overrides persistent activation.
 
 ## 6. Prepare evaluation inputs
 
-Discovery prepares the identities, contracts and usable facts required by the foundation.
-After registration lookup, enabled consumers declare any specialized input demand. Disabled
+Discovery prepares the identities, contracts and usable facts required by the validation infrastructure.
+After policy and activation are read and required implementations resolved, consumers declare
+any specialized input demand. Disabled
 obligations do not demand evaluator-only inputs. The following contracts govern reuse, retention
 and prospective relationship context without introducing another resolver or descriptor cache.
 
@@ -1252,9 +1362,9 @@ interpretation; universal contracts retain the exact governing meta-type's membe
 Candidate-uniqueness preparation uses exact Space-qualified saved source identities
 before relationship assessment. Reject distinct duplicate-source candidates without
 using their deltas to license coexistence or hydrating unrelated endpoint graphs.
-Foundation discovery retains relationship identities, target binding, affected bucket scope and
+Infrastructure discovery retains relationship identities, target binding, affected bucket scope and
 change provenance even when evaluators are disabled. Additional membership and target content is
-prepared only for named foundation or enabled feature consumers. Schema dependency
+prepared only for named Always On or Enabled Switchable consumers. Schema dependency
 cycle assessment declares `DependsOn` demand; discovery does not independently justify it.
 Constraint declaration assessment consumes prepared contributions, retains configuration and
 provenance for findings, and preserves inherited obligations. DS-KEY-006 service evidence remains
@@ -1318,9 +1428,9 @@ exists, otherwise an `UnresolvedLocalDependency` blocker. Relationship and aggre
 extend the same registry with their own bounded, prepared inputs; a relationship bucket is not a
 property value.
 
-An explicitly disabled obligation instead produces a disabled-obligation observation. It does not
-invoke its evaluator or demand evaluator-only inputs. This does not suppress foundation or
-declaration checks, nor excuse missing registration identity or unreadable required discovery data.
+An explicitly Disabled Switchable obligation is ignored during subject evaluation. It produces
+no finding, observation or response item, and does not invoke an evaluator or demand evaluator-only inputs. This does not suppress Always On or
+declaration checks, nor excuse missing obligation identity, invalid activation or unreadable required discovery data.
 
 <a id="pending-relationship-collections"></a>
 
@@ -1432,9 +1542,8 @@ committed occurrences in the Commit-local bucket
 ```
 
 This view supports source- and inverse-side local cardinality, duplicates, ordering, endpoint
-compatibility, and bounded cross-relationship obligations. When the CardinalityConstraint
-registration is enabled, `DS-CARD-001` evaluates every effective applicable contribution against
-the relevant directional bucket; all must pass. The
+compatibility, and bounded cross-relationship obligations. Each Enabled configured CardinalityConstraint is evaluated against the relevant directional
+bucket with DS-CARD-001 attribution. All required contributions must pass. The
 declared update is the event Commit accepts or rejects, so applicable local inverse constraints are
 included before acceptance.
 
@@ -1468,7 +1577,7 @@ sovereign effective absence never authorizes reacquisition.
 This saved-read contract does not replace the prospective Commit-local collection above. Retain
 bound staged/transient references, explicitly staged successors and required derived inverse
 effects. Do not resolve uncommitted candidates through a saved-only registry or add a staged
-overlay to saved navigation. Evaluate every applicable cardinality with an enabled registration against the appropriate
+overlay to saved navigation. Evaluate every applicable cardinality whose configured Constraint is Enabled against the appropriate
 prospective/effective input, preserving binding, duplicates, occurrence provenance and semantic
 inheritance. Raw history remains available to assessment/persistence requiring historical facts.
 
@@ -1539,11 +1648,13 @@ validation dependency and must not be treated as evidence that the rule passed.
 
 ## 7. Invoke implementations
 
-For each discovered feature obligation, use its resolved registration and prepared subject:
-record disabled entries separately; for enabled entries, verify compatibility and required inputs,
-then invoke the selected implementation. Collect findings without changing subject content.
-Schedule aggregate implementations after their bounded inputs are prepared. No dynamic module
-loading is implied by lookup or dispatch; implementations are statically linked Rust code.
+For each applicable obligation, use its policy and authored activation to decide enforcement.
+Always On and Enabled Switchable obligations use their resolved implementation and prepared inputs;
+Disabled Switchable obligations are skipped without recording. Registered implementations and intrinsic
+routes share the same finding aggregation. Evaluate each obligation once, without mutating subjects.
+A guarantee by construction needs no evaluator invocation. Schedule aggregate implementations
+after their bounded inputs are prepared. Static implementation
+lookup does not imply dynamic module loading or runtime-owned activation.
 
 <a id="53-rule-invocation-and-internal-constraint-evaluation"></a>
 
@@ -1557,14 +1668,14 @@ subject or read schema state:
 pub enum ValidationInvocation<'a> {
     /// Holon, property, or value facts selected for one subject.
     Prepared {
-        binding: &'a ResolvedValidationBinding,
+        binding: Option<&'a ResolvedValidationBinding>, // Always On invocation may be intrinsic
         code: &'static str,
         path: &'a ValidationSubjectPath,
         subject: &'a PreparedRuleSubject,
     },
     /// Aggregate products computed once per affected Schema.
     Schema {
-        binding: &'a ResolvedValidationBinding,
+        binding: Option<&'a ResolvedValidationBinding>, // Always On invocation may be intrinsic
         code: &'static str,
         path: &'a ValidationSubjectPath,
         products: &'a SchemaRuleProducts,
@@ -1632,6 +1743,12 @@ endpoint, or other constraints. Validating only the declared direction is theref
 
 ### 7.3 Lifecycle policy assessment
 
+The versioning-permission, fixed-membership and governing-descriptor-continuity checks are
+Always On. They enforce the applicable schema-defined policy; they do not force versioning to be
+denied or every relationship to be fixed. Optional obligation state, attachment presence and
+implementation registration cannot waive these lifecycle requirements. Their execution route
+may be intrinsic or registered, and unavailable evidence required for assessment blocks.
+
 Before persistence, validate [instance versioning permission](../type-system/descriptor-semantics-rules.md#instance-versioning-policy),
 [fixed declared membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit),
 and [exact governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity).
@@ -1656,18 +1773,18 @@ not on historical support scans to permit forbidden membership changes.
 ### 7.4 Evaluation outcomes and prepared diagnostics
 
 A native-kind mismatch blocks required dependent evaluation without suppressing obligation
-discovery. Enabled obligations that cannot run have explaining findings; disabled obligations
-have observations, never fabricated success. Each applicable enabled contribution is evaluated
+discovery. Required evaluations that cannot run have explaining findings; Disabled Switchable
+obligations are skipped without recording, never reported as successful. Each applicable enabled contribution is evaluated
 once per subject. Constraint findings identify the subject, configured constraint, concrete type
 and declaring provenance. Diagnostic attribution may retain a governing rule identity without
 requiring that rule's binding.
 
-Descriptor products may compute foundation diagnostics before binding discovery. Reporting those
-defects is unconditional; disabling a feature registration cannot hide them or turn them into a
-different optional rule. Reused semantic results belonging to feature obligations are reported
-according to those obligations' activation states. The foundation must separate usable-fact
-construction, unconditional interpretation guards and optional feature evaluation, rather than
-letting preparation enforce a disabled feature indirectly.
+Descriptor products may compute Always On diagnostics before binding discovery. Reporting those
+defects is unconditional; disabling a Switchable obligation holon cannot hide them or turn them into a
+different optional rule. Reused semantic results belonging to Switchable obligations are reported
+according to those obligations' activation states. The validation infrastructure must separate usable-fact
+construction, unconditional interpretation guards and optional Switchable obligation evaluation, rather than
+letting preparation enforce a disabled obligation indirectly.
 
 <a id="persisted-smartlink-navigation-metadata"></a>
 
@@ -1701,18 +1818,20 @@ not fabricated tags or prospective graph selection. No new in-memory collection 
 
 ## 8. Collect results, decide and persist
 
-The orchestrator separates semantic findings, disabled-obligation observations and operational
+The orchestrator separates semantic findings and operational
 errors. Only a completed assessment installs replacement validation outcomes. Acceptance permits
 persistence; the transaction contract separately determines atomic publication and recovery.
 
 <a id="51-violation-and-report-types"></a>
 
-### 8.1 Findings and assessment metadata
+<a id="81-findings-and-assessment-metadata"></a>
+
+### 8.1 Findings and assessment results
 
 Commit uses four distinct outcome types:
 
 1. dependency-light `CommitValidationViolation` for one identity-only semantic finding;
-2. in-memory `CommitValidationReport` for findings, disabled-obligation observations and a derived
+2. in-memory `CommitValidationReport` for findings and a derived
    acceptance decision;
 3. `HolonError` only for operational failures that prevent reliable assessment; and
 4. `ValidationResult` only for separately designed durable evidence.
@@ -1723,9 +1842,9 @@ outward in the staged-holon wire projection, so it must be serializable and must
 `holons_core`. `CommitValidationReport` is the guest-internal return value of one assessment; it is
 never serialized, never projected into the Commit response, and never read by a host or client.
 
-The report stays internal. Disabled-obligation observations have a separate identity-only wire
-projection, described in section 8.3; they are not serialized as violations or as the report itself.
-Representative internal and finding shapes are:
+The report stays internal and contains no per-subject records for Disabled obligations. Query
+Rule and configured Constraint definitions to inspect their persistent activation; the Commit
+response is not an activation inventory. Representative internal and finding shapes are:
 
 ```rust
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1778,18 +1897,6 @@ pub enum ValidationSubjectPath {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CommitValidationReport {
     pub violations: Vec<CommitValidationViolation>,
-    pub disabled_obligations: Vec<DisabledObligationObservation>,
-}
-
-/// Assessment metadata, never a violation merely because enforcement is disabled.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DisabledObligationObservation {
-    pub obligation_key: String, // rule key or concrete constraint-type key
-    pub obligation_identity: String, // exact encountered rule or concrete constraint-type identity
-    pub configured_constraint_identity: Option<String>,
-    pub declaring_descriptor_identity: String,
-    pub subject: ValidationSubjectPath,
-    pub reason: String,
 }
 
 impl CommitValidationReport {
@@ -1859,9 +1966,9 @@ validation.
 
 The Commit orchestrator makes the only result transitions: descriptor resolution failure produces
 `NoDescriptor`; a blocking local or aggregate finding produces `Invalid`; a holon whose applicable
-foundation and enabled feature checks pass becomes `Validated`. Every Commit discovers affected
+Always On checks and enabled Switchable checks pass becomes `Validated`. Every Commit discovers affected
 relationship subjects and runs their enabled aggregate checks, including for holons whose prior
-state was `Validated`. Disabled aggregates remain observations rather than evaluator invocations.
+state was `Validated`. Disabled Switchable aggregates are skipped without recording or invocation.
 
 `holons_core` exposes only the descriptor/validation facade required by this orchestration:
 effective targets with provenance, constraint and binding convenience accessors, subtype
@@ -1883,8 +1990,8 @@ lower-level validator; lower-level validators do not retrieve that provenance th
 - `NoDescriptor` when governing-descriptor resolution failed;
 - `ValidationRequired` when no current observed outcome is available, including after a mutation
   marked the prior result stale;
-- `Validated` after the most recent local validation completed applicable foundation and enabled
-  assessments without findings, under that runtime's activation configuration; and
+- `Validated` after the most recent local validation completed applicable Always On and enabled Switchable
+  assessments without findings, using those exact authored activation values; and
 - `Invalid` after the most recent pass found a blocking result.
 
 No rejected report may be persisted. After a completed assessment, Commit replaces—not indefinitely
@@ -1894,14 +2001,14 @@ validation alone does not implement persistence atomicity; the transaction contr
 requires outer-call rollback for persistence errors. The validation state and findings
 remain transient Commit runtime state, separate from immutable holon content.
 
-Applicable disabled obligations are recorded separately with obligation identity, configured
-constraint identity where relevant, subject, declaring provenance and disabled reason. These
-observations are assessment metadata, not findings, and do not increment violation counts or mark
-holons invalid. The internal report retains them; the public response exposes them as separate
-transient assessment metadata on completed accepted and rejected assessments. It also identifies
-the runtime release/registration configuration under which assessment ran. No durable validation
-receipt or caller-controlled activation profile is introduced. A completed observation never
-stands in for unavailable discovery or a failed required enabled evaluation.
+Disabled Switchable obligations are ignored during subject evaluation. Neither the internal
+report nor accepted/rejected responses contain disabled observations, counts, samples or transient
+response holons. Query the Rule and configured Constraint definitions for activation state. For a
+historical question, use the exact referenced definition versions, not a later saved version.
+
+This skip does not excuse missing subject discovery, malformed declaration data or failure of
+an Always On check. It does not establish conformance to an obligation that was not evaluated.
+No durable activation receipt, inventory response or caller-controlled skip profile is introduced.
 
 The public Commit path distinguishes semantic rejection, successful atomic persistence,
 confirmed rollback and unknown transport outcome. Rejected/Complete use normal responses;
@@ -1943,6 +2050,12 @@ writes survived.
 
 ### 8.4 Relationship persistence and concurrency
 
+Before the first write, the Always On PVL preflight checks the exact proposed node and SmartLink
+write set using existing PVL rules. A refusal prevents publication of the whole Commit; it is a
+publication-integrity refusal, not a new descriptor-semantic DS-* finding. Storage and Integrity
+retain their own defensive checks. This target contract is independent of whether optional
+semantic obligations were Enabled or Disabled during assessment.
+
 The
 [Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md)
 owns authoritative Commit-local buckets, declared/inverse preparation, normal-order zome-call
@@ -1982,24 +2095,53 @@ to a future Relationship Coordination capability.
 These tables index the intended check families and their execution contracts. They do not
 report delivered implementation or enabled status; the implementation plan owns that dated
 inventory. Stable identifiers name the invariants and do not encode activation classification.
-A historical schema rule name can attribute a foundation finding without making that check
-a registered feature obligation.
+A historical schema rule name can attribute an Always On finding without making that check
+a registered Switchable obligation.
 
-### 9.1 Foundation checks
+<a id="91-foundation-checks"></a>
 
-| Check or identity | Foundation requirement | Contract |
+### 9.1 Always On checks
+
+| Check or identity | Always On requirement | Contract |
 | --- | --- | --- |
 | `NoDescriptor` | Resolve one usable governing descriptor; do not assess a contract chosen arbitrarily | [Subject identity](#33-exact-references-and-subject-identity) and [interpretation guards](#36-interpretation-guards-and-blocking) |
-| DS-STRUCT-002–005 | Diagnose parent multiplicity, inheritance cycles, termination and root structure before dependent acquisition | [Role recognition](#35-core-role-recognition) and [guards](#361-interpretation-guard-inventory) |
-| DS-CONTRACT-001/002; historical `UniquePropertyMemberBinding` attribution | Preserve inherited declarations and unambiguous effective names; never select one conflicting contribution | [Foundation classification](#12-foundation-checks-and-feature-obligations) and [guards](#361-interpretation-guard-inventory) |
+| DS-STRUCT-002–006 | Diagnose parent multiplicity, cycles, root structure and concrete-property leaf restrictions | [Role recognition](#35-core-role-recognition) and [guards](#361-interpretation-guard-inventory) |
+| DS-CONTRACT-001/002; historical `UniquePropertyMemberBinding` attribution | Preserve inherited declarations and unambiguous effective names; never select one conflicting contribution | [Enforcement classification](#12-obligations-attachments-and-enforcement) and [guards](#361-interpretation-guard-inventory) |
+| DS-KIND-001–005 | Require local anchor designation, abstract anchors, the explicit root exception and valid describing-category/meta-type correspondence | [Role recognition](#35-core-role-recognition) and [kernel kind rules](../type-system/descriptor-semantics-rules.md#24-describing-type-compatibility) |
+| DS-CONTRACT-003; DS-CONTRACT-004 | Require usable member interpretation facts and, separately, compatible member descriptor kinds; full member-definition conformance is outside DS-CONTRACT-003 | [Structural/enforcement boundary](#362-structural-validity-and-minimum-applicability) |
+| `AbstractMemberMinimumEnforcement` (DS-CONFORM-002) | Compute `MinimumApplies`; presence/count obligations own enforcement and activation | [Applicability/enforcement boundary](#362-structural-validity-and-minimum-applicability) |
 | DS-CONSTRAINT-001–003 | Preserve inherited obligations and validate attachment applicability and configuration independently of evaluator activation | [Declaration assessment](#44-validate-declarations-independently-of-activation) |
 | `UndeclaredRelationship` | Independently authored relationships belong to the source's effective declared contract | [Authored declaredness](#37-authored-relationship-declaredness) |
 | `DuplicateSavedSource` and candidate identity checks | Preserve one live candidate per exact saved source; reject ambiguity before writes | [Candidate conflicts](#34-candidate-conflicts-and-preparation-failures) |
+| `InstanceVersioningDenied` (DS-LIFECYCLE-002) | Always honor the applicable type's permission to create a successor | [Lifecycle policy assessment](#73-lifecycle-policy-assessment) |
+| `FixedMembershipChanged` / `FixedMembershipPolicyUnavailable` | Preserve membership fixed at first publication; missing required policy evidence blocks | [Lifecycle policy assessment](#73-lifecycle-policy-assessment) |
+| `GoverningDescriptorContinuity` | Preserve the authoritative governing descriptor across versions | [Lifecycle policy assessment](#73-lifecycle-policy-assessment) |
+| `SchemaDependenciesAcyclic` (DS-SCHEMA-001) | Keep the assessed Schema's versioned DependsOn graph acyclic | [Schema scope and independent diagnostics](#36-interpretation-guards-and-blocking) |
+| `EnumTokenNonRetroactivity` (DS-ENUM-003) | Always On, guaranteed by construction: exact-version references preserve the original enum meaning | [Exact references](#33-exact-references-and-subject-identity) and [enum non-retroactivity](../type-system/descriptor-semantics-rules.md#ds-enum-003-enum-token-non-retroactivity) |
+| Supported relationship-removal safety | Establish a supported, exact persistence effect or refuse; this does not activate relationship conformance obligations | [Removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety) |
+| Whole-workset PVL preflight | Check the exact proposed nodes and SmartLink tags before the first write, independently of Switchable state | [PVL rules and limits](pvl-design-spec.md) and [persistence boundary](#84-relationship-persistence-and-concurrency) |
+
+DS-SCHEMA-001 is Always On when a Schema dependency graph is in the assessment scope. It uses
+bounded dependency evidence, not a scan of every Schema in the Space. A cycle finding rejects the
+Commit but does not prevent independently assessable Components and Rules from producing their
+own diagnostics. This is distinct from unusable dependency evidence blocking a check that needs it.
+
+Removal safety is Always On for deciding whether the requested mutation has an unambiguous,
+supported persistence effect. Endpoint, occurrence and cardinality conformance remain separately
+classified obligations. Whole-workset PVL preflight is an Always On publication-integrity guard;
+it reuses PVL's pure rules and limits, preserves PVL refusal attribution without inventing a DS-*
+finding, and does not replace storage/Integrity defensive checking. Its policy is not a claim that
+the preflight is already delivered. These boundaries do not expand discovery to unrelated subjects.
 
 The interpretation-guard inventory specifies the remaining usable-input conditions. Each check
-runs at its defined scope without an enable flag, attachment requirement or feature registration.
+runs whenever applicable; Always On policy cannot be disabled. Each execution contract specifies
+whether discovery is intrinsic or attachment-selected and whether implementation lookup is registered
+or intrinsic, or satisfied by construction. A schema holon representing an Always On obligation
+must carry Enabled.
 
-### 9.2 Feature validation rules
+<a id="92-feature-validation-rules"></a>
+
+### 9.2 Switchable validation rules
 
 | Rule family or identities | Subjects and contract | Registration route |
 | --- | --- | --- |
@@ -2008,14 +2150,15 @@ runs at its defined scope without an enable flag, attachment requirement or feat
 | `BaseValueKindMatches*`, `EnumTokenMembership`, `EnumMemberNamesUnique` | Native value kind and exact enum definitions/membership | Typed value or definition handler |
 | `DefaultsRequireRequiredProperties`, `DefaultValueConformance` | Default declarations and shared contextual ValueType resolution | Definition handler with shared value assessment |
 | DS-KEY-001–006 | Rule selection, explicit keylessness, composed-key conformance and locally visible uniqueness | Shared key semantics with prepared subject/context |
-| DS-SCHEMA-001/002 | Bounded dependency cycles and direct source-local cross-schema declarations | Schema aggregate or Component/Rule subject handler |
-| DS-OCC, DS-REL and the non-foundational portion of DS-BIND-002 | Endpoint, occurrence, collection and paired directional policies | Relationship subject or bounded aggregate handler |
+| DS-SCHEMA-002 | Direct source-local cross-schema dependency declarations | Component/Rule subject handler |
+| DS-OCC, DS-REL and the portion with Switchable enforcement of DS-BIND-002 | Endpoint, occurrence, collection and paired directional policies | Relationship subject or bounded aggregate handler |
 
 These are reference groups, not new registrations or an exhaustive replacement for the schema
-rule vocabulary. Direct foundation checks and historical attribution are distinguished above.
-Enum-token non-retroactivity remains guaranteed by exact-version interpretation; listing a
-semantic obligation does not require inventing an evaluator for an already structural guarantee.
-Feature registrations select Enabled or Disabled; this catalog specifies no release state.
+rule vocabulary. Always On checks and historical attribution are distinguished above.
+DS-ENUM-003 is in the Always On catalog: its mechanism is guaranteed by construction. It is not
+a Switchable evaluator backlog item merely because no separate handler exists.
+Rule and configured Constraint holons carry persistent Enabled/Disabled values; this catalog does
+not choose their authored state. Registrations identify implementations for either enforcement policy.
 
 ### 9.3 Constraint types and evaluators
 
@@ -2029,10 +2172,10 @@ Feature registrations select Enabled or Disabled; this catalog specifies no rele
 | `PositionalStringTemplateSyntaxConstraint` | Presence-only template grammar obligation | Prepared value parameters and actual string |
 | `CardinalityConstraint` | Configured directional relationship count | Prepared configuration and prospective selected collection; DS-CARD-001 attribution |
 
-The concrete type selects the registration; a configured instance supplies parameters. When that
-registration is enabled, all applicable contributions remain distinct and conjunctive. Declaration validity is checked
+The concrete type selects the implementation; a configured instance supplies activation and
+parameters. All applicable contributions requiring evaluation remain distinct and conjunctive. Declaration validity is checked
 independently of whether that type's subject evaluator is enabled. Non-Commit literal consumers
-retain their own contracts; a disabled Commit entry does not disable the shared pure evaluator.
+retain their own contracts; a Disabled configured Constraint in Commit does not disable the shared pure evaluator.
 
 <a id="5-rust-validation-contracts"></a>
 
@@ -2172,7 +2315,7 @@ It relies on:
   for relationship occurrence persistence and cross-Space inverse materialization.
 
 The [Commit Validation Implementation Plan](commit-validation-impl-plan.md)
-defines candidate PRs for completing the shared foundation. Feature plans deliver obligation-specific
+defines candidate PRs for completing the shared validation infrastructure. Feature plans deliver obligation-specific
 enforcement; the [status register](validation-obligation-status.md) tracks progress.
 
 This specification does not define descriptor-independent PVL, dynamic rule implementation
@@ -2234,29 +2377,25 @@ Consumers such as Agent Spaces own their declarative domain commitments, includi
 - Every Commit runs descriptor-aware validation for every such candidate.
   `ValidationState` is an observation from an earlier or current pass, never a scheduling cache
   that permits Commit to skip a holon.
-- Foundation checks establish usable subject identity, descriptor structure and interpretation.
-  They execute directly and unconditionally, with stable diagnostic identifiers; they require
-  neither schema attachments nor feature registrations and cannot be disabled.
-- A type's effective `Constraints` and `ValidationBindings` declare applicable feature obligations.
-  Attachments express the intended contract; they do not by themselves enable enforcement.
-  Constraint configuration and non-constraint rule bindings remain distinct paths.
-- Feature registrations explicitly select `Enabled` or `Disabled`. Every applicable enabled
-  obligation is mandatory and blocking. Disabled obligations are discovered and recorded as
-  unenforced, without a violation finding solely for being disabled. A missing registration is
-  an unexpected gap and blocks Commit. Activation is fixed by the runtime release, not selected
-  by the caller, transaction or schema author.
-- Semantic findings retain `Error` severity. Disabled is a delivery state, not advisory evaluation,
-  a severity override or a request-level skip-validation mode. Accepting changes proves foundation
-  checks and applicable enabled obligations passed; it does not certify disabled obligations.
-- Constraint holons and validation-rule holons are ordinary staged subjects. When either is staged,
-  Commit validates it through its own governing `DescribedBy` type before relying on it as schema
-  data for another subject.
-- An unbound feature `ValidationRule` is not applicable. A bound rule with no registration, or
-  with an enabled registration but no implementation, produces `UnsupportedValidationRule`
-  before any rule-describer read. A disabled registration is recognized explicitly, not treated
-  as an unsupported implementation. Declaration and foundation checks still apply. An enabled
-  rule with incompatible placement produces `IncompatibleValidationBinding`. Both findings block
-  Commit; foundation failures are never suppressed by a feature's disabled state.
+- Always On obligations protect interpretation, operation legality and invariants relied on
+  unconditionally by supported operations, including lifecycle policies and Schema acyclicity.
+  Their required enforcement may use registered or intrinsic execution and cannot be disabled.
+  A schema holon representing one carries Enabled; Disabled is invalid configuration.
+- Effective `Constraints` and `ValidationBindings` establish schema-declared applicability.
+  The Rule or configured Constraint carries persistent activation. Attachments never override it.
+- Applicable Enabled Switchable obligations must evaluate or block. Explicitly Disabled Switchable
+  obligations are skipped without recording and create no evaluator-only demand. Missing/invalid activation is
+  not Disabled; missing implementation blocks whenever evaluation is required.
+- Activation is separate from implementation lookup and request options. Shared Constraint
+  evaluators do not impose a shared activation state on their configured instances.
+- Findings retain Error severity. Disabled is not advisory evaluation or conformance. Acceptance
+  proves Always On and applicable Enabled checks passed, not that Disabled obligations conform.
+- Rule and Constraint holons remain ordinary subjects assessed under their own governing contracts.
+  Disabled does not excuse malformed declarations; exact referenced versions supply activation.
+- A required registered rule without support blocks with `UnsupportedValidationRule`; incompatible
+  required dispatch blocks with `IncompatibleValidationBinding`. Explicit Disabled state can defer
+  implementation lookup. Always On checks are never suppressed by another obligation's state.
+
 - Validation uses ordinary descriptor-runtime effective-member products. It has no binding
   catalog or separate lineage walk.
 - Lower-level validators receive only the dependencies needed to validate their own subjects. They
@@ -2293,35 +2432,36 @@ The implementation and its tests must demonstrate at least:
   candidates reject before writes in either order, including disjoint/net-empty edits,
   while different-source candidates, independent clones and retained retries preserve
   their permitted effects and required inverse-support assessment;
-- an inherited binding is discovered through ordinary effective relationships whether its feature
-  registration is enabled or disabled;
-- an unbound feature rule is not discovered through attachments; unconditional foundation checks
+- an inherited binding is discovered through ordinary effective relationships whether its Rule carries Enabled or Disabled;
+- an unbound Switchable rule is not discovered through attachments; unconditional Always On checks
   still run regardless of whether their historical rule identities are bound;
-- a binding with no registration, or an enabled entry without implementation, produces
-  `UnsupportedValidationRule` before any rule-describer read and blocks Commit;
-- an enabled implemented binding with an incompatible level, family, declaring role, or native kind
+- an obligation requiring registered rule execution with no compatible implementation produces
+  `UnsupportedValidationRule` after reading required activation data and blocks Commit;
+- an Enabled Rule with an implementation and a binding with an incompatible level, family, declaring role, or native kind
   produces `IncompatibleValidationBinding` and dispatches no handler;
-- an effective attached constraint with missing registration or missing enabled compatible support produces
+- an applicable Constraint requiring evaluation with missing registration or compatible support produces
   `UnsupportedConstraintType`, identifies both the constraint instance and concrete constraint
   type, and blocks Commit;
 - the expected attachment inventory is checked from TDL independently of registration metadata;
-  every feature rule and concrete constraint type has an explicit enabled or disabled entry, and
-  every enabled entry selects a compatible implementation;
-- a well-formed attachment with a disabled registration passes declaration assessment and is
-  discovered without subject evaluation; its disabled observation preserves subject and provenance;
+  every Rule and configured Constraint has explicit persistent activation, and
+  every obligation requiring registered evaluation selects a compatible implementation;
+- a well-formed attached Switchable obligation carrying Disabled passes declaration assessment
+  and is skipped without lookup, evaluation or a report/response record;
 - an enabled constraint without a compatible evaluator rejects with `UnsupportedConstraintType`;
 - malformed declarations still block while their subject evaluators are disabled;
-- foundation checks detect cyclic inheritance, invalid inherited-member redeclarations and
-  ambiguous effective names without attachments or registrations, and run exactly once;
+- Always On checks detect cyclic inheritance, invalid inherited-member redeclarations and
+  ambiguous effective names independently of optional bindings, through intrinsic or registered routes, and run exactly once;
 - discovery includes relationship occurrences, empty directional buckets, additions, removals,
   omitted successor memberships and affected inverse endpoints on unstaged holons, even when all
   discovered relationship obligations are disabled;
 - disabled checks demand no evaluator-only inputs; enabled checks with missing required inputs
   produce blocking dependency or coordination findings;
-- activation of one concrete constraint-type entry evaluates all applicable configured instances
-  selected by that entry, and cannot be overridden by a caller;
-- disabled observations survive accepted and rejected response projection separately from findings,
-  do not affect violation counts, and never substitute for missing subject discovery;
+- two configured Constraints sharing an evaluator can have different activation values; all
+  attachments to the same exact Constraint version share its value, without a caller override;
+- DS-ENUM-003 remains Always On through exact-version interpretation, with no evaluator call,
+  Disabled placeholder or unsupported-implementation finding for absence of a dedicated handler;
+- Disabled Switchable obligations produce no findings, observations, counters or response holons;
+  activation state is queried from Rule and configured Constraint definitions;
 - findings for a shared invalid constraint keep their subject in either candidate order, including
   when the constraint itself is not staged;
 - a staged definition whose malformed lineage prevents acquisition receives structural findings,

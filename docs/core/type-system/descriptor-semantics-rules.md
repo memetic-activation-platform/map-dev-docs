@@ -573,15 +573,34 @@ is a `DuplicateSemanticMemberDeclaration`, including when the newer declaration
 was intended to refine an inherited member. This rule does not impose global
 uniqueness across independently owned contracts or descriptor identities.
 
-#### DS-CONTRACT-003: Well-formed effective member definitions
+<a id="ds-contract-003-well-formed-effective-member-definitions"></a>
 
-The effective definition of every contract member must be well formed:
+#### DS-CONTRACT-003: Structural usability of effective member definitions
 
-- a required singular field resolves to exactly one effective value;
-- an optional singular field resolves to zero or one effective value;
-- minimum and maximum cardinalities are non-negative;
-- a present maximum is not less than the minimum; and
-- every effective field satisfies its own value, endpoint, collection, and constraint policy.
+Every `EffectiveMemberDefinition(M)` must supply the unambiguous, usable facts needed to
+interpret the property or relationship member:
+
+- each singular field required for interpretation resolves to exactly one usable effective value;
+- each optional singular interpretation field resolves to zero or one usable effective value; and
+- each reference needed for interpretation identifies a usable definition, with its exact identity
+  and contribution provenance preserved.
+
+Only fields needed to interpret the member fall within this rule. It does not require every
+populated or required field to pass its own value, endpoint, collection or constraint evaluations.
+Those are part of [member-definition conformance](#511-member-definition-conformance), not
+DS-CONTRACT-003.
+
+Descriptor-category compatibility is specified separately by DS-CONTRACT-004. Constraint
+attachment applicability and configuration validity, including non-negative measured bounds and
+valid minimum/maximum combinations, are specified by DS-CONSTRAINT-002/003. Consumers reuse
+those results and their attribution; DS-CONTRACT-003 does not repeat their checking or findings.
+The existing interpretation/default rules determine whether a field is usable; this rule does
+not invent a missing value, choose an ambiguous contribution or supply a fallback definition.
+
+DS-CONTRACT-003 is Always On for this structural-usability requirement. The
+[Commit boundary](../validation/commit-validation-design-spec.md#362-structural-validity-and-minimum-applicability)
+defines its assessment scope and blocking behavior. A structurally usable definition may still
+fail its separate conformance obligations.
 
 #### DS-CONTRACT-004: Contract member kind compatibility
 
@@ -1322,6 +1341,32 @@ For every holon `H`:
 Descriptor holons use exactly this process. Their describing meta-types select the contracts that
 govern their own populated descriptor state.
 
+### 5.1.1 Member-definition conformance
+
+A property or relationship member descriptor is itself a holon. Its describing meta-type selects
+`ConformanceContract(M)`, and its populated or required fields must satisfy that contract through
+the ordinary holon-conformance process. Every effective field satisfies its own value, endpoint,
+collection and constraint policy. This is the broader conformance requirement; structural usability
+under DS-CONTRACT-003 alone does not establish it.
+
+Required-field presence, actual values, relationship endpoints, collection policies and configured
+constraints are assessed through their respective obligations. Configured Constraint holons also
+satisfy their own governing contracts and the declaration rules in section 2.11, including bound
+validity. Those requirements are preserved here rather than enforced by an umbrella
+DS-CONTRACT-003 evaluation.
+
+This section defines full semantic conformance. Commit uses the normal obligation-selection
+contract: Always On requirements remain mandatory; Switchable obligations use the activation on
+the exact referenced Rule or configured Constraint. A Disabled obligation remains skipped without
+recording. It cannot produce a DS-CONTRACT-003 failure indirectly, and acceptance does not imply
+that its conformance was assessed. Pure kernel/literal helpers retain their other consumers'
+contracts; Commit selection does not globally disable an evaluator.
+
+Conformance is distinct from computing or consuming an effective member definition. The
+[Commit scope](../validation/commit-validation-design-spec.md#36-interpretation-guards-and-blocking)
+owns which holons are assessed; reading a member definition as supporting evidence does not
+schedule full reassessment of it or its owning Schema.
+
 ### 5.2 Describing-Type Validity
 
 The holon's describing lineage must satisfy `DescribingLineagesCompatible(H)` as defined in Job
@@ -1396,27 +1441,40 @@ category-specific. Preparation is needed only for descriptor subjects and is reu
 baseline definition identity. Its effective member inputs are prepared during construction;
 later identity-set assembly adds no schema-side backend reads.
 
-When the baseline exists, for member `M` in `ConformanceContract(H)`:
+For an ordinary holon, `MinimumApplies(H, M)` is true. For a descriptor with a usable
+baseline and member `M` in `ConformanceContract(H)`:
 
-    EnforceMinimum : (Holon, Member) -> Boolean
+    MinimumApplies : (Holon, Member) -> Boolean
 
-    EnforceMinimum(H, M)
+    MinimumApplies(H, M)
         iff
     not IsAbstract(H)
         or
     UniversalDescriptorMember(H, M)
 
-Without a meta-type-role member in an otherwise valid governing lineage, no abstract exemption
-applies and the minimum is enforced. Such a descriptor violates DS-KIND-005 and may also violate
-DS-PROP-001 for missing category members. Missing or defective governing lineages still block
-dependent conformance checks. Minimum enforcement uses the prepared descriptor classification
-and reads `IsAbstractType` lazily; an ordinary holon carrying that property gains no exemption.
+Without a meta-type-role member in an otherwise valid governing lineage, `MinimumApplies`
+is true: no abstract exemption applies. Such a descriptor separately violates DS-KIND-005.
+Missing or defective governing lineages block dependent checks; unavailable classification facts
+must not be interpreted as an exemption. Classification uses prepared descriptor facts and reads
+`IsAbstractType` lazily. An ordinary holon carrying that property gains no exemption.
 
-#### DS-CONFORM-002: Member-specific minimum enforcement
+<a id="ds-conform-002-member-specific-minimum-enforcement"></a>
 
-When `EnforceMinimum(H, M)` is true, the member's effective minimum is enforced. When it is false,
-absence does not violate the minimum. A populated member still must satisfy maximum cardinality,
-type, endpoint, and every other applicable constraint.
+#### DS-CONFORM-002: Member-specific minimum applicability
+
+Compute `MinimumApplies(H, M)` using the classification and exact member identities above.
+This Always On predicate determines applicability only. It neither tests presence nor compares
+an occurrence count, and it does not supply a minimum or make an optional member required.
+
+The property-presence Rule or configured cardinality Constraint owns the actual minimum test.
+For Commit, that obligation's policy and persistent activation determine whether it is evaluated;
+a Disabled Switchable obligation is skipped even when `MinimumApplies` is true. When an evaluated
+obligation receives false, it exempts only the lower-bound/presence test. Maximum cardinality,
+value, endpoint and other applicable checks remain governed by their own obligations.
+
+The historical schema key `AbstractMemberMinimumEnforcement.ValidationRule` retains its identity;
+its name does not expand DS-CONFORM-002 into the underlying presence or count checks. See the
+[Commit boundary](../validation/commit-validation-design-spec.md#362-structural-validity-and-minimum-applicability).
 
 The exemption does not relax structural validity. Abstract descriptors still require one concrete,
 lineage-compatible `DescribedBy` target, one schema through `ComponentOf`, and a valid optional
@@ -1429,9 +1487,10 @@ For each property descriptor `P` in `ConformanceContract(H)`, conformance consum
 
 #### DS-PROP-001: Required property presence
 
-The property satisfies requiredness only when it is present in the explicit representation,
-unless `EnforceMinimum(H, P)` is false. A default materialized before validation is ordinary
-explicit state. Failed or skipped population does not exempt an omission; validation never
+For a property whose effective `IsValueRequired` is true, DS-PROP-001 requires presence in
+the explicit representation when `MinimumApplies(H, P)` is true. False exempts that presence
+requirement; true does not make an optional property required. A default materialized before
+validation is ordinary explicit state. Failed or skipped population does not exempt an omission; validation never
 refills a removed value or reads a fallback.
 
 #### DS-PROP-002: Property value conformance
@@ -1443,7 +1502,7 @@ When semantic inheritance supplies property values across a descriptor lineage, 
 distinct contribution is a `ConflictingEffectivePropertyValues` error rather than a cardinality
 violation. Equal contributions normalize to one effective value.
 
-Current foundational interpretations include:
+The shared value semantics include:
 
 - enum membership follows `DS-ENUM-002` and `DS-ENUM-003`;
 - integer bounds honor inclusive and exclusive declarations; and
@@ -1570,6 +1629,12 @@ occurrence collection. An absent maximum means unbounded; no finite sentinel rep
 All applicable constraints must pass, so additive subtype contributions can only retain or narrow
 the admitted collection. `DS-CARD-001` is the stable validation and diagnostic identity for this
 evaluation; it is not a second store of cardinality parameters.
+
+For member `R` on subject `H`, apply the configured lower bound only when
+`MinimumApplies(H, R)` is true. A false result exempts that lower bound, not the upper bound or
+the rest of the Constraint. It does not excuse invalid Constraint configuration. For Commit,
+only Always On or Enabled Switchable obligations are evaluated; this predicate cannot enable a
+Disabled Constraint or cause its evaluator to run.
 
 The caller supplies the final collection; the kernel does not construct a transaction view.
 For Commit, [prospective occurrence preparation](../validation/commit-validation-design-spec.md#67-prospective-commit-local-occurrence-collections)
@@ -1715,22 +1780,25 @@ They do not require a separate semantic IR or a persisted effective-descriptor r
 ### 6.5 Enforcement Traceability
 
 This document defines validity, not which checks a release enforces. Stable `DS-*` identifiers
-name semantic requirements; they do not encode foundation or feature classification, enabled
+name semantic requirements; they do not encode Always On or Switchable enforcement, enabled
 state, or implementation status.
 
-The [Commit validation specification](../validation/commit-validation-design-spec.md#12-foundation-checks-and-feature-obligations)
-owns that consumer's enforcement contract: interpretation checks run unconditionally, while
-feature obligations are selected by attachments and enabled through explicit registrations.
+The [Commit validation specification](../validation/commit-validation-design-spec.md#12-obligations-attachments-and-enforcement)
+owns that consumer's enforcement contract: Always On interpretation, lifecycle and Schema
+dependency-integrity checks run unconditionally within their scopes, while
+Switchable obligations are selected by attachments and enabled through persistent properties on
+the Rule or configured Constraint. Registrations select implementations for required execution.
 Disabling enforcement does not change the invariant or establish conformance. A successful
-Commit assessment proves only its foundation and applicable enabled checks passed; it must
-retain observations for disabled obligations separately from findings. Full conformance, as
+Commit assessment proves only its Always On and applicable enabled Switchable checks passed; it must
+ignore Disabled Switchable obligations without recording. Query definitions for their activation.
+Full conformance, as
 defined here, still requires every applicable semantic condition to hold.
 
 The kernel owns definitions and predicates. Commit owns triggers, subject discovery, bounded
 prospective inputs, obligation discovery, registration lookup, invocation and result aggregation.
 Commit must reuse kernel computations and predicates rather than define competing semantics.
 The [implementation plan](../validation/commit-validation-impl-plan.md) records delivery status
-and the unfinished foundation; this rule index is not evidence of completed enforcement.
+and the unfinished validation infrastructure; this rule index is not evidence of completed enforcement.
 
 ## 7. Validation Rule Index
 
@@ -1751,7 +1819,7 @@ and the unfinished foundation; this rule index is not evidence of completed enfo
 | `DS-KIND-005` | Descriptor holons, and only descriptor holons, use meta-type describers |
 | `DS-CONTRACT-001` | Redundant inherited-member declarations are prohibited |
 | `DS-CONTRACT-002` | Semantic member names are unique within each namespace |
-| `DS-CONTRACT-003` | Every effective member definition is well formed |
+| `DS-CONTRACT-003` | Every effective member definition supplies usable, unambiguous interpretation facts |
 | `DS-CONTRACT-004` | Contract members have the required instance kinds |
 | `DS-DEFAULT-001` | Only required properties declare defaults |
 | `DS-DEFAULT-002` | Every default conforms to its contextual ValueType and that type's effective constraints |
@@ -1770,7 +1838,7 @@ and the unfinished foundation; this rule index is not evidence of completed enfo
 | `DS-ENUM-002` | Stored enum tokens match canonical member names exactly |
 | `DS-ENUM-003` | Enum token changes never rewrite or alias persisted values |
 | `DS-CONFORM-001` | Every direct describing type is concrete |
-| `DS-CONFORM-002` | Minimum enforcement is member-specific for abstract descriptors |
+| `DS-CONFORM-002` | Minimum applicability is member-specific; presence/count checks are separate |
 | `DS-BIND-001` | Every populated property name binds uniquely |
 | `DS-BIND-002` | Every populated independently authored relationship name binds uniquely |
 | `DS-PROP-001` | Every enforced required property is explicitly present |

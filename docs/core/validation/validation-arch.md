@@ -30,8 +30,8 @@ specifications:
 | Concern | Authoritative document |
 |---|---|
 | Semantic, descriptor-aware decision to persist a staged Nursery | [Commit Validation Design Specification](commit-validation-design-spec.md) |
-| Foundation subject discovery and registration-based feature activation | [Commit algorithm and activation contract](commit-validation-design-spec.md#1-algorithm-overview) |
-| Candidate PRs for completing the validation foundation | [Commit Validation Implementation Plan](commit-validation-impl-plan.md) |
+| Infrastructure subject discovery and persistent obligation activation and implementation lookup | [Commit algorithm and activation contract](commit-validation-design-spec.md#1-algorithm-overview) |
+| Candidate PRs for completing the validation infrastructure | [Commit Validation Implementation Plan](commit-validation-impl-plan.md) |
 | Current progress on unfinished validation obligations | [Validation Obligation Status](validation-obligation-status.md) |
 | Delivered Commit baseline, history and phase closeout | [Commit Validation Delivery Closeout](commit-validation-closeout.md) |
 | Validation-extension schema shape and its Core boundary | [Validation Extension Schema Design Specification](validation-schema-design-spec.md) |
@@ -53,6 +53,13 @@ temporal, more social, or more dependent on open-world state.
 
 ### 2.2 Validation may use declarative rules, but not every requirement is a `ValidationRule`
 
+The [Commit terminology](commit-validation-design-spec.md#12-obligations-attachments-and-enforcement)
+uses **Obligation** for either a Rule or a configured Constraint, and **Attach** for declaring
+its applicability through `ValidationBindings` or `Constraints`. **Always On** and **Switchable**
+name enforcement categories; **validation infrastructure** names the shared machinery. These
+are architectural terms, not new holon types or schema properties. A consuming feature is a
+planning concept, not a validation subject classification.
+
 Validation rules give durable semantic identities to fixed or contextual checks such as
 required-property presence, value-kind conformance, and relationship endpoint compatibility. A
 configured definitional invariant such as length, range, or cardinality is instead a first-class
@@ -67,12 +74,24 @@ The architecture distinguishes:
 - fixed platform invariants; and
 - temporal governance or evolution policy.
 
-Within Commit, foundation checks protect workset identity, descriptor structure and usable
-interpretation. They execute directly and cannot be disabled; their stable diagnostic codes need
-no schema attachment or feature registration. Feature obligations are additional semantic
-requirements whose attachments declare applicability and whose registrations control enforcement.
-A built-in implementation is not necessarily a foundation check: classification depends on what
-it protects, not where the checking code lives.
+Within Commit, Always On obligations protect interpretation, operation legality and invariants
+other supported operations rely upon unconditionally. Lifecycle safeguards and Schema dependency
+acyclicity are Always On, within their specified scopes. They require enforcement independently of whether their
+implementation uses registration, an intrinsic check or a guarantee by construction. Switchable obligations declare
+applicability through attachments and carry persistent Enabled/Disabled values on their Rule
+or configured Constraint holons. Implementation lookup is separate from policy and activation.
+An Always On obligation represented by a holon must carry Enabled; Disabled is invalid data.
+DS-ENUM-003 is Always On with a construction guarantee, rather than a separately invoked evaluator.
+DS-STRUCT-006, DS-KIND-001–005 and DS-CONTRACT-004 are Always On descriptor-model safeguards.
+DS-CONTRACT-003 owns Always On structural usability, while full member-definition conformance
+belongs to ordinary holon assessment. DS-CONFORM-002 computes the Always On `MinimumApplies`
+predicate. The underlying presence/count obligations own enforcement and activation. Neither
+structural usability nor minimum applicability reactivates separate Disabled obligations. Mutation-removal safety and
+whole-workset PVL preflight are Always On operation guards, separately from Switchable relationship
+conformance. The [Commit boundary](commit-validation-design-spec.md#362-structural-validity-and-minimum-applicability)
+defines those scopes. The relationship persistence spec owns the explicit
+[removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety);
+shared preparation does not merge them with relationship conformance.
 
 `ValidationRule` is therefore a declarative mechanism, not a universal representation of every
 validation requirement. Focused specifications decide which concerns are configured constraints,
@@ -89,7 +108,7 @@ executes `ValidationRule` holons.
 
 | Architectural layer or concern | `ValidationRule` role |
 |---|---|
-| Commit Validation | Runs foundation checks unconditionally, discovers effective `Constraints` and `ValidationBindings`, evaluates enabled feature obligations, and records disabled obligations separately. |
+| Commit Validation | Runs Always On checks unconditionally, discovers effective `Constraints` and `ValidationBindings`, evaluates enabled Switchable obligations, and records disabled obligations separately. |
 | Runtime Recognition | May later reuse rule identities or execution machinery, but has no defined `ValidationRule` execution contract yet. Its focused design must establish one if needed. |
 | Application, agreement, and social layers | May adopt `ValidationRule` where declarative, inspectable commitments are useful; they may also enforce workflow, authorization, or governance requirements through their own models. |
 | Descriptor kernel and other fixed Core semantics | Implement fixed semantic algorithms and invariants. They need not be represented by executable rule holons. |
@@ -106,12 +125,11 @@ implementations, result/evidence, `Validate`, rule sets, and non-Commit rule fam
 rule commitments applicable. Its exact Commit selection semantics are defined by the Commit
 Validation Design Specification.
 
-Declaration, attachment, registration and evaluation are separate. An obligation may be defined
-and attached before its evaluator exists, provided the runtime has an explicit disabled feature
-entry. A missing registration is an unexpected gap, not another way to disable a check. Static
-Commit activation is release-defined runtime metadata; it is not selected by a schema author,
-caller, transaction, or AgentSpace governance policy. The extension's future dynamic
-implementation model remains separate.
+Declaration, attachment, persistent activation and implementation lookup are separate. A
+Switchable obligation can be defined and attached before its evaluator exists, carrying Disabled
+on the holon. It is then skipped without recording. Enabled or Always On execution requires
+compatible support; missing support never changes activation implicitly. Definitions are read
+through exact bound versions under ordinary schema-data contracts, not per-request overrides.
 
 ### 2.5 Validation results are contextual evidence
 
@@ -119,9 +137,7 @@ A result records that a rule was evaluated over an identified subject in a parti
 produced an outcome. It does not, by itself, establish that the rule was appropriate, the context
 was complete, the implementation was trustworthy, or the result is still current.
 
-A disabled-obligation observation instead records that an applicable feature obligation was not
-evaluated. It is not evidence of conformance and is not a violation solely because enforcement
-was disabled.
+
 
 ## 3. Validation guarantee model
 
@@ -133,7 +149,7 @@ Descriptor-relative validation establishes that a subject conforms to its applic
 descriptor contract. Depending on scope, this can include required and permitted properties,
 value-kind and value constraints, local relationship typing, and instantiability.
 
-The stated scope matters: acceptance by a runtime with disabled feature obligations does not
+The stated scope matters: acceptance by a runtime with disabled Switchable obligations does not
 establish complete conformance to every declared descriptor requirement.
 
 It does not establish that the descriptor is currently recognized, socially legitimate, or active
@@ -166,12 +182,12 @@ It is a semantic acceptance decision for the local Commit, not peer consensus an
 Recognition. The Commit Validation Design Specification defines this guarantee, including its
 descriptor-aware rule traversal and bounded relationship scope.
 
-Acceptance requires applicable foundation checks and enabled feature obligations to complete
-without findings. Applicable disabled obligations are recorded as unenforced; they do not become
-findings or imply conformance. Enabled checks with unavailable required context block. Complete
-subject discovery is foundation behavior, independent of evaluator activation; missing subjects
+Acceptance requires applicable Always On checks and enabled Switchable obligations to complete
+without findings. Disabled Switchable obligations are skipped without recording; acceptance
+does not establish conformance to them. Enabled checks with unavailable required context block. Complete
+subject discovery is infrastructure behavior, independent of evaluator activation; missing subjects
 cannot be excused as disabled obligations. The implementation plan records unfinished shared
-discovery and activation machinery separately from feature evaluator delivery.
+discovery and activation machinery separately from Switchable obligation evaluator delivery.
 
 ### 3.5 Runtime Recognition
 
@@ -247,7 +263,8 @@ semantic requirements: a structurally valid Delete target does not establish `Al
 Runtime Recognition applies activation, governance, diagnostic, and recognition policy when data
 is read, navigated, projected, or used. A future focused specification must define its inputs,
 outcomes, caching/revalidation policy, and treatment of later cross-Space inverse conflicts.
-Its descriptor/type activation is not the release-defined enabling of Commit feature evaluators.
+Its descriptor/type activation is separate from the persistent activation property on Rule and
+configured Constraint holons used by Commit.
 
 ### 4.4 Application, agreement, and social layers
 
@@ -277,7 +294,7 @@ The Commit Validation Design Specification defines the exact inputs, dependency 
 selection, and canonical traversal for these subjects. In particular, it keeps intrinsic value
 validation independent of the property and holon that happen to contain that value.
 
-The foundation determines subjects before feature activation is applied. Relationship discovery
+The validation infrastructure determines subjects before Switchable obligation activation is applied. Relationship discovery
 includes additions, removals, omitted successor memberships and affected inverse endpoints.
 Features can add specialized prospective-membership inputs through shared preparation interfaces.
 Those inputs are required for enabled consumers; discovering a subject does not require executing
@@ -296,7 +313,7 @@ substitute descriptor content or establish validity. The
 states the detailed semantics. The
 [closeout record](commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
 preserves baseline enforcement and limits; the [implementation plan](commit-validation-impl-plan.md)
-proposes foundation PRs; the [status register](validation-obligation-status.md) tracks obligation progress. Each check names its subject and required
+proposes infrastructure PRs; the [status register](validation-obligation-status.md) tracks obligation progress. Each check names its subject and required
 supporting inputs; a supporting read neither schedules that holon's validation nor justifies a
 whole-Schema scan. Schema cycles, subject-local cross-schema references, and local-Space key
 uniqueness remain distinct obligations.
@@ -310,18 +327,18 @@ constraint types through `ApplicableToDescriptorTypes` and evaluated against the
 descriptor's `Extends` lineage. Malformed declarations remain independently blocking. Neither
 effective collection enables enforcement by its mere presence.
 
-| Check or registration state | Commit behavior |
+| Policy and authored activation | Commit behavior |
 | --- | --- |
-| Foundation check | Run directly, regardless of attachments or feature state; a violation blocks |
-| Applicable feature obligation with Enabled registration | Prepare required context and evaluate; a violation or inability to complete blocks |
-| Applicable feature obligation with Disabled registration | Record subject, obligation, provenance and reason as unenforced; demand no evaluator-only inputs |
-| Applicable feature obligation with missing registration | Block as unsupported; never silently treat it as disabled |
+| Always On | Enforce via registered or intrinsic route; Disabled on its schema holon is invalid |
+| Switchable Rule or Constraint carrying Enabled | Locate compatible code, prepare required context and evaluate or block |
+| Switchable Rule or Constraint carrying Disabled | Skip without lookup, evaluator-only preparation, evaluation or recording |
+| Missing or invalid persistent state | Block as a declaration defect; never infer Disabled |
+| Required registered execution without support | Block; implementation availability does not change authored activation |
 
-A historical rule identity can name a foundation diagnostic without requiring optional dispatch.
-The [Commit registration contract](commit-validation-design-spec.md#5-resolve-feature-registrations)
-owns keys, static population, implementation routes and exact lookup behavior. Rules select entries
-by encountered rule key; constraints select by concrete type, covering all applicable configured
-instances that entry selects. Enabling a shared evaluator does not permit per-instance exemptions.
+The [Commit lookup contract](commit-validation-design-spec.md#5-read-activation-and-locate-implementations)
+owns the detailed order. Rule keys select implementations; concrete Constraint type keys select
+shared evaluators. Each configured Constraint carries its own state. All attachments to the same
+exact obligation version share its state, but sharing an evaluator does not couple activation.
 
 Above-PVL validation reuses shared effective-schema computation rather than
 independently traversing inheritance per rule. The
@@ -340,7 +357,8 @@ Implementation modes may include:
 - human or social review.
 
 These modes describe the broader landscape. Commit currently specifies static release-defined
-registration selection; its disabled state is not advisory execution. Dynamic selection, caller
+implementation lookup. Persistent Disabled on a Switchable Rule or Constraint skips enforcement
+without advisory evaluation or result recording. Dynamic selection, caller
 profiles and other engines are not introduced by that state.
 
 An implementation mode must state its context requirements, determinism bounds, authority, and
@@ -371,10 +389,11 @@ Commit validation uses transient runtime state and diagnostics to decide persist
 not automatically part of persisted holon content. Other layers may persist evidence when a
 separate design establishes why it is useful and how it is interpreted.
 
-Completed Commit assessments distinguish blocking findings from disabled-obligation observations.
-The latter identify unenforced requirements separately on accepted and rejected responses and do
-not contribute to violation counts. Outcomes are relative to the runtime release/registration
-configuration; enabling an obligation does not retrospectively certify previously accepted data.
+Commit records findings for required assessments. Disabled Switchable obligations produce no
+report or response records; query Rule and Constraint definitions to inspect their persistent
+state. Acceptance does not certify an obligation that was skipped. Enabling a later definition
+version does not retrospectively certify earlier data. Runtime implementation configuration and
+exact authored activation versions remain distinct inputs, not a caller-controlled profile.
 
 Possible durable evidence includes signed import reports, steward approvals, external audits,
 publication certification, deferred-review completion, and dispute records. Receipt verification
