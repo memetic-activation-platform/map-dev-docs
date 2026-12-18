@@ -8,7 +8,7 @@ preserves the dated baseline and delivery history.
 
 ## Dashboard
 
-[![Count-based validation dashboard: implementation support, recorded enforcement and activation status](../media/validation-obligation-dashboard.svg)](../media/validation-obligation-dashboard.html)
+[![Count-based validation dashboard: implementation support, recorded enforcement and activation status](../media/validation-obligation-dashboard.png)](../media/validation-obligation-dashboard.html)
 
 [Open the expandable dashboard](../media/validation-obligation-dashboard.html).
 Completion is by inventory-row count, with no credit for partial support. The inventories overlap
@@ -16,8 +16,10 @@ and have separate denominators; these percentages do not measure production read
 
 The tables below are the source of the dashboard counts. After changing support, enforcement,
 infrastructure status or the evidence date, run `python3 tools/update-validation-dashboard.py` from
-the repository root and commit both generated files with the register. Run
-`python3 tools/update-validation-dashboard.py --check` to detect stale outputs. Dashboard layout is
+the repository root. Regenerate the PNG preview from the updated SVG, and commit the HTML, SVG
+and PNG with the register. The PNG can also be uploaded directly to Discord. Run
+`python3 tools/update-validation-dashboard.py --check` to detect stale HTML/SVG outputs; this check
+does not validate the PNG. Dashboard layout is
 maintained in `docs/core/media/validation-obligation-dashboard.html.in`; generation uses only Python's
 standard library. Persistent activation remains explicitly unrecorded until its evidence is supplied.
 
