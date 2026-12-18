@@ -615,6 +615,9 @@ implementation evidence is recorded.
 | Enabled/Disabled persists on each exact Rule or configured Constraint; sharing an evaluator does not couple instance activation | 2026-12-17 | [Activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract) |
 | Disabled Switchable obligations are ignored, with no observation, count or response metadata | 2026-12-17 | [Assessment results](commit-validation-design-spec.md#81-findings-and-assessment-results) |
 | F4 makes descriptor/conformance separation explicit; F5 adds whole-workset PVL preflight; five candidate PRs total 24 Planned Dev Points | 2026-12-17 | [Forward plan](commit-validation-impl-plan.md#1-scope-and-sequence) |
+| Source-binding package: a holon's explicit `ComponentOf`/`RuleOf` owner, otherwise its declaring file's Schema. This replaces the interim manifest-import-package unit. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); TDL specification §6 ([DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123)) |
+| `Predecessor` is ancestry recorded by infrastructure, not an authored key reference. TDL rejects authoring it, and the static and runtime ([#836](https://github.com/evomimic/map-holons/issues/836)) dependency checks exclude it. Authored Schema-release ancestry is deferred to schema-evolution design. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); TDL specification §6 ([DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123)) |
+| Static source verification analyzes the repository corpus as one compilation. Keys are unique across that corpus, which is stricter than the per-closure uniqueness in Schema Design §9.6. `DependsOn` cycles are reported statically, ahead of runtime DS-SCHEMA-001. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); Schema Design §9.6 and §14 ([DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123)) |
 | Exact-version activation remains with existing lineages; decide the initial Core Enabled set before long-running persistent-space production readiness. F2 requires explicitly authored activation values. | 2026-12-18 | [Activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract); [readiness decision](validation-obligation-status.md#7-long-running-persistent-space-readiness) |
 
 <a id="appendix-c-baseline-rule-execution-map"></a>
@@ -929,6 +932,8 @@ separates exact references, independent selection and adopted configuration sele
 - **Open:** 358 generated instances (Theme instances, design tokens, visualizers) have no
   `ComponentOf` or `RuleOf`. Dependency-driven loading needs a Schema owner or another unit for
   them; until then the source-binding check treats the manifest import package as their unit.
+  *Decided December 17: the source-binding unit is the declaring file's Schema
+  ([decision record](#6-decision-record)). Dependency-driven loading may still assign owners.*
 
 **Retained acceptance.** Schema verification gates source binding for canonical packages. A
 combined successful load or ordinary saved-key lookup is not accepted as proof of scoped binding.
