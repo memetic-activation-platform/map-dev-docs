@@ -1218,7 +1218,7 @@ there is no aggregate validation milestone.
 These principles guide planning and delivery from this closeout forward. Use them when assigning
 the remaining work and planning new features: each feature delivers the validation needed to
 support its behavior. The [closeout record](commit-validation-closeout.md) preserves delivery history; the [status register](validation-obligation-status.md)
-records current unfinished obligations.
+records the complete current obligation inventory, including delivered support and enforcement.
 
 - A capability is complete only when it shows an observable accept or reject outcome for a real
   holon through a real consumer path, with its validation running on public Commit.

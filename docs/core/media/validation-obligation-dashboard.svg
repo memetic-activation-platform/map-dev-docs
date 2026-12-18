@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" role="img" aria-labelledby="title desc">
+<title id="title">Validation obligation implementation dashboard</title>
+<desc id="desc">Count-based implementation support and recorded enforcement. Partial support earns no completion credit. Inventories overlap and are not combined. Persistent activation is unrecorded.</desc>
+<rect width="1080" height="760" rx="16" fill="#ffffff"/>
+<g font-family="system-ui, sans-serif" fill="#172b39">
+<text x="32" y="36" font-size="12" fill="#536575" font-weight="500">MAP / VALIDATION DELIVERY</text>
+<text x="32" y="78" font-size="31" fill="#172b39" font-weight="500">Implemented support, by obligation count</text>
+<text x="32" y="105" font-size="13" fill="#536575" font-weight="400">Register review: December 18, 2026 · Equal weight per row · Partial support earns no completion credit</text>
+<rect x="32" y="132" width="324" height="224" rx="12" fill="#f1f5f8"/>
+<text x="52" y="166" font-size="19" fill="#172b39" font-weight="500">Rules</text>
+<text x="52" y="225" font-size="48" fill="#172b39" font-weight="500">68.1%</text>
+<text x="52" y="253" font-size="14" fill="#172b39" font-weight="400">32 of 47 fully supported</text>
+<rect x="52.000" y="278" width="193.362" height="12" fill="#16776b"/>
+<rect x="245.362" y="278" width="36.255" height="12" fill="#c18a32"/>
+<rect x="281.617" y="278" width="54.383" height="12" fill="#dce4ea"/>
+<text x="52" y="321" font-size="13" fill="#172b39" font-weight="400">32 full    6 partial    9 missing</text>
+<rect x="378" y="132" width="324" height="224" rx="12" fill="#f1f5f8"/>
+<text x="398" y="166" font-size="19" fill="#172b39" font-weight="500">Constraint types</text>
+<text x="398" y="225" font-size="48" fill="#172b39" font-weight="500">85.7%</text>
+<text x="398" y="253" font-size="14" fill="#172b39" font-weight="400">6 of 7 fully supported</text>
+<rect x="398.000" y="278" width="243.429" height="12" fill="#16776b"/>
+<rect x="641.429" y="278" width="40.571" height="12" fill="#c18a32"/>
+<text x="398" y="321" font-size="13" fill="#172b39" font-weight="400">6 full    1 partial    0 missing</text>
+<rect x="724" y="132" width="324" height="224" rx="12" fill="#f1f5f8"/>
+<text x="744" y="166" font-size="19" fill="#172b39" font-weight="500">Built-in checks</text>
+<text x="744" y="225" font-size="48" fill="#172b39" font-weight="500">81.8%</text>
+<text x="744" y="253" font-size="14" fill="#172b39" font-weight="400">9 of 11 fully supported</text>
+<rect x="744.000" y="278" width="232.364" height="12" fill="#16776b"/>
+<rect x="976.364" y="278" width="25.818" height="12" fill="#c18a32"/>
+<rect x="1002.182" y="278" width="25.818" height="12" fill="#dce4ea"/>
+<text x="744" y="321" font-size="13" fill="#172b39" font-weight="400">9 full    1 partial    1 missing</text>
+<text x="32" y="383" font-size="13" fill="#536575" font-weight="400">Separate inventories · Overlapping coverage · No combined completion percentage</text>
+<text x="32" y="431" font-size="22" fill="#172b39" font-weight="500">Support ≠ enforcement ≠ activation</text>
+<text x="32" y="476" font-size="15" fill="#172b39" font-weight="400">Rules active or guaranteed</text>
+<rect x="435.000" y="465" width="238.298" height="12" fill="#16776b"/>
+<rect x="673.298" y="465" width="14.894" height="12" fill="#c18a32"/>
+<rect x="688.191" y="465" width="96.809" height="12" fill="#dce4ea"/>
+<text x="816" y="476" font-size="19" fill="#172b39" font-weight="500">32 / 47 · 68.1%</text>
+<text x="32" y="533" font-size="15" fill="#172b39" font-weight="400">Constraint types invoked in production</text>
+<rect x="435.000" y="522" width="100.000" height="12" fill="#16776b"/>
+<rect x="535.000" y="522" width="250.000" height="12" fill="#dce4ea"/>
+<text x="816" y="533" font-size="19" fill="#172b39" font-weight="500">2 / 7 · 28.6%</text>
+<text x="32" y="590" font-size="15" fill="#172b39" font-weight="400">Infrastructure bundles complete</text>
+<rect x="435.000" y="579" width="350.000" height="12" fill="#dce4ea"/>
+<text x="816" y="590" font-size="19" fill="#172b39" font-weight="500">0 / 5 · 0.0%</text>
+<text x="32" y="640" font-size="15" fill="#172b39" font-weight="400">Persistent Enabled / Disabled</text>
+<text x="435" y="640" font-size="16" fill="#172b39" font-weight="500">Unrecorded · F2 pending</text>
+<text x="32" y="695" font-size="12" fill="#536575" font-weight="400">Source: Validation Obligation Status · Runtime evidence: 919a24e</text>
+<text x="32" y="720" font-size="12" fill="#536575" font-weight="400">Recorded support; no new comprehensive runtime audit · Activation values unknown, not zero</text>
+</g></svg>

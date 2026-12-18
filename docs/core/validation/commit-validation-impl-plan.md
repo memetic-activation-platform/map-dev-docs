@@ -6,8 +6,9 @@ Commit guards described by the
 specification for runtime contracts rather than restating them.
 
 The [delivery closeout record](commit-validation-closeout.md) owns baseline evidence and history.
-The [obligation status register](validation-obligation-status.md) tracks unfinished work and delivery
-evidence. The bundles below are candidates; owners and implementation issues are not yet assigned.
+The [obligation status register](validation-obligation-status.md) tracks the complete obligation
+inventory, current enforcement and delivery evidence, including delivered obligations. The bundles
+below are candidates; owners and implementation issues are not yet assigned.
 
 ## 1. Scope and sequence
 
