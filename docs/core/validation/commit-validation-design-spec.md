@@ -1,22 +1,16 @@
 # MAP Commit Validation Design Specification
 
-![Commit validation algorithm](../media/commit-validation-algorithm.png)
+This specification defines how Commit Validation decides whether the holons staged in a
+transaction may be persisted. It covers subject and obligation discovery, enforcement policy,
+persistent activation, input preparation, evaluation and the final all-or-nothing Commit decision.
+Checks assess each holon's data and permitted changes to the graph, including effects on related
+holons; any finding rejects the complete workset before writes.
 
-[Scalable SVG version](../media/commit-validation-algorithm.svg)
-
-Commit Validation decides whether the holons staged in a transaction may be persisted. It checks
-that each holon's data—its properties, values and relationships—conforms to its type under the
-applicable enforcement policy, and that changes to the holon graph, including effects on related
-holons, are ones the schema allows. Commit is all-or-nothing: a violation rejects the workset
-before any write.
-
-Each check assesses a *subject*: a holon, property, value, array element, relationship occurrence
-or directional relationship collection. Some obligations are **Always On**, because data cannot
-be interpreted or safely changed without them. Others are **Switchable**: each is Enabled or
-Disabled in its own Rule or configured Constraint definition, so enforcement can be delivered
-feature by feature. A successful assessment establishes satisfaction only of applicable Always On
-checks and Switchable obligations Enabled in the exact definitions used, within the assessed
-scope. It makes no conformance claim about Disabled obligations.
+The [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) define what
+makes descriptors and holons valid; this document defines how Commit enforces those semantics.
+DeleteHolon, storage/Integrity PVL and static schema verification retain their separate contracts;
+section 2 explains their boundaries and how bootstrap and report-only assessment reuse Commit's
+validation infrastructure.
 
 > **Status:** Draft — target design
 >
@@ -24,16 +18,11 @@ scope. It makes no conformance claim about Disabled obligations.
 > The [closeout record](commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
 > preserves the delivered baseline and its limits. The [implementation plan](commit-validation-impl-plan.md)
 > proposes infrastructure PRs; the [status register](validation-obligation-status.md) tracks obligation progress.
->
-> This specification defines MAP's semantic, descriptor-aware Commit Validation: the validation
-> that determines whether a complete staged Nursery may be persisted.
 
-The [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md) define
-what makes descriptors and holons valid. This specification defines how Commit discovers subjects,
-selects checks, prepares inputs and enforces those semantics. Semantic summaries here identify
-consumers of the kernel contract; they do not define a second set of rules.
 
 ## Contents
+
+[Terminology](#terminology)
 
 1. [Algorithm overview](#1-algorithm-overview)
 2. [Validation triggers and scope](#2-validation-triggers-and-scope)
@@ -49,68 +38,28 @@ Appendices: [implementation boundaries](#appendix-a-shared-implementation-bounda
 [authority and invariants](#appendix-b-authority-and-invariants),
 [conformance scenarios](#appendix-c-conformance-scenarios).
 
-<a id="6-core-commit-validation-algorithm"></a>
-
-## 1. Algorithm overview
-
-Commit derives the live validation and node-persistence candidate set from the complete Nursery and
-executes a fresh validation pass over every candidate. It prepares replacement validation state and
-finding collections without altering operational errors and does not use prior `ValidationState`
-to skip a candidate.
-
-<a id="assessment-pass"></a>
-
-### 1.1 Assessment algorithm
-
-The pass proceeds in these stages. Subject order is deterministic, and this algorithm applies to
-the complete live Nursery workset:
-
-1. **Discover subjects and usable contracts.** Enumerate holons, properties, values, array elements,
-   relevant aggregates, relationship occurrences and affected directional buckets, including empty
-   buckets and inverse endpoints. Run Always On checks while resolving the exact identities,
-   governing descriptors and lossless effective contracts. Supporting reads do not by themselves
-   schedule unrelated subjects. Failure of required discovery or interpretation blocks assessment.
-2. **Discover obligations and determine enforcement.** Read effective constraints and rule bindings
-   for each subject, retaining exact obligation versions and provenance. Determine Always On or
-   Switchable policy independently of implementation lookup, and read each schema obligation's
-   persistent activation property. Missing or invalid activation data blocks; Disabled is not
-   inferred from missing support. Skip explicitly Disabled Switchable obligations without recording them.
-   For every obligation requiring evaluation, resolve its registered implementation, intrinsic
-   route or construction guarantee; missing required support blocks. Discovery remains complete when obligations are Disabled.
-
-3. **Prepare required evaluation inputs.** Prepare typed configuration, prospective selected
-   relationship views and other bounded context consumed by enabled obligations. Staged
-   descriptors, rules and configured constraints receive their own Always On checks and enabled Switchable checks.
-   Do not substitute saved predecessors for staged definitions or impose whole-Schema scans.
-   Missing required inputs block the affected enabled checks with explaining findings.
-4. **Evaluate enabled obligations.** Check compatible placements and dispatch registered rules
-   and constraint evaluators independently, with exact identities and contribution provenance.
-   Disabled Switchable obligations are skipped without recording. Always On checks use their
-   specified registered, intrinsic or construction mechanism and cannot be disabled by another obligation's state.
-5. **Evaluate bounded aggregates.** Run enabled multi-subject checks over the prepared Commit-local
-   view, including affected inverse buckets. Required unavailable authority produces a dependency
-   or coordination finding. A deferred remote inverse does not by itself make local publication
-   incomplete.
-6. **Decide and persist.** Accept only when required Always On checks and enabled Switchable checks completed
-   without findings. Any finding rejects the complete workset before writing. Ignore Disabled
-   Switchable obligations without recording them. Replace validation state and
-   findings together; a `Validated` observation means success under this assessment's activation
-   configuration, not conformance to disabled obligations. Persist only this attempt's assessed
-   workset. Entries committed by an earlier successful call are not revisited, and confirmed
-   rollback leaves no committed prefix to resume.
-
-Mutations may mark a prior observed result `ValidationRequired`. Commit does not use that state
-to select or omit work. Aggregate checks may invalidate a previously `Validated` holon.
-
-Resolving exactly one usable `DescribedBy` is an unconditional interpretation requirement.
-Generic relationship-cardinality evaluation remains a separate Switchable obligation. Disabling
-that evaluator cannot make an absent or ambiguous governing descriptor usable.
+<a id="12-obligations-attachments-and-enforcement"></a>
 
 <a id="foundation-checks-and-feature-obligations"></a>
 
 <a id="12-foundation-checks-and-feature-obligations"></a>
 
-### 1.2 Obligations, attachments and enforcement
+## Terminology
+
+The infographic shows how Rules and Constraints apply to subjects through attachments, how
+policy and persistent activation determine which checks are required, and how implementations
+are located. Read it from applicability through enforcement to assessment; the definitions below
+explain each term.
+
+![Validation terminology: obligations, attachments, enforcement policy, activation and implementation mechanisms](../media/validation-terminology-infographic.png)
+
+Each check assesses a *subject*: a holon, property, value, array element, relationship occurrence
+or directional relationship collection. Some obligations are **Always On**, because data cannot
+be interpreted or safely changed without them. Others are **Switchable**: each is Enabled or
+Disabled in its own Rule or configured Constraint definition, so enforcement can be delivered
+feature by feature. A successful assessment establishes satisfaction only of applicable Always On
+checks and Switchable obligations Enabled in the exact definitions used, within the assessed
+scope. It makes no conformance claim about Disabled obligations.
 
 **Obligation** is the collective term for a validation **Rule** or a configured **Constraint**:
 both specify a requirement that a subject must satisfy. The term lets this specification discuss
@@ -196,6 +145,67 @@ rejection evidence, and an authored change to Enabled on the relevant Rule or co
 Constraint. Different configured Constraints of one concrete type can have different states;
 sharing an evaluator does not couple their activation. Every effective attachment to the same
 exact obligation version observes the same property value.
+
+<a id="6-core-commit-validation-algorithm"></a>
+
+## 1. Algorithm overview
+
+![Commit validation algorithm](../media/commit-validation-algorithm.png)
+
+[Scalable SVG version](../media/commit-validation-algorithm.svg)
+
+Commit derives the live validation and node-persistence candidate set from the complete Nursery and
+executes a fresh validation pass over every candidate. It prepares replacement validation state and
+finding collections without altering operational errors and does not use prior `ValidationState`
+to skip a candidate.
+
+<a id="assessment-pass"></a>
+
+### 1.1 Assessment algorithm
+
+The pass proceeds in these stages. Subject order is deterministic, and this algorithm applies to
+the complete live Nursery workset:
+
+1. **Discover subjects and usable contracts.** Enumerate holons, properties, values, array elements,
+   relevant aggregates, relationship occurrences and affected directional buckets, including empty
+   buckets and inverse endpoints. Run Always On checks while resolving the exact identities,
+   governing descriptors and lossless effective contracts. Supporting reads do not by themselves
+   schedule unrelated subjects. Failure of required discovery or interpretation blocks assessment.
+2. **Discover obligations and determine enforcement.** Read effective constraints and rule bindings
+   for each subject, retaining exact obligation versions and provenance. Determine Always On or
+   Switchable policy independently of implementation lookup, and read each schema obligation's
+   persistent activation property. Missing or invalid activation data blocks; Disabled is not
+   inferred from missing support. Skip explicitly Disabled Switchable obligations without recording them.
+   For every obligation requiring evaluation, resolve its registered implementation, intrinsic
+   route or construction guarantee; missing required support blocks. Discovery remains complete when obligations are Disabled.
+
+3. **Prepare required evaluation inputs.** Prepare typed configuration, prospective selected
+   relationship views and other bounded context consumed by enabled obligations. Staged
+   descriptors, rules and configured constraints receive their own Always On checks and enabled Switchable checks.
+   Do not substitute saved predecessors for staged definitions or impose whole-Schema scans.
+   Missing required inputs block the affected enabled checks with explaining findings.
+4. **Evaluate enabled obligations.** Check compatible placements and dispatch registered rules
+   and constraint evaluators independently, with exact identities and contribution provenance.
+   Disabled Switchable obligations are skipped without recording. Always On checks use their
+   specified registered, intrinsic or construction mechanism and cannot be disabled by another obligation's state.
+5. **Evaluate bounded aggregates.** Run enabled multi-subject checks over the prepared Commit-local
+   view, including affected inverse buckets. Required unavailable authority produces a dependency
+   or coordination finding. A deferred remote inverse does not by itself make local publication
+   incomplete.
+6. **Decide and persist.** Accept only when required Always On checks and enabled Switchable checks completed
+   without findings. Any finding rejects the complete workset before writing. Ignore Disabled
+   Switchable obligations without recording them. Replace validation state and
+   findings together; a `Validated` observation means success under this assessment's activation
+   configuration, not conformance to disabled obligations. Persist only this attempt's assessed
+   workset. Entries committed by an earlier successful call are not revisited, and confirmed
+   rollback leaves no committed prefix to resume.
+
+Mutations may mark a prior observed result `ValidationRequired`. Commit does not use that state
+to select or omit work. Aggregate checks may invalidate a previously `Validated` holon.
+
+Resolving exactly one usable `DescribedBy` is an unconditional interpretation requirement.
+Generic relationship-cardinality evaluation remains a separate Switchable obligation. Disabling
+that evaluator cannot make an absent or ambiguous governing descriptor usable.
 
 ## 2. Validation triggers and scope
 
