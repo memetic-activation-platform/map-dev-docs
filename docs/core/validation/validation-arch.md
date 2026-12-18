@@ -108,7 +108,7 @@ executes `ValidationRule` holons.
 
 | Architectural layer or concern | `ValidationRule` role |
 |---|---|
-| Commit Validation | Runs Always On checks unconditionally, discovers effective `Constraints` and `ValidationBindings`, evaluates enabled Switchable obligations, and records disabled obligations separately. |
+| Commit Validation | Runs Always On checks unconditionally, discovers effective `Constraints` and `ValidationBindings`, evaluates Enabled Switchable obligations, and ignores Disabled obligations without recording them. |
 | Runtime Recognition | May later reuse rule identities or execution machinery, but has no defined `ValidationRule` execution contract yet. Its focused design must establish one if needed. |
 | Application, agreement, and social layers | May adopt `ValidationRule` where declarative, inspectable commitments are useful; they may also enforce workflow, authorization, or governance requirements through their own models. |
 | Descriptor kernel and other fixed Core semantics | Implement fixed semantic algorithms and invariants. They need not be represented by executable rule holons. |

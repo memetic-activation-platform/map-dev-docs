@@ -4,10 +4,19 @@
 
 [Scalable SVG version](../media/commit-validation-algorithm.svg)
 
-Subjects are discovered even when their Switchable obligations are disabled. Always On checks
-are unconditional; a failed interpretation blocks dependent work while independent checks continue.
-An assessment discovers subjects and obligations before its final decision. Disabled Switchable
-obligations are skipped without recording observations, findings or response metadata.
+Commit Validation decides whether the holons staged in a transaction may be persisted. It checks
+that each holon's data—its properties, values and relationships—conforms to its type under the
+applicable enforcement policy, and that changes to the holon graph, including effects on related
+holons, are ones the schema allows. Commit is all-or-nothing: a violation rejects the workset
+before any write.
+
+Each check assesses a *subject*: a holon, property, value, array element, relationship occurrence
+or directional relationship collection. Some obligations are **Always On**, because data cannot
+be interpreted or safely changed without them. Others are **Switchable**: each is Enabled or
+Disabled in its own Rule or configured Constraint definition, so enforcement can be delivered
+feature by feature. A successful assessment establishes satisfaction only of applicable Always On
+checks and Switchable obligations Enabled in the exact definitions used, within the assessed
+scope. It makes no conformance claim about Disabled obligations.
 
 > **Status:** Draft — target design
 >
@@ -30,7 +39,7 @@ consumers of the kernel contract; they do not define a second set of rules.
 2. [Validation triggers and scope](#2-validation-triggers-and-scope)
 3. [Determine subjects and run Always On checks](#3-determine-subjects-and-run-always-on-checks)
 4. [Discover obligations](#4-discover-obligations)
-5. [Resolve Switchable obligation registrations](#5-resolve-switchable-obligation-registrations)
+5. [Read activation and locate implementations](#5-read-activation-and-locate-implementations)
 6. [Prepare evaluation inputs](#6-prepare-evaluation-inputs)
 7. [Invoke implementations](#7-invoke-implementations)
 8. [Collect results, decide and persist](#8-collect-results-decide-and-persist)
@@ -83,8 +92,8 @@ the complete live Nursery workset:
    or coordination finding. A deferred remote inverse does not by itself make local publication
    incomplete.
 6. **Decide and persist.** Accept only when required Always On checks and enabled Switchable checks completed
-   without findings. Any finding rejects the complete workset before writing. Record disabled
-   obligations separately, without adding to the violation count. Replace validation state and
+   without findings. Any finding rejects the complete workset before writing. Ignore Disabled
+   Switchable obligations without recording them. Replace validation state and
    findings together; a `Validated` observation means success under this assessment's activation
    configuration, not conformance to disabled obligations. Persist only this attempt's assessed
    workset. Entries committed by an earlier successful call are not revisited, and confirmed
@@ -800,7 +809,8 @@ exactly one usable authored `ValueType` or usable contextual resolution. The con
 descriptor governs the value. This selection is distinct from inherited property-member
 contributions in a HolonType contract, whose repetitions and conflicts retain their evidence.
 Enabled native-kind rules own representation mismatch findings; the shared attachment traversal
-evaluates enabled constraint registrations. The property handler repeats neither. Value-constraint findings use the canonical
+evaluates configured Constraints carrying Enabled through compatible registrations. The property
+handler repeats neither. Value-constraint findings use the canonical
 `PropertyValueConformance` identity as `rule_key` whether or not its handler is bound; binding
 neither activates nor suppresses evaluation.
 
@@ -1206,6 +1216,22 @@ saved activation value, a process-local registry flag or a per-request override.
 activation are ordinary persistent schema-data changes governed by existing authoring and
 versioning contracts. Merely changing implementation availability does not alter those values.
 Enabling an obligation does not retrospectively certify or migrate earlier data.
+
+**Existing lineages retain their versioned activation.** A successful Commit establishes
+satisfaction of applicable Always On checks and the Switchable obligations Enabled in the exact
+definitions used, within its assessed scope. Under
+[governing-descriptor continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity),
+a holon's successors retain its first-published exact descriptor version. They therefore retain
+the activation values reached through that descriptor's unchanged exact obligation references.
+Publishing an Enabled successor of a Rule or Constraint does not make existing references select
+it, and publishing a new descriptor does not retype existing holon lineages.
+
+For example, descriptor D0 references Disabled Constraint C0, and H0 is first published under D0.
+Publishing Enabled C1 and descriptor D1 referencing C1 does not change H0's governor. A successor
+H1 still uses D0/C0 and skips C0. A new lineage first published under D1 uses C1. No migration or
+retyping mechanism is defined here; enabling a new schema release is not a global switch for
+existing lineages. The [persistent-space readiness decision](validation-obligation-status.md#7-long-running-persistent-space-readiness)
+tracks which obligations must already be Enabled before production lineages are established.
 
 Always On requirements remain mandatory independently of those data changes. A schema holon
 representing one must carry Enabled; Disabled produces an invalid-declaration finding. This does
@@ -2093,8 +2119,11 @@ to a future Relationship Coordination capability.
 ## 9. Check catalogs
 
 These tables index the intended check families and their execution contracts. They do not
-report delivered implementation or enabled status; the implementation plan owns that dated
-inventory. Stable identifiers name the invariants and do not encode activation classification.
+report delivered implementation or enabled status. The
+[closeout inventory](commit-validation-closeout.md#3-full-baseline-enforcement-inventory) owns the
+dated baseline; the [status register](validation-obligation-status.md) owns current delivery progress.
+Persistent activation is read from the exact Rule or Constraint definitions, not inferred from
+either inventory. Stable identifiers name the invariants and do not encode activation classification.
 A historical schema rule name can attribute an Always On finding without making that check
 a registered Switchable obligation.
 

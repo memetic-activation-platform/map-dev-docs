@@ -4,7 +4,7 @@
 [Commit Validation Design Specification](commit-validation-design-spec.md) and the
 [Commit Validation Implementation Plan](commit-validation-impl-plan.md) remain authoritative. Each
 group below becomes binding only when the issue or plan section that owns it adopts it. Retire this
-document once #903 is delivered and the relevant foundation and feature issues have adopted Groups C and D.
+document once #903 is delivered and the relevant infrastructure and consuming feature issues have adopted Groups C and D.
 
 **Baseline:** map-holons `main` at `919a24e`, the PR #910 (#834) merge. Reviewed 2026-12-14.
 Measurements come from the recorded captures under [performance evidence](../performance/evidence/)
@@ -77,7 +77,7 @@ Every proposal keeps the design specification's preparation contract:
 - a saving means removed demand. Batching that only reduces backend calls, or work moved to another
   phase, is not a saving. Report logical demand, traversed memberships, content reads and
   computations alongside latency, compared only between captures at matching cache capacity and
-  foundation.
+  runtime configuration.
 
 Each new validation product adds a `PreparationEdge` demand event and a post-construction
 zero-read regression test, following the existing preparation tests.
@@ -87,20 +87,20 @@ zero-read regression test, following the existing preparation tests.
 Code locations are map-holons functions. Line numbers drift, so search by function name. The table
 gives each item's status and owner; the notes below it give the detail. **Planned** means an open
 issue adopts the item. **Proposed** means no issue or plan section has adopted it yet. Owners
-named as destinations refer to the feature obligations retained at closeout:
+named as destinations refer to the obligation-specific requirements retained at closeout:
 [semantic key authoring and persistence](commit-validation-closeout.md#c2-key-authoring-and-enforcement)
-and [relationship feature obligations](commit-validation-closeout.md#c5-relationship-obligations).
-The [unfinished foundation delivery](commit-validation-impl-plan.md#2-candidate-prs)
-owns unconditional subject discovery. These proposals do not establish that the foundation is
-complete. Foundation-required identity/scope facts remain separate from optional evaluator demand;
-disabled registrations must not trigger evaluator-only reads. An optimization is not itself a
-foundation closeout requirement.
+and [relationship obligations](commit-validation-closeout.md#c5-relationship-obligations).
+The [unfinished validation infrastructure delivery](commit-validation-impl-plan.md#2-candidate-prs)
+owns unconditional subject discovery. These proposals do not establish that the infrastructure is
+complete. Required subject identity/scope facts remain separate from evaluator-only demand;
+Disabled Switchable obligations must not trigger evaluator-only reads. An optimization is not
+itself a delivery-phase closeout requirement.
 
 | ID | Optimization | Status | Issue or requirement destination |
 | --- | --- | --- | --- |
 | O1 | Candidate table | Lifecycle part delivered; the rest proposed | #834; then the semantic key handoff |
 | O2 | Owner-evidence reverse index | Delivered | #888 |
-| O3 | Authored occurrence index | Proposed | Foundation discovery where adopted; consuming relationship features |
+| O3 | Authored occurrence index | Proposed | Infrastructure subject discovery where adopted; consuming relationship features |
 | O4 | Relationship facts on `PreparedRelationship` | First facts delivered; the rest planned or proposed | #834; #897; consuming relationship features |
 | O5 | Key-rule products | Proposed | Semantic key handoff |
 | O6 | Composition input provider | Proposed | Semantic key handoff |
@@ -167,7 +167,7 @@ it too.
 
 ### O7 — Target table
 
-Collect exact targets required by foundation discovery or enabled-check demand, deduplicate and
+Collect exact targets required by infrastructure subject discovery or enabled-check demand, deduplicate and
 read each required saved target once during construction. Do not hydrate targets or acquire key
 inputs merely because an obligation is attached but disabled. The table holds facts about targets;
 order and repetition stay in O3.
@@ -239,13 +239,13 @@ It needs no startup index.
 | A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892) | Delivered |
 | B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
 | C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-closeout.md#c2-key-authoring-and-enforcement) | Proposed |
-| D | O3, the rest of O4 and O7, O9 (d) | [Foundation discovery](commit-validation-impl-plan.md#2-candidate-prs) for required subject facts; [consuming relationship features](commit-validation-closeout.md#c5-relationship-obligations) for evaluation context; coordinate with RC3 (#895) | Proposed |
+| D | O3, the rest of O4 and O7, O9 (d) | [Infrastructure subject discovery](commit-validation-impl-plan.md#2-candidate-prs) for required subject facts; [consuming relationship features](commit-validation-closeout.md#c5-relationship-obligations) for evaluation context; coordinate with RC3 (#895) | Proposed |
 | E | O1's lifecycle table and O4's first facts | [map-holons #834](https://github.com/evomimic/map-holons/issues/834), [PR #910](https://github.com/evomimic/map-holons/pull/910) | Delivered |
 | F | O10 (b) | Decide after Group B is measured | Undecided |
 
 Group B is independent and can proceed when a functional workload makes validation reads worth
 removing. Groups C and D are proposal buckets, not aggregate projects. Feature evaluators adopt
-the inputs they need; foundation discovery may adopt shared indexing needed for subject identity
+the inputs they need; infrastructure subject discovery may adopt shared indexing needed for subject identity
 and affected-set scope. Neither adoption schedules every proposal in the group.
 
 ### Group A — Persistence reads

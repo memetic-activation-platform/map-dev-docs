@@ -8,11 +8,12 @@
 
 This document owns the closeout decision, verification evidence, full baseline enforcement
 inventory and delivery history. Its outstanding-work snapshot preserves what was transferred;
-implementation does not revise that historical snapshot. The forward plan owns foundation PR bundles; the [status register](validation-obligation-status.md)
-owns current obligation progress. Feature plans own obligation-specific implementation. Neither document replaces the
+implementation does not revise that historical snapshot. The forward plan owns infrastructure
+and Always On Commit-guard bundles; the [status register](validation-obligation-status.md) owns
+current obligation progress. Feature plans own obligation-specific implementation. Neither document replaces the
 [design specification](commit-validation-design-spec.md).
 
-**Target-model clarification (December 16):** the current design now puts persistent activation
+**Target-model clarification (December 17, 2026):** the current design now puts persistent activation
 on Rule and configured Constraint holons, permits Always On implementations to use registration,
 and skips Disabled Switchable obligations without recording. Earlier proposal language in this
 historical record about registration-owned state, constraint-type-wide enablement and disabled
@@ -607,9 +608,14 @@ implementation evidence is recorded.
 | Retire file-based `load_with`; dependency-driven loads; `DependsOn` targets may be external or mirrored | 2026-12-14 | [dependency requirements](#c3-source-binding-and-dependencies) |
 | Report-only key audit replaces the recorded family-policy matrix | 2026-12-14 | [key requirements](#c2-key-authoring-and-enforcement); DevDocs #87 |
 | Closeout accounts for the existing delivery phase; completing the revised foundation is follow-on implementation, with every unfinished obligation retained | 2026-12-16 | [closeout scope](#1-delivery-phase-closeout) and [forward transition](commit-validation-impl-plan.md#1-scope-and-sequence) |
-| Foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class | 2026-12-16 | [Design spec §1.2](commit-validation-design-spec.md#12-obligations-attachments-and-enforcement); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
+| **Partly superseded December 17:** foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class. Always On remains mandatory but may use registrations or construction guarantees. | 2026-12-16 | [Design spec §1.2](commit-validation-design-spec.md#12-obligations-attachments-and-enforcement); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
 | Relationship-subject discovery is unfinished foundation work; feature delivery supplies specialized evaluation context | 2026-12-16 | [Design spec §3.2](commit-validation-design-spec.md#32-infrastructure-subject-discovery); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
-| Attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | [Design spec §5](commit-validation-design-spec.md#5-read-activation-and-locate-implementations); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
+| **Superseded December 17:** attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | [Design spec §5](commit-validation-design-spec.md#5-read-activation-and-locate-implementations); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
+| Always On / Switchable describes enforcement policy; implementation lookup remains separate, including intrinsic, registered and construction mechanisms | 2026-12-17 | [Design spec §1.2](commit-validation-design-spec.md#12-obligations-attachments-and-enforcement) |
+| Enabled/Disabled persists on each exact Rule or configured Constraint; sharing an evaluator does not couple instance activation | 2026-12-17 | [Activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract) |
+| Disabled Switchable obligations are ignored, with no observation, count or response metadata | 2026-12-17 | [Assessment results](commit-validation-design-spec.md#81-findings-and-assessment-results) |
+| F4 makes descriptor/conformance separation explicit; F5 adds whole-workset PVL preflight; five candidate PRs total 24 Planned Dev Points | 2026-12-17 | [Forward plan](commit-validation-impl-plan.md#1-scope-and-sequence) |
+| Exact-version activation remains with existing lineages; decide the initial Core Enabled set before long-running persistent-space production readiness. F2 requires explicitly authored activation values. | 2026-12-18 | [Activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract); [readiness decision](validation-obligation-status.md#7-long-running-persistent-space-readiness) |
 
 <a id="appendix-c-baseline-rule-execution-map"></a>
 
@@ -622,10 +628,11 @@ TDL at the listed family roots.
 
 This is a manually maintained map of the delivered `919a24e` mechanisms and planned execution
 routes. Its "Active" labels describe observed baseline execution, not an Enabled property in
-the runtime. The target model moves foundation checks to direct unconditional execution and
-uses explicit enabled/disabled registrations for feature obligations. The [forward foundation work](commit-validation-impl-plan.md#2-candidate-prs)
-owns that transition; historical schema identities can remain diagnostic names without controlling a
-foundation check. Do not infer current registration activation from this table.
+the runtime. **The earlier proposal for direct-only foundation checks and registration-owned
+activation is superseded.** The target policy is Always On / Switchable, with persistent activation
+on Rule/configured Constraint holons and separate implementation lookup. The
+[forward infrastructure work](commit-validation-impl-plan.md#2-candidate-prs) owns that transition.
+Historical identities can remain diagnostic names. Do not infer persistent activation from this table.
 
 | Rule identity | Semantics | Route | Bound at | Status |
 | --- | --- | --- | --- | --- |
@@ -650,28 +657,32 @@ foundation check. Do not infer current registration activation from this table.
 | `RelationshipEndpointCompatibility` | DS-OCC-002 | Planned | Relationship family root | [typed relationship requirements](#c4-typed-relationship-authoring) |
 | Remaining DS-OCC, DS-REL, `RelationshipOccurrenceBinding` (DS-BIND-002), DS-CARD-001 | Relationship conformance | Planned: relationship traversal and aggregate pass | Relationship family roots | [relationship requirements](#c5-relationship-obligations) |
 
-At the recorded baseline, a reached mandatory check with missing context blocks. Under the target
-model, foundation and enabled feature checks retain that behavior; explicitly disabled entries
-produce observations. Reclassify incompatible feature families before enabling their registrations;
-an attachment alone does not activate them.
+At the recorded baseline, a reached mandatory check with missing context blocks. Under the current
+target, applicable Always On and Enabled Switchable checks retain that behavior. **The former
+proposal to record Disabled observations is superseded:** Disabled Switchable obligations are
+ignored without recording. Resolve compatibility before authoring Enabled on the exact Rule or
+configured Constraint; an attachment alone does not activate it.
 
 ## Appendix B: Algorithm support at the baseline
 
 These tables preserve the starting support and unfinished algorithm work at `919a24e`.
 They are not updated as follow-on work ships; the [status register](validation-obligation-status.md)
-owns current progress.
+owns current progress. Baseline delivery facts are retained. **Remaining-work/next-delivery columns
+are annotated below for the December 17 target changes:** superseded proposal rows are not
+implementation requirements. The [activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract)
+and [forward plan](commit-validation-impl-plan.md) govern current scope.
 
 ### Algorithm overview
 
 | Algorithm step | Status at the recorded baseline | Remaining work |
 | --- | --- | --- |
 | Triggers and workset | Partial | Commit, bootstrap and report-only assessment exist; deletion remains separately scoped and storage bypasses remain |
-| Subjects and foundation checks | Partial | Existing holon/property/value checks run; general relationship discovery and the direct-foundation classification transition remain |
+| Subjects and foundation checks | Partial | Existing checks run; general relationship discovery and Always On policy routing remain. Direct-only execution is superseded; registrations and construction guarantees are permitted. |
 | Obligation discovery | Partial | Effective bindings and constraints are discovered for supported subjects; general relationship obligations are not yet reached |
-| Registrations | Partial | Static lookup exists; explicit feature Enabled/Disabled state and placeholders are not implemented |
+| Registrations | Partial | Static lookup exists. Earlier registration-state/placeholders proposal superseded: author activation on exact Rule/configured Constraint versions and keep lookup separate. |
 | Input preparation | Partial | Shared descriptor and value preparation exists; enabled-only demand and specialized prospective relationship inputs remain |
 | Invocation | Partial | Existing subject and aggregate routes run; key and relationship feature enforcement remains incomplete |
-| Results and persistence | Partial | Findings, rejection and atomic outcomes exist; disabled metadata, complete pre-write PVL checks and bypass removal remain |
+| Results and persistence | Partial | Findings, rejection and atomic outcomes exist; complete pre-write PVL and bypass work remain. Disabled metadata proposal superseded: no observation or response work is required. |
 
 ### Subject discovery
 
@@ -697,20 +708,20 @@ owns current progress.
 | Constraint declaration assessment, including unused staged configured constraints in scope | Delivered | Do not confuse declaration validity with subject evaluation support |
 | Recognize historical foundation identities without requiring feature registrations | Partial transition | Existing direct guards and legacy routes need consistent classification and single execution |
 | Effective obligations for general relationship occurrences and collections | Outstanding | Depends on foundation subject discovery, not on implementing every evaluator |
-| Preserve applicability while an explicit feature registration is disabled | Outstanding revised mechanism | No explicit disabled state exists at the recorded baseline; attachment remains intended applicability |
+| Preserve applicability while an explicit feature registration is disabled (**superseded mechanism**) | Outstanding revised mechanism | No persistent activation at baseline. Current target: preserve attachments while the referenced Rule/configured Constraint carries Disabled; not a registration flag. |
 
 ### Registration lookup
 
 | Registration obligation | Status at `919a24e` | Next delivery |
 | --- | --- | --- |
 | Look up known validation-rule names and their implementation routes | Delivered legacy lookup | 34 registered names, 32 with implementations; per-rule baseline coverage remains in section 3 |
-| Look up concrete value-constraint evaluators | Delivered for six value families | Replace evaluator-or-missing lookup with explicit registration state |
-| Give every feature obligation a known Enabled/Disabled entry | Outstanding | Author disabled placeholders for unfinished features; preserve existing enforcement |
+| Look up concrete value-constraint evaluators | Delivered for six value families | Earlier registration-state proposal superseded: read persistent obligation activation before required implementation lookup. |
+| Give every feature obligation a known Enabled/Disabled entry (**superseded storage model**) | Outstanding | F2 explicitly authors activation on every Rule/configured Constraint, including existing cardinality instances; no registry placeholders or implicit authoring defaults. Preserve existing enforcement. |
 | Attach compatible implementations and preparation requirements to enabled entries | Partial | Existing routes and compatibility metadata need activation-aware integration |
-| Treat missing registrations as blocking | Delivered for reached legacy subjects | Retain this distinction from explicitly disabled entries |
-| Keep foundation checks outside optional feature registration | Partial transition | Preserve stable identities and prevent duplicate execution |
-| Use one release-defined activation configuration per assessment | Outstanding explicit model | No caller, transaction or schema-instance override |
-| Apply concrete constraint-type activation to all applicable configured instances | Outstanding explicit model | No per-instance exemption when enabling a shared evaluator |
+| Treat missing registrations as blocking | Delivered for reached legacy subjects | Qualify the former blanket requirement: missing compatible registered support blocks only when evaluation needs that route; explicitly Disabled obligations skip lookup, and intrinsic/construction mechanisms require no registration. |
+| Keep foundation checks outside optional feature registration | Partial transition | Preserve stable identities and single execution. Current target separates mandatory Always On policy from implementation mechanism, which may use registration. |
+| Use one release-defined activation configuration per assessment (**superseded source**) | Outstanding explicit model | Read each exact Rule/configured Constraint version, including explicitly referenced staged definitions. No caller override or process-local release flag. |
+| Apply concrete constraint-type activation to all applicable configured instances (**superseded**) | Outstanding explicit model | Each configured Constraint has its own persistent activation. All attachments to the same exact instance version share it; a shared evaluator does not couple other instances. |
 
 ### Prepared inputs
 
@@ -734,9 +745,9 @@ owns current progress.
 | Aggregate findings and derive rejection/violation count | Delivered | Preserve independent candidate and aggregate provenance |
 | Replace staged findings and validation state after a complete assessment | Delivered | Operational failure must preserve prior outcomes |
 | Carry staged and unattached findings through rejection responses | Delivered | Existing staged-pool and transient finding projection |
-| Record applicable disabled obligations separately from findings | Outstanding | No violation or fabricated conformance result for disabled entries |
-| Expose disabled metadata on completed accepted and rejected responses | Outstanding | Wire and SDK projection, exact subject and attachment provenance |
-| Identify runtime release/registration configuration for assessment | Outstanding explicit contract | Not a durable receipt or caller-controlled profile |
+| Record applicable disabled obligations separately from findings (**superseded**) | Outstanding | No longer required: ignore Disabled Switchable obligations without observations, counts or findings; query definitions for state. |
+| Expose disabled metadata on completed accepted and rejected responses (**superseded**) | Outstanding | No wire/SDK metadata or transient holons for skipped obligations. |
+| Identify runtime release/registration configuration for assessment | Outstanding explicit contract | Release metadata does not supply activation. Exact referenced definition versions supply it; no durable receipt or caller-controlled profile is introduced. |
 | Atomic publication, confirmed rollback and unsafe-replay fencing | Delivered (#834) | Retain host work on confirmed abort; OutcomeUnknown is not recovery |
 | General unknown-outcome recovery protocol | Deferred | No recovery record or protocol adopted |
 
@@ -751,24 +762,32 @@ These are the requirements transferred from the retiring delivery phase. They pr
 outstanding acceptance and decisions; they are not candidate validation-track PRs or a delivery
 schedule. Feature plans adopt the relevant obligations and refer to the design specification for
 runtime semantics. Current progress belongs in the [obligation status register](validation-obligation-status.md).
-The [foundation implementation plan](commit-validation-impl-plan.md) defines only the shared
-foundation PR bundles.
+The [infrastructure implementation plan](commit-validation-impl-plan.md) defines the shared
+infrastructure and Always On Commit-guard bundles.
 
 <a id="31-unfinished-foundation-delivery"></a>
 
 ### C.1 Foundation delivery evidence
 
-**Acceptance.** Prove foundation failures still reject without bindings or registrations, including
-cyclic inheritance, ambiguous member names and invalid inherited-member redeclarations. Prove
-the full relationship subject set is discovered with all corresponding feature entries disabled,
-including empty and affected inverse collections. Disabled observations must identify the subject,
-obligation, attachment provenance, reason and runtime registration configuration without becoming
-findings or requiring evaluator-only inputs. Missing registrations block. Enabled obligations with
-missing implementations or context block. Preserve all baseline enforced behavior and single
-evaluation/reporting; verify cold and warm descriptor paths and the post-construction zero-read
-contract. Accepted and rejected wire/SDK responses carry disabled metadata separately. Current
-strict bootstrap succeeds with unfinished feature entries disabled. None of these tests substitutes
-for the retained feature-specific enforcement acceptance below.
+**December 17 acceptance clarification:** the earlier transferred requirements for Disabled
+observations, wire/SDK metadata and blanket blocking on missing registrations are superseded.
+They are not work for F2/F3. The current acceptance below preserves baseline safeguards and
+subject-discovery requirements under the revised enforcement policy.
+
+**Acceptance.** Prove applicable Always On safeguards still reject when optional bindings or
+registrations are absent, using their specified intrinsic, registered or construction mechanism;
+missing required implementation support blocks. Cover cyclic inheritance, ambiguous member names
+and invalid inherited-member redeclarations. Discover the full affected relationship subject set
+with corresponding Switchable obligations carrying Disabled, including empty and affected inverse
+collections. Prove skipping produces no evaluator-only preparation, observations, counts or
+accepted/rejected wire/SDK metadata. Query exact definitions for activation state instead.
+
+Explicitly Disabled obligations skip lookup; Always On or Enabled obligations requiring registered
+evaluation block on missing/incompatible implementations or required context. Preserve baseline
+enforcement, single evaluation/reporting, cold/warm descriptor behavior and the post-construction
+zero-read contract. Strict bootstrap succeeds with explicitly authored activation values and
+unfinished Switchable obligations Disabled. F4 proves structural/applicability separation; F5
+proves pre-write PVL coverage. None substitutes for feature-specific enforcement evidence below.
 
 <a id="74-key-authoring-and-enforcement-obligations"></a>
 
@@ -974,9 +993,11 @@ all of these obligations.
 | Extension-rule dispatch and affected-aggregate scheduling | Outstanding; feature-driven | An extension feature requiring those checks; no delivery is scheduled here |
 
 The implementation requirements and acceptance criteria below remain in force when a feature
-takes on the corresponding obligation. Subject discovery records every applicable attachment;
-enabling shared cardinality support may activate more than the initiating feature's configured
-constraints. Its delivery plan must account for every attachment selected by that registration.
+takes on the corresponding obligation. Subject discovery retains effective attachment provenance
+without recording skipped obligations. **The earlier shared-evaluator activation proposal is
+superseded:** enabling a configured Constraint affects all attachments to that exact instance
+version, not other instances sharing its evaluator. Its delivery plan must account for those
+attachments, including ones outside the initiating feature's immediate example.
 
 **Reuse.** #834's exact removal preparation, fixed-membership and atomic-outcome guarantees;
 #896 version selection; #898 stored navigation evidence; RC2/RC3 occurrence and order engines.
@@ -989,11 +1010,13 @@ Commit owns the prospective overlay and affected buckets, not another resolver.
   policy. Apply them to descriptor holons as well as instances, preserving member-definition
   self-conformance formerly grouped under DS-CONTRACT-003. Those obligations now belong to
   ordinary holon assessment, not the narrowed structural-usability Rule.
-- Keep the `CardinalityConstraint` registration disabled until its evaluator and required
-  Commit-local view are ready. When enabled, evaluate every applicable effective constraint
-  conjunctively; unavailable context blocks rather than implicitly disabling an assessment.
-  Retain DS-CARD-001 attribution. Enabling enforcement of the 394 baseline attachments tightens
-  acceptance even though foundation discovery already records them; re-count before delivery.
+- **Activation mechanism clarified December 17:** keep unfinished configured cardinality
+  Constraints explicitly Disabled on their own exact definitions, not on a shared type registration.
+  Before enabling one, supply its evaluator and required Commit-local view, and verify all
+  attachments to that exact instance version. Evaluate applicable Enabled contributions
+  conjunctively; unavailable required context blocks. Retain DS-CARD-001 attribution. The 394
+  baseline attachments are a historical corpus count, not a single activation unit; re-count
+  before delivery. Subject discovery remains independent and does not record Disabled obligations.
 - Before enforcing `OwnedBy`'s `ExactlyOne`, guarantee that every described create reaching first
   Commit has exactly one current-Space owner. Ownership is stamped at staging, clone staging and
   `with_descriptor()`, but not when `DescribedBy` is authored directly on a staged create. Decide
@@ -1139,11 +1162,13 @@ When planning a feature:
 3. Implement reusable checks in the shared validation and Commit machinery. For example,
    SpaceProfile may drive cardinality support, but the result belongs in shared relationship
    validation. Reuse existing selection, occurrence and persistence engines.
-4. Prove acceptance and rejection through the feature's public Commit path, then enable its
-   registrations. Shared subject discovery runs regardless of feature activation. Every applicable
-   enabled obligation must evaluate or block; explicitly disabled obligations must be recorded as
-   unenforced. Enabling one shared constraint-type entry affects every applicable configured
-   instance it selects, not just the feature's immediate example.
+4. Prove acceptance and rejection through the feature's public Commit path, then author Enabled
+   on the relevant Rule/configured Constraint versions and adopt them through ordinary schema
+   versioning. **The earlier registration-wide activation and Disabled-recording guidance is
+   superseded.** Shared subject discovery runs regardless of activation. Every applicable Always
+   On or Enabled obligation evaluates or blocks; Disabled Switchable obligations are ignored.
+   Verify every attachment to the exact enabled instance; sharing an evaluator does not enable
+   other instances. Existing lineages retain their exact governor and old activation references.
 5. Update the [status register](validation-obligation-status.md) with what was delivered, its evidence and what
    remains deferred. Completing one feature does not establish completion of all former C3/C4
    acceptance criteria.
@@ -1194,15 +1219,18 @@ records current unfinished obligations.
   holon through a real consumer path, with its validation running on public Commit.
 - Supported behavior and its applicable enforcement ship together. There is no advisory or
   skip-validation mode, and no capability replaces earlier rule selection or result semantics.
-- Introduce feature obligations by declaring and attaching them at the intended family roots,
-  with explicit registrations. An unfinished obligation has a disabled entry and remains visible
-  in the backlog. Foundation checks execute directly and are never disabled or gated by bindings.
-- Activate a feature obligation only when its affected subjects, evaluator, required context and
-  public-path acceptance/rejection tests are ready. Every applicable enabled obligation must run
-  or block. Missing registrations are errors, not implicit disabled entries.
-- Preserve intended constraint attachments while their registrations are disabled. Do not detach
-  obligations to avoid unfinished enforcement. Enabling a registration can tighten acceptance;
-  production adoption must address existing data through versioning, migration or reset as needed.
+- **December 17 clarification:** introduce Switchable obligations by declaring and attaching them
+  at intended family roots, with explicit persistent activation on each Rule/configured Constraint.
+  Unfinished obligations carry Disabled and remain in the status register. Always On policy is
+  independent of registered, intrinsic or construction mechanisms; it cannot be disabled.
+- Activate a Switchable obligation only when subjects, evaluator, required context and public-path
+  evidence are ready. Required evaluation runs or blocks. Explicitly Disabled obligations skip
+  implementation lookup and produce no record; missing state/support never implies Disabled.
+- Preserve intended attachments while the referenced definitions carry Disabled. Do not detach
+  obligations to avoid unfinished enforcement. Authored Enabled successors affect consumers that
+  adopt them, not existing lineages pinned to old governors. Decide initial production activation
+  through the [persistent-space readiness record](validation-obligation-status.md#7-long-running-persistent-space-readiness);
+  no migration or retyping mechanism is adopted here.
 - Extend the shared validator, registry, preparation demand and diagnostics. Add each new input to
   [design preparation contract](commit-validation-design-spec.md#61-assessment-scoped-descriptorpackages) with a post-construction zero-read regression.
 - Re-count corpus snapshots before implementing against them; recorded counts are not targets.

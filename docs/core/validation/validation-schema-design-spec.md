@@ -112,6 +112,11 @@ Core owns `ValidationActivation.EnumValueType` with Enabled and Disabled variant
 It is not on a new `Obligation` type, an attachment, an evaluator registration or solely on
 `ConstraintType`. The runtime name `ObligationActivation` denotes the decoded enum value.
 
+Every Rule and configured Constraint definition explicitly authors its activation value.
+No TDL authoring default is defined by this contract.
+A future authoring convenience would have to materialize a persistent value before Commit;
+it could not introduce an assessment-time fallback.
+
 There is no implicit activation default during assessment. Missing, unreadable or invalid state
 is a declaration defect. State is read from the exact bound obligation version, including an
 explicitly referenced staged definition. Changing state is an ordinary schema-data change under

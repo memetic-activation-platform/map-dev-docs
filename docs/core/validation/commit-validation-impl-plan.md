@@ -13,8 +13,10 @@ evidence. The bundles below are candidates; owners and implementation issues are
 
 Complete the validation infrastructure and shared Always On guards in five incremental PRs.
 Each PR preserves existing enforced behavior and includes evidence for the public paths it
-changes. The starting gap is recorded in the
-[closeout algorithm inventory](commit-validation-closeout.md#appendix-b-algorithm-support-at-the-baseline).
+changes. The historical starting gap is recorded in the
+[closeout algorithm inventory](commit-validation-closeout.md#appendix-b-algorithm-support-at-the-baseline),
+whose superseded proposal rows are annotated inline. Current scope and mechanisms are defined
+by the bundles below and the design spec, rather than the retired proposals.
 
 | Candidate PR | Enhancement | Dependency | Planned Dev Points |
 | --- | --- | --- | --- |
@@ -81,9 +83,12 @@ from conformance so Disabled obligations cannot fail indirectly during product c
 
 **Change:** add the persistent Enabled/Disabled enum property to Core Rule and configured
 Constraint contracts and populate the migrated corpus without weakening existing enforcement.
-Read exact authored state before implementation lookup and evaluator-only preparation. Keep
-registries focused on implementations and compatibility. Disabled Switchable obligations are
-skipped without report or response records; activation is queried from definitions.
+Author an explicit value in every Rule and configured Constraint definition, including all existing
+cardinality instances: Enabled for Always On declarations and existing enforced Switchable
+obligations, Disabled for unfinished Switchable obligations. Use no implicit TDL authoring default
+or assessment-time fallback. Read exact authored state before implementation lookup and
+evaluator-only preparation. Keep registries focused on implementations and compatibility.
+Disabled Switchable obligations are skipped without report or response records; activation is queried from definitions.
 
 **Design authority:** [registrations](commit-validation-design-spec.md#5-read-activation-and-locate-implementations),
 [preparation demand](commit-validation-design-spec.md#611-demand-and-retention-guarantees),
@@ -96,7 +101,14 @@ Disabled configuration cannot suppress it. Preserve DS-ENUM-003 as Always On and
 construction, without a Disabled placeholder or a new handler requirement. Two Constraints sharing an evaluator can carry different
 states. Disabled Switchable obligations cause no lookup, evaluator-only reads or report/response
 items. Prove persistent enum round-tripping and exact-version state selection; preserve strict
-bootstrap and current enforcement. No new disabled-observation wire or SDK DTO is needed.
+bootstrap and current enforcement. Verify explicit activation in every generated Core Rule/configured Constraint
+and reject missing state rather than fill it during assessment. Demonstrate that publishing an
+Enabled obligation and a descriptor successor leaves existing lineages on their original
+governor/activation, while new lineages using the new descriptor receive the new state. No new
+disabled-observation wire or SDK DTO is needed. Link the authored corpus values to the unresolved
+[persistent-space readiness decision](validation-obligation-status.md#7-long-running-persistent-space-readiness).
+The owning release plan chooses the required production Enabled set; F2 neither certifies
+production readiness nor migrates existing saved lineages.
 
 ### 2.3 F3: Relationship subject and obligation discovery
 

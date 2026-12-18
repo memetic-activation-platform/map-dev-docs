@@ -104,3 +104,25 @@ Obligation-specific delivery retains the acceptance recorded at closeout and the
 in the design spec. Infrastructure delivery does not mark these obligations complete. Feature plans
 supply evaluators, specialized context and activation evidence; this register does not schedule
 them. Persistence integrity work needs an explicit priority even where no domain feature drives it.
+
+## 7. Long-running persistent-space readiness
+
+**Decision required; owner unassigned.** Before declaring long-running persistent spaces production
+ready, the owning release plan must name the Switchable obligations that must be Enabled in the
+initial Core definitions. Record the exact Core release and Rule/configured Constraint versions,
+their attachments, implementation and context evidence, and the supported production behavior
+that depends on them. Review the retained key, dependency, endpoint, occurrence and cardinality
+requirements above; this record does not preselect their release scope or mark them delivered.
+
+For each obligation permitted to remain Disabled, record the resulting enforcement limit and
+whether the supported production behavior can operate within it. No such readiness decision has
+been made. Completion of F1–F5 alone does not supply it or establish production readiness.
+
+This decision is required before establishing production lineages because successors retain their
+exact governing descriptor and the activation values reached through its exact references.
+Publishing an Enabled successor definition does not upgrade those lineages. See the
+[activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract).
+If production adoption requires changing existing lineages, a separately approved migration,
+retyping or reset strategy is needed; none is defined by this plan. This is a release-readiness
+decision, not another aggregate evaluator-implementation milestone. F2 records explicit authored
+values; consuming feature plans still deliver evaluators, context and activation evidence.
