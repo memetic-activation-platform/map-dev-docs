@@ -913,6 +913,10 @@ validation of authored declaration keys and the `instance_keyrule` shorthand.
   requirement. Ordinary saved-key lookup selecting one applicable version does not prove this
   package-source uniqueness; assess the authored package/dependency scope independently.
   Cross-schema qualification and key aliases require explicit schema policy.
+- **Repository source uniqueness.** The repository's schema source is analyzed as one compilation,
+  so its keys must be unique across the whole corpus, not only within each closure. The
+  [TDL source packages](tdl/tdl-spec.md#source-packages-and-reference-binding) section defines
+  the source package, the checked references and this policy.
 
 #### Key-producing relationship inputs
 
@@ -1362,6 +1366,18 @@ over the resulting transitive dependency closure. The same direct-dependency obl
 to authored references from Rule subjects. Check the staged subject's references using exact
 ownership as supporting evidence; do not discover active heads or reassess all Schema members.
 Schema dependency removal has a distinct impact-validation scope that must be specified explicitly.
+
+Authored source and staged definitions are checked against one reference surface, defined in
+[TDL source packages and reference binding](tdl/tdl-spec.md#source-packages-and-reference-binding).
+Ownership references (`ComponentOf`, `RuleOf`) establish a definition's Schema rather than consume
+another Schema's contract, so they require no `DependsOn`. `Predecessor` is version ancestry
+recorded by infrastructure, not a semantic reference, and creates no dependency obligation. A
+static `map-schema` check verifies repository source for closure binding, direct dependencies and
+acyclicity. At runtime,
+[DS-SCHEMA-002](descriptor-semantics-rules.md#ds-schema-002-declared-cross-schema-dependencies)
+enforces direct dependencies for staged Components and Rules, and
+[DS-SCHEMA-001](descriptor-semantics-rules.md#ds-schema-001-acyclic-schema-dependencies) enforces
+acyclicity.
 
 Multiple TDL files may contribute components to the same schema holon. Forward
 and circular references among those components are within-schema references,
