@@ -50,7 +50,7 @@ concepts it defines. The physical TDL source files are organized under
 | `dances/` | Dance definitions, invocation and execution behavior, capsules, and dance-owned schema | Generic command or query semantics |
 | `map-queries/` | Query model, query engine, planning, execution, distribution, and query-owned schema | General storage or collection contracts except where consumed by queries |
 | `transactions/` | Transaction lifecycle, staging, commit, rollback, recovery, occurrence persistence, and transaction-owned schema | Descriptor semantics or generic storage implementation |
-| `core-schema-bootstrap/` | First-space Core Schema provisioning, `CoreSchemaSpace` identity and readiness, bootstrap recovery, and later-space Core Schema source contracts | Generic loader mechanics, transaction/commit semantics, descriptor semantics, or storage implementation |
+| `core-schema-bootstrap/` | First-space Core Schema provisioning, the first Space's stewardship role and readiness, bootstrap recovery, and later-space Core Schema source contracts | Generic loader mechanics, transaction/commit semantics, descriptor semantics, or storage implementation |
 | `agent-spaces/` | Agent/Space ontology, Local Sovereign Constitution, sovereign lifecycle, domain policy and agent-space-owned schema | Shared client security mechanisms, general transaction/validation or reference behavior |
 | `security/` | MAP Client Security: shared authentication/authorization, trusted execution, credential/capability lifecycle, principal/author/executor/delegation and assurance | AgentSpace ontology, transaction commitment or descriptor validation |
 | `validation/` | Validation architecture, PVL, validation execution, and validation-owned schema | Descriptor-dependent semantics that PVL intentionally excludes |
@@ -91,8 +91,10 @@ whole type system or runtime.
 | Commit validation behavior | `validation/commit-validation-design-spec.md` | Normative Commit assessment, outcome, state, and public persistence-gate contract |
 | Relationship occurrence persistence | `transactions/relationship-persistence-design-spec.md` | Normative local bucket, paired persistence, concurrency retry, and deferred cross-Space inverse contract |
 | Validation rule vocabulary and inventory | `validation/validation-schema-design-spec.md` | Core/extension package boundary, rule identities, bindings, and current/target corpus inventory |
-| Commit-validation delivery sequence | `validation/commit-validation-impl-plan.md` | Precursor, vertical capabilities, final coverage/convergence milestone, and branch/merge sequencing |
-| Core Schema bootstrap | `core-schema-bootstrap/core-schema-bootstrap-design-spec.md` | One-time first-space provisioning of `CoreSchemaSpace` and the Core Schema, readiness, recovery, and later-space schema-source contracts |
+| Commit-validation delivery closeout | `validation/commit-validation-closeout.md` | Closeout checklist and decision, baseline evidence, full enforcement inventory, transferred obligations and delivery history |
+| Commit-validation infrastructure implementation | `validation/commit-validation-impl-plan.md` | Candidate PR bundles and dependencies for completing the shared validation infrastructure; references design-spec contracts |
+| Validation obligation progress | `validation/validation-obligation-status.md` | Current unfinished obligations, consuming delivery references and completion evidence; not a validation-track implementation sequence |
+| Core Schema bootstrap | `core-schema-bootstrap/core-schema-bootstrap-design-spec.md` | One-time first-space provisioning of the keyless first Space and the Core Schema, readiness, recovery, and later-space schema-source contracts |
 | Agent and AgentSpace domain model | `agent-spaces/agent-spaces-design-spec.md` | Authoritative Agent/Space semantics, Local Sovereign Constitution and lifecycle; remaining design gates are explicit. |
 | MAP Client Security | `security/map-client-security-design-spec.md` | Shared security authority and required guarantees; minimum local implementation contract remains open. |
 | Client Security delivery | `security/map-client-security-impl-plan.md` | Bounded initial local capability and assurance handoff, separate from later capabilities. |

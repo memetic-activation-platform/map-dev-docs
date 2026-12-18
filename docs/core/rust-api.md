@@ -937,7 +937,7 @@ This appendix serves as a concise **signature-only** reference for all key API a
 # Appendix B – HolonError Reference
 
 The historical C2 implementation reports `CompetingStagedReplacements` for same-source candidates.
-The [delivered reference-semantics correction](validation/commit-validation-impl-plan.md#post-c2-reference-semantics-correction-baseline)
+The [delivered reference-semantics correction](https://github.com/memetic-activation-platform/map-dev-docs/blob/d03fd803a2d379e6668b3934f81c9b79dd1a60a1/docs/core/validation/commit-validation-impl-plan.md#post-c2-reference-semantics-correction-baseline)
 removes that ancestry-only restriction: common ancestry does not make successors conflicting
 replacements or make an exact saved reference unreadable. Retained conflict diagnostics must follow the actual
 operation and protected invariant. No new `StagingConflict` error variant is specified here.

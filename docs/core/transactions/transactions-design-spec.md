@@ -416,7 +416,7 @@ relationship effects from different permitted sources still undergo affected-buc
 they do not authorize multiple candidates from one exact saved source.
 
 The [persistence contract](relationship-persistence-design-spec.md#52-one-candidate-against-an-exact-saved-source)
-and [Commit validation](../validation/commit-validation-design-spec.md#candidate-conflicts-and-preparation-failures)
+and [Commit validation](../validation/commit-validation-design-spec.md#34-candidate-conflicts-and-preparation-failures)
 consume this staging invariant rather than defining a multi-snapshot composition algorithm.
 
 ### Staged version retraction

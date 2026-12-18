@@ -241,8 +241,32 @@ source ID, including copied relationships; it leaves predecessor relationships u
 Staging ancestry becomes a persisted Predecessor only for a published successor. The two
 outcomes are alternative dispositions of the same candidate, not coexisting sibling snapshots.
 
-Delivery status and temporary enforcement limits remain in the
-[Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
+The [Commit Validation closeout record](../validation/commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
+preserves baseline enforcement and its limits. The
+[foundation plan](../validation/commit-validation-impl-plan.md) proposes shared validation PRs; the
+[status register](../validation/validation-obligation-status.md) tracks obligation progress for consuming deliveries.
+
+### Always On removal safety
+
+Every supported relationship removal must satisfy these operation-safety requirements, regardless
+of the activation of relationship conformance obligations. These are requirements on preparation
+and persistence, not new Rule holon types or an additional intent log.
+
+| Safety requirement | Required result before persistence |
+| --- | --- |
+| Exact removal identity | Identify the Space-qualified source, relationship direction, binding-governed target anchor and occurrence discriminator when needed. Follow the [removal identity contract](../type-system/relationship-constraints-design-spec.md#removal-identity-and-ambiguous-requests); refuse ambiguous or unsupported effects. |
+| Authoritative evidence and authority | Establish saved physical forward links, required paired effects and authority for the supported operation. Retain authored anchors and occurrence metadata; current navigation selection alone is insufficient evidence. |
+| Lifecycle legality | Satisfy fixed-membership and governing-descriptor-continuity checks under the existing governor. Reuse their results; a mutation cannot weaken its own governing policy. |
+| Correct paired effects | Respect each direction's binding, exact Version pairing and the permitted local or deferred cross-Space effect. Historical support scans cannot authorize forbidden fixed-association removal or reassignment. |
+| Atomic preparation and retry | Prepare the physical effects before the first write. Preserve the atomic outcome and retry contract below, including retained key evidence and refusal when required effects cannot be established. |
+
+Endpoint compatibility, collection policy and cardinality are separate conformance obligations.
+Their own policy and activation govern evaluation against the prospective result. A physically
+well-defined removal can still violate an Enabled minimum Constraint. Conversely, a Disabled
+Constraint does not permit ambiguous deletion, forbidden fixed-membership changes or writes
+outside the operation's authority. Safety does not require support for every mutation kind:
+refusal is the required outcome when an effect cannot be supported. Endpoint deletion remains
+separate.
 
 ### Removal effects and retained retry
 

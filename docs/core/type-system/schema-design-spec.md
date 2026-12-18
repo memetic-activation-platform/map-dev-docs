@@ -759,7 +759,8 @@ Under the current `ExtendedTypeRule`, changing the immediate `Extends` parent
 changes the derived key for subsequently created descriptor versions. Because
 `Extends` is definitional, this is a breaking schema change rather than a
 key-stable internal refactor. An ordinary type with local name `Employee` whose
-immediate parent has local name `Person` composes `Employee.Person`.
+immediate parent has local name `Person` composes `Employee.Person`. More than one
+immediate parent is a composition failure.
 
 When an `ExtendedTypeRule` subject has no `Extends` parent, compose its local `TypeName` alone.
 The canonical root `TypeDescriptor` therefore composes `TypeDescriptor`. This does not waive
@@ -912,6 +913,8 @@ validation of authored declaration keys and the `instance_keyrule` shorthand.
   selects exactly one version. Two versions of one lineage still violate this source-binding
   requirement. Ordinary saved-key lookup selecting one applicable version does not prove this
   package-source uniqueness; assess the authored package/dependency scope independently.
+  A static `map-schema` check verifies this binding against each Schema's transitive `DependsOn`
+  closure in schema verification and CI; it checks authored provenance and selects no versions.
   Cross-schema qualification and key aliases require explicit schema policy.
 
 #### Key-producing relationship inputs
