@@ -610,6 +610,9 @@ implementation evidence is recorded.
 | Foundation checks run directly and cannot be disabled; stable identifiers do not encode activation class | 2026-12-16 | [Design spec §1.2](commit-validation-design-spec.md#12-obligations-attachments-and-enforcement); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
 | Relationship-subject discovery is unfinished foundation work; feature delivery supplies specialized evaluation context | 2026-12-16 | [Design spec §3.2](commit-validation-design-spec.md#32-infrastructure-subject-discovery); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
 | Attachments declare feature applicability; explicit release-defined registrations enable enforcement or record disabled obligations | 2026-12-16 | [Design spec §5](commit-validation-design-spec.md#5-read-activation-and-locate-implementations); [foundation PRs](commit-validation-impl-plan.md#2-candidate-prs) |
+| Source-binding package: a holon's explicit `ComponentOf`/`RuleOf` owner, otherwise its declaring file's Schema. This replaces the interim manifest-import-package unit. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); TDL specification §6 (pending) |
+| `Predecessor` is ancestry recorded by infrastructure, not an authored key reference. TDL rejects authoring it, and the static and runtime ([#836](https://github.com/evomimic/map-holons/issues/836)) dependency checks exclude it. Authored Schema-release ancestry is deferred to schema-evolution design. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); TDL specification §6 (pending) |
+| Static source verification analyzes the repository corpus as one compilation. Keys are unique across that corpus, which is stricter than the per-closure uniqueness in Schema Design §9.6. `DependsOn` cycles are reported statically, ahead of runtime DS-SCHEMA-001. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); Schema Design §9.6 and §14 (pending) |
 
 <a id="appendix-c-baseline-rule-execution-map"></a>
 
@@ -910,6 +913,8 @@ separates exact references, independent selection and adopted configuration sele
 - **Open:** 358 generated instances (Theme instances, design tokens, visualizers) have no
   `ComponentOf` or `RuleOf`. Dependency-driven loading needs a Schema owner or another unit for
   them; until then the source-binding check treats the manifest import package as their unit.
+  *Decided December 17: the source-binding unit is the declaring file's Schema
+  ([decision record](#6-decision-record)). Dependency-driven loading may still assign owners.*
 
 **Retained acceptance.** Schema verification gates source binding for canonical packages. A
 combined successful load or ordinary saved-key lookup is not accepted as proof of scoped binding.

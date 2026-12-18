@@ -94,7 +94,7 @@ validation-led project.
 | Obligation | Status | Requirement destination |
 | --- | --- | --- |
 | DeleteHolon relationship policies and combined transaction effects | Deferred; deletion design decisions open | [Closeout operation obligations](commit-validation-closeout.md#21-operations-outside-commit-obligation-status); consuming deletion plan to be assigned |
-| Static authored source binding and direct dependencies | Production verification and CI integration outstanding | #914; [retained dependency requirements](commit-validation-closeout.md#c3-source-binding-and-dependencies) |
+| Static authored source binding and direct dependencies | In review in map-holons #915: `map-schema verify-references` runs in CI over every repository source root, and the corpus is clean. Before #914 closes: reject authored `Predecessor`, report `DependsOn` cycles, and record the reference surface in the TDL specification and Schema Design. | [#914](https://github.com/evomimic/map-holons/issues/914), [#915](https://github.com/evomimic/map-holons/pull/915); [decision record](commit-validation-closeout.md#6-decision-record); [retained dependency requirements](commit-validation-closeout.md#c3-source-binding-and-dependencies) |
 | Restrict direct storage mutation entry points | Outstanding; explicit priority/owner decision required | [Retained persistence requirements](commit-validation-closeout.md#c7-persistence-integrity-and-entry-points) |
 | Unknown-outcome recovery | Deferred; no protocol adopted | [Open decisions](commit-validation-closeout.md#c8-open-decisions) |
 | Update-staging default population | Tracked follow-up | #913; [related work](commit-validation-closeout.md#c6-other-tracked-work) |
