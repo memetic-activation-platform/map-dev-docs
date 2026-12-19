@@ -137,7 +137,9 @@ Use `add_match_saved_content_step()` after Commit to compare fixture-established
 properties and definitional content. For graph scenarios, set
 `test_case.verify_committed_workset = true` during authoring. Complete Commit then
 verifies the declared workset's persisted memberships, inverse occurrences, and
-exact lineage, retaining expectations through Incomplete retries. Do not repeat
+exact lineage. Confirmed rollback retains pre-attempt expectations without advancing saved
+heads; retry uses the original host candidates. Unknown outcomes are non-retryable and prove
+neither saved success nor absence of writes. Do not repeat
 those guarantees with a separate `VerifyPersistedGraph` step. Use standalone graph
 assertions only for an explicit requirement outside the shared Commit contract.
 See [bounded persisted verification](test-harness-design-spec.md#bounded-persisted-verification-at-commit)

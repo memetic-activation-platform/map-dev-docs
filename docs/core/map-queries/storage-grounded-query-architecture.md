@@ -133,6 +133,38 @@ expression may execute many times with different inputs and results.
 
 ---
 
+### Query collection materialization and occurrence identity
+
+Query operators produce transient collection holons, represented by
+`HolonCollectionReference`, whose `CollectionMembers` relationship is backed by
+the common runtime `HolonCollection`. They do not use the removed standalone
+Rust `TransientCollection` struct. Collection reads are inherent methods on
+`HolonCollection`, not calls through `HolonCollectionApi`.
+
+Reference-level relationship traversal exposes the
+[restricted collection read handle](../architecture/holons-shared-objects-layer-design-spec.md#restricted-reference-layer-collection-reads),
+including public all-related lookup and iteration. QueryCore's
+`HolonCollectionReference` remains the identity of the operand/result holon;
+it is not the restricted read handle or a source-mutation capability.
+
+Operators may consume and produce sequences of target `HolonReference` values
+while preserving the operator's specified order and multiplicity. Materializing
+a new output collection creates its own membership occurrences and assigns
+fresh occurrence IDs under the ordered, duplicate-allowing `CollectionMembers`
+contract. Retaining an input sequence entry does not copy its original source
+relationship's membership identity or grant a mutation anchor for that source.
+Copying a view or staging a successor preserves surviving occurrence discriminators under the
+persistence contract. An independent source clone establishes new memberships with fresh IDs,
+as does a newly materialized query result; do not treat all clone operations as successor staging.
+
+`OrderBy` preserves stable target-reference ordering and repeated entries;
+`Filter`, `Skip`, and `Limit` preserve the retained relative sequence;
+`Distinct` continues to compare target references under their existing equality
+contract and retains the first matching entry. None of these transformations
+rewrites input SmartLinks or changes target-reference equality. The scoped
+ordered adapter is a runtime implementation detail and does not replace query
+operand/result types or add a new collection holon kind.
+
 ## Concrete Expression Types
 
 Concrete operators should be modeled as holon types that extend
