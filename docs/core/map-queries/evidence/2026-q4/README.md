@@ -2,6 +2,8 @@
 
 Cumulative implementation snapshot as of December 19, 2026. Delivered means delivered at any time, including before Q4. This is a checkpoint near quarter end, not a claim that the quarter has ended.
 
+The [Q4 closeout](../../queries-q4-2026-closeout.md) owns this dated delivery record; the [forward plan](../../queries-impl-plan.md) owns later work.
+
 These AI-generated graphics are explanatory artifacts. The closeout record, merged implementation evidence and normative specifications govern where a graphic simplifies or conflicts with them. No new comprehensive runtime audit was performed to prepare this package. The author-first example is illustrative, not newly runtime-tested. GQL compilation, optimization and C3 output are proposed future integration.
 
 ## Artifact index
@@ -29,8 +31,12 @@ These AI-generated graphics are explanatory artifacts. The closeout record, merg
 
 ## Evidence and interpretation
 
-Latest December implementation: map-holons PRs [900](https://github.com/evomimic/map-holons/pull/900), [908](https://github.com/evomimic/map-holons/pull/908), [911](https://github.com/evomimic/map-holons/pull/911). The implementation plan contains stale checkpoints that must be reconciled rather than copied as current status.
+Latest December implementation: map-holons PRs [900](https://github.com/evomimic/map-holons/pull/900), [908](https://github.com/evomimic/map-holons/pull/908), [911](https://github.com/evomimic/map-holons/pull/911). The [pre-reset plan](../../queries-impl-plan-history-2026-12-19.md) preserves stale checkpoints as historical evidence; the [forward plan](../../queries-impl-plan.md) records remaining work.
 
 The book-first and author-first plans agree on the example’s matches under the same selected graph/input scope and inverse-access assumptions. This does not establish unrestricted rewrite equivalence, identical ordering/errors, or a performance improvement. Match multiplicity and observable semantics must be preserved. Counts are BindingRecords, not DHT calls. No ORDER BY or DISTINCT is requested in the GQL example.
 
 [GQL syntax reference](https://learn.microsoft.com/en-us/fabric/graph/gql-language-guide).
+
+## Artifact validation and provenance
+
+The PNGs are retained from supporting asset commit `b813106408ffe5e078604bc8d9dd5d641b8e3655`; their wording/diagrams simplify the model and do not override the surrounding closeout text. The GQL text artifact was repaired during integration to match the shown MATCH/WHERE/RETURN query (the initial generated text file was invalid). The dashboard metadata records slice inventories, not a test coverage or effort metric. Later implementation should update the forward plan rather than reinterpret these images as live status.

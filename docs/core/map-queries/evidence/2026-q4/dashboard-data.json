@@ -4,7 +4,7 @@
   "method": "Equal weight per named slice within each card. The core query runtime foundation is delivered (6/6); unfinished capabilities including QRY5 composite execution and QRY6 invocation binding/replay are shown separately. Counts measure slices, not effort or total product completion. No combined completion percentage.",
   "groups": [
     {
-      "name": "Core query runtime \u2014 foundation delivered",
+      "name": "Core query runtime — foundation delivered",
       "full": [
         "QRY0",
         "QRY1",
@@ -59,6 +59,26 @@
       "id": "QRY6",
       "name": "Saving, parameters & replay",
       "status": "Partial substrate; full workflow planned"
+    },
+    {
+      "id": "QRY-C3",
+      "name": "Binding-source Project",
+      "status": "Planned; C1, C2 and QRY4c delivered"
+    },
+    {
+      "id": "QRY-C4",
+      "name": "DistinctBindings",
+      "status": "Planned; C1 and QRY4b delivered"
+    },
+    {
+      "id": "QRY-F7",
+      "name": "Like",
+      "status": "Planned; pattern contract pending"
+    },
+    {
+      "id": "QRY-F8",
+      "name": "MatchesRegex",
+      "status": "Planned; pattern and resource contract pending"
     },
     {
       "id": "QRY7",

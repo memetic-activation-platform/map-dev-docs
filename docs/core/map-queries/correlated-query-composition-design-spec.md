@@ -336,8 +336,8 @@ values retain their source ValueTypes and trusted conformance without another
 configured-constraint or value-conformance pass.
 
 Descriptor construction and execution follow the engine's accepted contract.
-The [implementation plan](queries-impl-plan.md#qry4c--projection-specification-and-materialization)
-tracks delivery of QRY4c. The binding-source form uses the same general output
+The [Q4 delivery ledger](queries-q4-2026-closeout.md#delivery-ledger)
+records delivery of QRY4c. The binding-source form uses the same general output
 contract; it requires predecessor binding scope, and outputs retain no automatic
 source reference.
 
