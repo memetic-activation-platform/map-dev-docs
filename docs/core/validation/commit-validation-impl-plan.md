@@ -197,6 +197,20 @@ remains in the relevant operation/feature plans. Always On is an enforcement pol
 instruction to add every operation's implementation to this validation plan. Their remaining work
 stays visible in the register without becoming a general relationship-conformance milestone.
 
+### Key-enforcement decision handoff
+
+On December 19, 2026, DevDocs #87 explicitly deferred Gate 5 to future key-enforcement
+delivery: the identity, execution route and finding attribution for configured key-rule
+assessment, including unused instances, and the DS-KEY-003 route. The implementation issue or
+consuming feature plan must name an accountable owner when scheduled and settle these decisions
+before activating the affected checks. The [retained Gate 5 proposal](commit-validation-closeout.md#c8-open-decisions)
+is not adopted. These checks remain unenforced until that delivery; the shared composer and
+configuration checker are already available. Per-population policy decisions remain with the
+[report-only audit and feature alignment](commit-validation-closeout.md#c2-key-authoring-and-enforcement),
+with Core alignment required before stabilization. Gate 3 source-binding verification is delivered
+by map-holons #914/#915; the [status register](validation-obligation-status.md#6-operation-and-tooling-obligations)
+records current evidence and distinguishes it from runtime DS-SCHEMA-002.
+
 ## Previous plan links
 
 These targets preserve references published in existing issues; current delivery remains scoped above.
