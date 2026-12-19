@@ -242,7 +242,7 @@ startup cost does not justify relaxing eligibility or reviving a separate select
 
 ## Established bindings and sparse personal state: design reconciliation
 
-The [DAHN v2.22 target](dahn-design-spec.md#145-recursive-selection) establishes
+The [DAHN target](dahn-design-spec.md#145-recursive-selection) establishes
 on-demand evaluation and registry-retained results, superseding per-request
 re-resolution, automatic durable default Usage creation, and fresh discovery for
 every constituent. The November 22, 2026 resolution below supersedes the earlier
@@ -310,22 +310,54 @@ and its November 22 runs. That checkpoint is an ancestor of merged
 [PR #880](https://github.com/evomimic/map-holons/pull/880), merge
 `4c24ab5ccf85fc77fc2a8d895879853cfe96b8c2`.
 
-A source-inspection recheck against the RC1 implementation head `e8deb167`,
-now included in merged [PR #899](https://github.com/evomimic/map-holons/pull/899),
-confirms the retained foundation is present: `dahn/evaluation_registry.rs` implements scoped
-exact-version recipes, acquisition/reconstruction and explicit reconsideration;
-`session_state/visualizer_evaluations_wire.rs` and the host composition paths
-capture/restore the separate restricted registry participant. Retention declines
-uncommitted semantic dependencies rather than retaining unrelated public pools.
-These are existing mechanisms, not work to recreate under this documentation PR.
+A source-inspection recheck against map-holons main
+[`d7bc24d2`](https://github.com/evomimic/map-holons/commit/d7bc24d2c),
+after merged [PR #910](https://github.com/evomimic/map-holons/pull/910), confirms
+the retained foundation remains present. The existing
+[`evaluation_registry.rs`](https://github.com/evomimic/map-holons/blob/d7bc24d2c/shared_crates/holons_core/src/dahn/evaluation_registry.rs)
+implements saved exact-version recipes, acquisition/reconstruction, scoped
+reconsideration, projection eviction and revision-guarded publication.
+[`composition.rs`](https://github.com/evomimic/map-holons/blob/d7bc24d2c/shared_crates/holons_core/src/dahn/composition.rs)
+acquires retained results before resolution and retains eligible new results.
+The separate
+[`visualizer_evaluations_wire.rs`](https://github.com/evomimic/map-holons/blob/d7bc24d2c/shared_crates/holons_boundary/src/session_state/visualizer_evaluations_wire.rs)
+participant captures/restores its private owner. Retention declines uncommitted
+semantic dependencies rather than retaining unrelated public pools.
 
-This recheck is not a new runtime test or benchmark. The original samples, source
-manifests, reproducer and historical test counts remain unchanged. They do not
-verify the later hybrid declaration/navigation activation or all current runtime
-paths. Preserve the shared hybrid declarations and contextual ValueType contracts.
-Remaining integration must capture selected exact versions separately from authored
-binding anchors, including contributing mutable inverse facts. Keep shared
-Lineage Registry freshness separate from retained Visualizer decisions.
+Existing boundary tests in `session_state/descriptor_registry_wire.rs` cover
+compatible occurrence rebinding, exact facts after retirement, scoped
+reconsideration, rejection of late carriers and private-owner isolation. The
+`owner_directed_composition` runtime check supplies the historical conductor
+scenario. These are delivered mechanisms and existing test sources, not work
+to recreate under this documentation PR or newly executed tests.
+
+This recheck is not a new runtime test or benchmark. All 19 historical
+performance/evidence files remain unchanged. Their samples, manifests, reproducer
+and test counts do not verify subsequent hybrid activation or all current paths.
+The historical preference-replacement finding predates the ordinary removal fixes
+in #880 and the lifecycle/removal/atomic-outcome safety delivered by #910; it must
+not be read as a current defect report. Dev Docs #101 and #105 have merged.
+
+### Delivery reconciliation and outstanding ownership
+
+| Capability | Current evidence/status | Remaining work and owner |
+| --- | --- | --- |
+| Retained evaluation, exact recipes, compatible-scope acquisition, explicit reconsideration and projection reconstruction | Delivered through [#880](https://github.com/evomimic/map-holons/pull/880); present in the inspected main source and existing boundary/runtime test sources. | Preserve these mechanisms during integration. The verification matrix below is a regression contract, not a list of wholly unimplemented features. |
+| Shared contextual ValueType interpretation | Delivered by [#887](https://github.com/evomimic/map-holons/pull/887). | Preserve holder-dependent typing in scope and recipe reconstruction; do not implement another DAHN-only resolver. |
+| Lineage resolution/registry foundation and Commit-local persistence reuse | Delivered by [#904](https://github.com/evomimic/map-holons/pull/904) and [#905](https://github.com/evomimic/map-holons/pull/905). | These foundations do not establish hybrid navigation activation or reconsider retained choices when lineage inputs change. |
+| Lifecycle/removal safety and preference inverse conversions | Delivered by [#910](https://github.com/evomimic/map-holons/pull/910), closing [#834](https://github.com/evomimic/map-holons/issues/834). | Consume atomic local Commit: Complete/Rejected, confirmed abort retaining pre-call host work, and OutcomeUnknown fencing. Do not restore persisted-prefix Incomplete continuation. |
+| Remaining DAHN binding declarations, compact SmartLink facts and matching generated/package artifacts | [#897](https://github.com/evomimic/map-holons/issues/897) remains open. | Consume the two preference inverse conversions already delivered by #910; prepare remaining hybrid writes and declarations without premature activation. |
+| Effective hybrid navigation, mutable input freshness and integrated DAHN adoption/reconstruction | [#898](https://github.com/evomimic/map-holons/issues/898) remains open. | Integrate stored anchors versus selected exact versions, exact mutable inverse participation, key/query consumers and cache coherence. Verify captured facts survive population changes while new/reconsidered scopes see applicable current inputs. Record activation evidence on matching runtime/schema/package revisions. |
+| Older session-choice tracking | [#746](https://github.com/evomimic/map-holons/issues/746) remains open and overlaps the delivered registry. | Reconcile its older scope/key proposal and remaining acceptance against the current design and #880 evidence before scheduling or closing it. Its open state is not evidence that retained choices are absent. |
+
+The remaining hybrid activation and verification do not block publication of
+this target design and delivered-foundation record. They do block claiming full
+hybrid runtime conformance. Additional acceptance evidence must distinguish
+source inspection, historical runtime results and newly executed verification.
+Descriptor-product retention [#853](https://github.com/evomimic/map-holons/issues/853)
+is a separate optimization; Visualizer reconstruction does not depend on it.
+Notifications, change watchers, TTL-driven choice refresh and process-restart
+recovery remain deferred, rather than missing prerequisites for this foundation.
 
 ### Foundation preservation and remaining integration
 
@@ -1140,13 +1172,12 @@ baseline, not an outstanding design choice. Continuing Agent/Slot/shared Usage t
 Lineage-bound; adopted Visualizer/subject definitions are Version-bound; all nine listed inverses
 retain exact Version-bound source evidence. Do not reinstate all-Version or all-Lineage defaults.
 
-- #834 owns lifecycle/staging/removal/retry safety and the bounded Version-binding conversions of
-  ChosenByVisualizerPreference and PreferredByVisualizerPreference, with regenerated canonical,
-  bootstrap and packaged artifacts. Their forwards retain Version and Lineage binding respectively.
-  Update exact-inverse tests and cover preference replacement/Usage clearing and atomic retry.
-  The 541861dd source audit found no direct production reads of these inverse names; verify on the
-  implementation branch. Keep existing support scans and supported behavior for all remaining
-  mutable Lineage-bound inverses. Use suitable exact fixtures for independent removal evidence.
+- [#910](https://github.com/evomimic/map-holons/pull/910), closing #834, delivered
+  lifecycle/staging/removal/atomic-outcome safety and the Version-binding conversions of
+  ChosenByVisualizerPreference and PreferredByVisualizerPreference, including generated artifacts.
+  Their forwards retain Version and Lineage binding respectively. Preserve these delivered
+  declarations and tests during integration; retain support checks for remaining supported mutable
+  Lineage-bound inverses until the coordinated declaration cutover changes their semantics.
 - #897 consumes those two conversions and owns the remaining DAHN declarations, normalized
   forward/inverse placement, exact mutable inverse evidence, compact metadata and corresponding
   regenerated canonical/bootstrap/package artifacts. Change readers,
