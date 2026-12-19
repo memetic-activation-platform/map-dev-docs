@@ -28,7 +28,9 @@ standard library. Persistent activation remains explicitly unrecorded until its 
 **Evidence reviewed: December 18, 2026.** Runtime statuses below are initialized from the recorded
 map-holons `919a24e` evidence. They are the latest recorded support, not a fresh audit of every
 current runtime path. Subsequent delivery evidence must update the affected rows, including
-regressions and changes in supported scope. The tooling row separately records #915 in review.
+regressions and changes in supported scope. The tooling row separately records #914 delivered
+through merged PR #915 at `d7bc24d` on December 18, 2026. This static-tooling delivery does not
+establish runtime DS-SCHEMA-002 support.
 
 Track these dimensions independently:
 
@@ -239,7 +241,7 @@ validation-led project.
 | Obligation | Status | Requirement destination |
 | --- | --- | --- |
 | DeleteHolon relationship policies and combined transaction effects | Deferred; deletion design decisions open | [Closeout operation obligations](commit-validation-closeout.md#21-operations-outside-commit-obligation-status); consuming deletion plan to be assigned |
-| Static authored source binding and direct dependencies | In review in map-holons #915: `map-schema verify-references` runs in CI over every repository source root, rejects authored `Predecessor` and reports `DependsOn` cycles; the corpus is clean. The reference surface is in review in [DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123) (TDL specification §6, Schema Design §9.6 and §14). | [#914](https://github.com/evomimic/map-holons/issues/914), [#915](https://github.com/evomimic/map-holons/pull/915); [decision record](commit-validation-closeout.md#6-decision-record); [retained dependency requirements](commit-validation-closeout.md#c3-source-binding-and-dependencies) |
+| Static authored source binding and direct dependencies | Delivered; merged December 18, 2026 at map-holons `d7bc24d`. `map-schema verify-references` is enforced in schema verification and CI over `schema-src` (including test), `house-troupe` and `visualizer-commons`. Checks ownership-based closure binding, direct dependencies, corpus-wide key uniqueness and dependency cycles; rejects authored `Predecessor`. The corpus is clean; 112 map-schema tests and all four maintainer manual checks passed. TDL v0.14 reference-surface documentation is delivered through merged DevDocs #123 and the decision record in #122. Runtime DS-SCHEMA-002 remains outstanding in #836. | [#914 closed](https://github.com/evomimic/map-holons/issues/914), [#915 merged](https://github.com/evomimic/map-holons/pull/915), [implementation d7bc24d](https://github.com/evomimic/map-holons/commit/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7), [passing CI on reviewed head 232d6fe2](https://github.com/evomimic/map-holons/actions/runs/50227979987), [DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123); [decision record](commit-validation-closeout.md#6-decision-record); [retained dependency requirements](commit-validation-closeout.md#c3-source-binding-and-dependencies) |
 | Restrict direct storage mutation entry points | Outstanding; explicit priority/owner decision required | [Retained persistence requirements](commit-validation-closeout.md#c7-persistence-integrity-and-entry-points) |
 | Unknown-outcome recovery | Deferred; no protocol adopted | [Open decisions](commit-validation-closeout.md#c8-open-decisions) |
 | Update-staging default population | Tracked follow-up | #913; [related work](commit-validation-closeout.md#c6-other-tracked-work) |

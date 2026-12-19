@@ -54,6 +54,13 @@ def inventory(source):
         states['full' if status in ('Complete', 'Delivered') else 'partial' if status == 'Partial' else 'missing'] += 1
     data['foundation'] = group(states)
     data['configured'] = {'total': len(table(source, '### Configured Constraint instances', '## 4. Built-in and persistence obligations'))}
+    tooling = table(source, '## 6. Operation and tooling obligations', '## 7. Long-running persistent-space readiness')
+    verification = next(row for row in tooling if row[0] == 'Static authored source binding and direct dependencies')
+    status = verification[1].split(';')[0]
+    assert status in ('Delivered', 'In review'), f'Unknown source-verification state: {status}'
+    revision = re.search(r'/commit/([0-9a-f]+)', verification[2])
+    data['source_verification'] = group({'full': int(status == 'Delivered'), 'missing': int(status != 'Delivered')})
+    data['source_verification'].update(status=status, revision=revision[1][:7] if revision else 'unmerged')
     data['review_date'] = re.search(r'\*\*Evidence reviewed: (.*?)\.\*\*', source).group(1)
     data['runtime_revision'] = re.search(r'map-holons `([0-9a-f]+)` evidence', source).group(1)
     # Activation is not inferable from implementation or legacy invocation. Require explicit review if the model changes.
@@ -82,7 +89,7 @@ def html_document(data):
 
 def svg_document(d):
     # Self-contained static preview for GitHub Markdown and MkDocs; no scripts or external fonts.
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" role="img" aria-labelledby="title desc">', '<title id="title">Validation obligation implementation dashboard</title>', '<desc id="desc">Count-based implementation support and recorded enforcement. Partial support earns no completion credit. Inventories overlap and are not combined. Persistent activation is unrecorded.</desc>', '<rect width="1080" height="760" rx="16" fill="#ffffff"/>', '<g font-family="system-ui, sans-serif" fill="#172b39">']
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="830" viewBox="0 0 1080 830" role="img" aria-labelledby="title desc">', '<title id="title">Validation obligation implementation dashboard</title>', '<desc id="desc">Count-based implementation support and recorded enforcement. Partial support earns no completion credit. Inventories overlap and are not combined. Persistent activation is unrecorded.</desc>', '<rect width="1080" height="830" rx="16" fill="#ffffff"/>', '<g font-family="system-ui, sans-serif" fill="#172b39">']
     def text(x, y, value, size=14, fill='#172b39', weight=400):
         parts.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-weight="{weight}">{escape(str(value))}</text>')
     def bar(x,y,w,g):
@@ -105,15 +112,16 @@ def svg_document(d):
         text(x+20,321,f"{g['full']} full    {g['partial']} partial    {g['missing']} missing",13)
     text(32,383,'Separate inventories · Overlapping coverage · No combined completion percentage',13,'#536575')
     text(32,431,'Support ≠ enforcement ≠ activation',22,weight=500)
-    for y,key,label in [(476,'enforcement','Rules active or guaranteed'),(533,'reached','Constraint types invoked in production'),(590,'foundation','Infrastructure bundles complete')]:
+    for y,key,label in [(476,'enforcement','Rules active or guaranteed'),(533,'reached','Constraint types invoked in production'),(590,'foundation','Infrastructure bundles complete'),(640,'source_verification','Static source verification (#914)')]:
         g=d[key]
         text(32,y,label,15)
         bar(435,y-11,350,g)
         text(816,y,f"{g['full']} / {g['total']} · {g['percent']}%",19,weight=500)
-    text(32,640,'Persistent Enabled / Disabled',15)
-    text(435,640,d['activation'],16,weight=500)
-    text(32,695,f"Source: Validation Obligation Status · Runtime evidence: {d['runtime_revision']}",12,'#536575')
-    text(32,720,'Recorded support; no new comprehensive runtime audit · Activation values unknown, not zero',12,'#536575')
+    text(32,700,'Persistent Enabled / Disabled',15)
+    text(435,700,d['activation'],16,weight=500)
+    text(435,663,f"{d['source_verification']['status']} · {d['source_verification']['revision']} · CI enforced",12,'#536575')
+    text(32,765,f"Source: Validation Obligation Status · Runtime evidence: {d['runtime_revision']}",12,'#536575')
+    text(32,790,'Recorded support; no new comprehensive runtime audit · Activation values unknown, not zero',12,'#536575')
     parts.append('</g></svg>\n')
     return '\n'.join(parts)
 
