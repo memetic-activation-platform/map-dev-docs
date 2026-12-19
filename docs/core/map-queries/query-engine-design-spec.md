@@ -36,6 +36,17 @@ access. Materialized scalar, projection, path, correlation, and row-like values
 are introduced only where a concrete expression or compatibility surface
 requires them.
 
+Transient query outputs are collection holons whose `CollectionMembers`
+relationship uses the common runtime `HolonCollection`; they are not instances
+of the removed standalone `TransientCollection` Rust struct. Materializing a
+new result creates its own membership IDs while preserving the expression's
+target-reference order and multiplicity. Target equality remains independent
+of occurrence identity. The
+[query collection materialization contract](storage-grounded-query-architecture.md#query-collection-materialization-and-occurrence-identity)
+and [concrete collection API](../architecture/holons-shared-objects-layer-design-spec.md#concrete-collection-api)
+own these boundaries. A scoped ordered adapter does not change this operand
+algebra or grant authority to mutate an input source relationship.
+
 ## Normative Execution Model
 
 The Query engine executes a reusable `Query` directly and has no dependency on
