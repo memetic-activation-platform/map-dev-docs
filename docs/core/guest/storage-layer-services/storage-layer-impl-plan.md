@@ -590,8 +590,10 @@ Audit exact SmartLink traversal, root existence, native Delete evidence, require
 and Commit-established lineage membership. Support the shared resolver above descriptor-agnostic
 storage without persisting graph/settlement state or introducing a parallel storage primitive.
 Measure topology reads, Delete/detail reads and domain hydration separately; no metadata-only
-Delete API or performance improvement is claimed. Preserve partial-persistence/retry behavior
-with coordinated required-metadata format activation.
+Delete API or performance improvement is claimed. Coordinate required-metadata format activation
+with atomic local Commit: successful effects publish together, verified MAP abort permits retained
+host-work retry, and unknown publication blocks retry/mutation. Preserve available inspection
+and disposal; unknown-outcome recovery remains open and deferred.
 
 ## Hybrid inverse and ownership discovery integration
 

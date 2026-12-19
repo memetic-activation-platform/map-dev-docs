@@ -368,7 +368,8 @@ Implemented in the current working changes:
   assessment preparation, without pretending the result is a HolonType projection.
   Missing assessment products retain request-local kernel computation. Foundational
   bootstrap classification remains independent of derived-schema availability.
-- Host Commit completion resets after persistence acknowledgment. Rejected and
+- Historical implementation at this checkpoint (superseded by the atomic Commit follow-up):
+  host Commit completion resets after persistence acknowledgment. Rejected and
   demonstrably empty attempts preserve the Session; Incomplete attempts reset
   conservatively because persistence may already have occurred. Loading and direct
   DeleteHolon persistence also reset. Reset failure after persistence is reported
@@ -387,7 +388,10 @@ than making it a permanent exception.
 Verification covers refreshed fake persistence inputs, exact anchor identities,
 one lineage traversal, staged preservation, direct obsolete reads, wrapper
 recovery, captured-graph survival, late derived-publication rejection,
-reset-overlapping capture, and successful/empty/rejected/partial Commit behavior.
+reset-overlapping capture, and successful/empty/rejected/partial Commit behavior in that historical
+implementation. Current acceptance instead distinguishes Complete, no-write Rejected, known-not-
+executed, verified MAP abort and unknown publication. Confirmed abort adopts no guest products;
+unknown publication conservatively retires affected derived state and leaves recovery open/deferred.
 Real-conductor verification and native/WASM/schema gates are recorded with the
 implementation report; these changes do not establish an application performance
 improvement. Measure reset frequency and reconstruction cost, particularly for
@@ -552,8 +556,10 @@ native classification uses ValueDescriptor and reuses an existing EHD when
 available, while retaining non-constructing fallback during infrastructure setup.
 Cold guest requests retain an empty ordinary saved-product registry when none was
 transported; its owner/results are created on demand, remain request-local, and
-are not republished to the host. Loader enum/default materialization remains a
-low-level pre-validation path because it mutates inputs before the frozen phase.
+are not republished to the host. On that delivered baseline, loader enum/default
+materialization remained a low-level pre-validation path. The explicit-literal contract
+under #866 retires that conversion path: parsing supplies native values and defaults
+before the frozen phase, while ordinary producer default population remains unchanged.
 Other descriptor kinds retain their kernel paths until their planned migration.
 
 All 653 core and 138 validation unit tests pass. Regression checks prove no
@@ -775,6 +781,8 @@ no reduction of all reported forty validation builds is claimed.
 The existing probe-backed incomplete_commit_repeats_error_then_completes_relationship_retry
 scenario also passed (405.82 seconds including bootstrap and both injected-conflict
 sequences), preserving repeated error recording and relationship-only recovery.
+This is historical runtime evidence: atomic Commit supersedes that scenario’s partial-prefix
+expectations. Retain the measured result without treating it as current rollback acceptance.
 Full npm test and a matched application performance capture have not been run for
 this checkpoint. A subsequent [41-fixture dance capture](../../performance/test-performance/dance-timings-selective-retention-comparison.md) passed before the bespoke inventory step was removed in
 [commit b6f2cd23](https://github.com/evomimic/map-holons/commit/b6f2cd23). Those timings reflect cumulative branch changes and do not isolate selective retention.
@@ -926,7 +934,10 @@ These observations provide a user-reported startup baseline.
 The shared [Holon Evolution Implementation
 Plan](../../architecture/holon-evolution-impl-plan.md) owns sequencing and acceptance.
 
-Adopt the shared standalone lineage-resolution boundary for saved descriptor navigation.
+Adopt the shared standalone lineage-resolution boundary for application-facing saved descriptor
+navigation. Descriptor construction and exact structural discovery instead use
+stored_related_holons / all_stored_related_holons; do not resolve a type's structural vocabulary
+against LatestSettled. Acquire exact occurrence evidence before explicit kernel inheritance.
 Preserve exact prepared definitions, Session/frozen-scope reuse, authored staged/transient
 inputs and semantic Extends inheritance. Coordinate membership-cache reuse with the derived
 resolution registry and RequireFresh; do not add a descriptor-specific resolver. Verify bounded
@@ -938,8 +949,11 @@ or claim delivery.
 Retain TargetBinding in descriptor preparation and Commit validation. Consume compact saved
 metadata for navigation dispatch instead of recursive completed-binding acquisition. Keep exact
 relationship descriptor association, membership-cache policy and existing Core lookup precedence.
-Verify both fixed Lineage-bound inverses and exact mutable inverses, plus unchanged local
-transient/staged collection reads without a new in-memory relationship representation.
+Verify fixed Lineage-bound inverses and exact mutable inverses using existing reference/collection
+families and aligned internal navigation facts. Stored staged reads preserve authored anchors;
+ordinary staged reads resolve saved Lineage targets. Version-bound and unsaved target references
+remain authored. Mutation/import equality follows target binding while occurrence addressing and
+exact governor continuity remain intact.
 Use canonical Core role identities; preserve staged-first/saved-only scope, saved fallback only
 on HolonNotFound, and error propagation. Ordinary consumers retain bound references rather than
 converting to saved IDs or matching lifecycle variants.

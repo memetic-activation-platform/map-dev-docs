@@ -127,6 +127,17 @@ relationship being physically materialized. Committed inverse traversal does:
 commit must materialize the paired `Instances` occurrence or report the
 non-complete outcome required by the relationship persistence specification.
 
+DescribedBy explicitly declares MembershipFixedAtFirstCommit true and is Version-bound to
+the exact governing descriptor fixed at the instance lineage's first publication. Instances is Lineage-bound and stores the instance root once: every valid
+successor must retain that governor. Ordinary discovery resolves roots to selected instances;
+stored discovery retains roots rather than enumerating historical versions. A successor of the
+descriptor does not acquire its predecessor's instances. Native instance-version deletion retains
+this shared membership and historical declared facts; resolution determines current visibility.
+This fixed-participation invariant makes root membership sufficient here, unlike mutable inverses
+whose selected version may have dropped the association. See the
+[hybrid binding contract](../architecture/holon-evolution-design-spec.md#hybrid-binding-for-fixed-associations).
+
+
 ## 5. Instance Contracts
 
 The **instance contract** is the property-and-relationship portion of a type's effective
@@ -211,6 +222,13 @@ relationship descriptors.
 
 Subtype recognition follows transitive `Extends`. It does not follow type
 names, TDL declaration forms, key suffixes, or `TypeKind` values.
+
+Value-array native representation, serialization, non-empty property presence, equality,
+authored literals, and loader completion are defined by the
+[Value Array Design Specification](value-array-design-spec.md). Arrays are BaseValue
+representations; scalar-specific descriptors remain scalar-specific. Enum and bytes source
+literals carry explicit representation markers before descriptor resolution; descriptors
+validate their native values and never retype strings or integer arrays.
 
 ## 7. Meta-Types and Descriptor Categories
 
@@ -741,10 +759,11 @@ Under the current `ExtendedTypeRule`, changing the immediate `Extends` parent
 changes the derived key for subsequently created descriptor versions. Because
 `Extends` is definitional, this is a breaking schema change rather than a
 key-stable internal refactor. An ordinary type with local name `Employee` whose
-immediate parent has local name `Person` composes `Employee.Person`.
+immediate parent has local name `Person` composes `Employee.Person`. More than one
+immediate parent is a composition failure.
 
-When an ExtendedTypeRule subject has no Extends parent, compose its local TypeName alone.
-The canonical root TypeDescriptor therefore composes TypeDescriptor. This does not waive
+When an `ExtendedTypeRule` subject has no `Extends` parent, compose its local `TypeName` alone.
+The canonical root `TypeDescriptor` therefore composes `TypeDescriptor`. This does not waive
 structural conformance for another descriptor that requires an Extends parent.
 
 Specialized meta-types may override that baseline. For example,
@@ -894,7 +913,13 @@ validation of authored declaration keys and the `instance_keyrule` shorthand.
   selects exactly one version. Two versions of one lineage still violate this source-binding
   requirement. Ordinary saved-key lookup selecting one applicable version does not prove this
   package-source uniqueness; assess the authored package/dependency scope independently.
+  A static `map-schema` check verifies this binding against each Schema's transitive `DependsOn`
+  closure in schema verification and CI; it checks authored provenance and selects no versions.
   Cross-schema qualification and key aliases require explicit schema policy.
+- **Repository source uniqueness.** The repository's schema source is analyzed as one compilation,
+  so its keys must be unique across the whole corpus, not only within each closure. The
+  [TDL source packages](tdl/tdl-spec.md#source-packages-and-reference-binding) section defines
+  the source package, the checked references and this policy.
 
 #### Key-producing relationship inputs
 
@@ -1344,6 +1369,18 @@ over the resulting transitive dependency closure. The same direct-dependency obl
 to authored references from Rule subjects. Check the staged subject's references using exact
 ownership as supporting evidence; do not discover active heads or reassess all Schema members.
 Schema dependency removal has a distinct impact-validation scope that must be specified explicitly.
+
+Authored source and staged definitions are checked against one reference surface, defined in
+[TDL source packages and reference binding](tdl/tdl-spec.md#source-packages-and-reference-binding).
+Ownership references (`ComponentOf`, `RuleOf`) establish a definition's Schema rather than consume
+another Schema's contract, so they require no `DependsOn`. `Predecessor` is version ancestry
+recorded by infrastructure, not a semantic reference, and creates no dependency obligation. A
+static `map-schema` check verifies repository source for closure binding, direct dependencies and
+acyclicity. At runtime,
+[DS-SCHEMA-002](descriptor-semantics-rules.md#ds-schema-002-declared-cross-schema-dependencies)
+enforces direct dependencies for staged Components and Rules, and
+[DS-SCHEMA-001](descriptor-semantics-rules.md#ds-schema-001-acyclic-schema-dependencies) enforces
+acyclicity.
 
 Multiple TDL files may contribute components to the same schema holon. Forward
 and circular references among those components are within-schema references,

@@ -270,8 +270,9 @@ system does not introduce a separate semantic IR or a parallel descriptor
 graph abstraction.
 
 Creation adapters parse concrete syntaxes such as TDL or MAP JSON into the
-loader's holonic representation. Descriptor attachment may attempt defaults, and loader
-flows retain a final population and enum-materialization pass after assembly.
+loader's holonic representation with native scalar/array values determined by explicit
+literal syntax. Descriptor attachment may attempt defaults, and loader flows retry ordinary
+population after assembly. No descriptor-dependent enum or bytes conversion is performed.
 The descriptor kernel then computes
 and validates semantics without transforming the authored representation. Commit
 orchestrates validation before persistence but does not populate defaults.

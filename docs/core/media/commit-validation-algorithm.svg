@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1800" viewBox="0 0 1800 1800" role="img" aria-labelledby="title desc">
+<title id="title">Commit validation algorithm</title>
+<desc id="desc">Discover affected subjects and run intrinsic Always On checks. Discover applicable Rules and configured Constraints. Read enforcement policy separately from their persistent Enabled or Disabled activation property. Skip Disabled Switchable obligations without lookup, evaluation or recording. For required enforcement, locate a registered or intrinsic implementation, prepare inputs, and invoke it. Missing required support, invalid activation or Always On defects produce findings. Any finding rejects before persistence.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52677d"/></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#172b42}.title{font-size:30px;font-weight:700}.heading{font-size:23px;font-weight:700}.body{font-size:19px}.label{font-size:18px;font-weight:700;paint-order:stroke;stroke:white;stroke-width:7px;stroke-linejoin:round}.edge{fill:none;stroke:#52677d;stroke-width:2.5;marker-end:url(#arrow)}</style>
+<rect width="1800" height="1800" rx="16" fill="white"/>
+<text x="40" y="47" class="title" text-anchor="start">Commit validation: policy, authored state and implementation</text>
+<text x="40" y="80" class="body" text-anchor="start">Assess the complete workset before the final decision. Activation is queried from definitions.</text>
+<rect x="450" y="115" width="540" height="70" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="157.0" class="heading" text-anchor="middle">Validation trigger and workset</text>
+<rect x="450" y="230" width="540" height="70" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="272.0" class="heading" text-anchor="middle">Determine affected subjects</text>
+<rect x="450" y="345" width="540" height="80" rx="12" fill="#eef7f0" stroke="#39764b" stroke-width="2"/>
+<text x="720.0" y="378.0" class="heading" text-anchor="middle">Run intrinsic Always On checks</text>
+<text x="720.0" y="406.0" class="body" text-anchor="middle">As required during subject discovery</text>
+<rect x="450" y="470" width="540" height="80" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="503.0" class="heading" text-anchor="middle">Discover applicable obligations</text>
+<text x="720.0" y="531.0" class="body" text-anchor="middle">Rule bindings and configured Constraints</text>
+<rect x="450" y="595" width="540" height="90" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="633.0" class="heading" text-anchor="middle">Read policy and activation</text>
+<text x="720.0" y="661.0" class="body" text-anchor="middle">Persistent state on Rule / Constraint holons</text>
+<rect x="450" y="745" width="540" height="80" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="778.0" class="heading" text-anchor="middle">Select enforcement mechanism</text>
+<text x="720.0" y="806.0" class="body" text-anchor="middle">Registered, intrinsic or construction</text>
+<rect x="450" y="895" width="540" height="80" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="928.0" class="heading" text-anchor="middle">Prepare evaluation inputs</text>
+<text x="720.0" y="956.0" class="body" text-anchor="middle">Required subject and bounded context</text>
+<rect x="450" y="1045" width="540" height="80" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="1078.0" class="heading" text-anchor="middle">Invoke implementation</text>
+<text x="720.0" y="1106.0" class="body" text-anchor="middle">Evaluate each required obligation once</text>
+<rect x="450" y="1240" width="540" height="90" rx="12" fill="#eff6ff" stroke="#2363aa" stroke-width="2"/>
+<text x="720.0" y="1278.0" class="heading" text-anchor="middle">Collect findings</text>
+<text x="720.0" y="1306.0" class="body" text-anchor="middle">No records for skipped obligations</text>
+<path d="M720 185 V225" class="edge"/>
+<path d="M720 300 V340" class="edge"/>
+<path d="M720 425 V465" class="edge"/>
+<path d="M720 550 V590" class="edge"/>
+<path d="M720 685 V740" class="edge"/>
+<path d="M720 825 V890" class="edge"/>
+<path d="M720 975 V1040" class="edge"/>
+<path d="M720 1125 V1235" class="edge"/>
+<text x="755" y="717" class="label" text-anchor="start">Always On / Enabled</text>
+<rect x="1060" y="595" width="425" height="100" rx="12" fill="#fff8e7" stroke="#ad7b22" stroke-width="2"/>
+<text x="1272.5" y="638.0" class="heading" text-anchor="middle">Skip obligation</text>
+<text x="1272.5" y="666.0" class="body" text-anchor="middle">No lookup, evaluation or record</text>
+<path d="M990 640 H1055" class="edge"/>
+<text x="1220" y="570" class="label" text-anchor="middle">Switchable + Disabled</text>
+<path d="M1485 645 H1550 V1285 H995" class="edge"/>
+<text x="1570" y="1000" class="body" text-anchor="start">Continue</text>
+<rect x="1060" y="910" width="425" height="100" rx="12" fill="#eef7f0" stroke="#39764b" stroke-width="2"/>
+<text x="1272.5" y="953.0" class="heading" text-anchor="middle">Rely on construction guarantee</text>
+<text x="1272.5" y="981.0" class="body" text-anchor="middle">No separate evaluator call</text>
+<path d="M990 785 H1272 V905" class="edge"/>
+<text x="1272" y="762" class="label" text-anchor="middle">Guaranteed by construction</text>
+<path d="M1272 1010 V1285 H995" class="edge"/>
+<rect x="35" y="1035" width="335" height="100" rx="12" fill="#fff1f2" stroke="#b45362" stroke-width="2"/>
+<text x="202.5" y="1092.0" class="heading" text-anchor="middle">Record blocking finding</text>
+<path d="M450 385 H115 V1030" class="edge"/>
+<text x="275" y="370" class="label" text-anchor="middle">Always On violation</text>
+<path d="M450 640 H225 V1030" class="edge"/>
+<text x="325" y="620" class="label" text-anchor="middle">Invalid activation</text>
+<path d="M450 785 H325 V1030" class="edge"/>
+<text x="335" y="762" class="label" text-anchor="middle">Required support missing</text>
+<path d="M450 935 H400 V1085 H375" class="edge"/>
+<text x="390" y="910" class="label" text-anchor="middle">Required input</text>
+<text x="390" y="933" class="label" text-anchor="middle">unavailable</text>
+<path d="M450 1085 H375" class="edge"/>
+<text x="415" y="1170" class="label" text-anchor="middle">Incompatible</text>
+<path d="M202 1135 V1285 H445" class="edge"/>
+<path d="M720 1400 L890 1460 L720 1520 L550 1460 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+<text x="720" y="1468" class="heading" text-anchor="middle">Any findings?</text>
+<path d="M720 1330 V1395" class="edge"/>
+<rect x="240" y="1610" width="420" height="75" rx="12" fill="#fff1f2" stroke="#b45362" stroke-width="2"/>
+<text x="450.0" y="1654.5" class="heading" text-anchor="middle">Reject before persistence</text>
+<rect x="810" y="1610" width="500" height="75" rx="12" fill="#eef7f0" stroke="#39764b" stroke-width="2"/>
+<text x="1060.0" y="1654.5" class="heading" text-anchor="middle">Proceed to atomic persistence</text>
+<path d="M550 1460 H450 V1605" class="edge"/>
+<text x="480" y="1445" class="label" text-anchor="middle">Yes</text>
+<path d="M890 1460 H1060 V1605" class="edge"/>
+<text x="1000" y="1445" class="label" text-anchor="middle">No</text>
+<text x="40" y="1380" class="body" text-anchor="start">A defect blocks dependent work;</text>
+<text x="40" y="1408" class="body" text-anchor="start">independent checks continue.</text>
+<text x="40" y="1750" class="body" text-anchor="start">Always On mechanisms: registered checks, intrinsic checks, or guarantees by construction.</text>
+</svg>
