@@ -49,6 +49,7 @@ nav:
 
   - MAP Architecture:
       - Architecture Overview: architecture/arch-overview.md
+      - Stable Descriptors and Contextual Contracts: architecture/stable-descriptors-and-contextual-contracts.md
       - Deployment Architecture: architecture/deployment-arch.md
       - Holon Layered Representation Design Spec: architecture/holon-layered-representation-design-spec.md
       - Holons Shared Objects Layer Design Spec: architecture/holons-shared-objects-layer-design-spec.md

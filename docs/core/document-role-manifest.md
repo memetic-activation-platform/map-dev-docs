@@ -65,6 +65,7 @@ whole type system or runtime.
 | Concern | Canonical document or source | Role |
 |---|---|---|
 | Type-system orientation | `type-system/map-type-system.md` | Concise conceptual overview and navigation |
+| Stable descriptors and contextual variation | `architecture/stable-descriptors-and-contextual-contracts.md` | Architectural modeling guidance; component specs retain authority over contextual validation, schema and lifecycle contracts |
 | Schema locality and ownership | `type-system/schema-design-spec.md` | Normative Schema/Component stewardship boundary and cross-Schema reference model |
 | Structural schema model | `type-system/schema-design-spec.md` | Normative meta-model, relationships, declaration surfaces, and structural invariants |
 | Descriptor invariants | `type-system/descriptor-semantics-rules.md` | Normative representation-neutral algorithms and stable `DS-*` invariants |
