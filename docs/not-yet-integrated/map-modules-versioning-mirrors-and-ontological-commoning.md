@@ -1,7 +1,7 @@
 # MAP Modules, Version Binding, Mirror Holons, and Ontological Commoning
 
 **Status:** Exploratory concept; not an active design specification or implementation authorization.
-**Reconciled:** December 5, 2026, against the hybrid Holon Evolution baseline.
+**Reconciled:** December 18, 2026, against current Dev Docs main and delivered map-holons foundations.
 **Decision register:** [Module architecture reconciliation §7](modules-architecture-reconciliation.md#7-design-tensions-requiring-explicit-decisions).
 
 ## Reading boundary
@@ -25,6 +25,12 @@ configuration evidence fails explicitly rather than choosing a fallback.
 The proposed release, Mirror, disclosure and mapping mechanisms below remain
 concepts. They add no schema declarations, SmartLink payloads, release gate,
 recognition state machine or migration path to the current runtime.
+
+For the distinction between accepted target constraints, delivered foundations
+and these open proposals, see the
+[delivery/authority boundary](modules-architecture-reconciliation.md#design-authority-versus-delivered-functionality).
+In particular, the unaffiliated resolver and Schema source-package tools do not
+establish Module releases, EU configuration materialization or Mirror adoption.
 
 ## Purpose and starting point
 
@@ -159,8 +165,11 @@ existing descriptor-aware pre-Commit assessment owns semantic admission; PVL
 independently enforces its structural/integrity boundary. Ordinary committed
 state does not wait for a mandatory later Recognized stage before use.
 Optional later recognition or accountable correction is future governance work,
-not a newly imposed part of Commit or release. Complete, Rejected and Incomplete
-retain their existing persistence and retained-resubmission meanings.
+not a newly imposed part of Commit or release. Local Commit uses Complete/no-write
+Rejected, verified abort with retained host pre-call work for supported retry, and
+non-retryable OutcomeUnknown. A confirmed abort leaves no persisted local prefix;
+unknown publication cannot authorize another attempt. Those delivered guarantees
+do not establish cross-call/cross-Space release activation or general user recovery.
 
 An external recipient often cannot validate a remote holon against its native descriptor: the IAA may conceal required properties or relationships. More fundamentally, **that is not the receiving Space's responsibility**. The Home Space's Agent **warrants** the validity of information it shares. The recipient evaluates authorization, shared-contract conformance, and whether to trust and accept the representation—not the hidden completeness of the remote holon.
 
@@ -170,12 +179,16 @@ A locally homed Mirror must satisfy **its own** local descriptor, Commit admissi
 
 Likewise, A can admit its own relationship assertion to a Mirror without B acknowledging that relationship. **Local validity does not imply bilateral acknowledgment.**
 
-## 9. Consequences for the original schema/TDL refactor
+## 9. Candidate consequences for a future schema/TDL refactor
+
+These are possible directions after the applicable D1–D13 decisions, not an
+approved workplan. Current Schema ownership and TDL source-package semantics
+remain authoritative; this proposal does not insert a Module ownership layer.
 
 The architectural rationale for Module-oriented source organization is now stronger, but implementation should proceed from the semantic model rather than force the model to match current files.
 
 1. Identify **cohesive semantic Modules** across the schema, recognizing that Modules may also group non-descriptor holons.
-2. Make **Module membership and cross-Module references** explicit and inspectable; preserve the Space → Schema → Module containment rule for schema definitions.
+2. If Module membership is selected, make it and boundary-crossing references inspectable using the containment/ownership model resolved under D1/D9. Space → Schema → Module is still a candidate, not a rule.
 3. Define an immutable **Module release configuration** and its accepted dependency context, without assuming that full graph duplication is required.
 4. Preserve existing holon **specific-version versus lineage** binding semantics within that context.
 5. Support **coarse-grained Module acceptance** and policy-driven rebinding as recorded pull operations.
@@ -194,7 +207,7 @@ separates accepted baseline constraints from the open Module proposals. It cover
 - Release/configuration representation, reproducible dependency contexts and exact pins.
 - Optional dependency/Mirror objects, identity and physical indirection.
 - Release visibility and physical inverse maintenance without weakening hybrid evidence.
-- Publication activation, retained partial work and idempotent adoption.
+- Publication activation, cross-call interruption, supported continuation/refusal and idempotent adoption under atomic local Commit boundaries.
 - Compatibility, removals, branching and migration consequences.
 - Authorized projection identity, discovery, mapping and warranty governance.
 - Capturing non-definitional relationship state so exact member versions alone do not falsely imply a frozen graph.

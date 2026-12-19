@@ -1,7 +1,7 @@
 # MAP Modules Architecture — Reconciliation of the Working Design and Subsequent Inquiry
 
 **Status:** Exploratory concept; unresolved decisions below are not accepted runtime contracts.
-**Reconciled:** December 5, 2026, against hybrid Holon Evolution.
+**Reconciled:** December 18, 2026, against current Dev Docs main and delivered map-holons foundations.
 **Sources:** [earlier working design](module-arch.md) and
 [versioning/Mirror inquiry](map-modules-versioning-mirrors-and-ontological-commoning.md),
 extracted from branch 89. The earlier source remains historical; this document
@@ -27,6 +27,34 @@ These documents propose release/disclosure concepts without activating release
 gates, changing core schema membership, replacing Commit or imposing retrospective
 recognition. Their unresolved decisions do not reopen accepted hybrid contracts.
 
+## Design authority versus delivered functionality
+
+The baseline paragraphs above summarize the authoritative target design, not a
+claim that every affiliated or hybrid path is active. Source was inspected on
+map-holons main `d7bc24d2c` for this reconciliation; no runtime tests were rerun.
+
+- [Map-holons #904](https://github.com/evomimic/map-holons/pull/904) delivered the
+  standalone lineage-resolution/registry foundation, immutable root-affiliation
+  checks and explicit unaffiliated-only native/client scope. It did not deliver
+  EU schema/configuration materialization or a Module release/adoption service.
+- [#910](https://github.com/evomimic/map-holons/pull/910) delivered atomic local
+  Commit, lifecycle/removal safety and OutcomeUnknown fencing. It did not resolve
+  release-wide publication, remote acknowledgment or interrupted adoption.
+- [#915](https://github.com/evomimic/map-holons/pull/915) delivered authored-reference
+  binding and direct Schema-dependency tooling. Its source-package closure is
+  based on Schema ownership/DependsOn; a TDL source package is not evidence of a
+  Module/EU packaging, release or Mirror runtime capability.
+- [Hybrid preparation #897](https://github.com/evomimic/map-holons/issues/897) and
+  [navigation/activation #898](https://github.com/evomimic/map-holons/issues/898)
+  remain separate delivery owners. This concept neither delivers those paths nor
+  adds Module decisions as prerequisites for them.
+
+No delivered implementation of the proposed release/Mirror/adoption capability
+was identified in this source review. References, schemas, immutable versions,
+queries and loader packages are reusable foundations, not proof of that capability.
+Merging these notes preserves inquiry; it accepts no new runtime type, containment
+layer, reference carrier, publication gate or implementation sequence.
+
 ## 1. What the earlier design established
 
 The earlier proposal contributes the following candidate principles, subject to the decision register:
@@ -37,7 +65,7 @@ The earlier proposal contributes the following candidate principles, subject to 
 4. **Publication is not adoption.** Stewardship Anchors/release lineage support successor discovery, while consumers retain control over adopting a successor. Adoption produces new local versioned state rather than mutating existing released state.
 5. **Packaging does not change intrinsic holon identity.** Module membership belongs primarily to the containing release; ordinary relationship identifiers and syntax need not be module-qualified. A HolonVersion's inclusion in a release need not re-version the holon.
 6. Boundary-crossing inverse *visibility* must be governed by release/publication rather than unconditional holon commit. Historical, released-head, and locally adopted inverse views are different projections.
-7. Release publication should be semantically atomic, validated, idempotent, and recoverable even when storage operations are not atomic. Workspace representation, nesting, exports, and release branching remain open.
+7. Proposed release activation should be coherent, validated, idempotent and recoverable across its defined boundaries. Atomic local Commit does not establish multi-call, cross-Space or release-wide atomicity. Workspace representation, nesting, exports, and release branching remain open.
 
 The newer inquiry **extends** these principles; it does not replace the commit/workspace/release/publication/adoption lifecycle.
 
@@ -47,7 +75,7 @@ The newer inquiry **extends** these principles; it does not replace the commit/w
 
 A Module groups holons into a semantically cohesive body that can evolve privately and release coherently. Modules apply to arbitrary holons, not only schema descriptors. TDL files and loader passes are representations and mechanisms, not Module boundaries. Reorganizing the Core Schema TDL should follow semantic cohesion while preserving the compiled graph unless a separate semantic change is approved.
 
-For schema definitions, preserve **Space → Schema → Module → member types** as the working containment model. The earlier document's generic **AgentSpace → Module → Holon** and possible *nested Modules* are not necessarily contradictory: they describe a more general packaging model. However, whether a Schema is always an obligatory intermediate container for a Module, and whether nested Modules are legal within schema containment, **must be specified rather than inferred**. Do not silently implement either tree as universal.
+For schema definitions, **Space → Schema → Module → member types** is one candidate containment model, not an accepted intermediate ownership layer. The earlier document's generic **AgentSpace → Module → Holon** and possible *nested Modules* are not necessarily contradictory: they describe a more general packaging model. However, whether a Schema is always an obligatory intermediate container for a Module, and whether nested Modules are legal within schema containment, **must be specified rather than inferred**. Do not silently implement either tree as universal.
 
 A Module is not a new Home Space or authority membrane. Holons retain exactly one Home Space. Module membership should not be embedded in holon identity or ordinary relationship syntax. Whether membership is exclusive, and how generic Modules outside schema definitions are contained, remain open.
 
@@ -152,7 +180,7 @@ pipeline is superseded; optional recognition/warranty governance remains future 
 | --- | --- |
 | Pre-Commit semantic assessment | Existing descriptor-aware admission of the prospective local graph; no Module-specific bypass. |
 | Peer validation | Existing structural/integrity boundary, independent of descriptor-graph interpretation. |
-| Commit persistence | Existing Complete/Rejected/Incomplete and retained identities/resubmission; no whole-Commit rollback assumption. |
+| Commit persistence | Atomic local Commit: Complete/no-write Rejected, verified abort retaining host pre-call work for supported retry, and non-retryable OutcomeUnknown. No persisted-prefix continuation. |
 | Proposed release validation | Reproducible membership, bindings and publishability; it adds to rather than replaces existing admission. |
 | Cross-Space warranty and verification | Origin warrants shared information; recipient checks the authorized shared contract without requiring hidden native descriptor data. |
 | Local acceptance | Proposed recorded adoption of an authorized projection or release; local Mirror state uses ordinary admission. |
@@ -168,7 +196,9 @@ contract; it is not a new prerequisite for committed local use.
 LOCAL AUTHORITATIVE SPACE
   edit / stage
       -> existing descriptor-aware pre-Commit assessment
-      -> Commit / PVL (Complete, Rejected or retained Incomplete)
+      -> atomic local Commit / PVL boundary
+         Complete proceeds; Rejected or verified abort does not publish a prefix
+         OutcomeUnknown fences mutation/replay; general user recovery is deferred
       -> durable Module Workspace (not externally published)
       -> Module release validation
       -> immutable Module Release + manifest / exact contextual bindings
@@ -196,24 +226,24 @@ RELATIONSHIP INVERSES
       != adoption
 ```
 
-The diagram illustrates the proposed release lifecycle around existing Commit. It does not enable publication after Incomplete merely because some writes succeeded. Release activation and recovery must consume retained identities/effects and require the defined complete release evidence. Their representation and coordination remain D12.
+The diagram illustrates a proposed release lifecycle around atomic local Commit. A confirmed abort rolls back that local attempt; retry consumes retained host pre-call work, not partly persisted release effects. Unknown publication cannot be replayed or treated as proof of a complete release. Complete local Commit alone does not establish complete release activation, disclosure or remote acknowledgment. Cross-call activation, interrupted adoption and any recovery beyond the shared boundary remain open under D12.
 
 ## 7. Design tensions requiring explicit decisions
 
 | ID | Tension | Reconciled position / open question |
 |---|---|---|
 | D1 | Packaging versus EU | **Open:** decide whether packaging is an EU, a separate grouping or a release view; reconcile schema/generic containment and nesting without changing current Schema ownership. |
-| D2 | Semantic cohesion versus release cohesion | Modules should group semantically cohesive holons *and* serve coordinated release boundaries; neither source-file layout nor domain taxonomy alone defines membership. |
+| D2 | Semantic cohesion versus release cohesion | **Open:** choose the relationship between semantic groups and coordinated release boundaries. Neither file layout nor domain taxonomy alone settles membership. |
 | D3 | Direct references versus mandatory Mirror routing | **Open:** whether any boundary requires a Mirror/dependency object, its scoped identity and canonical reuse. Preserve stable direct target anchors and ordinary relationship syntax; no new provenance on HolonReference or SmartLinks is selected. |
 | D4 | Release representation and configuration | **Open:** choose manifest/configuration representation and reproducible contextual closure using the shared resolver. **Fixed baseline:** explicit Version pins cannot silently retarget; affiliation is not configuration adoption. |
 | D5 | Transitive contexts versus utilization context | **Open:** define how independently adopted dependency configurations enter explicit utilization contexts without changing the shared resolver or conflating EU affiliation. The example proposes coexistence, not an already available multi-context API; interoperability needs its own compatibility contract. |
 | D6 | Inverse visibility and release gates | **Open:** compose historical/released/adopted visibility with hybrid navigation. **Fixed baseline:** retain exact mutable/structural evidence, eligible fixed-root support and write authority; visibility does not authorize remote mutation. |
 | D7 | Discovery versus membrane opacity | **Open:** release lineage/Stewardship Anchor representation and authorized discovery. Proposed disclosure is limited to observable projection changes, not private native versions. |
-| D8 | Admission versus future recognition/warranty | **Fixed baseline:** pre-Commit assessment/PVL, ordinary committed use and retained resubmission remain. **Open:** optional accountable warranty or later recognition records, without a mandatory post-Commit gate. |
+| D8 | Admission versus future recognition/warranty | **Fixed baseline:** pre-Commit assessment/PVL, ordinary committed use and atomic Commit outcomes. **Open:** optional accountable warranty or later recognition records, without a mandatory post-Commit gate. |
 | D9 | Inclusion versus affiliation | **Open:** distinguish release inclusion, dependency use, exclusive ownership and aggregate releases. **Fixed baseline:** root EU affiliation/Unaffiliated status cannot change; inclusion is not transfer or reassignment. |
-| D10 | Semantic versions and automated policies | Optional labels and policies; adoption must yield recorded local state. Compatibility criteria and migration/removal behavior remain open. |
-| D11 | Projection identity and versioning | Define stable external identity, observational equivalence (visible properties and relationships), mapping/IAA changes, and acceptance histories without exposing private native IDs. |
-| D12 | Release activation and partial work | **Open:** complete release evidence, staging/activation, idempotency, branching and interrupted adoption. Reuse existing Complete/Rejected/Incomplete and retained identities; no replacement transaction protocol is chosen. |
+| D10 | Semantic versions and automated policies | **Open:** optional labels/policies, compatibility criteria and migration/removal behavior. Proposed adoption yields recorded local state rather than publication-driven rebinding. |
+| D11 | Projection identity and versioning | **Open:** stable external identity, observational equivalence (visible properties and relationships), mapping/IAA changes, and acceptance histories without exposing private native IDs. |
+| D12 | Release activation and interrupted work | **Open:** complete release evidence, staging/activation, idempotency, branching, cross-call interruption and supported continuation/refusal. Consume atomic local Commit, verified-abort host-work retry and OutcomeUnknown fencing; local rollback does not supply distributed release/recovery guarantees. |
 | D13 | Mutable relationship state | **Open:** define which non-definitional facts a release captures, how they are represented/reconstructed and which reads are reproducible. Exact member versions alone do not supply a frozen graph. |
 
 Rows marked **Open** describe this future capability. D2's semantic cohesion,
@@ -225,7 +255,7 @@ questions. No schema or implementation sequence is authorized by this register.
 
 **A possible minimal slice**, after its applicable decisions are resolved, would explore:
 
-1. Introduce a minimal Module identity and membership/release context without changing ordinary holon identities.
+1. Explore the identity and membership/release representation selected through D1/D4/D9, without presuming a new Module HolonType or changing ordinary holon identities.
 2. Distinguish committed/unreleased working versions from released versions.
 3. Produce immutable Module Releases with exact member versions and reproducible contextual dependency bindings.
 4. Gate cross-Module and cross-Space *publication eligibility* on release; prevent unreleased inverse leakage.
@@ -239,7 +269,11 @@ questions. No schema or implementation sequence is authorized by this register.
 
 **Finally, reorganize schema TDL by cohesive Modules** once the semantic membership and dependency rules are stable. Use graph-equivalence checks against the current compiled Core Schema and keep loader staging/ordering independent of the chosen Module boundaries.
 
-## 9. Candidate invariants and fixed baseline constraints
+## 9. Candidate invariants constrained by the accepted baseline
+
+The owning specifications retain authority for Home Space, identity, binding,
+admission and write boundaries. Release/Mirror/disclosure properties below are
+proposed outcomes subject to D1–D13, not an additional normative specification.
 
 1. **Single Home Space:** Packaging never changes a holon's authoritative Home Space.
 2. **Admission, Commit, proposed release/publication and adoption are distinct:** no mandatory later Recognized stage is added to committed local use.
@@ -256,7 +290,7 @@ questions. No schema or implementation sequence is authorized by this register.
 
 ## 10. Overall conclusion
 
-The earlier architecture supplies the **lifecycle mechanics**: private Module work, immutable releases, deterministic manifests, release-gated publication, Stewardship Anchors, and pull-based adoption. The later inquiry supplies the **semantic boundary model**: contextual dependency resolution, coarse-grained binding, two Mirror roles, ontological commoning, membrane opacity, and Home Space validation sovereignty.
+The earlier proposal sketches **candidate lifecycle mechanics**: private Module work, immutable releases, deterministic manifests, release-gated publication, Stewardship Anchors, and pull-based adoption. The later inquiry supplies the **semantic boundary model**: contextual dependency resolution, coarse-grained binding, two Mirror roles, ontological commoning, membrane opacity, and Home Space validation sovereignty.
 
 These are broadly complementary. The substantive corrections are that cross-Space inverse publication cannot imply remote authoritative mutation or recognition; cross-Space Mirrors need not expose remote native Modules or versions; direct references must not be casually replaced by mandatory packaging-qualified indirection; and schema-specific containment must be reconciled with the earlier generic/nested Module model.
 
