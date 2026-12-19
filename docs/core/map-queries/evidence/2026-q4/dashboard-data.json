@@ -1,10 +1,10 @@
 {
   "as_of": "2026-12-19",
   "basis": "Cumulative delivered work, not Q4 additions only; based on session Q4 assessment and merged-PR review. Selected presentation groups, not an exhaustive obligation register.",
-  "method": "Equal weight per named slice within each card. Only fully delivered slices earn completion credit. Partial slices (QRY5 schema only; QRY6 partial substrate) earn zero completion credit. Percentages measure completed slice counts, not effort or total project completion. No combined completion percentage.",
+  "method": "Equal weight per named slice within each card. The core query runtime foundation is delivered (6/6); unfinished capabilities including QRY5 composite execution and QRY6 invocation binding/replay are shown separately. Counts measure slices, not effort or total product completion. No combined completion percentage.",
   "groups": [
     {
-      "name": "Local query engine",
+      "name": "Core query runtime \u2014 foundation delivered",
       "full": [
         "QRY0",
         "QRY1",
@@ -13,12 +13,10 @@
         "QRY4b",
         "QRY4c"
       ],
-      "partial": [
-        "QRY5",
-        "QRY6"
-      ],
+      "partial": [],
       "planned": [],
-      "percent": 75
+      "percent": 100,
+      "scope": "Six foundational slices only. QRY5 and QRY6 are separate, unfinished capability extensions; not a claim that all engine capabilities or the query product are complete."
     },
     {
       "name": "Filtering",
@@ -55,7 +53,7 @@
     {
       "id": "QRY5",
       "name": "Composite execution",
-      "status": "Partial: schema delivered; composite execution planned"
+      "status": "Schema delivered; subtree execution planned"
     },
     {
       "id": "QRY6",

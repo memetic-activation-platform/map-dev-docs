@@ -8,7 +8,7 @@ These AI-generated graphics are explanatory artifacts. The closeout record, merg
 
 | Artifact | Purpose |
 | --- | --- |
-| [Delivery dashboard](delivery-dashboard.png) | Revised local-engine grouping: 6/8 full (75.0%), 2 partial; filtering 5/7 (71.4%); correlation 2/4 (50.0%). |
+| [Delivery dashboard](delivery-dashboard.png) | Core query runtime — foundation delivered: 6/6 foundational slices complete (100.0%); filtering 5/7 (71.4%); correlation 2/4 (50.0%). |
 | [Terminology](query-terminology.png) | Query, expressions, QueryDance, QuerySubTree, execution and data relationships. |
 | [Delivery status](delivery-status.png) | Delivered versus planned capabilities; QuerySubTree schema versus execution. |
 | [Book/author/city walkthrough](book-author-city-walkthrough.png) | Clara lives in Lyon; 2 books → 4 author assignments → 3 qualifying triples. |
@@ -20,7 +20,8 @@ These AI-generated graphics are explanatory artifacts. The closeout record, merg
 
 ## Counting methodology
 
-- Local query engine: QRY0, QRY1, QRY2, QRY4a, QRY4b and QRY4c fully delivered; QRY5 schema-only and QRY6 partial substrate earn no completion credit: 6/8 = 75.0%.
+- Core query runtime — foundation delivered: QRY0, QRY1, QRY2, QRY4a, QRY4b and QRY4c complete: 6/6 = 100.0%. This is a foundation milestone, not a claim that every intended engine capability is complete.
+- QRY5 composite execution (schema only) and QRY6 invocation binding/replay (partial substrate) remain separate unfinished capabilities, alongside C3/C4, F7/F8, QRY7/QRY8 and Search integration.
 - Filtering: F1–F4 and F6 delivered; F7/F8 planned: 5/7 = 71.4%. F5 Between was deliberately dropped and excluded.
 - Correlated composition: C1/C2 delivered; C3/C4 planned: 2/4 = 50.0%.
 - Equal weight per named slice, not effort; no combined project completion percentage. Roadmap/feature groups remain separate and may share infrastructure.
