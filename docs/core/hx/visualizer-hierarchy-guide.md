@@ -1,9 +1,9 @@
 # How the Visualizer hierarchy is built
 
-**Updated:** December 7, 2026. This illustrated guide summarizes the intended
-design; it does not establish runtime delivery or replace the governing specs.
-It revises branch 89's November 21 illustration for contextual ValueTypes and
-retained evaluation.
+**Reviewed:** December 18, 2026. **Illustration:** December 7, 2026.
+This guide summarizes the intended design for contextual ValueTypes and retained
+evaluation. The governing specifications define the contracts; the implementation
+plan records delivered functionality and remaining integration work.
 
 ![Visualizer hierarchy flow: establish context, read owner-declared Slots, resolve contextual types, reuse or evaluate, and realize independent live occurrences. Shared retention requires reconstructible saved semantic inputs; staged semantic inputs stay request-local. The text below explains retention, reset and reconsideration.](media/visualizer-hierarchy.png)
 
@@ -94,7 +94,14 @@ entire Space graph.
 - [Value Visualizer composition](visualizers/value/kind-spec.md#selection-and-binding)
   and [Holon Evolution](../architecture/holon-evolution-design-spec.md).
 
-The earlier PNG remains preserved in branch 89's history. Its implementation
-findings and claim that reuse ends at a resolution round are historical, rather
-than current constraints on this design. Delivery evidence and remaining
-integration work belong in the [DAHN implementation plan](dahn-implementation-plan.md#session-retained-evaluation-design-resolution-2026-11-22).
+## Delivery boundary
+
+The retained-evaluation foundation and shared contextual ValueType interpretation
+are delivered functionality. The full hybrid declaration/navigation activation
+and its integrated verification remain outstanding. This illustration explains
+the target contracts; it does not certify that all hybrid paths are active.
+See the [DAHN delivery reconciliation](dahn-implementation-plan.md#delivery-reconciliation-and-outstanding-ownership)
+for implementation evidence and the owners of remaining work.
+
+The earlier illustration's implementation findings and claim that reuse ends at
+a resolution round are historical, rather than current constraints on this design.
