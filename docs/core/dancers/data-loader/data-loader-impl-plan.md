@@ -90,7 +90,7 @@ Implementation paths below are relative to the sibling `map-holons` repository:
 | Invocation             | `host/map-sdk/src/sdk/transaction.ts` exposes `loadHolons(ContentSet)`; the host path reaches the legacy standalone request in `shared_crates/holon_dance_builders/src/load_holons_dance.rs`. Canonical descriptor-afforded invocation is a migration, not just enabling a button. |
 | Existing action        | `host/conductora/resources/dahn-visualizers/actions.js` renders discovered actions but disables all controls. Disabling was deliberate incremental scope. Retain the HolonSpace inspector action placement and enable it through the shared holon-action contract.                                                          |
 | Transaction            | The standalone uploader begins a transaction per submission. Preserve load isolation; do not import into Navigator's shared read transaction or implicitly commit unrelated edits.                                                                                                 |
-| Status                 | Guest returns `Complete`, `Incomplete`, `Rejected`, and `Skipped`. UI currently infers success from `ErrorCount`, omitting validation findings from that decision.                                                                                                                 |
+| Status                 | Audited baseline returns `Complete`, `Incomplete`, `Rejected`, and `Skipped`; successful Incomplete/persisted-prefix behavior is superseded by the atomic Commit follow-up. UI currently infers success from `ErrorCount`, omitting validation findings from that decision.                                                                                                                 |
 | Provenance             | Source filename and byte offset already exist. UI submits the basename even when it has a richer display path.                                                                                                                                                                     |
 | Descriptor typing      | Response construction does not attach its response descriptor. Error descriptor lookup uses a suffix different from canonical TDL and tolerates lookup failure. Descriptor-driven rendering needs this corrected.                                                                  |
 | Result access          | Counts and `HasLoadError` are available. Public committed-member enumeration and complete finding access need work; the loader does not forward the commit's unattached finding collection.                                                                                        |
@@ -174,7 +174,8 @@ remaining issue; the table is not a claim that all rows remain undelivered.
 - Record preparation versus invocation, dedicated transaction ownership, retained
   results, explicit disposal, active-space changes, and dismissal during loading.
 - Define outcome mapping, including empty `Skipped` results, rejected validation,
-  operational partial persistence, and failure without a usable response.
+  verified atomic abort with prepared-load rerun, and unknown publication without retry. Preserve
+  available inspection/disposal; general unknown-outcome recovery is open and deferred.
 - Record the result subjects, diagnostic provenance, missing/keyless values, and
   committed-reference handoff. The current Node-owned slot and Action-owned
   workflow boundary is settled in §8.1 of the design, not left to this historical task.
@@ -434,8 +435,10 @@ and source-fragment display are excluded.
 
 **Scope**
 
-- Bind committed results into the selected Collection Visualizer on success and
-  offer the same collection as a secondary view after partial persistence.
+- Bind committed results into the selected Collection Visualizer after Complete. Confirmed abort
+  supplies no newly committed results; show its error diagnostics and permit rerunning the prepared
+  load in the same designated Space. Unknown publication supplies no authoritative saved-result
+  collection or retry permission; retain available inspection and disposal without claiming recovery.
 - Route selected members to existing MAP-backed Node/RootedNavigation inspection
   with correct read-context binding and preserved source/result context.
 - Refresh affected normal Navigator reads through supported public APIs, without
@@ -490,7 +493,8 @@ work, Delivered Actuals, or separately estimated milestones.
 | Canonical submission | DL-03, DL-04 | Reviewed contents become one request; canonical afforded invocation |
 | Loading and cancellation | DL-06, DL-07 | Visible elapsed time, truthful transitions, pre-submit cancellation only |
 | Full success | DL-02, DL-11, DL-13 | Correct outcome and saved-reference collection/inspection |
-| Partial persistence | DL-02, DL-09, DL-11–DL-13 | Errors first; known committed members remain inspectable |
+| Confirmed abort | DL-02, DL-09, DL-11–DL-13 | Error-channel diagnostics; no new committed members; rerun prepared input in the same Space |
+| Unknown publication | DL-02, DL-09, DL-11–DL-13 | Non-retryable OutcomeUnknown; available inspection/disposal; user recovery open and deferred |
 | Semantic rejection | DL-02, DL-09, DL-12 | Zero-write rejection and findings even with zero loader errors |
 | Parser/no-response failure | DL-02, DL-10, DL-12 | Diagnostics without a staged carrier; terminal failure clears pending state |
 | Nursery retention | DL-01, DL-04, DL-11 | No implicit clear on commit or presentation close; committed reads remain distinct |
@@ -585,3 +589,14 @@ owned. VC-1 adopts a selected Title Bar slot, shared geometry and coherent downw
 Node assignment while retaining specialized reference and outcome bindings. The
 Title Bar pilot coordinates with Issue #807 without requiring its full migration
 or redesigning loader execution. Count this remaining delta only in VC-1.
+
+
+## Contextual loading Space handoff
+
+The loading_space target is the #834 TDL/loader/provisioning extension described in the
+[canonical loader contract](../../holon-data-loader-design-spec.md#contextual-target-loading_space).
+Preserve the action's captured runtime-designated Space and existing retained transaction/retry
+lifecycle. The parser presents a contextual marker; guest loading uses that designated reference,
+including a staged keyless bootstrap Space. Missing designation is an operational resolution error,
+not a prompt to select by key or provision another Space. No DAHN-specific resolution path, new
+UI choice, new DL implementation unit or completed-delivery claim is introduced by this handoff.

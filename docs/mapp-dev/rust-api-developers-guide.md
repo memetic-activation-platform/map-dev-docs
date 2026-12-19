@@ -23,8 +23,8 @@ This brings into scope:
 
 * Core value and identifier types (`BaseValue`, `MapString`, `HolonId`)
 * Reference traits and types (`HolonReference`, `ReadableHolon`, `WritableHolon`, `TransientReference`, `StagedReference`, `SmartReference`)
-* Context traits (`HolonsContextBehavior`)
-* Common operations (`stage_new_holon_api`, `commit_api`, etc.)
+* Transaction-context types (`TransactionContext`, `TransactionContextHandle`)
+* Collection read types (`HolonCollection`, `HolonCollectionHandle`, `HolonCollectionReadGuard`, `RelationshipMap`)
 * Type-name helpers (`CorePropertyTypeName`, `CoreRelationshipTypeName`, `ToPropertyName`, `ToRelationshipName`)
 * Dance protocol builders (`holon_dance_builders::*`)
 * Query types (`Node`, `NodeCollection`, `QueryExpression`)
@@ -35,48 +35,21 @@ This brings into scope:
 
 ## 2. Context: your execution environment
 
-Every holon operation in MAP runs within a **context** that implements the `HolonsContextBehavior` trait. This context is the execution environment for all read, write, and commit actions—it provides access to the active workspace where your holons live.
-
-As a developer, you don’t create or manage the context yourself. Your mApp receives it from the runtime whenever you perform operations that touch holons.  
-You simply pass it along to each API call that needs it.
-
-Example — staging and committing a holon:
+A TransactionContext supplies transaction-scoped resolution and mutation services.
+Runtime HolonReferences are bound to that context. Ordinary reference operations
+use the binding already carried by the reference; callers do not pass a separate
+context to key, property or relationship reads and writes.
 
 ```rust
-fn create_and_commit(
-    context: &dyn HolonsContextBehavior,
-) -> Result<(), HolonError> {
-    // Create a new transient holon of a given type
-    let transient = create_empty_transient_holon(context, MapString("ExampleType".into()));
-    transient.with_property_value(context, P::Key, "example-1".into())?;
-
-    // Stage it for persistence
-    let staged = stage_new_holon_api(context, transient)?;
-
-    // Commit all staged changes
-    let response = commit_api(context)?;
-    println!("Committed {} holons.", response.commits_attempted);
-
-    Ok(())
-}
+let label = reference.key()?;
+let title = reference.property_value(P::Title)?;
+let children = reference.related_holons(R::HasChild)?;
 ```
 
-### Key points for developers
-
-* The **context** is always the first parameter to any read or write call.  
-  It carries all the state needed to resolve references, access relationships, and enforce permissions.
-
-* You can think of it as your “session” or “workspace.”  
-  Everything that happens during a transaction—reads, writes, staging, commits—occurs *within* this context.
-
-* The context automatically routes requests to the right implementation based on the holon’s phase (transient, staged, or saved).  
-  You never need to know which storage or cache layer is involved.
-
-* Contexts are lightweight and short-lived.  
-  They are passed around as immutable references (`&dyn HolonsContextBehavior`), so you can safely use them in async or concurrent flows.
-
-In short: **the context is your gateway to the MAP**.  
-You use it everywhere, but you don’t manage or configure it—just pass it through to the reference-layer API.
+Creation, staging and Commit use the transaction's orchestration surface. That
+is distinct from passing context into every reference operation. Keep references
+within their supported transaction lifetime and let the Reference Layer enforce
+access and phase rules.
 
 ---
 
@@ -100,125 +73,110 @@ All three implement the `ReadableHolon` trait; transient and staged also impleme
 
 ## 4. Collections
 
-A `HolonCollection` represents an **ordered set of holon references**.  Collections are most commonly returned when traversing relationships—especially many-to-many or one-to-many links between holons. For example, a `Project` holon might have a `HasTask` relationship that returns a `HolonCollection` of `Task` holons.
+HolonCollection stores target references, conditional aligned occurrence IDs and
+key indices. It is not necessarily a set: ordering and duplicate policy come
+from the governing relationship descriptor. Reference-level reads return a
+HolonCollectionHandle with a restricted read guard, not a writable collection.
 
-### Example: Reading related holons
+### Reading related holons
 
 ```rust
-let tasks = project_ref.related_holons(context, R::HasTask.as_relationship_name())?;
-for task_ref in tasks.iter() {
-    let title = task_ref.property_value(context, &P::Title)?;
-    println!("Task: {:?}", title);
+let tasks = project_ref.related_holons(R::HasTask)?;
+let view = tasks.read()?;
+for task_ref in view.get_members() {
+    println!("Task title: {:?}", task_ref.property_value(P::Title)?);
 }
 ```
 
-### Key capabilities
-
-#### 1. Access and iteration
-
-`HolonCollection` behaves like a lightweight, reference-aware vector:
+### Count, indexed lookup and target membership
 
 ```rust
-let count = tasks.len();
-let first = tasks.first();
-let by_index = tasks.get(2);
-let all = tasks.to_vec(); // Clones references into a Vec<HolonReference>
+let count = view.get_count();
+if count.0 > 0 {
+    let first = view.get_by_index(0)?;
+    println!("First task: {:?}", first.key()?);
+}
+let has_task = view.get_members().contains(&some_ref);
+let target_references = view.get_members().clone();
 ```
 
-You can iterate directly:
+The vector above contains target references only. To preserve occurrence IDs and
+key indices as well, take an explicit detached collection snapshot:
 
 ```rust
-for holon_ref in &tasks {
-    println!("{:?}", holon_ref.key(context)?);
+let snapshot = tasks.snapshot()?;
+let occurrence_ids = snapshot.occurrence_ids();
+```
+
+A snapshot does not grant write access to the source's membership. Original
+member references retain their normal target access and resolution context.
+
+### Keyed lookup
+
+```rust
+if let Some(found) = view.get_by_key(&MapString("task-42".into()))? {
+    println!("Found task: {:?}", found.key()?);
 }
 ```
 
-#### 2. Membership and lookup
+Keyed lookup is not an occurrence selector when a target is repeated.
+
+### Mutation and lifecycle
+
+Release the read guard before mutating the source. Every read handle is
+restricted, including handles obtained from transient or staged sources.
+If project_ref is writable, structural source changes use its bound
+WritableHolon operations:
 
 ```rust
-if tasks.contains(&some_ref) {
-    println!("Already linked!");
-}
+drop(view);
+project_ref.add_related_holons(R::HasTask, vec![child_ref])?;
+project_ref.remove_related_holons(R::HasTask, vec![old_child_ref])?;
 ```
 
-If the collection is keyed (e.g., by `MapString`), you can look up by key:
+The source's access rules, descriptor policy and lifecycle govern these calls.
+Mutating a detached snapshot does not edit its original source. There is no
+public raw collection write lock, concrete-type Deref, HolonCollectionApi trait
+or standalone TransientCollection struct.
 
-```rust
-if let Some(found) = tasks.get_by_key(&MapString("task-42".into())) {
-    println!("Found task 42: {:?}", found.key(context)?);
-}
-```
+Positional insertion/movement, opaque mutation anchors and the scoped
+OrderedCollection adapter belong to the target design; RC1's delivered read
+surface alone does not establish those operations or saved manual ordering.
+The [shared collection contract](https://github.com/memetic-activation-platform/map-dev-docs/blob/codex/890-manually-ordered-relationships/docs/core/architecture/holons-shared-objects-layer-design-spec.md#relationship-collection-representation)
+and [ordered mutation contract](https://github.com/memetic-activation-platform/map-dev-docs/blob/codex/890-manually-ordered-relationships/docs/core/architecture/holon-layered-representation-design-spec.md#ordered-relationship-mutation-on-writableholon)
+define the target; the [delivery plan](https://github.com/memetic-activation-platform/map-dev-docs/blob/codex/890-manually-ordered-relationships/docs/core/architecture/relationship-collections-impl-plan.md#delivery-checkpoint)
+records the implemented boundary and temporary limits.
 
-#### 3. Mutation (transient and staged only)
-
-Collections tied to writable holons can be updated via the `HolonCollectionApi` trait.  
-These operations automatically update both the in-memory collection and the relationship map on the parent holon.
-
-```rust
-// Add a new related holon
-tasks.add(context, HolonReference::Transient(new_task_ref))?;
-
-// Remove an existing related holon
-tasks.remove(context, HolonReference::Smart(old_task_ref))?;
-```
-
-Behind the scenes, this uses the same logic as calling:
-```rust
-parent_ref.add_related_holons(context, R::HasTask.as_relationship_name(), vec![child_ref])?;
-```
-
-#### 4. Access control and phase safety
-
-* Read-only collections (from `SmartReference`) cannot be mutated.
-* Transient and staged collections support add/remove operations.
-* Attempting to mutate a read-only collection returns `HolonError::NotAccessible`.
-
-#### 5. Use cases
-
-* **Navigation:** traverse relationships, fetch related holons, inspect their properties.
-* **Editing:** attach or detach related holons while editing staged or transient instances.
-* **Synchronization:** check if a relationship set has changed before committing.
-
----
-
-### Summary
-
-| Operation | Available on | Description |
-|------------|--------------|--------------|
-| `iter()` | All | Iterate through member references |
-| `len()` / `is_empty()` | All | Get collection size |
-| `get(index)` / `get_by_key()` | All | Access by position or key |
-| `add()` / `remove()` | Transient, Staged | Modify collection membership |
-| `contains()` | All | Check membership |
-| `to_vec()` | All | Convert to owned vector |
-
----
-
-In short:  
-**HolonCollection** gives you a simple, phase-safe way to traverse and manipulate sets of related holons, just like a Rust `Vec`, but with built-in access control and automatic relationship synchronization.
+| Operation | Surface | Meaning |
+| --- | --- | --- |
+| get_count / get_members | Read guard | Count or inspect target references |
+| get_by_index / get_by_key | Read guard | Fallible position/key lookup |
+| occurrence_ids | Read guard or snapshot | Inspect conditional aligned membership metadata |
+| snapshot | Read handle | Copy membership and metadata into a detached value |
+| add_related_holons / remove_related_holons | Writable source reference | Edit source membership under access/lifecycle rules |
 
 ---
 
 ## 5. Read API (all reference types)
 
-Every `HolonReference` implements `ReadableHolon`. That means **the same read calls work** on `TransientReference`, `StagedReference`, and `SmartReference` alike. Reads are phase-safe and route through the active `HolonsContextBehavior`.
+Every `HolonReference` implements `ReadableHolon`. That means **the same read calls work** on `TransientReference`, `StagedReference`, and `SmartReference` alike. Reads are phase-safe and use the transaction binding already carried by the reference.
 
 ### Core calls
 
 ```rust
-let key_opt      = reference.key(context)?;                               // Option<MapString>
-let vkey         = reference.versioned_key(context)?;                     // Versioned key (type+key+rev/epoch)
-let title_opt    = reference.property_value(context, &P::Title)?;         // Option<PropertyValue>
-let children     = reference.related_holons(context, R::HasChild.as_relationship_name())?; // HolonCollection
+let key_opt      = reference.key()?;                               // Option<MapString>
+let vkey         = reference.versioned_key()?;                     // Versioned key (type+key+rev/epoch)
+let title_opt    = reference.property_value(&P::Title)?;         // Option<PropertyValue>
+let children     = reference.related_holons(R::HasChild.as_relationship_name())?; // HolonCollectionHandle
 ```
 
 Other useful calls:
-- `all_related_holons(context)` – returns a map of **all** relationship names → `HolonCollection`
-- `holon_id(context)` – low-level persistent identifier (when applicable)
-- `predecessor(context)` – previous version (if any)
+- `all_related_holons()` – returns a RelationshipMap whose public lookup/iteration exposes restricted collection handles under the existing retrieval policy
+- `holon_id()` – low-level persistent identifier (when applicable)
+- `predecessor()` – previous version (if any)
 - `definitional_equivalence(other)` – diagnostic comparison of two holon
   definitions
-- `into_model(context)` – materialize a snapshot model (e.g., for serialization or UI presentation)
+- `into_model()` – materialize a snapshot model (e.g., for serialization or UI presentation)
 
 ---
 
@@ -229,11 +187,11 @@ Use `key()` where present (some holons may be keyless) and fall back gracefully:
 
 ```rust
 let label = reference
-    .key(context)?
+    .key()?
     .map(|k| format!("key: {}", k.0))
     .unwrap_or_else(|| "keyless".to_string());
 
-let vkey = reference.versioned_key(context)?; // Stable for logs, audit, and idempotency
+let vkey = reference.versioned_key()?; // Stable for logs, audit, and idempotency
 ```
 
 #### 2) Properties with defaults
@@ -241,7 +199,7 @@ let vkey = reference.versioned_key(context)?; // Stable for logs, audit, and ide
 
 ```rust
 let title = reference
-    .property_value(context, &P::Title)?
+    .property_value(&P::Title)?
     .and_then(|v| v.as_string())                // Convert if your ValueType is String-like
     .unwrap_or_else(|| "Untitled".to_string());
 ```
@@ -252,10 +210,10 @@ let title = reference
 Use relationship constants for clarity and refactor safety:
 
 ```rust
-let children = reference.related_holons(context, R::HasChild.as_relationship_name())?;
-for child in children.iter() {
-    let ck = child.key(context)?;
-    let ct = child.property_value(context, &P::Title)?.and_then(|v| v.as_string());
+let children = reference.related_holons(R::HasChild.as_relationship_name())?;
+for child in children.read()?.get_members() {
+    let ck = child.key()?;
+    let ct = child.property_value(&P::Title)?.and_then(|v| v.as_string());
     println!("child {:?} titled {:?}", ck, ct);
 }
 ```
@@ -263,9 +221,9 @@ for child in children.iter() {
 Fetch all relationships when you need to render a full card/graph:
 
 ```rust
-let relmap = reference.all_related_holons(context)?;
+let relmap = reference.all_related_holons()?;
 for (rel_name, collection) in relmap.iter() {
-    println!("{}: {} linked holons", rel_name, collection.len());
+    println!("{}: {} linked holons", rel_name, collection.read()?.get_count().0);
 }
 ```
 
@@ -273,8 +231,8 @@ for (rel_name, collection) in relmap.iter() {
 When building edit screens for saved holons:
 
 ```rust
-if let Some(prev) = reference.predecessor(context)? {
-    println!("has predecessor with key {:?}", prev.key(context)?);
+if let Some(prev) = reference.predecessor()? {
+    println!("has predecessor with key {:?}", prev.key()?);
 }
 ```
 
@@ -282,7 +240,7 @@ if let Some(prev) = reference.predecessor(context)? {
 Prefer `into_model` for immutable snapshots passed to views or serialization:
 
 ```rust
-let model = reference.into_model(context)?;
+let model = reference.into_model()?;
 // pass `model` to your presentation layer or serializer
 ```
 
@@ -316,32 +274,35 @@ All reads return `Result<_, HolonError>`. Common cases for this section:
 **Read a title with a default and render children count**
 ```rust
 fn render_card(
-    context: &dyn HolonsContextBehavior,
     item: &HolonReference,
 ) -> Result<(), HolonError> {
-    let title = item.property_value(context, &P::Title)?
+    let title = item.property_value(&P::Title)?
         .and_then(|v| v.as_string())
         .unwrap_or_else(|| "Untitled".to_string());
 
-    let kids = item.related_holons(context, R::HasChild.as_relationship_name())?;
-    println!("{} ({} items)", title, kids.len());
+    let kids = item.related_holons(R::HasChild.as_relationship_name())?;
+    println!("{} ({} items)", title, kids.read()?.get_count().0);
     Ok(())
 }
 ```
 
-**Collect all related holons for a relationship-aware widget**
+**Copy relationship snapshots while retaining occurrence metadata**
 ```rust
 fn gather_relationships(
-    context: &dyn HolonsContextBehavior,
     item: &HolonReference,
-) -> Result<Vec<(RelationshipName, Vec<HolonReference>)>, HolonError> {
+) -> Result<Vec<(RelationshipName, HolonCollection)>, HolonError> {
+    let relationships = item.all_related_holons()?;
     let mut out = Vec::new();
-    for (rel_name, coll) in item.all_related_holons(context)? {
-        out.push((rel_name.clone(), coll.to_vec()));
+    for (name, collection) in relationships.iter() {
+        out.push((name, collection.snapshot()?));
     }
     Ok(out)
 }
 ```
+
+Use occurrence-aware transport for these snapshots. The legacy target-only
+NodeCollection all-related response refuses identity-bearing collections;
+converting to a vector of targets is not a lossless membership transfer.
 
 ---
 
@@ -349,15 +310,15 @@ fn gather_relationships(
 
 | Method | Returns | Notes |
 |---|---|---|
-| `key(context)` | `Result<Option<MapString>, HolonError>` | Keyless holons return `None`. |
-| `versioned_key(context)` | `Result<VersionedKey, HolonError>` | Stable identifier for logs/audits. |
-| `property_value(context, &P::X)` | `Result<Option<PropertyValue>, HolonError>` | Convert at the edge (`as_string()`, etc.). |
-| `related_holons(context, R::X)` | `Result<HolonCollection, HolonError>` | Ordered, phase-safe collection. |
-| `all_related_holons(context)` | `Result<BTreeMap<RelationshipName, HolonCollection>, HolonError>` | Full relationship map. |
-| `holon_id(context)` | `Result<HolonId, HolonError>` | May be unavailable for purely transient holons. |
-| `predecessor(context)` | `Result<Option<HolonReference>, HolonError>` | Present on versioned/saved lineages. |
+| `key()` | `Result<Option<MapString>, HolonError>` | Keyless holons return `None`. |
+| `versioned_key()` | `Result<MapString, HolonError>` | Stable identifier for logs/audits. |
+| `property_value(P::X)` | `Result<Option<PropertyValue>, HolonError>` | Convert at the edge (`as_string()`, etc.). |
+| `related_holons(R::X)` | `Result<HolonCollectionHandle, HolonError>` | Restricted collection read capability. |
+| `all_related_holons()` | `Result<RelationshipMap, HolonError>` | Public entries expose restricted read handles. |
+| `holon_id()` | `Result<HolonId, HolonError>` | May be unavailable for purely transient holons. |
+| `predecessor()` | `Result<Option<HolonReference>, HolonError>` | Present on versioned/saved lineages. |
 | `definitional_equivalence(other)` | `Result<EquivalenceOutcome, HolonError>` | Diagnostic definition-level comparison. |
-| `into_model(context)` | `Result<HolonNodeModel, HolonError>` | Immutable snapshot for UI/serialization. |
+| `into_model()` | `Result<HolonNodeModel, HolonError>` | Immutable snapshot for UI/serialization. |
 
 **Takeaways**
 - One trait, all phases: **write once, read anywhere**.
@@ -369,12 +330,12 @@ fn gather_relationships(
 Available via `WritableHolon`:
 
 ```rust
-reference.with_property_value(context, P::Title, "Hello".into())?;
-reference.remove_property_value(context, P::Obsolete)?;
-reference.add_related_holons(context, R::HasChild.as_relationship_name(), vec![child_ref])?;
-reference.remove_related_holons(context, R::HasChild.as_relationship_name(), vec![child_ref])?;
-reference.with_descriptor(context, descriptor_ref)?;
-reference.with_predecessor(context, Some(prev_ref))?;
+reference.with_property_value(P::Title, "Hello".into())?;
+reference.remove_property_value(P::Obsolete)?;
+reference.add_related_holons(R::HasChild.as_relationship_name(), vec![child_ref])?;
+reference.remove_related_holons(R::HasChild.as_relationship_name(), vec![child_ref])?;
+reference.with_descriptor(descriptor_ref)?;
+reference.with_predecessor(Some(prev_ref))?;
 ```
 
 ---
@@ -425,7 +386,7 @@ Use this for creating a **scratch copy**:
 
 ```rust
 let transient_clone = any_reference.clone_holon(context)?;
-transient_clone.with_property_value(context, P::Title, "Draft copy".into())?;
+transient_clone.with_property_value(P::Title, "Draft copy".into())?;
 ```
 
 ---
@@ -443,7 +404,7 @@ Creates a **new staged holon** as an update to an existing saved holon, retainin
 
 ```rust
 let staged = stage_new_version(context, saved_ref)?;
-staged.with_property_value(context, P::Status, "Revised".into())?;
+staged.with_property_value(P::Status, "Revised".into())?;
 ```
 
 ---
@@ -479,7 +440,7 @@ let staged_clone = stage_new_from_clone(context, original_ref, MapString("copy-1
 
 ```rust
 let t = create_empty_transient_holon(context, MapString("MyType".into()));
-t.with_property_value(context, P::Key, "example-1".into())?;
+t.with_property_value(P::Key, "example-1".into())?;
 let staged = stage_new_holon_api(context, t)?;
 let resp = commit_api(context)?;
 ```
@@ -489,7 +450,7 @@ let resp = commit_api(context)?;
 ```rust
 let smart = HolonReference::from_id(saved_id);
 let staged = stage_new_version(context, smart)?;
-staged.with_property_value(context, P::Title, "updated".into())?;
+staged.with_property_value(P::Title, "updated".into())?;
 let resp = commit_api(context)?;
 ```
 
@@ -521,7 +482,7 @@ let staged_clone = stage_new_from_clone(context, existing_ref, MapString("copy-2
 let expr = QueryExpression::property_equals(P::Title, "Hello".into());
 let nodes: NodeCollection = run_query(context, expr)?;
 for node in nodes {
-    println!("Found: {:?}", node.key(context)?);
+    println!("Found: {:?}", node.key()?);
 }
 ```
 

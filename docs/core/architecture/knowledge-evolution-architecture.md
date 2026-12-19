@@ -327,8 +327,9 @@ algebra, and query traversal mechanisms as the rest of the MAP graph.
 Successful publication establishes that authored Predecessor and materialized Successor edges
 remain within the version's native lineage. Ordinary topology traversal trusts that invariant
 rather than fetching each domain record to re-prove membership. Required existence, topology,
-Delete-evidence and decoding failures still propagate. General Commit completion and
-partial-persistence contracts remain authoritative.
+Delete-evidence and decoding failures still propagate. The shared atomic Commit outcome,
+verified abort and OutcomeUnknown contracts remain authoritative; no failed-call persisted
+prefix is resumed. General unknown-outcome recovery remains open and deferred.
 
 ## 5.6 Structural and active heads
 
@@ -352,6 +353,11 @@ knowledge-relative. A peer that has not yet observed a successor or a Delete
 action can temporarily reach a different active-head result. Read or DHT
 failures remain errors and must not be represented as an empty active-head set.
 
+Routing domain retraction through staged Commit is a
+[deferred proposal](../transactions/transactions-design-spec.md#staged-version-retraction)
+requiring separate lifecycle/deletion review. It is not a prerequisite for independent lineage
+resolution or relationship navigation. Native Delete remains the established retraction fact.
+
 Only a current structural head may cause a new Delete action to be written.
 Deleting a non-head version is rejected: it would attempt to retract a version
 that already participates in immutable lineage history. A request to delete an
@@ -370,8 +376,8 @@ Branching alone is not an ordinary ambiguity error and does not select a winning
 
 A shared derived Lineage Resolution Registry retains successful exact selections and successful
 absence; errors remain errors. Local evolutionary evidence invalidates its lineage
-determination, using existing Commit response evidence for targeted host invalidation even
-after partial persistence. The Space retains the transient registry holon in its own long-lived
+determination, using successful Commit response evidence for targeted host invalidation.
+Confirmed rollback publishes nothing; unknown outcomes require conservative handling. The Space retains the transient registry holon in its own long-lived
 transaction, separate from domain and Session-registry transactions. Existing multi-owner
 transport returns updates to that owner across requests; domain completion does not dispose it.
 Unaffected entries remain reusable, and maintaining the registry does not publish to the DHT.
@@ -383,9 +389,12 @@ navigation remains exact; ordinary saved Lineage-bound forward traversal automat
 applicable target versions without rewriting relationships or retargeting prior references.
 Explicit LineageReference root-addressed inverse discovery reads the normalized target-root
 bucket and retains exact declared-source participation for Version-bound inverses. Effective Version-bound inverses select whole source lineages and
-intersect exact participation. Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound inverses
-of required fixed associations to stable Spaces: resolve root memberships directly, relying on
-validated association invariance. VariantOf remains Version-bound. Historical/structural reads
+intersect exact participation. Owns, IsInteriorOf, HasSpaceProfile and Instances are Lineage-bound
+inverses of required fixed associations to stable Spaces or an exact governing descriptor: resolve
+root memberships directly, relying on validated association invariance. DescribedBy remains
+Version-bound; descriptor succession does not retarget existing instances. Native version deletion
+retains shared historical membership, while selection determines current visibility. Mutable
+inverses lack the fixed-participation guarantee and retain exact evidence. VariantOf remains Version-bound. Historical/structural reads
 and prospective staged validation retain their explicit evidence. Standalone LineageReference
 encapsulates root identity and context; it is not a HolonReference variant.
 
@@ -979,23 +988,52 @@ Two independently selected target versions may create a conflict unless descript
 
 ## 9.5 Relationship member identity
 
-Relationship merge must use the same member-identity semantics used for duplicate detection and collection behavior.
+Relationship merge must preserve occurrence identity while applying the descriptor's
+separate target equality and duplicate policy.
 
 `OccurrenceId` has a limited and specific role.
 
-It is introduced only when a relationship permits duplicate members. It distinguishes otherwise equivalent members within that duplicate-permitting relationship.
+It is required when `IsOrdered` or `AllowsDuplicates` is true. It identifies a
+surviving occurrence independently of changes to its sequence position and
+distinguishes repeated targets where duplicates are allowed. Paired directional
+realizations preserve shared occurrence identity under the relationship
+persistence contract, including an unordered inverse of an ordered declaration.
 
-It is not a universal relationship identity.
+It is not a standalone or universal relationship identity.
 
-For duplicate-permitting relationships:
+For ordered or duplicate-permitting relationships:
 
-    member identity = OccurrenceId
+    occurrence identity = exact source + relationship + binding-governed target anchor + OccurrenceId
 
-For duplicate-disallowing relationships:
+The discriminator may repeat across scopes, including the distinct exact-version
+targets in historical inverse evidence. Such repetition does not collapse the
+occurrences. Version-bound inverse selection filters exact participation evidence;
+approved fixed Lineage-bound inverses instead preserve shared root membership.
+A target anchor is exact under Version binding and normalized to the lineage root
+under Lineage binding; selected runtime content does not replace that identity.
+
+Merge correspondence can recognize a surviving occurrence across compared
+source versions using its retained discriminator and relationship/target
+context within that source lineage. This continuity does not equate the
+different exact persisted directional occurrences or make the discriminator
+a globally identifying key.
+
+Successor publication preserves the discriminator of a surviving occurrence,
+while its complete source-version scope changes. Phase transfer and retries
+preserve it. An independent clone creates new source membership and assigns
+fresh discriminators; it does not inherit the original collection's occurrence
+identity. A new query-result collection follows the same new-membership rule.
+
+For unordered, duplicate-disallowing relationships without a paired identity
+requirement:
 
     member identity = descriptor-defined equality or uniqueness semantics
 
 The detailed relationship model must provide sufficient semantics to determine whether two relationship representations refer to the same set member.
+
+An occurrence ID does not authorize duplicate targets. Duplicate-disallowing
+relationships still compare targets using descriptor-defined equality or
+uniqueness semantics, even when their ordered occurrences have different IDs.
 
 ---
 
@@ -1626,8 +1664,8 @@ KEA establishes the following initial decisions.
 17. Committed versions contain complete definitional state.
 18. Definitional relationships participate in source-version merging.
 19. Materialized inverse SmartLinks are projections and are not independently reconciled.
-20. `OccurrenceId` is used only to distinguish members where duplicates are allowed.
-21. Duplicate-disallowing relationships use descriptor-defined member equality.
+20. `OccurrenceId` is required for ordered or duplicate-allowing relationships and preserved by paired realizations as required by the persistence contract.
+21. Duplicate-disallowing relationships enforce descriptor-defined target equality independently of occurrence identity.
 22. Structural-head status, active-head status, latest status, and merge base are derived.
 23. Holochain-native Delete actions are immutable retraction facts: they close
     active discovery for an exact structural head without erasing that version
