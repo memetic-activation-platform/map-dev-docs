@@ -49,6 +49,7 @@ nav:
 
   - MAP Architecture:
       - Architecture Overview: architecture/arch-overview.md
+      - Stable Descriptors and Contextual Contracts: architecture/stable-descriptors-and-contextual-contracts.md
       - Deployment Architecture: architecture/deployment-arch.md
       - Holon Layered Representation Design Spec: architecture/holon-layered-representation-design-spec.md
       - Holons Shared Objects Layer Design Spec: architecture/holons-shared-objects-layer-design-spec.md
@@ -138,6 +139,7 @@ nav:
     - Query Architecture: map-queries/query-arch.md
     - Storage-Grounded Query Architecture: map-queries/storage-grounded-query-architecture.md
     - Query Engine Design Spec: map-queries/query-engine-design-spec.md
+    - Correlated Query Composition Design Spec: map-queries/correlated-query-composition-design-spec.md
     - Schema TDL for Query, Dance, and Command Types: map-queries/command-dance-query-schema-tdl.md
     - Distributed (Cross-Space) Data Retrieval: map-queries/dist-query-concept.md
     - Declarative Query:
@@ -152,7 +154,9 @@ nav:
       - Peer Validation Language (PVL) Design Spec: validation/pvl-design-spec.md
       - Dependency Gravity: validation/dependency-gravity.md
       - First-Class Definitional Constraints Documentation Plan: validation/definitional-constraints-docs-impl-plan.md
+      - Commit Validation Delivery Closeout: validation/commit-validation-closeout.md
       - Commit Validation Implementation Plan: validation/commit-validation-impl-plan.md
+      - Validation Obligation Status: validation/validation-obligation-status.md
       - PVL Implementation Plan: validation/pvl-impl-plan.md
 
   - Holon Loader Spec: holon-data-loader-design-spec.md

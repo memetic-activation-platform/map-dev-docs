@@ -41,7 +41,11 @@ MAP's core execution model remains:
 
 where possible.
 
-When declarative query semantics require correlation, null extension, grouping, path values, or multi-variable results, the planner may require derived views such as:
+Multi-variable correlation does not need a derived view.
+The [correlated query composition specification](../correlated-query-composition-design-spec.md) realizes it inside the core model: `Bind` and `ExtendBindings` produce ordinary collections of transient `BindingRecord` holons, one per match, with each variable bound to the original holon.
+A planner compiles pattern variables to those expressions, not to a binding overlay beside the result.
+
+When declarative query semantics require null extension, grouping, path values, or other structures beyond reference-valued correlation, the planner may require derived views such as:
 
 - pair projections
 - partitioned collections
@@ -49,7 +53,6 @@ When declarative query semantics require correlation, null extension, grouping, 
 - path collections
 - row-oriented projections
 - aggregation views
-- binding-relation overlays
 
 These derived views are compatibility and output structures.
 They are not the default MAP runtime substrate.
@@ -117,11 +120,12 @@ The planner should translate declarative logical operators into MAP-native execu
 | label/type scan | `SeedHolons` with descriptor-backed type filtering |
 | node seek | `SeedHolons` or specialized seed scope |
 | fixed relationship expand | `Expand` over a named relationship channel |
-| property filter | `Filter` with descriptor-backed predicate semantics |
-| projection | `Project` into a derived view |
+| pattern with several returned or filtered variables | `Bind` then `ExtendBindings` over binding-record collections |
+| property filter | `Filter` with descriptor-backed predicate semantics; variable-qualified leaves on binding collections |
+| projection | `Project` into a derived view; binding-source `Project` for several variables |
 | sort | `OrderBy` over `HolonCollection` or derived view |
 | skip / limit | `Skip` / `Limit` over the current ordered value |
-| distinct | `Distinct` over identity, or derived distinctness where needed |
+| distinct | `Distinct` over identity, `DistinctBindings` over assignments, or derived distinctness where needed |
 | path variable | derived traversal trace or path collection |
 | `RETURN` | derived output view |
 
@@ -133,7 +137,7 @@ Examples:
 - `Optional` may require null-extension semantics.
 - `Aggregate` may require grouping views.
 - `Union` may require compatibility checks between result shapes.
-- `Join` may require a binding-relation overlay or planner-specific derived view.
+- `Join` of independently produced bindings is deferred by the correlated composition specification and may require a planner-specific derived view.
 
 ---
 
@@ -150,23 +154,28 @@ Example:
     RETURN b, a
 
 The result must preserve each `(Book, Author)` association.
-MAP may derive that association from:
+MAP represents that association with binding records, as the
+[correlated query composition specification](../correlated-query-composition-design-spec.md)
+defines:
 
-- `QueryExpression` topology and execution records
-- operation input and output variables
-- `RelationshipMap`
-- `RelationshipCache`
-- traversal provenance
-- transaction or snapshot state
+    Bind(b) -> ExtendBindings(b, AuthoredBy, a) -> Project(binding-source form)
 
-The planner should introduce a derived correlation view only when semantics require it.
+Each match is one `BindingRecord` in an ordinary collection of holon references;
+duplicate matches remain separate occurrences.
 
-Common triggers:
+The planner should introduce binding records only when semantics require correlation.
+A flat `Expand` remains the default.
+
+Triggers that binding records cover:
 
 - returning multiple variables from the same pattern
-- filtering on both source and target variables
+- filtering on properties of different variables, each against literals
+- preserving duplicate match occurrences
+
+Triggers that need capabilities the correlated composition specification defers:
+
+- comparing one variable's values with another's
 - grouping targets by source
-- preserving duplicate path semantics
 - optional matches with missing targets
 - variable-length paths
 - joins between separately produced bindings
@@ -187,10 +196,12 @@ Reference concepts:
 
 MAP should not introduce these into the initial navigation algebra.
 
-Future planner support may compile them into:
+`ExtendBindings` is the one restricted correlated apply that MAP defines: for each left binding record, it expands one named relationship and keeps only bindings with a match.
+
+Future planner support may compile the general forms into:
 
 - `QuerySubTree` implementation branches
-- derived binding-relation overlays
+- binding-record collections, extended with optional bindings or existence tests
 - partitioned collection views
 - optional/null result projections
 
