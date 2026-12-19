@@ -59,22 +59,37 @@ values; the kernel's general Local property rule is unchanged. Missing, malforme
 required evidence is an error, not permission to assume false. Default completion of an omitted
 local value is distinct from an inability to establish the policy.
 
-When effective true, the source lineage's first successful publication fixes that declared
-membership, including an empty collection. Subsequent graph-only updates and successors on any
-branch must preserve it. Initial construction may edit membership before publication; retained
-Incomplete work cannot replace already published membership on retry. Reject prohibited removal,
+When effective true, the source lineage's first successful atomic publication fixes its admitted
+declared membership, including an empty collection. Subsequent graph-only updates and successors on any
+branch must preserve it. Initial construction may edit membership before successful publication;
+subsequent attempts cannot replace membership established by an earlier successful call. Reject prohibited removal,
 addition or reassignment before writes, using authoritative saved-source evidence and existing
 target-binding/occurrence semantics. Reaffirming identical membership is a no-op. Descriptive
 source-property changes remain possible when otherwise allowed.
+
+The fixed association and its source node are published together by the atomic local Commit
+contract. A guest-side provisional node ID does not establish a durable lock before the call
+succeeds. If any persistence step fails, the call aborts and retry uses the host's original staged
+work, validated again; there is no published-prefix slot to repair or independent admission proof
+to retain. Existing saved associations remain fixed, and Committed candidates from successful
+calls remain immutable. Unknown outcomes or incomplete external observations do not authorize
+changing an established association.
 
 Cardinality and fixed membership are independent. ExactlyOne requires an initial target; an
 optional empty relationship becomes fixed empty. Effective false imposes no lock from this policy,
 but does not waive cardinality, authority, definitional, deletion or other constraints. IsDefinitional
 alone does not fix membership across successors, and publishing a successor does not bypass a lock.
 
-Apply this policy to OwnedBy, ProfileOfSpace and HasInterior under their owning schema contracts.
-Their required Version-bound associations retain the same exact stable Space across valid source
-versions. Lineage-bound Owns, HasSpaceProfile and IsInteriorOf share inverse root membership; their
+OwnedBy, ProfileOfSpace, HasInterior and DescribedBy explicitly declare
+MembershipFixedAtFirstCommit true under their owning schema contracts. The first three required
+Version-bound associations retain the same exact stable Space; DescribedBy retains the exact
+first-published governing descriptor version, not merely its lineage. Generic fixed-inverse
+eligibility uses the effective required/fixed policies without a relationship-name exception.
+Governing-descriptor continuity additionally checks authoritative saved evidence so a candidate
+cannot choose a weaker governor to evade enforcement. The policy may be tightened but cannot be
+relaxed through specialization. Initial construction may choose its governor before publication;
+independent new lineages choose their own valid initial governor.
+Lineage-bound Owns, HasSpaceProfile, IsInteriorOf and Instances share inverse root membership; their
 incoming growth from other permitted source lineages is not an independently authored fixed
 collection. Profile retraction may produce effective absence without changing its fixed association;
 a replacement profile is a new lineage subject to prospective cardinality. Historical sovereignty
@@ -98,7 +113,8 @@ participation evidence. This does not authorize arbitrary root-only mutable-inve
 PVL validates intrinsic root/encoding facts without descriptor graph interpretation.
 
 OwnedBy, HasInterior and ProfileOfSpace are Version-bound to the stable non-versionable Space.
-Their inverses Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound. Each declared association
+Their inverses Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound. DescribedBy likewise
+remains Version-bound to its exact first-published governor, with Lineage-bound Instances. Each declared association
 is required and fixed across all valid source versions; generic cardinality/fixed-membership
 validation establishes selected-version participation. Resolve distinct inverse root memberships
 before cardinality; None is absence and errors propagate. Non-versionable targets use Version
@@ -137,10 +153,13 @@ endpoint type declarations must correspond exactly:
     SourceType(I) = TargetType(R)
     TargetType(I) = SourceType(R)
 
-The two descriptors govern opposite traversals of one occurrence graph. Each forward occurrence
-has its exact reversed inverse occurrence, retaining paired occurrence identity where required.
-Distinct versions retain distinct evidence. Version multiplicity is reduced during effective
-inverse navigation, not by collapsing stored inverse targets to a root.
+The two descriptors govern opposite traversals of one occurrence graph. Paired materialization
+uses each direction's target binding and preserves paired occurrence identity where required.
+Version-bound inverse targets retain exact declared-source versions; approved Lineage-bound
+fixed inverses retain the declared source's normalized root as shared membership across versions.
+Historical declared occurrences remain available on their exact source versions. Version-bound
+inverse multiplicity is reduced by selection/intersection at read time; shared Lineage inverse
+membership is established by binding-aware persistence and its fixed-association invariant.
 
 Physical realization follows the local-commit and cross-Space deferral boundary defined by the
 relationship persistence specification. Deferral of a remote inverse does not make an otherwise
@@ -149,14 +168,32 @@ complete local forward commitment incomplete.
 Directional cardinalities are not required to match. The declared minimum and
 maximum apply to the number of targets per declared source; the inverse
 minimum and maximum apply to the number of declared sources per declared
-target. Ordinary effective inverse counts follow whole-lineage version selection and exact
-membership filtering. Cardinality counts resolved holons, not their historical versions; actual
+target. Version-bound effective inverse counts follow whole-lineage selection and exact
+participation filtering; approved Lineage-bound fixed inverses resolve shared memberships under
+their participation invariant. Cardinality counts resolved holons, not historical versions; actual
 duplicate occurrences and ordering retain their independent policies.
 Several historical-key index entries for one lineage do not multiply logical membership. A graph
 conforms only when both directional cardinality policies hold.
 
 Other directional values are not inferred by copying the paired descriptor.
 In particular, each direction authors and resolves its own `DeletionSemantic`.
+
+### Inverse orderedness
+
+Every effective inverse relationship descriptor must have `IsOrdered = false`.
+An inverse descriptor with `IsOrdered = true` is descriptor-invalid. A declared
+relationship descriptor may declare either value; its orderedness is not copied
+to its inverse.
+
+Inverse occurrences are derived from declared occurrences rather than authored
+independently. Their materialization supplies no independent manual insertion
+or reordering intent. A declared occurrence's `SequencePosition` therefore does
+not establish a position in the inverse collection and must not be copied to
+the inverse occurrence.
+
+Queries and presentation may sort inverse traversal results explicitly. Such
+sorting does not establish semantic manual order or change the inverse
+descriptor's `IsOrdered` value.
 
 ## Descriptor validity
 
@@ -172,6 +209,8 @@ A relationship descriptor is valid only when:
 - its completed target binding is one supported value, Version or Lineage; non-versionable
   target types use Version, while supported Lineage targets use the shared resolution and
   normalized inverse-addressing contract; and
+- if it is an inverse relationship descriptor, its effective `IsOrdered` is
+  `false`; and
 - every required semantic property is explicit after completion.
 
 Inheritance follows the general effective-value rules. No relationship-specific
@@ -213,11 +252,217 @@ one effective declared relationship descriptor under `DS-BIND-002` and
   than once in authored local occurrences. Additive inheritance normalizes
   identity-equal inherited and local contributions to one effective occurrence
   while retaining their provenance.
-- When duplicates are allowed, distinct occurrences must retain occurrence
-  identity as required by the runtime persistence contract.
+- When `IsOrdered` or `AllowsDuplicates` is true, each occurrence must carry
+  an `OccurrenceId` within its exact source/relationship/target scope,
+  preserved while that occurrence survives. Repeated discriminator values in
+  different scopes are valid; complete occurrence identities remain distinct. Ordered duplicate-free relationships still enforce
+  semantic target uniqueness independently of these IDs. Paired inverse
+  realizations preserve occurrence identity under the persistence contract.
 - An ordered relationship requires valid authoritative ordering metadata for
   each occurrence; incidental storage or insertion order is not semantic
   order.
+
+### Core occurrence representation
+
+Core ordered and duplicate-allowing relationships use direct SmartLinks between
+their source and target holons. OccurrenceId supplies scoped occurrence identity
+when IsOrdered or AllowsDuplicates is true; SequencePosition supplies authoritative
+order metadata when IsOrdered is true. An unordered duplicate-allowing collection
+needs identity but no position. Paired inverse realizations retain identity under
+the persistence contract without becoming ordered.
+
+This is a bounded architectural exception permitting system-defined occurrence
+identity and ordering metadata on relationships. It does not establish a general
+application-authored relationship property or relationship-on-relationship model.
+Richer associative domain facts belong on ordinary holons. The future
+[Participation Pattern](participation-pattern-concept.md) can provide reusable
+domain modeling around those holons, but it is not the representation required
+for core ordering or duplicate support.
+
+### SequencePosition values and assignment
+
+`SequencePosition` is authoritative metadata on an ordered relationship
+occurrence, not a property of its target holon. Its value conforms to the Core
+[`SafeInteger.IntegerValueType`](schema-design-spec.md#safe-integer-value-type):
+an integer in the inclusive range `-9007199254740991..9007199254740991`
+(`-(2^53 - 1)..(2^53 - 1)`). Zero and negative positions are valid. Positions
+must be unique within one authored ordered relationship collection. Different
+collections may reuse the same values, including collections contributing to
+an inherited effective value.
+
+Positions use a canonical stride of `1024`. Assignment follows these rules:
+
+| Operation | Assigned position |
+| --- | --- |
+| First occurrence in an empty collection | `1024` |
+| Append after the tail | `tail + 1024` |
+| Prepend before the head | `head - 1024` |
+| Insert between adjacent positions `a < b` | `a + floor((b - a) / 2)` when `b - a > 1` |
+
+A move that changes semantic order assigns a position at its destination using
+the same rules, with the moving occurrence excluded from the destination-neighbor
+calculation. A move preserves the occurrence rather than creating a new semantic
+occurrence. After normal source, relationship, and handle validation, an
+already-satisfied placement, including `Before` or `After` itself, succeeds as
+a no-op. It changes no position labels, triggers no renormalization, and adds
+no lifecycle or persistence mutation intent.
+
+Relative position is semantic; the size of a gap and the particular integer
+label are not. For example, inserting between `1024` and `2048` assigns `1536`.
+Prepending before `1024` assigns `0`, and prepending again assigns `-1024`.
+
+Arithmetic must be exact, including midpoint subtraction and addition. Two
+valid endpoints can have a difference outside the safe-integer range; using
+ordinary floating-point arithmetic without an exactness guarantee is not
+sufficient. The assigned result must remain within the SafeInteger bounds.
+
+If no integer lies strictly between the neighbors, or a head/tail assignment
+would exceed the bounds, spacing must be restored by renormalization before
+retrying the operation. Positions must never wrap, be clamped to a bound, or
+be rounded into another occurrence's position.
+
+### Local renormalization
+
+Renormalization preserves semantic sequence and occurrence identity while
+changing numeric position labels. For graph-only updates, saved positions of
+surviving occurrences are retained wherever the accepted mutation permits.
+Deletion does not itself require closing gaps or renumbering neighbors.
+
+When an insertion or move cannot obtain a valid position, position assignment
+uses an expanding contiguous neighborhood containing the pending insertion or
+moved occurrence in its destination order. Occurrences immediately outside the
+neighborhood retain their positions and bound the available interval. The
+neighborhood expands until stride-`1024` spacing can be restored, with
+whole-collection renormalization as the fallback. Labels outside the selected
+neighborhood remain unchanged.
+
+Search by increasing count of existing occurrences included in the window:
+
+1. Begin at the exhausted destination gap with the pending insertion or moved
+   occurrence included in its final order. A move's former location does not
+   participate in destination-neighbor calculations.
+2. Consider windows containing that destination and one existing neighbor,
+   testing both sides where available.
+3. If none can restore spacing, consider every contiguous window containing
+   the destination and two existing neighbors, then three, and so on. Stop at
+   the first window size with a feasible candidate.
+4. Among feasible candidates of that size, prefer fewer actual existing-link
+   replacements under their prepared redistributions; then prefer greater
+   available spacing; then choose the leftmost window in semantic sequence
+   order.
+
+A feasible redistribution provides gaps of at least `1024` between its
+members and any unchanged outer neighbors. At a collection edge, the inclusive
+SafeInteger bound limits member positions instead of supplying a fictional
+outer occurrence. Candidate redistribution and spacing comparisons must use
+deterministic exact integer arithmetic. The moved occurrence is counted once
+as the pending destination member, not again as an included neighbor. The
+initial one-neighbor search follows failure of ordinary zero-neighbor
+assignment; whole-collection redistribution can include no existing neighbors
+when the collection has none.
+
+This search minimizes the number of existing neighbors included before
+considering larger windows. Its replacement-count tie-break does not claim a
+globally optimal rewrite count across all possible window sizes.
+
+#### Numeric capacity failure
+
+If no window, including the whole collection, can restore the required spacing
+within the inclusive SafeInteger range, reject with an explicit ordering
+capacity diagnostic, `SequencePositionCapacityExceeded`. Whole-collection
+feasibility considers the entire permitted range, including negative positions;
+overflow of a positive-only normalization starting at `1024` does not alone
+establish exhaustion. For `n` members, spacing requires
+`(n - 1) * 1024 <= maximum - minimum`, evaluated with exact arithmetic.
+
+Capacity failure must not silently reduce the required spacing, extend the
+numeric bounds, drop occurrences, or introduce duplicate labels. A failure
+detected during a runtime mutation leaves that mutation unapplied. A failure
+detected during Commit preparation rejects the affected candidate before its
+relationship writes, retaining the existing Commit assessment and remediation
+semantics. This diagnostic specifies the semantic failure, not a required Rust
+error-enum representation.
+
+The pending insertion or move participates in the redistribution; it must not
+require a second unnecessary relabeling pass. Already-satisfied moves do not
+trigger renormalization. The final prepared result is compared with saved
+occurrence state so that only actual persistence differences are written, under
+the [incremental ordered persistence contract](../transactions/relationship-persistence-design-spec.md#53-incremental-ordered-graph-persistence).
+
+### Occurrence handles for positional operations
+
+Callers identify an insertion anchor or move subject through an opaque
+occurrence handle obtained from the relationship collection. The same public
+handle model applies whether duplicates are allowed or disallowed; callers
+must not choose between raw `OccurrenceId` and target-identity selectors.
+Every ordered member has an `OccurrenceId`, including when duplicates are
+disallowed. The runtime resolves the opaque handle using the exact source,
+relationship, binding-governed target anchor and discriminator associated with
+the aligned vectors and validates
+membership under the
+[shared-object occurrence-handle contract](../architecture/holons-shared-objects-layer-design-spec.md#relationship-occurrence-handles).
+
+The source-bound mutation path uses a
+[scoped OrderedCollection adapter](../architecture/holons-shared-objects-layer-design-spec.md#scoped-orderedcollection-adapter)
+over the existing `HolonCollection`. It resolves complete scoped occurrence
+identities and applies ordered edits without changing the common relationship/query collection type
+or attaching membership metadata to target references.
+
+An occurrence handle identifies a member, not its current index or
+`SequencePosition`. Position assignment and renormalization are runtime
+responsibilities. The caller expresses placement relative to an occurrence
+without assigning or modifying the numeric position directly.
+
+The Reference Layer's
+[WritableHolon ordered mutation contract](../architecture/holon-layered-representation-design-spec.md#ordered-relationship-mutation-on-writableholon)
+defines single-occurrence insertion and movement using `First`, `Last`,
+`Before(handle)`, and `After(handle)` placement. Explicit insertion into a
+duplicate-free collection rejects an already-present target without changing
+the collection or its mutation intent. It does not move or return the existing
+occurrence as a successful insertion. When duplicates are allowed, insertion
+creates a distinct new occurrence even for an already-present target.
+Movement preserves occurrence identity. A change of semantic order follows
+the relationship's `IsDefinitional` lifecycle policy, whereas relabeling positions without
+changing relative order does not independently create a new source version.
+
+For ordered bulk addition, `add_related_holons` appends new occurrences in
+input order. With duplicates disallowed, existing targets keep their positions
+and IDs, and repeated targets in the input contribute only their first
+occurrence. With duplicates allowed, every input entry creates a distinct new
+occurrence. This is membership addition rather than positional movement;
+the [Reference Layer bulk-add contract](../architecture/holon-layered-representation-design-spec.md#ordered-bulk-membership-addition-on-writableholon)
+defines the no-op and identity-preservation semantics.
+### Removal identity and ambiguous requests
+
+An accepted removal identifies semantic occurrences under the effective target
+binding, duplicate and ordering policies. Matching a displayed target or a currently
+selected runtime version is not by itself proof of the physical occurrence to
+delete. For Lineage binding, compare Space-qualified lineage identity: selected U3
+can identify a membership stored against root U1 without replacing that anchor.
+Version-bound matching remains exact. Target matching does not identify a unique
+occurrence when duplicates are permitted; retain the accepted occurrence scope
+and discriminator. Preserve existing bulk-removal semantics rather than infer a
+new remove-all behavior. Required inverse effects follow the paired direction's
+own binding and the existing fixed-association contract.
+
+Set-style idempotence remains valid where identity and the resulting effect are
+unambiguous. A target-only request does not imply removal of every duplicate,
+selection of an arbitrary occurrence or permission to treat semantic order as
+incidental. Repeated physical links or conservative multiplicity warnings must
+remain visible until the permitted effect or an explicit refusal is established.
+If identity, write authority or required inverse effects cannot be established,
+reject before persistence rather than guess.
+
+Occurrence removal is distinct from endpoint deletion and cannot bypass fixed
+membership, governing-descriptor continuity or retained historical key claims.
+Delivery limits of particular mutation operations belong in implementation plans;
+storage support for occurrence IDs alone does not establish editing support.
+
+The [Always On removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety)
+own physical-effect preparation and persistence safety. Endpoint, collection and cardinality
+conformance remain separate obligations evaluated under their own policy and activation. A
+minimum violation does not make removal identity ambiguous, and disabling a minimum Constraint
+does not authorize an ambiguous or forbidden physical effect.
 
 ### Effective navigation and cardinality
 
@@ -231,8 +476,11 @@ Apply all effective Minimum/Maximum and duplicate/occurrence policies to that re
 Version binding still names a specific physical version; filtering historical inverse
 memberships does not retarget those links. Historical and raw topology collections remain
 available for their distinct purposes. Semantic inheritance of inverse occurrences remains
-governed by EffectiveValues below. A lineage selection is not proof of participation: retain
-only actual materialized occurrences for the selected exact version.
+governed by EffectiveValues below. For mutable Version-bound inverses, lineage selection alone
+is not proof of participation: retain only actual materialized occurrences for the selected exact
+version. For approved fixed Lineage-bound inverses, including Instances, mandatory unchanged
+declared membership establishes participation across all valid source versions. Exact governor
+continuity makes Instances eligible; this is not a general inverse-resolution shortcut.
 
 Commit preserves its prospective nursery, authored staged/transient targets and derived affected
 inverse buckets. Committed resolution cannot replace those candidate inputs. Validation accepts
@@ -242,6 +490,14 @@ targets. Retraction can affect later ordinary reads without retroactively invali
 Commit results or supplying a future availability guarantee.
 
 ### Stored occurrences and effective values
+
+The runtime API names stored_related_holons / all_stored_related_holons for actual local
+occurrences and related_holons / all_related_holons for ordinary navigation. Stored acquisition
+does not calculate inheritance or select evolutionary versions. The kernel computes inheritance
+explicitly from stored evidence where defined; ordinary saved navigation then follows the shared
+binding/selection contract. Saved cloning uses stored declared occurrences so temporary target
+absence or selection changes cannot erase or rewrite an authored association.
+
 
 The declared occurrence is the authoritative authored fact. Commit derives
 and materializes the paired inverse occurrence for traversal. An inverse
@@ -302,9 +558,9 @@ materialized occurrence pairs and transaction boundaries.
 `SmartLink` encoding, relationship-property storage, target-property caching,
 tag budgets, and raw retrieval belong to the
 [storage-layer specification](../guest/storage-layer-services/storage-layer-design-spec.md).
-`SequencePosition` is authoritative occurrence metadata there; this document
-defines only the semantic requirement that ordered occurrences carry valid
-order information.
+`SequencePosition` is authoritative occurrence metadata there. This document
+owns its semantic value bounds and assignment rules; the storage specification
+owns its encoding and authoritative relationship-property treatment.
 
 Query and navigation components consume the resulting semantic order but do
 not redefine relationship validity. Commands and transactions own mutation

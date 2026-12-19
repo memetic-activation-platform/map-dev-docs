@@ -1,4 +1,4 @@
-# MAP _Holon Data Loader_ Design Specification (v1.4)
+# MAP _Holon Data Loader_ Design Specification (v1.6)
 
 ---
 
@@ -17,10 +17,85 @@ persistence-level integrity enforcement.
 
 ---
 
+## Native literals before descriptor resolution
+
+[Value Array](type-system/value-array-design-spec.md#tdl-and-json-import-literals)
+defines explicit enum and bytes literals for scalar and array-valued properties.
+TDL enum("Version") lowers to {"EnumValue":"Version"}; bytes([0,255]) lowers to
+{"BytesValue":[0,255]}. Source arrays are plain lists of scalar forms, for example
+[{"EnumValue":"Version"},{"EnumValue":"Lineage"}].
+
+The host loader builder constructs the corresponding BaseValue / ValueArray directly
+in LoaderHolon's existing property map before descriptor attachment or guest staging.
+The guest mapper copies those native values. There is no extra literal property,
+JSON-in-string encoding, semantic IR, pool, or cache. Parsing needs no ValueType or
+ElementValueType lookup; descriptors later validate representation, membership and
+constraints without converting values.
+
+Plain strings remain strings, plain integer lists remain integer arrays, and bare
+nested lists do not stand for bytes arrays. Mixed arrays, arbitrary property objects,
+malformed literal objects, and null fail explicitly. Empty property arrays are invalid;
+omit properties with no values. Explicit empty bytes scalars remain distinct and may
+appear inside a populated bytes array.
+
+DefaultValue follows the same rules and is already native-typed when ordinary producer
+default population copies it. Preserve requiredness, contextual default validation,
+and best-effort retries after relationship resolution. Remove descriptor-dependent
+enum/default materialization and integer-list-to-bytes conversion; no final completion
+operation distinguishes imported from ordinary values to repair their representations.
+Commit validates explicit state without supplying defaults or changing representation.
+
+## Contextual target: loading_space
+
+Loads remain relocatable: the runtime provisions/designates their destination Space. An explicit
+loading_space target refers to that existing designation, including a staged keyless Space during
+bootstrap; it creates no Space, key, alias or load-set-scoped identity. Space assignment for Home
+Space and this explicit domain relationship target use the same designated Space, but authoring
+a domain association such as OfferedByHolonSpace remains an explicit import fact.
+
+TDL writes the bare loading_space keyword only in relationships-map target positions. Canonical
+loader JSON writes a target object {"$context": "loading_space"}; ordinary {"$ref": "loading_space"}
+remains an opaque key. A target must carry exactly one keyed or contextual form. Unknown context
+values, mixed identity/context fields and contextual markers in source/descriptor-key positions
+are invalid input. Lists may mix contextual and ordinary targets while preserving authored order
+and multiplicity. See the [TDL contract](type-system/tdl/tdl-spec.md#contextual-relationship-target-loading_space).
+
+Both source forms lower to the existing LoaderHolonReference graph with a schema-backed explicit
+context discriminator instead of HolonKey. Preserve the marker through parsing, mapping and
+source conversion; the parser resolves nothing. The guest reference resolver obtains the executing
+load transaction's designated Space and uses its actual bound reference. If no Space is designated,
+report an operational loader-resolution error and skip Commit; do not look up a similarly named
+key, select another Space or manufacture a saved identity. Descriptor endpoint validation remains
+in the ordinary shared validation path after assembly.
+
+Provisioning stages and designates the keyless Space before loading. Once the load has staged
+HolonSpace.HolonType, attach the Space's DescribedBy before LoadHolons invokes its built-in Commit.
+Do not import a keyed MAP.CoreSchemaSpace instance or add a second provisioning flow. Ordinary
+loads reuse the designated saved Space. The same package can load unchanged into different Spaces;
+the marker does not become a new reference variant, a persistent property on domain holons or an
+extra relationship kind. Keep the built-in Commit inside the load call and make persistence
+failure abort that entire call. On confirmed rollback, rerun LoadHolons from the same prepared
+input and host pre-call transaction, preserving the already designated saved or staged keyless
+Space. Do not transport a guest pre-persistence Nursery snapshot merely for this retry, and do
+not allocate another bootstrap Space. Guest-local temporary/provisional identities may change;
+no new node/link/index from the aborted attempt persisted. Validation rejection still returns its
+staged findings for correction. Successful loading adopts returned state normally. A missing or
+unusable response is an unknown outcome, not permission to assume rollback and rerun. See the
+[atomic outcome contract](transactions/transactions-design-spec.md#commit-outcomes-and-resubmission).
+
+---
+
+## 🔄 What’s Changed in v1.6
+
+- Explicit enum and bytes literals determine native representation during parsing.
+- LoaderHolon carries native values, including defaults, before descriptor resolution.
+- Default population retains its ordinary contract; descriptor-dependent conversion
+  and the enum-materialization pass are removed.
+
 ## 🔄 What’s Changed in v1.4
 
-- Descriptor attachment attempts defaults; the final default-population and enum-materialization
-  pass remains authoritative after assembly.
+- Descriptor attachment attempts defaults; later population attempts reconsider omissions
+  after assembly. The enum-materialization behavior of that revision is superseded by v1.6.
 - Saved write sources are promoted to staged replacements with net-change lifecycle accounting:
   replayed edges are no-ops, and new edges retain definitional or graph-only effects.
 - Commit can target unchanged replacements accepted as `NoAction` using their saved identities;
@@ -97,7 +172,9 @@ validation. The loader assembles raw input while descriptor contracts may still 
 
 ## 🔗 `$ref` Model (Design-Level Specification)
 
-All holon-to-holon references are expressed using a `$ref` string. For the loader, `$ref` is interpreted as an opaque key reference, not as a lifecycle marker.
+Ordinary keyed holon references use a `$ref` string, interpreted as an opaque key rather than
+a lifecycle marker. The explicit $context loading_space target above is the sole contextual
+exception; it never reinterprets a $ref value.
 
 ### 🧠 Conceptual Model
 
@@ -209,15 +286,15 @@ This keeps loader behavior simple and aligned with key-rule ownership of key str
 
 ## 🧭 Step-by-Step Flow
 
-1. Define holons (e.g., Airtable)
-2. Export CSV
-3. Convert to JSON
-4. Validate against JSON Schema
-5. Parse into `HolonImportSpec`
+1. Author TDL or MAP JSON
+2. Generate MAP JSON from TDL when applicable
+3. Validate the source document structure
+4. Parse explicit literals into native LoaderHolon properties
+5. Preserve keyed references and source provenance in the existing loader graph
 6. Invoke Holon Data Loader
 7. Stage holons (Pass 1)
 8. Resolve relationships (Pass 2)
-9. Run the final default-population and enum-materialization pass
+9. Retry ordinary default population using already native-typed values
 10. Invoke Commit
 11. Commit validates the actual explicit state of every live Nursery candidate
 12. Commit persists only when validation succeeds
@@ -235,7 +312,7 @@ This keeps loader behavior simple and aligned with key-rule ownership of key str
 ---
 
 ### Pass 2: Resolve and Stage Relationships
-- Resolve all `$ref` targets
+- Resolve ordinary `$ref` targets and explicit loading_space targets through their distinct contracts
 - Resolve descriptor `DescribedBy` links first through `with_descriptor()`, which may already
   populate some defaults against the contract currently available
 - Resolve `Extends` links next so descriptor ancestry is queryable
@@ -253,19 +330,20 @@ See [relationship mutation](architecture/holons-shared-objects-layer-design-spec
 
 ---
 
-### Final Default-Population and Enum-Materialization Pass
+### Final Default Population
 
-After relationship assembly:
+After relationship assembly, the loader may retry the shared
+WritableHolon::populate_defaults() operation over the staged workset. This fills only
+absent required properties whose typed defaults are available. Earlier attachment-time
+attempts may already have supplied some defaults. Neither attempt converts literals,
+retypes explicit values, or tests import origin to decide representation.
 
-1. Normalize local enum defaults across staged property descriptors.
-2. Attempt `populate_defaults()` on each staged holon, then materialize its enum properties,
-   including string tokens copied by early attachment attempts.
-3. Collect operational errors with loader provenance across holons; skip Commit if any occur.
-
-An undescribed holon remains untouched for Commit's missing-descriptor finding. Success does not
-guarantee completeness or validity; see the [shared population contract](descriptors/layered-desc-arch.md#6-best-effort-default-population).
-Diagnostic error holons author `DescribedBy` directly without attempting defaults, so reporting
-does not depend on the possibly malformed descriptor graph being reported.
+Collect operational errors with ordinary loader provenance and skip Commit if any
+occur. An undescribed holon remains untouched for Commit's missing-descriptor finding.
+Success establishes neither completeness nor validity; see the
+[shared population contract](descriptors/layered-desc-arch.md#6-best-effort-default-population).
+Diagnostic error holons author DescribedBy directly without attempting defaults, so
+reporting does not depend on the malformed descriptor graph being reported.
 
 ---
 
@@ -311,7 +389,8 @@ occurrence the import authored.
 
 Every imported holon requires an authored key and a keyed effective rule.
 `$ref` resolves through authored keys. Create holons governed by the keyless
-strategy through programmatic staging.
+strategy through programmatic staging. The runtime-designated keyless Space can be referenced
+through loading_space without importing or assigning a key to that Space.
 
 ---
 

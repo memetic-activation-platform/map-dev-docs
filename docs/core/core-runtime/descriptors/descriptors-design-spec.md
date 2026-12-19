@@ -140,6 +140,12 @@ Resolution must not infer the descriptor from:
 The reference layer is the natural caller-facing home for this operation
 because it already abstracts transient, staged, and saved representations.
 
+DescribedBy remains Version-bound to the exact governor fixed at first publication. Its inverse
+Instances is Lineage-bound: ordinary discovery resolves stored instance roots, while stored reads
+retain those roots. Exact governor continuity guarantees participation for valid selected successors;
+mutable inverses do not have that guarantee. Descriptor succession does not retarget existing
+instances. Historical version inventories explicitly traverse topology and exact declared records.
+
 Resolving `DescribedBy` does not produce a combined lineage. Schema 2.0 keeps
 these operations distinct:
 
@@ -346,14 +352,13 @@ not invoke this runtime pipeline. The pipeline begins when `LoaderRefRep` is
 submitted to the guest loader or when a runtime creation path constructs
 application holons directly.
 
-The loader's final sequence is:
+The loading and validation sequence is:
 
 ```text
-construct and resolve explicit graph
+parse explicit scalar/array literals into native LoaderHolon properties
+  -> construct and resolve explicit graph
   -> compute effective contract
-  -> normalize enum defaults
-  -> attempt descriptor-defined defaults
-  -> materialize enum properties
+  -> attempt descriptor-defined defaults using native values
   -> commit
        -> invoke shared Holon Validator
             -> invoke descriptor-kernel semantics
@@ -390,8 +395,9 @@ kernel. It must not duplicate those algorithms.
 
 `with_descriptor()` attempts defaults after successful attachment; available descriptor
 information may still be incomplete. Construction, staging, and clone paths retain their own
-attempts. Holon Loading's final default-population and enum-materialization pass remains
-authoritative after relationship assembly, including for values copied by early attempts.
+attempts. Holon Loading retries ordinary default population after relationship assembly.
+Explicit source literals and defaults already have their native representation before
+attachment, so neither early copying nor later retries require enum/bytes conversion.
 See [best-effort default population](../../descriptors/layered-desc-arch.md#6-best-effort-default-population)
 for triggers, direct attachment without population, idempotence, and the error contract.
 
@@ -874,8 +880,13 @@ saved-ID conversion. Saved-only lookup keeps its real saved scope.
 
 Saved Core fallback and LineageReference use exact storage/root metadata and explicit topology
 primitives; they do not recursively invoke effective inverse navigation to discover themselves.
-Descriptor construction reads exact declared contracts. Raw inverse/history acquisition remains
-available when a structural definition requires historical facts rather than a selected roster.
+Descriptor construction uses stored_related_holons / all_stored_related_holons for exact
+SourceOf, Components, Rules and contract-declaration evidence, including inverse occurrences.
+Do not use ordinary related_holons selection to construct that vocabulary. The stored read
+retains actual anchors/occurrences; the kernel then computes applicable Extends inheritance
+explicitly. Exact Core traversal and Predecessor/Successor exploration use the same named stored
+operation rather than relying on an unspecified raw bypass. Application-facing resolved descriptor
+navigation remains available separately under the Holon Evolution contract.
 
 #### Binding-aware resolution and prepared snapshots
 
@@ -966,6 +977,15 @@ Registry membership and IsDefinitional alone are not sufficient predicates.
 
 ### 14.8 Commit registry transport and guest acquisition
 
+This section's Commit-specific owner transport, index reconstruction and duplicate exact-product
+precedence govern the saved descriptor Session registry, not every Space-owned registry. The
+[Lineage Registry contract](../../architecture/holon-evolution-design-spec.md#421-guarded-per-entry-return-adoption)
+separately covers guest resolution-consuming requests and guarded per-entry selection adoption.
+Ordinary stored/raw reads need not carry it; ordinary reads that resolve in the guest can.
+Do not apply descriptor existing-host-selection precedence to lineage determinations or extend
+this section's descriptor-index reconstruction to ordinary relationship reads. Optional return
+rejection does not retry an otherwise valid read or retarget an exact result.
+
 A host Commit transports two transaction-state snapshots: the agent transaction
 containing the subjects to commit, and the Session's restricted registry-owning
 transaction containing prepared result graphs. Transport the registry root
@@ -1014,10 +1034,11 @@ must not install a registry or publish products into the active host Session.
 
 Commit reconciliation first applies its authoritative persistence-effect verdict.
 Only a retained originating Session that remains current and active may adopt
-returned saved products. Descriptor-affecting Complete, Incomplete, uncertain
+returned saved products. Descriptor-affecting Complete, uncertain
 outcomes and retired originating Sessions discard the return. A Rejected response
 may contribute eligible saved products when reconciliation proves no persistence
-and retains the originating Session. Frozen candidate products remain excluded.
+and retains the originating Session. Confirmed atomic rollback imports no guest products and
+preserves the pre-call Session. Frozen candidate products remain excluded.
 
 Validate every selected result and its dependencies before publication, including
 sealed state, exact source identity, saved describing type and prepared metadata.

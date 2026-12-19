@@ -2,15 +2,77 @@
 
 ## Status and intended outcome
 
-**Version:** 0.15 (Welcome constitution and retained reopening)
+**Version:** 0.17 (supported lifecycle choices reconciled with hybrid evolution)
 
-**Date:** 2026-11-17
+**Date:** 2026-12-18
 
-**Status:** AS1 merged and verified; AS2-P is implemented and verified within its bounded D4 contract. Constitution, authorized acquired-space Open and Upgrade remain gated. See the dated delivery records below.
+**Status:** AS1 merged and verified; AS2-P has bounded foundation evidence, PR #880 adds constitution/Open engineering integration, and PR #910 delivers the stable-Space and atomic-Commit safety foundation. Complete constitution and authorized acquired-space Open retain their shared validation and Client Security handoffs. AS2 now covers the supported first-space lifecycle and currently valid choices; Upgrade, DHT migration and rehabilitation are separate future design work, not AS2 completion gates. See the dated delivery records below.
 
-Implement the target architecture defined exclusively by [Agent Spaces design specification](agent-spaces-design-spec.md) v0.10 through reviewable increments. The initial delivery establishes a durable first personal HolonSpace hosting local CoreSchema, an established PersonAgent identity, atomic PersonAgent creation/acquisition and authorized runtime opening, and Agent-owned VisualizerUsages used by DAHN selection. The first AgentSpace must reopen without reprovisioning. Multi-AgentSpace infrastructure is anticipated in early interfaces but **not implemented or required through AS5**; it is a separate AS6 undertaking. Personas, shared We-Spaces, and governed collectives follow in AS7–AS8.
+Implement the target architecture defined exclusively by [Agent Spaces design specification](agent-spaces-design-spec.md) v0.13 through reviewable increments. The initial delivery establishes a durable first personal HolonSpace hosting local CoreSchema, an established PersonAgent identity, atomic PersonAgent creation/acquisition and authorized runtime opening, and Agent-owned VisualizerUsages used by DAHN selection. The first AgentSpace must reopen without reprovisioning. Multi-AgentSpace infrastructure is anticipated in early interfaces but **not implemented or required through AS5**; it is a separate AS6 undertaking. Personas, shared We-Spaces, and governed collectives follow in AS7–AS8.
 
 **Document boundary:** The design specification alone defines target semantics, invariants, and unresolved design gates. This implementation plan contains only delivery sequence, dependencies, repository touchpoints, implementation tasks, migration steps, and verification evidence. Where a design gate remains open, the step is to resolve it **in the design specification first**, then implement it; this plan does not settle it by implication. Candidate names below are references to design-spec proposals, not approvals.
+
+## Supported lifecycle scope and hybrid reconciliation — 2026-12-05
+
+[#870](https://github.com/evomimic/map-holons/issues/870) now scopes AS2 to supported first-space provisioning, constitution and compatible Open. Upgrade/rehabilitation are deferred under design §6.7/D14. This supersedes the older AS2-U sequence and Upgrade checklist requirements, while preserving constitution, sovereignty and authorized-Open guarantees and their shared handoffs.
+
+[PR #880](https://github.com/evomimic/map-holons/pull/880), reviewed head `0e26cd97`, merged as `4c24ab5ccf85fc77fc2a8d895879853cfe96b8c2`, extends existing constitution and packaged Navigator mechanisms: root packaged startup, compatible identity-preserving restart into Navigator, and explicit separate-environment selection on incompatibility. Its engineering profile is not complete CS-L1 or historical-sovereignty acceptance. The PR records the tested engineering checkpoint; it does not establish compatibility with the subsequently revised hybrid declarations. The approved keyless PersonAgent and stable-Space policies remain authoritative, rather than reopening the earlier name-key proposal. Older dated observations below remain historical checkpoints rather than current completion claims.
+
+Validation enhancements belong to the [Commit Validation implementation plan](../validation/commit-validation-impl-plan.md). Client Security owns #872 and its security handoffs. Agent Spaces consumes those outputs and #910's delivered atomic outcomes: Complete/no-write Rejected, verified abort retaining host pre-call work, and non-retryable OutcomeUnknown. It introduces no competing validator, rollback mechanism or transaction subsystem.
+
+### Shared lifecycle and removal handoffs
+
+Consume the [Holon Evolution stable-Space delivery contract](../architecture/holon-evolution-impl-plan.md#stable-space-and-spaceprofile-delivery-ownership)
+and the [lifecycle/removal follow-up](https://github.com/memetic-activation-platform/map-dev-docs/pull/105).
+#834 owns generic non-versionability, fixed membership, governing-descriptor
+continuity and source-registration/removal/retry safety. #897 owns coordinated
+hybrid declarations and compact metadata; #898 owns general navigation activation.
+#870 owns Welcome choices and constitution/Open orchestration; Client Security
+owns authority and credential admission. None of those handoffs is replaced by
+Welcome diagnostics, a new retry protocol or an AS2-specific validator.
+
+The first Space retains one non-versionable identity. PersonAgent successors
+preserve fixed Home Space/interior association; optional SpaceProfile successors
+carry evolving descriptive properties without replacing that Space. HasInterior /
+IsInteriorOf and OwnedBy / Owns retain the approved Version/Lineage pairs. Exercise
+those contracts and retained Commit identities when validating constitution and
+restart; historical Space-successor tests do not establish the revised target.
+No incompatible-store migration or transfer is required to deliver these choices. Older #870 wording requiring Lineage/Lineage sovereign bindings or independent Space successors is superseded by the shared hybrid contract; it is not an additional design gate. This extraction does not amend that issue.
+
+## Current delivery reconciliation — 2026-12-18
+
+Source inspected: map-holons main `d7bc24d2c`. This is a source and published-delivery
+review, not newly executed lifecycle, security or conductor acceptance.
+
+| Capability | Delivered evidence | Remaining acceptance / owner |
+| --- | --- | --- |
+| Agent Spaces schema/import foundation | [#871](https://github.com/evomimic/map-holons/pull/871), with later bootstrap integration in #880. | Preserve schema/import contracts; package presence alone proves neither eligibility nor authority. |
+| Personal constitution, retained Open and Navigator handoff | [#878](https://github.com/evomimic/map-holons/pull/878) and [#880](https://github.com/evomimic/map-holons/pull/880). | [AS2 #870](https://github.com/evomimic/map-holons/issues/870) remains open for complete lifecycle integration and real-boundary acceptance; engineering restart evidence is not full authorized Open assurance. |
+| Stable keyless Space, optional profile schema, generic lifecycle/removal safety and atomic outcomes | [#910](https://github.com/evomimic/map-holons/pull/910), closing #834, including its minimal Welcome adapter. | Preserve delivered mechanisms; do not schedule Space-successor removal or a new rollback subsystem. No production profile enablement follows from schema fixtures. |
+| Welcome choices and separate fresh environment | Current `welcome/src/commands.rs` has constitution/Navigator/environment availability, lifecycle-evidence blockers and explicit fresh-environment selection. `personal_constitution.rs` serializes requests and retains unresolved work. | These paths are gated by the packaged debug local-constitution profile. Reconcile and verify the complete supported-choice matrix under #870; reuse existing branches/tests rather than claim choices are wholly absent or complete. |
+| Keyless PersonAgent under Canonical.NoneRule | Target design accepted; current `schema-src/agent-spaces/schema.tdl` still selects PersonAgentName.FormatRule, and `stage_personal_agent` requires that named template and supplies a key. | #870 must reconcile the TDL, generated/package artifacts, producer and regression tests with the accepted keyless contract. This is an actual remaining implementation delta, not a delivered consequence of stable keyless HolonSpace. |
+| Constitution admission, credential custody, principal binding, privilege retirement and authorized Open | Existing packaged-profile checks and historical tests are reusable engineering evidence. | [CS-L1 #872](https://github.com/evomimic/map-holons/issues/872) remains open; full supported security/retirement/credential-denial acceptance is outstanding. |
+| Hybrid navigation and prospective sovereign/profile cardinality | Resolution foundation [#904](https://github.com/evomimic/map-holons/pull/904) and lifecycle invariants #910 are delivered. | [#897](https://github.com/evomimic/map-holons/issues/897)/[#898](https://github.com/evomimic/map-holons/issues/898) retain coordinated hybrid preparation/activation; shared validation owns general prospective enforcement. Full historical/affected-endpoint acceptance is not implied by fixed-membership safety. |
+| Conflicting acquisition, lost responses and unknown outcomes | #910 provides atomic local rollback and OutcomeUnknown fencing; existing duplicate/restart evidence remains useful. | #870/#872 consume shared mechanisms and still require integrated positive/negative/fault evidence. General unknown-outcome user recovery, including host crash/restart loss of pools, remains open and deferred. |
+
+Current source makes the engineering-profile boundary explicit: Welcome's default
+status withholds constitution and Navigator, while `apply_local_workflow` enables
+bounded paths only for the compiled packaged debug profile. Neither that profile
+nor a current inverse observation alone proves every target authority/history
+guarantee. `holons_core/src/agent_spaces.rs` stages PersonAgent with HasInterior
+against the existing Space; it does not create a Space successor or SpaceProfile.
+
+The remaining work does not block publication of these target lifecycle contracts
+and their accurate delivery plan. It does block closing #870/#872 or claiming full
+production AS2/CS-L1 conformance. Upgrade, integrity/DNA migration and incompatible
+Space rehabilitation remain separate future design, not AS2 closure requirements.
+The dated keyless-creation records below describe earlier branch/checkpoint
+evidence. They are preserved as historical reports and do not establish current-main
+PersonAgent key policy; the current source check above takes precedence for delivery
+status. Likewise, HasInterior Version / IsInteriorOf Lineage and fixed membership
+are present in current schema, while the remaining shared hybrid navigation and
+historical/affected-endpoint enforcement retain their separate owners.
+No implementation issue is edited or closed by this reconciliation.
 
 ## Authority and boundaries
 
@@ -68,8 +130,9 @@ The current refactor separates Agent Spaces behavior from the Tauri container:
 
 Status observations reuse adopted Space identity and read sovereign membership
 fresh. They do not separately look up and discard the Agent Spaces schema root
-or PersonAgent descriptor. Provision/Open/Upgrade retain their compatibility
-responsibilities; PersonAgent creation resolves its descriptor when needed.
+or PersonAgent descriptor. Provision and compatible Open retain their compatibility
+responsibilities; PersonAgent creation resolves its descriptor when needed. Upgrade
+and incompatible-Space rehabilitation are separate future design work.
 Membership classification preserves the existing zero/one/ambiguous behavior;
 this refactor does not add historical lineage enforcement or new acquisition
 arbitration. The shared operations can later be exposed by domain wrappers once
@@ -94,15 +157,11 @@ Space, recreate the PersonAgent, replay imports, rotate credentials or modify
 ordinary Commit outcomes. An interrupted attempt is reconciled by inspecting
 the installed definition and explicitly retrying the same approved package.
 This is coordinator-code maintenance, not delivery of general schema migration,
-credential recovery or the complete semantic Agent Spaces Upgrade milestone.
+credential recovery or a supported semantic Agent Spaces Upgrade. That broader capability is future design work outside AS2.
 
 `npm run welcome:build -w map-host` builds the hApp and packaged Welcome bundle;
 `npm run welcome:start -w map-host` launches that existing bundle without rebuilding.
-The separate root `npm start` command currently builds the hApp and runs Tauri
-in development mode with the development UI and store configuration. Ordinary
-host Cargo builds do not refresh the packaged macOS app bundle. Build/launch
-entrypoint unification remains separate work; these paths must not be described
-as equivalent merely because `MAP_START_MODE` is set to `prod`.
+PR #880 changed root `npm start` to build and launch the packaged Welcome flow. The earlier development-mode/root-entrypoint distinction is historical; ordinary host Cargo builds still do not refresh the packaged macOS app bundle. Reusing a retained compatible environment is Open evidence, not incompatible-Space recovery.
 
 ## Local Welcome-to-Navigator handoff
 
@@ -178,7 +237,7 @@ Follow design-spec §§2, 5–10 and 12 for authoritative constraints. For imple
 | --- | --- | --- |
 | AS0 — Resolve first delivery contracts | None | Owning design-spec gates D1–D8 resolved for the affected increments; schema/package and migration contracts reviewed |
 | AS1 — Load minimal Agent/PersonAgent schema | AS0 decisions needed for AS1 | Minimal non-Core Agent/PersonAgent descriptors and sovereign relationship contracts load; plain HolonSpace remains usable |
-| AS2 — First sovereign AgentSpace | AS1, applicable AS0 decisions | Initial personal HolonSpace with local CoreSchema, PersonAgent constituted with its interior, runtime ready; Provision/Open/Upgrade and restart verified |
+| AS2 — First sovereign AgentSpace | AS1, applicable AS0 decisions | Initial personal HolonSpace with local CoreSchema, PersonAgent constituted with its interior, runtime ready; Provision/constitution/compatible Open and restart verified; valid choices reflect current compatibility and authority |
 | AS3 — Persist Agent-owned personal Usages | AS2, Usage design gates | Personal configuration stored and retrievable through authorized Agent/context access |
 | AS4 — Agent/context selection | AS3 | Rust selection reuses correctly scoped personal-state index; defaults remain write-free |
 | AS5 — Profile and close first milestone | AS4 | Measured selection costs, correct ownership and restart behavior; no multi-space prerequisite |
@@ -195,7 +254,7 @@ Use design-spec §§2–3, 5–6, 10–13 as authority. The latest reconciliatio
 - Reconcile D1/D5 with canonical TDL: exact Agent/BioSocialAgent/PersonAgent descriptors, abstractness, properties/keys, package identity and direct dependencies; declared/inverse names, endpoints, bindings, duplicates/order policy and enforcement boundaries.
 - Map the settled interior requiredness, space-side optionality, Home Space correspondence and staged/committed boundary to existing descriptor-aware assessment and ordinary Commit. Identify how inverse-side conflicts and removal/reassignment on saved sources are detected; no parallel validator.
 - Apply resolved D2 Local Sovereign Constitution. Route local authority and assurance decisions to Client Security CS-L1, commitment/history mechanisms to shared transaction/validation owners, and lifecycle completion/compatibility predicates to Agent Spaces D4/D6. Preserve the same first personal HolonSpace and its local CoreSchema without retyping or a second space; the display name is independent of CoreSchema hosting.
-- Verify acquisition integration with the existing Commit, relationship-persistence and zome-call boundaries. Preserve Complete/Rejected/Incomplete outcomes, partial-result diagnostics, remediation and resubmission. Document conflict handling and recovery without introducing an all-or-nothing rollback prerequisite. A shared transaction ID or transport success is not sufficient evidence.
+- Verify acquisition integration with shared atomic local Commit and its actual outer error boundary. Distinguish Complete/Rejected, known-not-executed, verified MAP abort and unknown publication. Preserve available host pre-call work/diagnostics; unknown outcomes block retry and mutation while permitting inspection/disposal. General crash/unknown-outcome recovery remains open and deferred. Transaction ID or transport success alone is not completion evidence.
 - Inspect the existing bootstrap/import path to distinguish loadable Dancer definitions/packages from operational Dancer execution; preserve pre-acquisition imports while gating operation at trusted boundaries.
 - Resolve D7/D8 before AS3/AS4: Agent-owned Usage direction/inverse, key isolation, scope, Home Space, migration, background authority and derived-index validity. Evaluate a separate Agent Spaces–DAHN integration package versus one-way dependency without cycles.
 - Reconcile older organism, AgentSpace subtype, I-Space participation and exclusivity wording in its owning documents. Use PersonAgent for the sovereign personal Agent; do not require an ordinary Person record.
@@ -249,24 +308,27 @@ Do not populate missing optional names with empty-string defaults, require those
 
 **Removal of the workaround.** Once #868 and the applicable shared composition/producer/Commit-validation increments land, use their ordinary compose-and-set path in producers and exercise optional inputs and key mismatch rejection through the integrated implementation. Reuse the same declared rule and expected key strings. No rekeying is intended solely because explicit authoring is replaced by shared composition; any actual output mismatch requires explicit reconciliation rather than rewriting historical keys. Preserve ordinary lineage identity, historical key claims and exact references. Product/runtime producer behavior belongs to its delivery milestone; AS1 adds no onboarding implementation.
 
-### AS2 — Provision, acquire, open, and upgrade the first AgentSpace
+### AS2 — Supported first-space provisioning, constitution, and Open
 
-**Lifecycle delivery:** provision one eligible unclaimed HolonSpace with its local semantic foundation; support human-initiated Local Sovereign Constitution through Client Security; establish PersonAgent and sovereign association using shared commitment/validation; Open/restart and perform supported Upgrade without replacing identities or repeating acquisition. Apply design v0.11 §§5–6 and 11–13. AS1 is merged via [PR #871](https://github.com/evomimic/map-holons/pull/871), merge `36a577c2fa5b6c78419897ecdfcca4e56b32b79b`, reviewed head `70de9d6f`; its fixtures do not establish acquisition guarantees.
+**Lifecycle delivery:** provision one eligible unclaimed HolonSpace with its local semantic foundation; support human-initiated Local Sovereign Constitution through Client Security; establish PersonAgent and sovereign association using shared commitment/validation; Open/restart compatible state without replacing identities or repeating acquisition; present only currently valid supported choices. Upgrade and rehabilitation are outside this milestone. Apply design v0.13 §§5–6 and 11–13. AS1 is merged via [PR #871](https://github.com/evomimic/map-holons/pull/871), merge `36a577c2fa5b6c78419897ecdfcca4e56b32b79b`, reviewed head `70de9d6f`; its fixtures do not establish acquisition guarantees.
 
-#### Reconciled implementation units — proposal for review, 2026-11-16
+<a id="reconciled-implementation-units--proposal-for-review-2026-11-16"></a>
 
-AS2 remains the lifecycle milestone tracked by [#870](https://github.com/evomimic/map-holons/issues/870). [CS-L1 #872](https://github.com/evomimic/map-holons/issues/872) supplies its bounded security mechanisms. Their completion criteria are not interchangeable with checkpoints, preparatory code slices or PR boundaries. The following decomposition makes those boundaries explicit without changing the design specification. The first-personal-constitution PR contract below is proposed for review before further implementation; no additional implementation is authorized by labelling a prerequisite complete.
+#### Reconciled implementation units — updated scope, 2026-11-25
 
-**Recommended next feature PR: AS2-C — First personal constitution.** Its result is an actual constituted PersonAgent/AgentSpace, not another unavailable Welcome action. Preparatory mechanisms may have prerequisite PRs only with their own independently useful, tested contract and named consumer. A combined integration PR may contain AS2 behavior and necessary CS-L1 integration without transferring shared security ownership to AS2. Neither parent issue closes merely because that PR merges.
+AS2 remains the lifecycle milestone tracked by [#870](https://github.com/evomimic/map-holons/issues/870). [CS-L1 #872](https://github.com/evomimic/map-holons/issues/872) supplies its bounded security mechanisms. Their completion criteria are not interchangeable with checkpoints, preparatory code slices or PR boundaries. The following decomposition now follows the revised supported-first-space boundary in #870 and design v0.13. The earlier AS2-U delivery requirement is superseded by separate future design work; AS2-P/C/O remain the lifecycle outcomes. Existing engineering-profile evidence does not establish complete shared guarantees.
+
+**Next Agent Spaces increment: currently valid first-space choices.** Reuse the existing startup, constitution and Welcome paths to expose supported Provision, admitted constitution, compatible authorized Open or explicit fresh-environment creation. Do not make expanded diagnostic messages the feature. Work on choice derivation/presentation can proceed now; actions requiring undelivered validation/security guarantees remain unavailable in the supported flow. Full AS2-C acceptance still requires its handoffs. Neither parent issue closes merely because this increment merges.
 
 | Unit | Owned outcome and dependencies | Review/merge exit |
 | --- | --- | --- |
 | AS2-P — Durable first-space foundation | AS2 owns Provision versus Open classification, fixed local foundation and retained Space identity; consumes CS-L1.1's supported packaged execution boundary. This is a prerequisite contract, not personal constitution. | The supported packaged path provisions exactly once, reopens the same unclaimed Space/content without create-import replay, and refuses or explicitly remediates incomplete/incompatible state without replacement. Live startup must reach a terminal verified state, not only a responsive Welcome window. |
 | AS2-C — First personal constitution | Consumes AS2-P, CS-L1.1/2, shared key/relationship/validation/Commit handoffs; integrates CS-L1.3 principal binding and durable retirement in the constitution transaction. | Explicit Welcome initiation produces the complete supported personal constitution, preserves the existing Space, exposes its actual committed outcome and passes the detailed contract below. Acquired-state recognition and retired acquisition authority survive restart; operational authorized Open/Navigator may remain unavailable. |
 | AS2-O — Authorized Open and Navigator handoff | AS2 owns runtime reconstruction/presentation; consumes CS-L1.4 retained-credential authorization and a reconciled finite Navigator operation inventory. | Valid credentials open the same acquired Agent/Space after process/conductor restart without schema replay, reacquisition or bootstrap reopening; the authorized built-in Navigator experience appears. Missing/inconsistent credentials deny operation while preserving sovereignty. Only explicitly inventoried operations are exposed. |
-| AS2-U — Supported Upgrade | AS2 integrates one declared version transition with the owning schema/security/persistence compatibility contracts and CS-L1.4's bounded Upgrade scope. | A real supported transition, including interruption/remediation and incompatible-state rejection, preserves Agent/Space lineages and acquired authority. Initial import and no-op reopening do not count as Upgrade. |
 
-CS-L1.1–4 are delivery labels defined in the [Client Security plan](../security/map-client-security-impl-plan.md#reconciled-cs-l1-implementation-units--proposal-for-review-2026-11-16), not new issues or a new security framework. CS5 assurance accompanies every exposed path; it is not a final permission to defer necessary security checks. AS2-C requires the security properties it exercises, not all future security capabilities. AS2-O and AS2-U remain required to finish AS2, even though they are separate reviewable outcomes.
+**Former AS2-U:** removed from AS2 delivery and closure criteria. Upgrade, DHT migration and rehabilitation require the separate future design described below.
+
+CS-L1.1–4 are delivery labels defined in the [Client Security plan](../security/map-client-security-impl-plan.md#reconciled-cs-l1-implementation-units-proposal-for-review-2026-11-16), not new issues or a new security framework. CS5 assurance accompanies every exposed path; it is not a final permission to defer necessary security checks. AS2-C requires the security properties it exercises, not all future security capabilities. AS2-O remains required to finish the supported lifecycle. AS2-U is no longer a milestone requirement. Consume the applicable CS-L1 contracts; do not implement Client Security mechanisms or validation enhancements inside the Agent Spaces increment.
 
 ##### Current-work allocation
 
@@ -292,11 +354,11 @@ The handoff is a concrete supported contract plus evidence on a named revision. 
 | PersonAgent instance key policy | Explicit NoneRule, absent Key, required/optional names preserved; discovery by committed association and IDs | The 2026-11-16 keyless decision removes #868/#87 from the creation critical path. Those issues remain shared composer work; no private renderer or fixture-key substitution is needed. |
 | Relationships/references / shared owner | Authoritative saved association/absence lookup, source-version carry-forward, successor/inverse traversal and same-lineage accounting for the approved sovereign pair; explicit ambiguity policy | Not established by current Welcome observation tests. Supply the bounded shared contract/evidence, then integrate the approved canonical binding delta through ordinary tooling. Retain AS1 TDL until that integration is ready; no TDL edit is part of this reconciliation. |
 | Constraints / shared descriptor-driven Commit validation | Required endpoints/cardinality/inverse effects, Home Space correspondence, both historical continuity invariants and affected saved endpoints, using approved shared constraint declarations/evaluation | Current schema declarations and declaration validation are not evidence of these acquisition rejections. Confirm the smallest missing configured/shared evaluation capability in its owning workplan; no AS2-local validator or new semantics property by convenience. |
-| Commit/retry / shared transactions and persistence | Acquisition-specific use of accepted Complete/Rejected/Incomplete outcomes; retained identities, staged/saved work and diagnostics; paired effects, local conflict handling, authoritative unknown-outcome query and deterministic resubmission | Existing Commit semantics are accepted. Deliver bounded acquisition/fault/conflict evidence and any demonstrated missing shared capability. No all-or-nothing rollback redesign, completion artifact, general journal or cross-cell transaction prerequisite. |
+| Commit/retry / shared transactions and persistence | Acquisition consumes atomic local Commit, paired effects, typed MAP abort diagnostics and OutcomeUnknown safety; verified abort retains host pre-attempt work, while unknown publication prohibits retry/mutation | #834 supplies the bounded shared contract. Verify real rollback, conflicts and preserved diagnostics; general unknown-outcome user recovery is open and deferred, not implied by a fresh transaction. No separate constitution-completion artifact or cross-cell transaction is introduced. |
 | Admission/custody / CS-L1.1/2 | Verified packaged request boundary, backend credential custody, exact installation/Space/operation scope and enforcement against reachable alternate paths | Partial boundary and deny-only code exist. Resolve and verify custody and scoped allowed admission in the owning Client Security contract. An empty-passphrase Lair instance, localhost, author key or supplied flag is not the required handoff. |
 | Binding/retirement / CS-L1.3 integrated with AS2-C | Durable meaning and binding of principal/author/executor authority, retirement and retry/consumption behavior tied to committed constitutive state | Not delivered. Settle the minimal representation/lookup contract in the owning security/persistence architecture, then integrate and test with real constitution. Do not require CS-L1's complete AS2 integration to be finished before building this integration; that would be circular. |
 
-Minimum compatible schema/security evidence interpretation is required for AS2-C; a generalized Upgrade/migration implementation is not. Mechanism design choices still open in the owning specifications must be settled there before enabling the corresponding path. Local Sovereign Constitution and the trusted packaged-Welcome boundary remain approved; no external identity proofing or independent native confirmation is reopened.
+Minimum compatible schema/security evidence interpretation is required for AS2-C; Upgrade, migration and rehabilitation implementation are not prerequisites. Mechanism design choices still open in the owning specifications must be settled there before enabling the corresponding path. Local Sovereign Constitution and the trusted packaged-Welcome boundary remain approved; no external identity proofing or independent native confirmation is reopened.
 
 ##### Proposed first-personal-constitution PR acceptance contract
 
@@ -308,42 +370,87 @@ Minimum compatible schema/security evidence interpretation is required for AS2-C
 4. **One logical constitution transaction.** Using ordinary bound references and TransactionContext, stage the PersonAgent in the intended Home Space, declared HasInterior and all required authorization effects as one complete logical operation. Create a keyless PersonAgent under NoneRule; do not write Key. Preserve the Space's lineage/type/content and existing schemas; do not independently author IsInteriorOf or intentionally commit Agent creation as a separate completed transaction.
 5. **Correct acquired-state and onboarding reporting.** Read committed IsInteriorOf through the approved authoritative lineage-aware lookup as the settled acquisition predicate. No completion record or Recognized stage is introduced. A committed association remains acquired if other onboarding effects need remediation; report those effects as incomplete rather than reporting full onboarding success or calling the Space unclaimed again. Full success requires the complete supported outcome, not transport success or process-local readiness.
 6. **Shared semantic enforcement.** Required shared tests reject missing/multiple interiors, wrong endpoints/Home Space, removal/replacement and another Agent lineage acquiring the Space, including graph-only changes and affected saved endpoints. Initial valid constitution succeeds. Shared evidence demonstrates ordinary endpoint evolution and same-lineage accounting without changing the established pair or unintended Agent propagation; it does not expand packaged mutation permissions.
-7. **Accepted Commit outcomes preserved.** Complete/Rejected/Incomplete remain distinct. Rejected leaves remediable staged work/diagnostics; Incomplete retains saved work, staged work, identities and diagnostics for remediation/resubmission of the same acquisition. Fault injection demonstrates applicable failures and retries. No new rollback prerequisite or intentionally split constitution is introduced.
+7. **Shared atomic Commit outcomes.** Complete publishes the full local write set; Rejected returns findings without writes. A verified MAP abort permits retry from host pre-call work without provisional guest progress. Unknown publication enters non-retryable OutcomeUnknown with inspection/disposal available. Cover both persistence passes and actual conductor/IPC failures; general recovery remains open and deferred.
 8. **Duplicates, concurrency and ambiguous responses.** Repeated clicks, competing local attempts and response loss recover the original allowed outcome or an explicit conflict/incomplete/unknown result. They cannot create a second PersonAgent lineage/association as a retry strategy. An unavailable or ambiguous authoritative query cannot trigger fresh acquisition; committed historical association remains authoritative even if a current prospective inverse appears empty.
 9. **Durable retirement and minimal restart recognition.** After completed constitution, restart rediscovers the same Agent/Space association and cannot reissue acquisition-only authority, even when the technical author retains invocation rights. Missing credentials deny privileged execution without erasing sovereignty or offering reacquisition. This is the minimum restart/retirement proof for AS2-C, not a claim that full authorized Open or Navigator is delivered.
-10. **Bounded user-visible result.** Through explicitly inventoried constitution-result/identity reads, Welcome can show that constitution completed or explain the supported blocked/remediation outcome. Unsupported operational Dancers, mutations, generic dispatch and Navigator actions remain unavailable or protected. No standing bootstrap/admin bypass results from successful constitution.
-11. **Real-boundary evidence.** Proposed AS2-C scenario labels are ConstitutionHappyPath, RejectedRemediation, IncompleteResubmission, DuplicateAndConflict, LostResponse, RestartRetirement and UnauthorizedConstitution; these are planned acceptance cases, not existing test identifiers. Before enablement, map them to actual IPC/runtime/zome entrypoints and real tests. Use fresh references and process/conductor restart where claimed; reference shared mechanism suites without duplicating them or treating mocks as proof of actual admission.
+10. **Currently valid choices.** Through explicitly inventoried lifecycle/identity reads, Welcome offers only supported actions under current compatibility, evidence and authority. Show completed constitution or an unavailable continuation accurately; internal findings do not require a detailed diagnostic experience. Offer retry/remediation only when the existing contract actually supports it, and never imply that retaining an incompatible Space makes it recoverable. Unsupported operational Dancers, mutations, generic dispatch and Navigator actions remain unavailable or protected. No standing bootstrap/admin bypass results from successful constitution.
+11. **Real-boundary evidence.** Proposed AS2-C cases include ConstitutionHappyPath, RejectedRemediation, ConfirmedRollbackRetry, DuplicateAndConflict, UnknownOutcomeSafety, RestartRetirement and UnauthorizedConstitution. These are planned labels, not existing test identifiers. Map them to actual IPC/runtime/zome entrypoints and tests. UnknownOutcomeSafety covers Tauri/host failure after possible dispatch, non-retryability and retained inspection where available; it does not claim restart recovery of lost pools. Use fresh references and real restart where claimed, without treating mocks as admission proof.
 12. **Review scope and closure.** Record exact source/dependency revisions, supported configuration, security assumptions, passed checks and limitations. All first-constitution requirements above must pass or the PR remains draft/not merge-ready. The PR references #870/#872 as partial delivery; it does not close either milestone or claim complete CS-L1, production readiness, authorized Navigator, Upgrade or AS3 personalization.
 
 ##### Execution and review sequence
 
-1. Review this decomposition/AS2-C acceptance contract and resolve only the remaining concrete custody, authority-binding and shared history/enforcement handoffs in their owning specifications. Publish exact dependency/test mappings; do not reopen approved authority/ontology decisions.
-2. Consume completed AS2-P and finish the bounded shared key/relationship/validation and CS-L1.1/2 prerequisites. They may proceed independently where dependencies permit. A prerequisite PR must state its contract, consumer, negative evidence and remaining feature limitations explicitly; no requirement to merge an arbitrary checkpoint.
-3. Deliver AS2-C together with the necessary CS-L1.3 integration and acquisition-specific Commit/retry evidence. This is the next feature PR target; judge it by actual constitution rather than preparation volume.
-4. Deliver AS2-O with CS-L1.4 and a closed list of authorized Navigator operations, then AS2-U with its actual compatibility transition. These complete the broader AS2 lifecycle and bounded CS-L1 integration. Only then close the parent issues if all their requirements are satisfied.
+1. Deliver the currently-valid-choices increment described below using existing lifecycle paths. Keep baselined Commit outcomes, retention and supported remediation/resubmission intact.
+2. Consume Rashaan's [Commit Validation track](../validation/commit-validation-impl-plan.md) for reusable semantic enforcement and the [Client Security plan](../security/map-client-security-impl-plan.md) for admission, custody, authority binding, retirement and authorized Open. Resolve missing contracts in their owning tracks; do not turn them into Agent Spaces implementation scope.
+3. Integrate available handoffs and verify AS2-C, then AS2-O with its finite authorized operation inventory. Keep engineering evidence distinct from completed supported security/sovereignty acceptance. No additional acquisition authority is enabled by choice/presentation work alone.
+4. Close #870 only when its revised supported-first-space requirements are met. Upgrade, DHT migration and rehabilitation are not closure gates; #872 retains its own security completion criteria.
 
-**Tracking reconciliation still required:** #870 and #872 contain older commitment wording about full-write-set/physical atomicity that must be aligned with the accepted Complete/Rejected/Incomplete remediation/resubmission contract. #870 also retains the superseded candidate completion-record/unfinished-predicate language and stale pinned document versions. Propose targeted issue edits after this workplan/PR contract is reviewed; this pass changes neither issue body. No new shared issue identifiers, guarantees or delivered revisions are invented here.
+**Tracking alignment:** #870's supported-choice scope retains its November 25
+reconciliation and historical PR #880 evidence. Its active implementation
+instructions are reconciled with the accepted Version/Lineage sovereignty pair,
+stable keyless/non-versionable Space, keyless PersonAgent and optional profile;
+older named-Space/successor behavior remains historical evidence, not the target.
+The active handoffs include confirmed-abort retry, unknown-outcome fencing and
+the profile-enablement gate above. Its former Upgrade requirement remains
+superseded. Older #870/#872 passages retaining partial-prefix retry or Upgrade
+requirements need reconciliation in their owning tracks; they do not expand this
+increment or override atomic Commit. Dev Docs #101/#105 are merged. Scope
+publication remains distinct from AS2/CS-L1 completion.
+
+##### Currently-valid-choices increment
+
+| Current condition | Available behavior |
+| --- | --- |
+| No provisioned Space and provisioning is permitted | Provision one first Space/foundation, then offer constitution only when eligible and admitted. |
+| Compatible provisioned unclaimed Space with required handoffs | Continue constitution in that existing Space. An empty current inverse alone does not prove eligibility. |
+| Compatible acquired AgentSpace with valid authority/readiness | Open the same Agent/Space/content without import replay or reacquisition. |
+| Rejected or confirmed-aborted acquisition | Offer correction/resubmission only through the supported retained host-work contract; do not stage a replacement Agent. |
+| Unknown outcome, ambiguous, incomplete evidence or unauthorized state | Withhold unsupported actions. OutcomeUnknown prohibits mutation/resubmission; do not infer fresh acquisition or invent recovery. |
+| Incompatible Space | Refuse Open/constitution. Offer a separate fresh environment only where supported and explicitly selected; this does not recover or transfer the old Space. |
+
+Implement through existing startup/Welcome/orchestration paths; no general environment manager, detailed-diagnostics project, new persistence protocol or cross-process recovery engine is included. Verify that available choices match the evidence, existing compatible restart preserves identities/content, unavailable actions do not execute, and incompatible-store retention/listing/selection is never presented as rehabilitation. Reuse existing tests and engineering-profile evidence where applicable; record the configuration and missing handoffs.
+
+##### Separate future design: Upgrade, migration and rehabilitation
+
+Design §6.7/D14 owns this deferred capability boundary. Before planning implementation, identify code/schema component compatibility and consider prior-code selection/rebuild, older-schema updates and migration to a new DHT when integrity changes alter DNA identity. Define authorization, identity/content treatment and interruption behavior for any actual supported transition. Retaining a prior Space directory does not supply any of these operations. Neither fresh-environment creation, initial import, coordinator-only maintenance nor no-op Open demonstrates rehabilitation or a semantic Upgrade. No new future-work issue, transition protocol or migration implementation is created by this plan update.
+
+**Tracking reconciliation still required:** align #870/#872 and their pinned authority with shared atomic Commit, MAP abort classification and OutcomeUnknown safety, replacing successful Incomplete/persisted-prefix continuation. Remove superseded constitution-completion-record language without claiming general unknown-outcome recovery is solved; that concern remains open and deferred. This pass changes neither issue body nor runtime code and invents no new shared issue identifiers or delivered guarantees.
 
 #### Stable Space and profile handoff
 
-#834 owns the shared stable, keyless, property-free HolonSpace foundation and minimal Core
-SpaceProfile schema, its fixed Version-bound ProfileOfSpace and Lineage-bound HasSpaceProfile,
-bootstrap/resources and basic persistence verification. #870 owns Welcome/constitution/Open
-presentation and orchestration using that foundation, including optional profile updates and
-removal of named-Space-successor workflows. Effective profile selection and prospective
-replacement/revival cardinality remain shared Holon Evolution/validation work. Do not duplicate
-those mechanisms in AS2 or claim their delivery from profile schema fixtures.
+[Map-holons #910](https://github.com/evomimic/map-holons/pull/910), closing
+[#834](https://github.com/evomimic/map-holons/issues/834), delivered stable,
+keyless, property-free HolonSpace, minimal Core SpaceProfile, fixed Version-bound
+ProfileOfSpace and Lineage-bound HasSpaceProfile, bootstrap/resources and basic
+persistence verification. Dev Docs #105 is merged. #910 also delivered the minimal
+Welcome adapter removing named-Space succession/re-pointing and creating no
+profile. Preserve that adapter rather than scheduling it again. #870 retains
+remaining Welcome/constitution/Open integration and gated optional profile flows.
+
+Do not enable production SpaceProfile creation/replacement as conforming until
+shared effective version selection and prospective inverse-cardinality
+enforcement are available. Coordinate that enablement with #898 and the shared
+validation owner; basic schema/persistence fixtures do not waive the gate or move
+those mechanisms into AS2. Profile absence remains valid: provisioning,
+constitution and compatible Open must not require a profile merely to proceed.
+
+Inject constitution failure after node creation and before required links finish:
+the whole local attempt must roll back. For a verified abort, #870 consumes #910's
+retained host-candidate contract, preserving the original intended association
+and exact governor and refusing changed-association/governor resubmission before
+writes. Unknown publication fences retry and mutation; an absent inverse is not
+permission to create another Agent. No new retry protocol, completion artifact
+or rollback mechanism is introduced in Agent Spaces.
 
 #### AS2-owned implementation
 
-1. Refactor the existing bootstrap/import lifecycle into explicit Provision/Open/Upgrade. Preserve existing TransactionContext, Reference Layer and transport binding paths. Recheck `core_schema_bootstrap.rs`, `space_imports.rs`, `ensure_core_schema_space()` and guest completion/index handling on the implementation baseline; do not create a competing bootstrap.
-2. Provision one unclaimed ordinary HolonSpace with packaged local CoreSchema and Agent Spaces. Reconcile `MAP.CoreSchemaSpace` naming/key assumptions without replacing/retyping the space, duplicating content or requiring a descriptive-property rewrite. Display identity may be presentation-only.
+1. Integrate the existing bootstrap/import lifecycle as supported Provision, constitution and compatible Open, exposing only currently valid choices. Preserve existing TransactionContext, Reference Layer and transport binding paths. Recheck `core_schema_bootstrap.rs`, `space_imports.rs`, `ensure_core_schema_space()` and guest completion/index handling on the implementation baseline; do not create a competing bootstrap.
+2. Reuse the delivered provisioning of one stable keyless HolonSpace with packaged local CoreSchema and Agent Spaces. Preserve its designated identity without name-key discovery, replacement/retyping or duplicated content. Any optional descriptive profile follows the separate enablement gate above.
 3. Provide foundational Welcome and scoped definition imports. Request constitution authorization through the CS-L1 contract; do not implement credential issuance/custody or a capability framework in AS2.
 4. Deliver Version-bound HasInterior and Lineage-bound IsInteriorOf with one shared Agent-root membership, retaining definitional status and derived IsInteriorOf. Declare Home Space and historical continuity requirements using the approved shared mechanisms. General evaluators and binding-aware traversal are prerequisites, not AS2 implementations.
-5. Orchestrate one complete constitution: stage PersonAgent in its intended Home Space, declared HasInterior and required authorization/completion effects using ordinary bound references and transaction APIs. Consume shared admission, validation and commitment results. Do not intentionally split Agent creation and acquisition into separate completed transactions or author the inverse independently. Preserve partially saved work and diagnostics on Incomplete; remediate and resubmit the same acquisition with retained identities.
+5. Orchestrate one complete constitution: stage PersonAgent in its intended Home Space, declared HasInterior and required authorization effects through ordinary references/transactions. Consume shared admission, validation and atomic local Commit. Do not split creation/acquisition into separate completed transactions or author inverses independently. Verified abort retains host pre-call work for retry; unknown publication blocks replay and retains available inspection/disposal, with general recovery open and deferred.
 6. Use committed IsInteriorOf as completed constitution, preserving authored HasInterior and the owning lineage lookup contract. Integrate conflict/interruption/retry outcomes through existing persisted-state queries; no completion artifact, Recognized state or read-time acquisition revalidation. Keep current authorization/compatibility and legitimate provisioning/loading checks distinct.
 7. Integrate durable acquisition-privilege retirement and authorized runtime reconstruction through CS-L1. Admit the built-in House Troupe under the approved containing-space policy, not a supplied identity or author key. Enumerate required supported operations in the CS-L1 integration inventory; no general membership/role engine, negotiated Agreements or TrustChannels. All exposed privileged operations require authorization; unsupported paths remain unavailable/protected.
-8. Implement valid-credential Open/restart and explicit supported Upgrade transitions. Preserve Agent/Space/content identity; reject unsupported or incompatible transitions safely. Do not claim an upgrade protocol from an initial import or no-op. No general migration framework or credential recovery is required.
+8. Implement compatible valid-credential Open/restart and safe incompatible-state refusal. Preserve Agent/Space/content identity on Open. Where supported, fresh-environment creation is a separate explicit choice; retained incompatible state is not recovery. Upgrade, DHT migration and rehabilitation remain separate future design work.
 
 There is no persistent Active sovereignty transition. Closed/Opening/Ready/Closing remains runtime state.
 
@@ -354,11 +461,11 @@ These labels identify bounded work, not newly created GitHub issues. Owners must
 | Dependency | Owner and minimum handoff | Broader work outside the dependency |
 | --- | --- | --- |
 | [CS-L1 #872](https://github.com/evomimic/map-holons/issues/872) | [Client Security plan](../security/map-client-security-impl-plan.md#minimum-operation-inventory): approved local trust contract, scoped constitution, credential custody, durable retirement, opening/restarting the same acquired AgentSpace and only the finite operations mapped to AS2-Local-Lifecycle, with security evidence for one supported configuration | General Dancer authorization, arbitrary delegation, WeSpace roles, universal policy engine, adaptive risk, rotation/revocation, credential recovery and TrustChannels |
-| Local acquisition commitment | Existing shared Commit contract: preserve Complete/Rejected/Incomplete, saved work and diagnostics; verify acquisition remediation/resubmission, paired inverse completion, conflicts and committed-state retry queries without duplicate identities or associations | Rollback redesign, new transaction subsystem, completion artifact, general journal or cross-cell coordination |
-| Relevant relationship/constraint enforcement | Shared Commit validation: required endpoints/cardinalities/inverses, Home Space correspondence, both historical invariants and affected saved endpoints through reusable assessment | Unrelated constraint coverage or general dynamic rule loading |
+| Local acquisition commitment | Shared atomic Commit and error classification: Complete, no-write Rejected, verified abort/host-work retry, and non-retryable OutcomeUnknown with available inspection/disposal; paired effects and local conflicts | No separate transaction subsystem, constitution-completion artifact, general recovery journal or cross-cell coordination. Unknown-outcome user recovery remains open and deferred. |
+| Relevant relationship/constraint enforcement | [Shared Commit validation](../validation/commit-validation-impl-plan.md): required endpoints/cardinalities/inverses, Home Space correspondence, both historical invariants and affected saved endpoints through reusable assessment | Unrelated constraint coverage or general dynamic rule loading |
 | Lineage/reference behavior | Shared relationship/reference infrastructure: binding-aware comparisons, successor/inverse traversal and same-lineage accounting needed by the sovereign pair | General cache or version-adoption redesign |
-| Required key composition | Shared key infrastructure, including #868 / DevDocs #87: compose/set and conformance for constitution types | Unrelated key features |
-| Compatibility contracts | Each owner defines supported schema/evidence/security formats; AS2 integrates explicit transitions and rejection | General schema migration |
+| Approved type key policy | Consume the approved schema policy; keyless PersonAgent under NoneRule does not depend on #868 / DevDocs #87. Reconcile the shipped name-key policy separately. | Shared key composition remains independently owned, not an AS2 implementation task |
+| Compatibility contracts | Each owner defines supported current code/schema/evidence/security interpretations; AS2 selects valid first-space actions and refuses incompatible Open | Upgrade, code/schema reversion or repair, DHT migration and rehabilitation |
 
 No missing prerequisite may be replaced by UI gating, an AS2-local validator, a bootstrap flag or incomplete persistence presented as successful acquisition. Completing every future security/transaction capability is not required.
 
@@ -375,16 +482,16 @@ No missing prerequisite may be replaced by UI gating, an AS2-local validator, a 
 | Home Space, HasInterior, cardinality and historical sovereign continuity declarations | Agent Spaces | Declare and construct conforming domain state |
 | General cardinality/inverse/history assessment and affected-endpoint scheduling | Shared validation/descriptors | Consume required enforcement |
 | Binding normalization, source versions, inverse accounting and authoritative lookup | Shared relationships/references/persistence | Verify endpoint evolution and historical continuity |
-| Key composition/conformance | Shared key infrastructure | Use for PersonAgent production |
+| Approved instance key policy | Shared descriptor/key infrastructure | Use keyless PersonAgent with Canonical.NoneRule; shared synthesis is not a prerequisite |
 | Required acquisition effects and completed-constitution predicate | Agent Spaces | Identify full domain effects and classify outcomes |
-| Atomic persistence, concurrency, stale reads, caught failures and lost-response retry | Shared transactions/persistence | Consume approved complete outcome and recovery |
+| Baselined Commit outcomes, concurrency, stale reads, caught failures and lost-response retry | Shared transactions/persistence | Consume existing outcomes and supported remediation/resubmission |
 | Authorization evidence meaning / reliable storage / domain completion | Client Security / shared persistence / Agent Spaces respectively | Integrate without prescribing a record type |
-| Provision/Open/Upgrade classification and supported transitions | Agent Spaces, consuming each owner's compatibility contract | Implement lifecycle outcomes |
+| Supported Provision/constitution/Open choices and incompatible-state refusal | Agent Spaces, consuming each owner's compatibility contract | Offer only currently valid actions; retention does not imply recovery |
 | Mechanism-level tests and assurance | Corresponding shared owner | Selected real-lifecycle acceptance scenarios |
 
 #### Acceptance and evidence
 
-AS2 acceptance demonstrates one durable Space with local schemas; explicit human constitution through approved admission; PersonAgent Home Space and declared/derived association; independent Agent/Space version evolution; rejection of removal, replacement and conflicting acquirers; deterministic duplicate/interruption/lost-response outcomes; valid-credential restart without reload/reacquisition/bootstrap reopening; missing-credential denial; scoped imports with unauthorized Dancer denial; and supported Upgrade/incompatible-state handling. Include non-root references, affected saved endpoints and historically acquired Spaces with prospectively empty inverses.
+AS2 acceptance demonstrates one durable Space with local schemas; explicit human constitution through approved admission; PersonAgent Home Space and declared/derived association; PersonAgent evolution with stable Space identity and optional SpaceProfile evolution; rejection of removal, replacement and conflicting acquirers; deterministic duplicate/interruption/lost-response outcomes; valid-credential restart without reload/reacquisition/bootstrap reopening; missing-credential denial; scoped imports with unauthorized Dancer denial; and currently valid first-space choices with incompatible-state refusal. Upgrade, migration and rehabilitation are not AS2 acceptance requirements. Include non-root references, affected saved endpoints and historically acquired Spaces with prospectively empty inverses.
 
 Shared owners supply mechanism-level security tests, reusable validator tests and persistence fault/conflict evidence. AS2 repeats selected end-to-end scenarios through the real conductor and published contracts; it does not own every attack/fault test or certify the entire security roadmap. Required security assurance for the supported deployment cannot be waived. Map the finite CS-L1 operation inventory to actual AS2-Local-Lifecycle entrypoints and test identifiers before enabling them; shared versioning/validation tests do not implicitly expand it. Record exact dependency revisions, configuration and unverified guarantees.
 
@@ -402,9 +509,9 @@ The current engineering `npm start` path uses ordinary conductor startup rather 
 
 ### AS2-P delivery — bounded first-space foundation (2026-11-16)
 
-The supported packaged path preserves the existing provisioning mechanism. The guest writes `LocalHolonSpace` only after a Complete bootstrap Commit. Host startup now also requires the actual LoadHolons `LoadCommitStatus` to be Complete before advancing. Rejected, Incomplete and transport/error outcomes retain ordinary transaction/result state for diagnostics and supported remediation/resubmission; no rollback or new completion artifact is introduced.
+The supported packaged path preserves the existing provisioning mechanism. The guest writes `LocalHolonSpace` only after a Complete bootstrap Commit. Host startup now also requires the actual LoadHolons `LoadCommitStatus` to be Complete before advancing. At this historical delivery checkpoint, Rejected/Incomplete/error handling retained ordinary transaction state. The atomic Commit follow-up supersedes that retry contract: confirmed LoadHolons rollback reruns prepared input with the same designated Space; unknown publication blocks replay. General recovery remains open/deferred; no constitution-completion artifact is introduced.
 
-Provision loads the fixed configured definition imports through the existing loader and verifies the newly loaded packages once. Normal Open adopts the existing local Space, checks the supported Core identity, resolves the sovereign association and reuses committed definitions. It does not reread the package import JSON or repeat the 31-definition type/relationship audit. This supersedes the earlier retained-Open audit recorded in the historical evidence below. It does not replay imports, activate a Dancer, create a replacement Space or interpret an empty sovereign inverse as acquisition eligibility. Missing or incompatible dependencies are reported when required by the requested operation; incompatible CoreSchema identity blocks Open for explicit remediation/Upgrade. Existing Commit remediation and retained identities remain authoritative.
+Provision loads the fixed configured definition imports through the existing loader and verifies the newly loaded packages once. Normal Open adopts the existing local Space, checks the supported Core identity, resolves the sovereign association and reuses committed definitions. It does not reread the package import JSON or repeat the 31-definition type/relationship audit. This supersedes the earlier retained-Open audit recorded in the historical evidence below. It does not replay imports, activate a Dancer, create a replacement Space or interpret an empty sovereign inverse as acquisition eligibility. Missing or incompatible dependencies are reported when required by the requested operation; incompatible CoreSchema identity blocks Open. Retaining the store is not remediation or Upgrade; a fresh environment, where supported, is a separate explicit choice. Existing Commit remediation and retained identities remain authoritative.
 
 This is a bounded AS2 dependency check under D4, not a new full-Core manifest audit or a claim that every Dance is ready. The separately owned bootstrap manifest-readiness gap remains recorded below and in the Core bootstrap plan. No generalized resolver, persistent readiness marker, acquisition privilege or change to AS1 TDL was added.
 
@@ -502,7 +609,7 @@ Implementation slices, to be separately scoped and ordered after design review:
 2. Obtain and verify a trusted reference to the existing authoritative `MAP.CoreSchemaSpace` using approved bootstrap information. Resolve schema identity, compatible versions, and authentication without assuming a preexisting PersonAgent, Agreement, or TrustChannel.
 3. Read and reference authorized remote CoreSchema descriptors through the approved reference layer. Preserve Home Space/version identity and use permitted immutable caching; do not load a second authoritative CoreSchema graph.
 4. Add necessary inter-space transport, routing, request authorization, and failure handling through the appropriate owning runtime design. Do not bypass reference, validation, or projection boundaries.
-5. Make PersonAgent onboarding, atomic creation/acquisition, runtime readiness, Provision/Open/Upgrade, and recovery repeatable for the second independent space without hardcoded founder IDs or development filesystem paths.
+5. Make PersonAgent onboarding, logical creation/acquisition, runtime readiness and compatible Provision/Open repeatable for the second independent space without hardcoded founder IDs or development filesystem paths. Upgrade and rehabilitation require their separate design; provisioning a second Space does not establish recovery of the first.
 6. Verify isolation between distinct Agents and spaces, including personal Usages and configuration. Document what is and is not supported for multi-device Persona/key continuity; do not claim it implicitly.
 
 **Exit evidence:** two independently provisioned spaces reopen with distinct identities and authoritative holons; the second accesses the existing CoreSchema without creating a competing authoritative copy; remote references and caches preserve identity/version; failures, unauthorized reads, and partial provisioning are handled under approved contracts; the first space's personal state remains isolated. Any capabilities not yet supplied (e.g., complete TrustChannel governance) are explicitly recorded as later gates.
@@ -592,7 +699,9 @@ unit does not silently narrow their target state.
 - [ ] Constitution issuance/custody, scope, trusted invocation and replay/conflict prevention are verified; acquisition-only privileges are durably retired and cannot bypass ordinary authorization after acquisition or restart.
 - [ ] Closed/reopening runtime does not remove acquired sovereignty; no persistent Active state or reacquisition is introduced.
 - [ ] Dancer definitions/packages can load before acquisition; exposed operational execution requires appropriate acquired authority and readiness. Unsupported privileged paths are denied; general Dancer/delegation authorization is not a CS-L1 milestone requirement.
-- [ ] Provision, Open, and Upgrade are distinct; valid-credential restart reopens the same Agent, space, and saved holons without reprovisioning. Missing credentials fail closed; loss/compromise recovery is not claimed.
+- [ ] Valid-credential compatible Open/restart reopens the same Agent, Space and saved holons without reprovisioning; missing credentials fail closed.
+- [ ] Welcome offers only currently valid supported first-space choices. Incompatible Open is refused; a supported explicit fresh-environment choice is not reported as recovery.
+- [ ] Retention/listing/selection of an incompatible Space makes no reconnect/rehabilitation claim. Upgrade, DHT migration and rehabilitation are separate future design work, not completion gates.
 - [ ] No multi-AgentSpace infrastructure is required to pass the first milestone.
 
 ### AS3–AS5: Agent-owned DAHN state
@@ -682,14 +791,14 @@ Independent first work: read-only discovery of the executing cell's existing loc
 
 Implemented evidence covers discovery before provisioning (no state created), adoption by a fresh host runtime, retained Space/content identity and error-versus-absence handling. The startup Core-key compatibility check and Provision-only fixed definition checks do not claim the full bootstrap manifest graph predicate; retain that separately owned bootstrap work as an explicit readiness gap. AS2-P reuses the existing guest-side rule that publishes the local designation only after a Complete bootstrap Commit, without adding a full-manifest audit to ordinary Open. Loader recovery must distinguish successful loading from interrupted packages without a general resolver or a global schema-readiness marker. Existing-package presence alone is not proof of complete loading. Future readiness is dependency-driven/per-Dance; no speculative distributed registry is implemented.
 
-The existing two-pass Commit deliberately retains successful persistence and returns Incomplete with diagnostics when other writes fail. This accepted behavior supports remediation and resubmission; it is not a defect or a shared rollback prerequisite. Verify acquisition using those semantics: preserve saved identities and associations, retain correctable work, complete missing effects on resubmission and avoid duplicate constitution. A persisted IsInteriorOf remains sovereign evidence; incomplete onboarding does not supply missing operational authorization. Reuse existing Dance execution placement and verify the executing cell/Space; do not introduce another ExecutionContext framework.
+Historical baseline at this checkpoint: two-pass Commit returned Incomplete while retaining successful writes, enabling partial-prefix resubmission. That intended behavior is superseded by the atomic Commit follow-up. Current acquisition acceptance uses whole-call rollback, verified MAP abort diagnostics and host pre-call retry work. Unknown publication is non-retryable with available inspection/disposal; user recovery remains open and deferred. A previously committed IsInteriorOf remains sovereign evidence and does not supply missing operational authorization. Keep existing Dance placement and executing-cell/Space checks; no new ExecutionContext framework is introduced.
 
 CS-L1 authorization and historical/lineage enforcement remain dependencies. Acquisition must integrate and verify existing conflict/retry behavior; no general Commit redesign is implied. Independent lifecycle work may proceed; do not enable acquisition or new privileged operations. Retrospective recognition, TransactionWarrant infrastructure, global activation markers, general roles, additional cells/DHTs and speculative Upgrade frameworks remain deferred. AS2 owns lifecycle integration; shared owners supply their mechanisms and evidence.
 
 
 ### Earlier next-step note — superseded by the reconciled implementation units
 
-The earlier sequence prioritized the [Client Security implementation contract](../security/map-client-security-impl-plan.md#repository-grounding-and-implementation): map the finite lifecycle inventory to actual Tauri IPC, Rust runtime and conductor/zome entrypoints; establish backend admission, credential custody, eligible-Space scope, retirement and restart checks under the approved packaged-Welcome boundary. Verify denial through alternate callers, untrusted content and supplied identity/bootstrap flags. Independent native confirmation and a new credential framework are not prerequisites. This remains a shared security handoff consumed by AS2; it does not broaden AS2 or replace existing Commit semantics. The reconciled AS2-P/C/O/U units and prerequisite matrix above now govern sequencing: CS-L1 is not one opaque prerequisite that must finish before AS2 begins. Required key, relationship/lineage, validation and acquisition-retry evidence remain explicit parallel handoffs.
+The earlier sequence prioritized the [Client Security implementation contract](../security/map-client-security-impl-plan.md#repository-grounding-and-implementation): map the finite lifecycle inventory to actual Tauri IPC, Rust runtime and conductor/zome entrypoints; establish backend admission, credential custody, eligible-Space scope, retirement and restart checks under the approved packaged-Welcome boundary. Verify denial through alternate callers, untrusted content and supplied identity/bootstrap flags. Independent native confirmation and a new credential framework are not prerequisites. This remains a shared security handoff consumed by AS2; it does not broaden AS2 or replace existing Commit semantics. The revised AS2-P/C/O units and prerequisite matrix above govern sequencing; the former AS2-U requirement is deferred: CS-L1 is not one opaque prerequisite that must finish before AS2 begins. Required key, relationship/lineage, validation and acquisition-retry evidence remain explicit parallel handoffs.
 
 
 ## Keyless PersonAgent creation increment — 2026-11-16
@@ -715,7 +824,7 @@ This is real PersonAgent creation/persistence, not an enabled production Welcome
 
 ## Local Welcome constitution and retained Open — 2026-11-16
 
-The explicit `local-constitution` packaged debug build connects Welcome's names-only request to the native creation executor. Exact packaged WebView/origin admission and existing command permissions remain in force; Rust resolves the local Space, checks the current association again, and serializes creation requests. One successful ordinary Commit creates the keyless PersonAgent and declared HasInterior. Complete archives the finished transaction; Rejected, Incomplete and errors with staged work retain the existing RuntimeSession transaction for ordinary remediation/resubmission. Welcome cannot restage another candidate while that work is retained. This increment does not add a diagnostics/remediation editor to Welcome.
+The explicit `local-constitution` packaged debug build connects Welcome's names-only request to the native creation executor. Exact packaged WebView/origin admission and existing command permissions remain in force; Rust resolves the local Space, checks the current association again, and serializes creation requests. One successful ordinary Commit creates the keyless PersonAgent and declared HasInterior. Historical implementation: Complete archives the finished transaction; Rejected/Incomplete/error work was retained for remediation/resubmission. The atomic follow-up replaces persisted-prefix retries with verified abort/host-work retry and non-retryable OutcomeUnknown; available inspection/disposal is not general user recovery. Welcome cannot restage another candidate while that work is retained. This increment does not add a diagnostics/remediation editor to Welcome.
 
 All ordinary application launches retain a stable conductor store. The local constitution build uses the application-data `holochain/local-constitution` directory, separate from older foundation-only state; ordinary Tauri development uses `holochain/development`. Neither ordinary startup path deletes its store. The explicit legacy cache-reset optimization remains a separate mode. Current development state need not be preserved, but identity/content continuity across subsequent launches is required; no automatic schema migration or reset is introduced.
 
@@ -729,7 +838,7 @@ Apple enrollment/signing is not required to exercise this local workflow. Its ex
 
 ## Welcome post-Commit observation correction — 2026-11-17
 
-The live first-launch flow exposed a presentation defect: after constitution the creation action could become available again while a fresh guard already observed the saved sovereign association. Lifecycle inspection now explicitly requests fresh IsInteriorOf membership, and status requests refresh saved evidence after startup has established the runtime. Welcome displays creation progress immediately, keeps creation disabled after a Complete response while confirming the association, and then hides the form/action for the acquired installation. This is presentation and observation correctness, not a new completion marker or authorization grant. Rejected/Incomplete transactions and ordinary remediation/resubmission are unchanged. The initial window is enlarged to 720 by 760 logical pixels to accommodate the name fields and action.
+The live first-launch flow exposed a presentation defect: after constitution the creation action could become available again while a fresh guard already observed the saved sovereign association. Lifecycle inspection now explicitly requests fresh IsInteriorOf membership, and status requests refresh saved evidence after startup has established the runtime. Welcome displays creation progress immediately, keeps creation disabled after a Complete response while confirming the association, and then hides the form/action for the acquired installation. This is presentation and observation correctness, not a new completion marker or authorization grant. This historical checkpoint left Rejected/Incomplete remediation unchanged. The atomic follow-up supersedes that outcome contract, with unknown-outcome recovery explicitly open and deferred. The initial window is enlarged to 720 by 760 logical pixels to accommodate the name fields and action.
 
 The regression fixture now creates in the same runtime that provisioned the foundation, asserts immediate post-Commit association visibility, and retains its existing identity, duplicate-request and restart checks. Earlier native coverage created only after an unclaimed-store restart and did not reproduce the first-launch observation problem. The shipped-page regression failed on re-enabling creation after Complete and passes with the correction.
 

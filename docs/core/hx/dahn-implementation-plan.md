@@ -1,4 +1,4 @@
-# DAHN Foundation Implementation Roadmap v1.11
+# DAHN Foundation Implementation Roadmap v1.12
 
 ## Purpose and delivery authority
 
@@ -242,23 +242,30 @@ startup cost does not justify relaxing eligibility or reviving a separate select
 
 ## Established bindings and sparse personal state: design reconciliation
 
-The [DAHN v2.21 target](dahn-design-spec.md#145-recursive-selection) supersedes
-on-demand-only preparation, automatic durable default Usage creation, and fresh
-candidate discovery for every constituent. Associated personal Usages participate
+The [DAHN target](dahn-design-spec.md#145-recursive-selection) establishes
+on-demand evaluation and registry-retained results, superseding per-request
+re-resolution, automatic durable default Usage creation, and fresh discovery for
+every constituent. The November 22, 2026 resolution below supersedes the earlier
+pre-session preparation and change-driven binding-invalidation proposals.
+Historical implementation records remain historical. Associated personal Usages participate
 under full local-choice/cross-cutting-preference/default precedence. Each selected
 owner directs current child demand through shared Rust resolution. This is the
 intended design, not a claim of delivery or authorization for runtime changes.
 The October 30 checkpoint's applicability-scoped default Usage behavior remains
 recorded implementation evidence; it does not establish sparse personal Usages.
-The integrated plan remains the delivery sequence; the following work requires
-implementation grounding rather than inferred completion or new estimates:
+The integrated plan remains the delivery sequence. The obligations below include
+foundation mechanisms already delivered through PR #880, as recorded in the
+checkpoint below, and remaining integration work. Ground the outstanding delta
+rather than scheduling delivered mechanisms again or inferring complete hybrid
+activation. No new estimates are assigned:
 
 - Formalize descriptor-authored Slot activation and subject expansion; use enums
   for controlled vocabulary while retaining extensible owner-local roles. Owners
   declare demand and contracts; the Selection Service chooses concrete Visualizers.
-- Prepare shared bindings when Visualizers, slots, declarations, or compatibility
-  dependencies change, so a first visit needs neither prior personal use nor
-  speculative loading of inactive navigation destinations.
+- Prepare and retain bindings on demand for the requested evaluation scope.
+  First-use defaults require no prior personal Usage. Reuse captured results
+  across compatible presentations; publication does not initiate evaluation
+  or speculative loading of inactive navigation destinations.
 - Reach personal choices through authorized agent/context access; bulk-load and
   index relevant records, including reusable known absence. Evaluate ancestry
   from metadata instead of repeating backend Usage-discovery walks per slot.
@@ -285,6 +292,136 @@ implementation grounding rather than inferred completion or new estimates:
   host artifact verification, materialization, and runtime admission.
 - Reconsider parent alternatives before dependent children; retain explicit open
   view application, admission, and state-preservation contracts.
+
+### Session-retained evaluation — design resolution, 2026-11-22
+
+Implementation checkpoint and measured evidence: [November 22 comparison](../performance/visualizer-evaluation-comparison-2026-11-22.md).
+
+This section separates the retained-evaluation foundation delivered through
+#848 / PR #880 from remaining integration and verification. Authority is
+[DAHN §14.5.4](dahn-design-spec.md#1454-runtime-index-and-preparation-validity)
+and the existing [Space Session lifecycle](../core-runtime/space-session-design-spec.md).
+Notifications, asynchronous watchers, stale-choice classification, and automatic
+selection refresh are deferred.
+
+The linked comparison records implementation checkpoint
+[`a7667482`](https://github.com/evomimic/map-holons/commit/a7667482fc561f753c16bf00781ac4c2906ef66b)
+and its November 22 runs. That checkpoint is an ancestor of merged
+[PR #880](https://github.com/evomimic/map-holons/pull/880), merge
+`4c24ab5ccf85fc77fc2a8d895879853cfe96b8c2`.
+
+A source-inspection recheck against map-holons main
+[`d7bc24d2`](https://github.com/evomimic/map-holons/commit/d7bc24d2c),
+after merged [PR #910](https://github.com/evomimic/map-holons/pull/910), confirms
+the retained foundation remains present. The existing
+[`evaluation_registry.rs`](https://github.com/evomimic/map-holons/blob/d7bc24d2c/shared_crates/holons_core/src/dahn/evaluation_registry.rs)
+implements saved exact-version recipes, acquisition/reconstruction, scoped
+reconsideration, projection eviction and revision-guarded publication.
+[`composition.rs`](https://github.com/evomimic/map-holons/blob/d7bc24d2c/shared_crates/holons_core/src/dahn/composition.rs)
+acquires retained results before resolution and retains eligible new results.
+The separate
+[`visualizer_evaluations_wire.rs`](https://github.com/evomimic/map-holons/blob/d7bc24d2c/shared_crates/holons_boundary/src/session_state/visualizer_evaluations_wire.rs)
+participant captures/restores its private owner. Retention declines uncommitted
+semantic dependencies rather than retaining unrelated public pools.
+
+Existing boundary tests in `session_state/descriptor_registry_wire.rs` cover
+compatible occurrence rebinding, exact facts after retirement, scoped
+reconsideration, rejection of late carriers and private-owner isolation. The
+`owner_directed_composition` runtime check supplies the historical conductor
+scenario. These are delivered mechanisms and existing test sources, not work
+to recreate under this documentation PR or newly executed tests.
+
+This recheck is not a new runtime test or benchmark. All 19 historical
+performance/evidence files remain unchanged. Their samples, manifests, reproducer
+and test counts do not verify subsequent hybrid activation or all current paths.
+The historical preference-replacement finding predates the ordinary removal fixes
+in #880 and the lifecycle/removal/atomic-outcome safety delivered by #910; it must
+not be read as a current defect report. Dev Docs #101 and #105 have merged.
+
+### Delivery reconciliation and outstanding ownership
+
+| Capability | Current evidence/status | Remaining work and owner |
+| --- | --- | --- |
+| Retained evaluation, exact recipes, compatible-scope acquisition, explicit reconsideration and projection reconstruction | Delivered through [#880](https://github.com/evomimic/map-holons/pull/880); present in the inspected main source and existing boundary/runtime test sources. | Preserve these mechanisms during integration. The verification matrix below is a regression contract, not a list of wholly unimplemented features. |
+| Shared contextual ValueType interpretation | Delivered by [#887](https://github.com/evomimic/map-holons/pull/887). | Preserve holder-dependent typing in scope and recipe reconstruction; do not implement another DAHN-only resolver. |
+| Lineage resolution/registry foundation and Commit-local persistence reuse | Delivered by [#904](https://github.com/evomimic/map-holons/pull/904) and [#905](https://github.com/evomimic/map-holons/pull/905). | These foundations do not establish hybrid navigation activation or reconsider retained choices when lineage inputs change. |
+| Lifecycle/removal safety and preference inverse conversions | Delivered by [#910](https://github.com/evomimic/map-holons/pull/910), closing [#834](https://github.com/evomimic/map-holons/issues/834). | Consume atomic local Commit: Complete/Rejected, confirmed abort retaining pre-call host work, and OutcomeUnknown fencing. Do not restore persisted-prefix Incomplete continuation. |
+| Remaining DAHN binding declarations, compact SmartLink facts and matching generated/package artifacts | [#897](https://github.com/evomimic/map-holons/issues/897) remains open. | Consume the two preference inverse conversions already delivered by #910; prepare remaining hybrid writes and declarations without premature activation. |
+| Effective hybrid navigation, mutable input freshness and integrated DAHN adoption/reconstruction | [#898](https://github.com/evomimic/map-holons/issues/898) remains open. | Integrate stored anchors versus selected exact versions, exact mutable inverse participation, key/query consumers and cache coherence. Verify captured facts survive population changes while new/reconsidered scopes see applicable current inputs. Record activation evidence on matching runtime/schema/package revisions. |
+| Older session-choice tracking | [#746](https://github.com/evomimic/map-holons/issues/746) remains open and overlaps the delivered registry. | Reconcile its older scope/key proposal and remaining acceptance against the current design and #880 evidence before scheduling or closing it. Its open state is not evidence that retained choices are absent. |
+
+The remaining hybrid activation and verification do not block publication of
+this target design and delivered-foundation record. They do block claiming full
+hybrid runtime conformance. Additional acceptance evidence must distinguish
+source inspection, historical runtime results and newly executed verification.
+Descriptor-product retention [#853](https://github.com/evomimic/map-holons/issues/853)
+is a separate optimization; Visualizer reconstruction does not depend on it.
+Notifications, change watchers, TTL-driven choice refresh and process-restart
+recovery remain deferred, rather than missing prerequisites for this foundation.
+
+### Foundation preservation and remaining integration
+
+The following are integration/verification obligations over the delivered
+foundation, not six new foundation implementation units:
+
+1. Preserve evaluation-round identity and requested scope separately from public
+   TxIds, composition IPC calls, and Space Session retirement. Fix PersonAgent and
+   I-Space at the registry owner. Newly demanded uncovered contexts can be evaluated
+   without reconsidering retained scopes.
+2. Reuse the delivered separate restricted participants for derived descriptors
+   and Visualizer evaluations, including private owner routing, composition capture
+   and guest restoration. Preserve common admission, capture, retirement and disposal
+   with typed payloads and domain policies kept separate. Capture only participants
+   needed by an operation, preserving each root, owner TxId, pool and admission
+   boundary. Do not revert the status to a single Commit-only descriptor carrier
+   or implement another composition transport, UI winner map or plugin framework.
+3. Capture actual owner/Slot, subject/ValueType scope, exact Visualizer and
+   implementation versions, participation requirements, Theme/MDS, optional Usage
+   version/effective settings, and choice reason. Preserve contributing relationship
+   facts where exact identities alone cannot reconstruct the answer. Treat observed
+   absence as part of that evaluation, not a change-monitoring subscription.
+4. Preserve retained acquisition plus evaluation of uncovered requested contexts
+   in the delivered composition path; do not restore fresh selection per request.
+   Retain useful declaration/personal indexes for the round. Preserve owner-directed guest
+   expansion, batching, and no per-child redispatch; inactive children stay unresolved.
+5. Separate residency from choice. Metadata/executable eviction and ordinary
+   Commit/load Session reset must permit reconstruction of the captured answer
+   without selection, successor adoption, or revival of retired handles. Keep
+   descriptor/relationship-cache semantics unchanged. Report reconstruction failure
+   explicitly. No new durable cache or process-restart guarantee is implied.
+6. Preserve agent-requested scoped reconsideration under the same Rust authority.
+   Preserve pins, personal-intent semantics, readiness, state survival, and explicit
+   publication. Evaluation alone does not commit personal state or replace mounted
+   views. Reject late publication over a superseding evaluation; retain other scopes.
+
+Verification must demonstrate:
+
+- First evaluation establishes default bindings without personal records.
+- Repeated composition and compatible new occurrences reuse results without
+  selection, candidate enumeration, or repeated personal-population evaluation.
+- Publishing a candidate, successor, changed default, or saved preference leaves
+  established answers unchanged; explicit reconsideration evaluates applicable inputs.
+- Eviction and ordinary Space Session reset reproduce captured versions/settings
+  without selection or retired handles, even when relationship populations changed.
+- Explicit configuration/Visualizer adoption and newly demanded contexts affect only
+  their requested scope; a compatible Theme change need not select another Visualizer.
+- Authorization, artifact, runtime, and callable failures stop use without fallback.
+- Descriptor and Visualizer participants retain distinct owner transactions;
+  temporary IDs cannot be read through the wrong owner or an unrelated public TxId.
+  Request capture/restore preserves each participant without serializing unrelated pools.
+- Descriptor reset preserves the captured Visualizer decision while retiring affected
+  read projections. Runtime-space disposal closes both participants.
+- Coalesced acquisition, superseding rounds, disposal, and late publication preserve
+  registry/session ownership and existing foreground/persistence isolation.
+- Staged descriptors, preferences and configuration remain request-local when
+  they contribute semantic dependencies. Shared retention neither imports caller
+  TemporaryIds nor retains the caller's pool. A safely replaceable ordinary
+  subject can still be rebound under its captured scope; it is not conflated
+  with an uncommitted semantic definition or live personal state.
+
+Count selection/evaluation, metadata reconstruction, executable reads, and
+host/guest crossings separately. Measure first use and repeat presentation of
+the same workload, including setup rather than moving it outside the interval.
 
 ### Minimal PersonAgent integration — approved 2026-11-19
 
@@ -469,7 +606,7 @@ or new issue acceptance gates imposed by this documentation change.
 | Local configuration | Subordinate composition settings are reached through their Usage, apply only in declared scope, and preserve broader preferences (§11.1). |
 | Parent replacement | Resolve the parent first; the replacement owns new child demand, so obsolete descendant alternatives need no exploration (§14.7.2). |
 | New visualizers | Explicit exploration can expose them, including general compatible candidates, without changing the valid active experience (§§14.6–7). |
-| Stale binding | Refresh affected entries and resolve locally or fail explicitly, without incompatible fallback or a repeated per-slot read cascade (§14.5.4). |
+| Established binding after publication or eviction | Publication preserves the choice; eviction/reset reconstructs the captured answer. Agent-requested refresh evaluates only its scope (§14.5.4). |
 | Shared binding | Focus, navigation, edits, and expansion remain independent per live occurrence (§14.5.3). |
 | Several owner-issued child requests | Share Rust resolution context and metadata; a request need not cross host/guest, and independent requests can batch (§14.5.4). |
 
@@ -484,13 +621,13 @@ repeated metadata across the result. References alone followed by the same host
 semantic read cascade do not satisfy this contract; no bound runtime handles
 cross the wire. The exact projection layout is an implementation choice.
 
-Carry revision or equivalent evidence for governing owner/Slot/default declarations,
-subject descriptors/ancestry, candidate/implementation declarations, Theme/runtime,
-authorization, and PersonAgent preference/configuration state. Confirmed absence
-is a dependency: saving the first applicable preference must invalidate a binding
-that relied on no preference. Cover default-declaration absence as relevant to
-conditional versus general defaults. Errors must not populate absence caches.
-Do not broaden preparation into unused candidate enumeration or inactive children.
+Capture evaluated scope, exact selected versions/contracts, effective
+configuration, and observations needed to reconstruct the answer under the
+session-retained evaluation contract above. Successful absence can explain a
+default choice; later records do not retire that established answer. New demand
+and agent-requested reconsideration use their applicable inputs. Errors never
+establish absence. No unused candidate enumeration, inactive child preparation,
+or change-monitoring machinery is required.
 
 The host may still fetch uncached subject content/executable bytes, verify artifacts,
 and admit callable implementations. Failures report realization failure and stop
@@ -522,9 +659,10 @@ diagnostics. Do not confuse preference yielding with unusable-prescription failu
 
 Index one effective choice per authorized PersonAgent, subject descriptor, and
 optional Slot scope. A replacement updates that scope's record, not an additional
-competing choice. Include preference revisions and confirmed absence in binding
-invalidation; saving a preference activates nothing and changes no mounted view
-implicitly. Return effective configuration with optional Usage.
+competing choice. Capture preference/configuration versions and confirmed absence
+for the evaluation. Saving alone does not reconsider established scopes; an agent
+request identifies where to adopt or re-evaluate it. Saving activates nothing
+and changes no mounted view implicitly. Return configuration with optional Usage.
 
 Before implementing affected readers/writers, establish an explicit bounded
 conversion: validate old Slot preferences and owner context, retain their exact
@@ -538,8 +676,9 @@ repeated Open-time migration/verification or general compatibility framework.
 Acceptance: save a Date preference with no Usage and use it across two compatible
 compositions; attach configuration and observe both consume it; override one Slot
 without changing the other; let an incompatible date-range Slot resolve normally;
-verify populated/unset matching, replacement/conflict behavior, first-preference
-absence invalidation, and Slot-preserving old-record conversion. Include malformed/
+verify populated/unset matching, replacement/conflict behavior, established-choice
+stability followed by explicit first-preference adoption, and Slot-preserving
+old-record conversion. Include malformed/
 incomplete missing-Slot records and cross-Agent/wrong-Visualizer/insufficient-scope
 Usage rejection. Keep experience-edit session UI out of scope.
 
@@ -1033,19 +1172,25 @@ baseline, not an outstanding design choice. Continuing Agent/Slot/shared Usage t
 Lineage-bound; adopted Visualizer/subject definitions are Version-bound; all nine listed inverses
 retain exact Version-bound source evidence. Do not reinstate all-Version or all-Lineage defaults.
 
-- #834 owns lifecycle/staging/removal/retry safety. Use already suitable exact fixtures and preserve
-  supported existing binding behavior or explicitly reject unsupported operations before writes.
-  Do not convert DAHN declarations merely to simplify tests or make #834 depend on #897 activation.
-- #897 owns these DAHN declarations, normalized forward/inverse placement, exact mutable inverse
-  evidence, compact metadata and regenerated canonical/bootstrap/package artifacts. Change readers,
+- [#910](https://github.com/evomimic/map-holons/pull/910), closing #834, delivered
+  lifecycle/staging/removal/atomic-outcome safety and the Version-binding conversions of
+  ChosenByVisualizerPreference and PreferredByVisualizerPreference, including generated artifacts.
+  Their forwards retain Version and Lineage binding respectively. Preserve these delivered
+  declarations and tests during integration; retain support checks for remaining supported mutable
+  Lineage-bound inverses until the coordinated declaration cutover changes their semantics.
+- #897 consumes those two conversions and owns the remaining DAHN declarations, normalized
+  forward/inverse placement, exact mutable inverse evidence, compact metadata and corresponding
+  regenerated canonical/bootstrap/package artifacts. Change readers,
   writers and retry/removal addressing coherently; do not activate declarations alone.
-- #898 and DAHN consumers own integrated navigation, lineage identity comparisons, configuration
-  compatibility and personal-index/prepared-product invalidation, with coordinated activation evidence.
+- #898 and DAHN consumers own integrated navigation, lineage identity comparisons,
+  configuration compatibility and mutable evaluation-input freshness, with coordinated
+  activation evidence. Read-index invalidation or Session projection retirement must
+  not discard a retained choice or its captured absence observations.
 
 ### Implementation checks and cost evidence
 
 1. Prove identical root anchoring when authoring against different versions of the same target:
-   creation, deduplication, removal and retained Incomplete retry use the normalized persisted target.
+   creation, deduplication, removal and retry after confirmed atomic rollback use the normalized persisted target.
    Test exact inverse targets and whole-source selection/intersection; no DAHN successor walker.
 2. Audit exact-reference comparisons: Agent/Slot continuity uses Space-qualified lineage identity;
    Visualizer and subject adoption stays exact. Test Agent succession without lost personal records,
@@ -1054,17 +1199,25 @@ retain exact Version-bound source evidence. Do not reinstate all-Version or all-
    results. Measure cold/warm record/link reads, resolution counts, guest calls, serialized owner-pool
    bytes and capture/restore costs. Demonstrate no repeated backend discovery/resolution per rendered
    Slot and no broad unrelated candidate scan for established choices. Do not claim speedups without data.
-4. Test graph-only preference/configuration changes independently of evolutionary publication:
-   invalidate affected personal indexes, confirmed absence and prepared selections even when LatestSettled
-   is unchanged. Preserve existing cache states; lineage-registry invalidation is not a substitute.
+4. Test graph-only preference/configuration changes independently of evolutionary
+   publication, including unchanged LatestSettled. Refresh/invalidate mutable input
+   indexes as needed so new demand and explicit reconsideration see applicable
+   current evidence. Preserve established choices and their captured absence facts;
+   do not invalidate those decisions merely because input populations changed.
+   Distinguish input freshness and Session projection retirement from choice
+   reconsideration. Keep existing cache states; Lineage Registry invalidation is
+   neither a substitute for fresh evaluation inputs nor a Visualizer refresh trigger.
 5. Remove/replace obsolete DAHN-specific root/discovery/equality logic when shared contracts supersede
    it, rather than retaining competing resolvers. Preserve explicit authorization, eligibility and errors.
-6. Resolve shared Usage succession. Compatible selected Usage is used; successful None uses defaults
+6. Resolve shared Usage succession for new or explicitly reconsidered scopes.
+   Compatible selected Usage is used; successful None uses defaults
    without creation/rewrite; incompatible Usage retains diagnostics, including a Usage that adopts V2
    while the preference still chooses exact V1. No automatic remount or foreground-state rollback.
-7. Verify changing/removing preference or default participation excludes the lineage when its selected
-   record has no matching inverse evidence. Test branches, None, errors and duplicate selected scopes;
-   do not apply fixed-association root-only shortcuts to mutable DAHN memberships.
+7. During new or agent-requested evaluation, verify changing/removing preference
+   or default participation excludes the lineage when its selected record has no
+   matching inverse evidence. Retained decisions keep their captured facts. Test
+   branches, None, errors and duplicate selected scopes; do not apply fixed-association
+   root-only shortcuts to mutable DAHN memberships.
 
 These are implementation/measurement obligations, not additional design gates or new cache,
 synchronization, relationship or open-experience adoption mechanisms.

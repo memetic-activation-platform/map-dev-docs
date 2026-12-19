@@ -37,8 +37,8 @@ The target architecture follows these decisions:
 5. The existing Holon Loader client and guest components orchestrate Holon Loading. TDL introduces
    another parser, not another loader.
 6. The shared writable-reference operation attempts applicable defaults during descriptor
-   attachment, construction, staging, and cloning. Holon Loading retains a final default-population
-   and enum-materialization pass after reference resolution; see §6.
+   attachment, construction, staging, and cloning. Holon Loading retries ordinary default
+   population after reference resolution; source literals are native-typed before staging; see §6.
 7. Commit invokes the reusable Holon Validator before persistence. Commit validates but does not
    supply defaults or otherwise mutate staged holons.
 8. Descriptor-independent PVL remains a separate Integrity Zome validation level.
@@ -160,16 +160,18 @@ populate defaults, or perform descriptor-driven validation.
 The existing guest `LoaderReferenceResolution` owns keyed-reference resolution against both the
 current load and previously saved holons. Loader assembly proceeds in this order:
 
-1. Stage target application holons and authored properties.
+1. Stage target application holons with authored properties already native-typed by source parsing.
 2. Resolve `DescribedBy` through `with_descriptor()`, which may populate some defaults against
    a partially assembled contract.
 3. Resolve `Extends`.
 4. Resolve all remaining authored relationships.
-5. Run the final default-population and enum-materialization pass: normalize enum defaults,
-   attempt defaults on each staged holon, then materialize its enum properties.
+5. Retry ordinary default population over the staged workset before Commit.
 
-Early attempts do not replace the final pass, which also converts enum tokens copied during
-attachment to their native representation before Commit validation.
+Explicit enum and bytes forms are parsed into LoaderHolon's existing property map before
+staging. Default declarations therefore contain native values even when descriptor attachment
+makes an early copying attempt. Later population can reconsider omissions after references
+resolve; it never retypes existing values or needs import-origin filtering. There is no
+separate enum/default conversion pass.
 
 ## 6. Best-effort default population
 
