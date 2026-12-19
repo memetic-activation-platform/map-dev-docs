@@ -1,0 +1,35 @@
+# MAP Queries — Q4 2026 checkpoint artifacts
+
+Cumulative implementation snapshot as of December 19, 2026. Delivered means delivered at any time, including before Q4. This is a checkpoint near quarter end, not a claim that the quarter has ended.
+
+These AI-generated graphics are explanatory artifacts. The closeout record, merged implementation evidence and normative specifications govern where a graphic simplifies or conflicts with them. No new comprehensive runtime audit was performed to prepare this package. The author-first example is illustrative, not newly runtime-tested. GQL compilation, optimization and C3 output are proposed future integration.
+
+## Artifact index
+
+| Artifact | Purpose |
+| --- | --- |
+| [Delivery dashboard](delivery-dashboard.png) | Revised local-engine grouping: 6/8 full (75.0%), 2 partial; filtering 5/7 (71.4%); correlation 2/4 (50.0%). |
+| [Terminology](query-terminology.png) | Query, expressions, QueryDance, QuerySubTree, execution and data relationships. |
+| [Delivery status](delivery-status.png) | Delivered versus planned capabilities; QuerySubTree schema versus execution. |
+| [Book/author/city walkthrough](book-author-city-walkthrough.png) | Clara lives in Lyon; 2 books → 4 author assignments → 3 qualifying triples. |
+| [Execution order comparison](execution-order-comparison.png) | Book-first versus author-first binding evolution and scope caveats. |
+| [Declarative intent and plans](declarative-intent-and-plans.png) | Today’s authored plans versus planned GQL compiler/optimizer. |
+| [GQL to MAP execution](gql-to-map-execution.png) | Illustrative GQL, descriptor-aware compilation, alternative plans and planned C3 projection. |
+| [Dashboard data](dashboard-data.json) | Counted slice inventories, methodology and limitations. |
+| [Illustrative GQL](book-author-city.gql) | Copyable syntax; not executable in MAP today. |
+
+## Counting methodology
+
+- Local query engine: QRY0, QRY1, QRY2, QRY4a, QRY4b and QRY4c fully delivered; QRY5 schema-only and QRY6 partial substrate earn no completion credit: 6/8 = 75.0%.
+- Filtering: F1–F4 and F6 delivered; F7/F8 planned: 5/7 = 71.4%. F5 Between was deliberately dropped and excluded.
+- Correlated composition: C1/C2 delivered; C3/C4 planned: 2/4 = 50.0%.
+- Equal weight per named slice, not effort; no combined project completion percentage. Roadmap/feature groups remain separate and may share infrastructure.
+- QRY3 is not another missing slice: invocation binding moved to QRY6.
+
+## Evidence and interpretation
+
+Latest December implementation: map-holons PRs [900](https://github.com/evomimic/map-holons/pull/900), [908](https://github.com/evomimic/map-holons/pull/908), [911](https://github.com/evomimic/map-holons/pull/911). The implementation plan contains stale checkpoints that must be reconciled rather than copied as current status.
+
+The book-first and author-first plans agree on the example’s matches under the same selected graph/input scope and inverse-access assumptions. This does not establish unrestricted rewrite equivalence, identical ordering/errors, or a performance improvement. Match multiplicity and observable semantics must be preserved. Counts are BindingRecords, not DHT calls. No ORDER BY or DISTINCT is requested in the GQL example.
+
+[GQL syntax reference](https://learn.microsoft.com/en-us/fabric/graph/gql-language-guide).

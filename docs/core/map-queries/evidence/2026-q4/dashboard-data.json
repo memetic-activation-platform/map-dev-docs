@@ -1,0 +1,87 @@
+{
+  "as_of": "2026-12-19",
+  "basis": "Cumulative delivered work, not Q4 additions only; based on session Q4 assessment and merged-PR review. Selected presentation groups, not an exhaustive obligation register.",
+  "method": "Equal weight per named slice within each card. Only fully delivered slices earn completion credit. Partial slices (QRY5 schema only; QRY6 partial substrate) earn zero completion credit. Percentages measure completed slice counts, not effort or total project completion. No combined completion percentage.",
+  "groups": [
+    {
+      "name": "Local query engine",
+      "full": [
+        "QRY0",
+        "QRY1",
+        "QRY2",
+        "QRY4a",
+        "QRY4b",
+        "QRY4c"
+      ],
+      "partial": [
+        "QRY5",
+        "QRY6"
+      ],
+      "planned": [],
+      "percent": 75
+    },
+    {
+      "name": "Filtering",
+      "full": [
+        "QRY-F1",
+        "QRY-F2",
+        "QRY-F3",
+        "QRY-F4",
+        "QRY-F6"
+      ],
+      "planned": [
+        "QRY-F7",
+        "QRY-F8"
+      ],
+      "excluded": [
+        "QRY-F5 dropped"
+      ],
+      "percent": 71.4
+    },
+    {
+      "name": "Correlated composition",
+      "full": [
+        "QRY-C1",
+        "QRY-C2"
+      ],
+      "planned": [
+        "QRY-C3",
+        "QRY-C4"
+      ],
+      "percent": 50
+    }
+  ],
+  "remaining": [
+    {
+      "id": "QRY5",
+      "name": "Composite execution",
+      "status": "Partial: schema delivered; composite execution planned"
+    },
+    {
+      "id": "QRY6",
+      "name": "Saving, parameters & replay",
+      "status": "Partial substrate; full workflow planned"
+    },
+    {
+      "id": "QRY7",
+      "name": "Cross-space coordination",
+      "status": "Planned"
+    },
+    {
+      "id": "QRY8",
+      "name": "GQL compiler & optimizer",
+      "status": "Planned"
+    },
+    {
+      "id": "#792",
+      "name": "Search Dance + UI",
+      "status": "Open"
+    }
+  ],
+  "bug": {
+    "id": "#909",
+    "name": "False Next-cycle detection for keyless transient expressions",
+    "status": "Open"
+  },
+  "evidence": "Merged PR and source review; no new comprehensive runtime test. #908 single-source Project and #911 qualified selectors supersede stale plan statuses."
+}
