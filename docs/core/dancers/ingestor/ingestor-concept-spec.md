@@ -1,8 +1,8 @@
-# Ingestor — Concept Design Specification
+# Ingestor — Technical-Agent Admission Concept
 
-**Version:** 0.3
+**Version:** 0.4
 
-**Date:** 2026-12-05
+**Date:** 2026-12-18
 
 **Status:** Exploratory concept; not an active design specification or implementation authorization
 
@@ -23,9 +23,30 @@ Admission is a future capability beyond initial constitution/compatible Open.
 It neither broadens CS-L1/AS2 nor depends on the unfinished Module or Participation
 concepts becoming runtime types.
 
+## Delivered foundations versus the proposed capability
+
+Reviewed against map-holons main `d7bc24d2c` and current Dev Docs contracts.
+The inspected schema/runtime roots contain no Ingestor admission implementation
+or TechnicalAgent/HolochainAgent/HasRoleIn declarations matching this proposal.
+This is source inspection, not a runtime admission or security test.
+
+| Foundation | Current boundary |
+| --- | --- |
+| Agent Spaces schema and constitution/Open engineering paths | [#871](https://github.com/evomimic/map-holons/pull/871), [#878](https://github.com/evomimic/map-holons/pull/878) and [#880](https://github.com/evomimic/map-holons/pull/880) provide reusable foundations; they do not enroll additional technical agents. |
+| Stable Space and local persistence safety | [#910](https://github.com/evomimic/map-holons/pull/910) delivers keyless non-versionable Space, fixed-association/lifecycle safety and atomic local Commit. None establishes distributed admission or new operational authority. |
+| Resolution and hybrid navigation | [#904](https://github.com/evomimic/map-holons/pull/904) delivers the standalone resolution foundation. Remaining #897/#898 preparation/activation belongs to its owning track, not an Ingestor-specific resolver. |
+| Authorization and lifecycle acceptance | Existing engineering-profile checks are reusable evidence; AS2 #870 and CS-L1 #872 remain separate open work. Initial constitution is not approval of general technical-agent admission. |
+
+The [Agent Spaces delivery reconciliation](../../agent-spaces/agent-spaces-impl-plan.md#current-delivery-reconciliation-2026-12-18)
+records pre-existing gaps, including current main's name-keyed PersonAgent versus
+the accepted keyless target. Those gaps are not introduced by Ingestor, and
+resolving them would not deliver Ingestor. Likewise, merging this concept preserves
+the proposal and its decision register; it resolves none of D1–D8 and authorizes
+no implementation, schema activation, credentials, new ingress or deployment.
+
 ## 1. Purpose
 
-Ingestor is a MAP Dancer responsible for securely admitting additional technical Holochain agents into an existing sovereign Agent's I-Space.
+Ingestor is proposed as a MAP Dancer for securely admitting additional technical Holochain agents into an existing sovereign Agent's I-Space. No Ingestor runtime or admission API is established by this concept.
 
 Its purpose is specifically **technical-agent admission**, not generalized AgentSpace membership management.
 
@@ -45,12 +66,12 @@ A PersonAgent has exactly one HolonSpace as its interior, established through `H
 
 The PersonAgent is the sovereign whole, not another technical subagent admitted by Ingestor. Its holon remains homed in that interior under the ordinary OwnedBy/Owns contract; this distinction does not exclude it from persisted ownership membership.
 
-The same HolonSpace is simultaneously:
+The proposal describes two relational perspectives on that HolonSpace:
 
 - The PersonAgent's I-Space, from the perspective of the sovereign whole.
 - The shared We-Space of the Holochain subagents participating in its DHT.
 
-These are relational perspectives on the same HolonSpace, not separate DHTs.
+These are proposed relational perspectives on the same HolonSpace, not a request to create separate DHTs. Their technical-participation representation remains open under D1.
 
 A HolochainAgent is a technical agent identified by its Holochain `AgentPubKey`. It is distinct from the sovereign PersonAgent and from the physical device or installation hosting it.
 
@@ -154,7 +175,7 @@ The Agent Spaces architecture anticipates different participation-establishment 
 
 ### Technical agents
 
-Ingestor establishes technical Holochain-agent participation through secure pairing, admission authorization, and DHT provisioning.
+Ingestor would establish technical Holochain-agent participation through an approved pairing/admission mechanism and DHT provisioning after the relevant decisions are resolved.
 
 ### BioSocialAgents
 
@@ -178,7 +199,7 @@ The candidate must demonstrate possession of the corresponding private key.
 
 ### 5.2 Pairing protocol
 
-The preferred conceptual approach is interactive, cryptographically key-bound pairing rather than reliance on transferable bearer invitations.
+One candidate is interactive, cryptographically key-bound pairing. The choice of protocol and credential model remains open under D4; this comparison does not select or approve a mechanism.
 
 The proposed sequence is:
 
@@ -280,17 +301,20 @@ The design must define when admission is complete and how to handle:
 
 The system must not report successful authorized admission when required completion conditions have not been satisfied.
 
-MAP semantic writes use existing pre-Commit assessment and ordinary
-Complete/Rejected/Incomplete persistence. A partial attempt retains saved identities,
-work and diagnostics for supported remediation/resubmission; do not create another
-Agent or participation identity merely because the response is lost. Unknown or
-ambiguous evidence cannot be classified as a safely fresh enrollment. Preserve
-one staged candidate per exact saved source within its transaction.
+MAP semantic writes use existing pre-Commit assessment and atomic local Commit.
+Complete publishes the local write set; Rejected writes nothing. A verified abort
+rolls back the whole local attempt and retains available host pre-call work for
+supported correction/resubmission, without provisional guest progress or a saved
+prefix to resume. OutcomeUnknown fences mutation and replay. Response loss or an
+absent inverse does not authorize another Agent/participation identity or prove a
+safely fresh enrollment. Preserve one staged candidate per exact saved source
+within its transaction.
 
 Those outcomes describe MAP writes, not atomic completion of pairing, remote
 installation, DHT participation and semantic records as one distributed operation.
 D7 must define which evidence proves completion and which continuation or refusal
-is supported at each boundary. No automatic rollback, compensating deletion,
+is supported at each boundary. Atomic local rollback does not supply cross-system
+rollback or recovery. No compensating deletion,
 distributed transaction engine or new durable admission journal is selected.
 Ordinary committed semantic state requires no later mandatory Recognized stage.
 Current operation authorization remains separate from pairing and domain completion.
@@ -318,7 +342,7 @@ Client Security owns the shared security mechanisms that Ingestor consumes.
 
 Ingestor requires secure admission authorization but does not define an independent authentication framework or general policy engine.
 
-The existing CS-L1 delivery is narrowly scoped to initial local constitution and the bounded AS2 lifecycle.
+The CS-L1 contract is narrowly scoped to initial local constitution and the bounded AS2 lifecycle; its remaining implementation and acceptance work is not completed by this concept.
 
 General Dancer authorization, multi-device continuity, and broader delegation capabilities remain separately scoped.
 
@@ -336,14 +360,14 @@ gates on initial constitution, the hybrid baseline or ordered collections.
 
 | ID | Open decision | Fixed baseline / boundary | Owning design |
 | --- | --- | --- | --- |
-| D1 | Technical-agent and role-mediated participation representation: first-class holon or runtime identity, semantic records, endpoint and relationship policies | Reuse Agent → BioSocialAgent → PersonAgent. No TechnicalAgent/HolochainAgent type or concrete HasRoleIn schema is established by AS1; fixed sovereignty is not technical membership. | Agent Spaces; Ingestor supplies the required admission effects. |
-| D2 | Binding candidate AgentPubKey to the target Space/DNA, pairing transcript and any MAP representation, including duplicate detection and identifier transport | Keep key, sovereign identity, device, cell and Space-qualified holon identity distinct. Preserve exact Version/Lineage anchors and pinned references; no new meaning for a bare LocalId. | Shared identity/reference and Agent Spaces owners. |
-| D3 | Which participant may approve; scoped authority, credential handling, enforcement boundaries and current-authority verification | Pairing, supplied keys and approval flags grant no authority. No bootstrap reopening, sovereignty transfer or implicit grant of all operations. | Client Security beyond its bounded CS-L1 scope. |
-| D4 | Vetted pairing protocol, authentication, SAS strength/UI trust, freshness, replay/attempt handling and transcript/key/target binding | The SAS sketch is illustrative. SSH/QR transport does not substitute for cryptographic pairing or authorize admission. | Client Security / cryptographic protocol review. |
-| D5 | Authorized enrollment endpoint discovery for local and remote candidates, privacy and authenticated endpoint selection | Discovery and reachability confer no admission authority; no general inter-Space TrustChannel protocol is inferred. | Shared runtime/network and security owners. |
-| D6 | Version-specific same-DHT participation: cell/source-chain setup, exact DNA/network context and applicable membrane/admission mechanism | Existing acquired Space identity is preserved. Extra installation is not another sovereign Space or proof of authorized DHT participation; identity migration is not promised. | Holochain integration and Client Security. |
-| D7 | Completion evidence, sequencing, duplicate/replay/lost-response behavior, partial provisioning/semantic divergence and supported continuation/refusal | Reuse MAP Complete/Rejected/Incomplete, retained identities and write authority. No assumed cross-system atomicity, new Commit semantics or mandatory post-Commit recognition. | Ingestor defines domain completion; shared security/runtime/persistence own mechanisms. |
-| D8 | Smallest useful admission slice and its actual-boundary evidence, including graphical/headless scope | No implementation is authorized here. It must not expand AS2/CS-L1, general membership administration, credential recovery or multi-Space infrastructure. | Ingestor plan after applicable decisions are resolved. |
+| D1 | **Open:** Technical-agent and role-mediated participation representation: first-class holon or runtime identity, semantic records, endpoint and relationship policies | Reuse Agent → BioSocialAgent → PersonAgent. No TechnicalAgent/HolochainAgent type or concrete HasRoleIn schema is established by AS1; fixed sovereignty is not technical membership. | Agent Spaces; Ingestor supplies the required admission effects. |
+| D2 | **Open:** Binding candidate AgentPubKey to the target Space/DNA, pairing transcript and any MAP representation, including duplicate detection and identifier transport | Keep key, sovereign identity, device, cell and Space-qualified holon identity distinct. Preserve exact Version/Lineage anchors and pinned references; no new meaning for a bare LocalId. | Shared identity/reference and Agent Spaces owners. |
+| D3 | **Open:** Which participant may approve; scoped authority, credential handling, enforcement boundaries and current-authority verification | Pairing, supplied keys and approval flags grant no authority. No bootstrap reopening, sovereignty transfer or implicit grant of all operations. | Client Security beyond its bounded CS-L1 scope. |
+| D4 | **Open:** Vetted pairing protocol, authentication, SAS strength/UI trust, freshness, replay/attempt handling and transcript/key/target binding | The SAS sketch is illustrative. SSH/QR transport does not substitute for cryptographic pairing or authorize admission. | Client Security / cryptographic protocol review. |
+| D5 | **Open:** Authorized enrollment endpoint discovery for local and remote candidates, privacy and authenticated endpoint selection | Discovery and reachability confer no admission authority; no general inter-Space TrustChannel protocol is inferred. | Shared runtime/network and security owners. |
+| D6 | **Open:** Version-specific same-DHT participation: cell/source-chain setup, exact DNA/network context and applicable membrane/admission mechanism | Existing acquired Space identity is preserved. Extra installation is not another sovereign Space or proof of authorized DHT participation; identity migration is not promised. | Holochain integration and Client Security. |
+| D7 | **Open:** Completion evidence, sequencing, duplicate/replay/lost-response behavior, partial provisioning/semantic divergence and supported continuation/refusal | Consume atomic local Commit, verified-abort host-work retry and non-retryable OutcomeUnknown. Preserve write authority; local rollback does not imply cross-system atomicity/recovery, new Commit semantics or mandatory post-Commit recognition. | Ingestor defines domain completion; shared security/runtime/persistence own mechanisms. |
+| D8 | **Open:** Smallest useful admission slice and its actual-boundary evidence, including graphical/headless scope | No implementation is authorized here. It must not expand AS2/CS-L1, general membership administration, credential recovery or multi-Space infrastructure. | Ingestor plan after applicable decisions are resolved. |
 
 Any participation model must also respect fixed Home Space and EU affiliation.
 A release, role assignment or enrollment record cannot transfer a persisted
@@ -366,13 +390,13 @@ A future implementation should demonstrate that:
 9. Interrupted or failed admission does not silently produce an unauthorized successful participant.
 10. The admitted agent is subsequently discoverable through general AgentSpace management capabilities.
 
-These are conceptual acceptance outcomes, not claims of implemented functionality.
+These are candidate outcomes for a future implementation after applicable D1–D8 decisions are resolved. They are not evidence of delivered functionality, approval of a pairing protocol or a requirement to complete the capability in this documentation PR.
 
 ## 12. Governing principle
 
-**Ingestor is the specialized technical-agent admission Dancer for MAP AgentSpaces.**
+**Ingestor proposes a specialized technical-agent admission Dancer for MAP AgentSpaces.**
 
-It securely establishes the participation of additional Holochain agents within an existing sovereign Agent's interior.
+It would establish the participation of additional Holochain agents within an existing sovereign Agent's interior under the eventually approved admission contract.
 
 It reuses the Agent Spaces ontology, MAP Client Security, Holochain infrastructure, and shared persistence capabilities.
 
