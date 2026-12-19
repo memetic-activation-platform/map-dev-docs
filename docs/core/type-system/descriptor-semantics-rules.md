@@ -82,7 +82,7 @@ For every holon `H`:
 
     parent(H) = the optional unique target of H.Extends
 
-The `Extends` lineage of `H` is:
+The `Extends` lineage `L` of holon `H`, written `L(H)`, is:
 
     L : Holon -> Sequence<Holon>
 
