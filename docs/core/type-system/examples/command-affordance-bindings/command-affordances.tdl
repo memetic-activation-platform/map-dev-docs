@@ -45,8 +45,8 @@ relationship (CommandAffordanceBinding.HolonType)-[InvokesCommand]->(CommandType
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed configured-affordance metadata. Block deletion is provisional."
     display_name: "InvokesCommand"
@@ -67,8 +67,8 @@ inverse relationship (CommandType.HolonType)-[InvokedByAffordance]->(CommandAffo
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived inverse of InvokesCommand."
     display_name: "InvokedByAffordance"
@@ -88,8 +88,8 @@ relationship (CommandAffordanceBinding.HolonType)-[AffordedOn]->(HolonType.TypeD
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed configured-affordance metadata. Block deletion is provisional."
     display_name: "AffordedOn"
@@ -110,8 +110,8 @@ inverse relationship (HolonType.TypeDescriptor)-[AffordsConfiguredCommand]->(Com
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived inverse of AffordedOn."
     display_name: "AffordsConfiguredCommand"

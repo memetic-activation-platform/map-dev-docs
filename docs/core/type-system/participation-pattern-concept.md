@@ -1364,7 +1364,8 @@ Implement the definitional and graph-only execution contracts without retargetin
 historical source selections. Section 5.4 settles on-demand renormalization within
 accepted semantic edits and excludes standalone maintenance of saved definitional
 collections. Position uniqueness, exact redistribution and capacity diagnostics,
-partial persistence/retries and deletion still need corresponding backing-holon
+atomic persistence, confirmed-abort retries, unknown-outcome fencing and deletion
+still need corresponding backing-holon
 execution and measured write costs. Concrete endpoint constraints
 are authored directly rather than deferred inherited-member refinement.
 

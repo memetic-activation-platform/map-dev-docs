@@ -11,7 +11,7 @@ Tracker: [map-holons #890](https://github.com/evomimic/map-holons/issues/890).
 Companion branch: `codex/890-manually-ordered-relationships`.
 
 Binding baseline: the [merged Holon Evolution design](https://github.com/memetic-activation-platform/map-dev-docs/pull/101)
-and its [implementation plan](holon-evolution-impl-plan.md), revision 0.21, now on main.
+and its current [implementation plan](holon-evolution-impl-plan.md), now on main.
 This collection branch is refreshed against main and reviewed directly against that baseline.
 The former stacked-base instructions and PR #101 merge hold no longer apply. The Version-only
 exploration remains superseded; documentation publication does not claim runtime cutover.
@@ -121,8 +121,8 @@ unrelated query/SDK payloads is not an added RC prerequisite.
   intent. No-ops/rejections add nothing; new IDs survive retries.
 - Replay is conservative: unexplained concurrent membership or relative-order
   changes in touched collections conflict. Numeric relabeling alone does not.
-  Recognized effects of the same partial Commit remain resumable; execution
-  progress is not another source of intent.
+  Confirmed whole-call rollback retains host pre-call intent and assigned IDs,
+  not provisional guest progress. Unknown outcomes fence mutation and resubmission.
 - Insert/move use `First`, `Last`, `Before`, and `After` with opaque occurrence
   anchors. Duplicate-free explicit insertion rejects an existing target.
   Valid already-satisfied/self-anchor moves are no-ops. Duplicate-free bulk add
@@ -148,24 +148,56 @@ unrelated query/SDK payloads is not an added RC prerequisite.
 | Unit | Issue | Dependencies | Status |
 | --- | --- | --- | --- |
 | RC1 — Collection representation and access boundary | [#893](https://github.com/evomimic/map-holons/issues/893) | Existing shared-object/cache/query/wire substrate | Delivered by [PR #899](https://github.com/evomimic/map-holons/pull/899), merge `d75e5f6` |
-| RC2 — Occurrence-aware mutation and intent | [#894](https://github.com/evomimic/map-holons/issues/894) | RC1 and #834 | Defined; dependency-ordered |
-| RC3 — Position persistence and renormalization | [#895](https://github.com/evomimic/map-holons/issues/895) | RC2; transitively RC1 and #834; Holon Evolution #897 and #898 | Defined; dependency-ordered |
+| RC2 — Occurrence-aware mutation and intent | [#894](https://github.com/evomimic/map-holons/issues/894) | RC1 and #834, both delivered | Open; implementation and acceptance outstanding |
+| RC3 — Position persistence and renormalization | [#895](https://github.com/evomimic/map-holons/issues/895) | RC2; transitively RC1 and #834; Holon Evolution #897 and #898 | Open; blocked on RC2 and hybrid activation |
 
 The delivery chain is **RC1 #893 → RC2 #894 → RC3 #895**. Additionally,
 [#834](https://github.com/evomimic/map-holons/issues/834) precedes RC2: it owns
-saved-source lifecycle, safe supported graph-only removal/replacement, and
-Incomplete retry hardening. Consume that safety baseline instead of duplicating
-or absorbing its Space naming, ownership, and non-versionability work. If its
-relevant prerequisite is later extracted into an approved smaller unit, update
-this dependency explicitly; do not silently proceed around it.
+saved-source lifecycle, supported graph-only removal/replacement and atomic
+Commit outcome safety, delivered by [PR #910](https://github.com/evomimic/map-holons/pull/910).
+Consume that safety baseline rather than duplicating its stable-Space,
+ownership, staging or rollback work. RC2's two prerequisites are now delivered;
+that does not establish delivery of RC2 itself.
 
 RC3 consumes the external Holon Evolution delivery issues below. The post-merge status check
-uses map-holons main `44d980f7` and the merged
+uses map-holons main `d7bc24d2c` and the merged
 [Holon Evolution implementation plan](holon-evolution-impl-plan.md). Earlier source audits below
 remain historical evidence, not proof of subsequent delivery.
 They make its existing increments actionable; they are not additional collection
 units. RC1 has no Holon Evolution prerequisite. RC2 requires RC1 and #834, without
 absorbing the resolver or cutover work.
+
+### Current delivery reconciliation
+
+Source inspection at map-holons main `d7bc24d2c` confirms RC1's conditional
+occurrence-ID vectors, restricted collection handles, phase/cache/wire preservation
+and fresh query-result membership remain present. `pending_relationship_deltas.rs`
+still supplies target-set intent, and WritableHolon exposes target-vector add/remove;
+the RC2 positional/opaque-handle/canonical-log contract is not delivered. Saved
+SequencePosition assignment and renormalization remain RC3, not an implication of
+existing SmartLink occurrence fields. This is source inspection, not a new runtime run.
+
+| Foundation or remaining unit | Current status | Evidence / next obligation |
+| --- | --- | --- |
+| RC1 #893 | Delivered | [#899](https://github.com/evomimic/map-holons/pull/899); preserve its existing APIs and regression coverage. |
+| Lifecycle/removal/atomic Commit #834 | Delivered | [#910](https://github.com/evomimic/map-holons/pull/910); confirmed rollback retains host work, unknown outcomes fence resubmission. |
+| Resolution foundation #896 | Delivered | [#904](https://github.com/evomimic/map-holons/pull/904); ordinary hybrid navigation remains separate. |
+| Persistence fact reuse #892 | Delivered | [#905](https://github.com/evomimic/map-holons/pull/905); #897 extends these caches rather than recreating them. |
+| RC2 #894 | Open | Implement positional operations, scoped opaque handles and canonical mutation intent; prerequisites RC1/#834 are satisfied. |
+| Hybrid preparation #897 and activation #898 | Open | Deliver compact facts, binding-aware writes, navigation, cache coherence and matching artifacts before RC3 activation. |
+| RC3 #895 | Open | Implement durable positions, exact arithmetic/renormalization, minimal rewrites and saved rereads after RC2/#897/#898. |
+
+[Native MapInteger range proposal #907](https://github.com/evomimic/map-holons/issues/907)
+remains open. The current carrier still permits full `i64`; neither this document
+nor the SafeInteger descriptor proposal proves native safe-range enforcement.
+RC3 retains its explicit safe-range/exact-arithmetic contract. Reconcile descriptor
+ownership explicitly if #907 makes SafeInteger redundant; do not silently remove
+it, change numeric encodings or add Integer64/migration work to ordering.
+
+Runtime implementation issues #894/#895 and #897/#898 retain older Incomplete
+wording in places. Implement against the owning atomic transaction contracts and
+the delivered #910 baseline; those stale passages do not restore partial local
+persistence. This reconciliation does not edit or close the external issues.
 
 ### Holon Evolution delivery and activation dependencies
 
@@ -188,18 +220,20 @@ occurrence identity and restricted reads. Its accepted design is published throu
 C1 does not require RC2 positional editing, RC3 persisted ordering or publication
 of the broader Holon Evolution design. This consumer does not change RC2/RC3's
 existing dependencies. C1 is now delivered through [map-holons PR #900](https://github.com/evomimic/map-holons/pull/900)
-at `44d980f7`; subsequent qualified selectors and Project retain their own implementation owners.
+at `44d980f7`; single-source Project and qualified selectors have subsequently shipped
+through [PR #908](https://github.com/evomimic/map-holons/pull/908) and
+[PR #911](https://github.com/evomimic/map-holons/pull/911). These query deliveries do
+not establish positional editing or saved manual ordering.
 Merged DevDocs #112/#113 supply the current Query declarations and Project contract; this collection
 plan neither regenerates the binding design nor changes generated projection-schema semantics.
 
-#834 supplies lifecycle, supported removal and retained-retry safety under the
-hybrid baseline. Preserve shared-root support for approved fixed Lineage-bound
-inverses and exact-pair effects where the inverse is Version-bound; do not revive
-the blanket Version-only rewrite. The revised [#834 issue body](https://github.com/evomimic/map-holons/issues/834)
-is published, covering stable Space/minimal SpaceProfile and the shared safety
-handoff under the reviewed lifecycle contracts. Publication records scope, not
-runtime delivery. This collection work does not absorb
-#834's UI/security boundaries or its separate implementation obligations.
+#834's delivered baseline supplies lifecycle, supported removal and atomic-outcome
+safety. Preserve support checks for remaining supported mutable Lineage-bound
+inverses until their declarations change, and exact-pair effects for Version-bound
+inverses. Forbidden fixed-association edits reject before writes. Do not revive
+the blanket Version-only rewrite or move UI/security work into collections.
+Dev Docs #105 is merged and map-holons #910 delivered its bounded runtime foundation;
+stable-Space/minimal SpaceProfile delivery is not proof of full hybrid activation.
 #897 owns coordinated binding/metadata/schema preparation and #898 owns integrated
 activation. Existing #834 work does not become a new RC1 prerequisite.
 
@@ -229,7 +263,8 @@ Before RC3 is enabled or reported complete, #898 must record:
   participation, shared fixed-root inverse support, keyless Owns membership and
   historical key discovery. Preserve the initial keyed membership and exclude
   additional key rows from logical membership. Verify hybrid projection and resolved membership counts,
-  selected-version saved-key matching and Complete/Rejected/Incomplete safety.
+  selected-version saved-key matching, Complete/Rejected outcomes, confirmed-abort
+  resubmission and OutcomeUnknown fencing.
 - Freshness/error checks across collection and resolution caches, pinned exact
   references, and preservation of raw history, exact Schema reads and prospective
   Commit inputs.
@@ -392,8 +427,9 @@ Issue: [#894](https://github.com/evomimic/map-holons/issues/894).
   ordered and unordered changes. Derive summaries rather than maintain a third
   tracker. Update all consumers, transport, and retry state together.
 - Update runtime value and intent consistently. Keep operation order; no-op and
-  rejected calls record no operation. Preserve assigned IDs and recognized
-  partial execution progress through `Committed`/`Incomplete` resubmission.
+  rejected calls record no operation. Preserve assigned IDs and host pre-call
+  intent through confirmed-abort resubmission; discard provisional guest progress
+  and fence mutation/resubmission on OutcomeUnknown.
 - Enforce conservative replay and descriptor-backed `IsDefinitional`; numeric
   relabeling alone is not a conflict or an independent successor trigger.
 - Expose through existing Commands domain/wire/runtime and SDK boundaries;
@@ -409,7 +445,7 @@ and Commit consumers already transport/consume them.
 Tests cover every placement, duplicate policy, source/relationship/stale handle,
 self/already-positioned no-op, multiple edits and cancellation, supported removal,
 atomic runtime invariants, lifecycle classification, wire round trips, and
-retained partial work. Preserve #834's safety baseline and existing inheritance
+retained pre-call work after confirmed rollback. Preserve #834's delivered safety baseline and existing inheritance
 and hybrid binding/scoped-identity rules. Production position persistence and saved manual-order
 completion remain RC3; intermediate support must be stated honestly.
 
@@ -437,8 +473,10 @@ Issue: [#895](https://github.com/evomimic/map-holons/issues/895).
   do not identify the same complete occurrence.
   A definitional reorder publishes a successor; graph-only edits retain source
   identity. Relabeling alone does not independently publish a successor.
-- Refresh physical plans after conflicts and resume recognized own partial
-  effects; do not silently rebase semantic edits or assume whole-Commit rollback.
+- Refresh physical plans after conflicts and confirmed whole-call rollback using
+  retained host intent and current saved evidence. Do not silently rebase semantic
+  edits or replay an unknown-outcome attempt. Failure after any local write rolls
+  back the whole local attempt under #834's delivered boundary.
 - Validate unordered inverse descriptors and expose authoritative occurrence
   reads through the existing reference/SDK boundary. Preserve existing bootstrap,
   loader, and development-data workflows and explicit invalid-metadata handling.
@@ -455,7 +493,7 @@ Tests cover transient → staged → saved reread, shuffled storage results,
 negative/near-bound positions, exact midpoint arithmetic, every window/tie-break,
 capacity failure before affected writes using synthetic inputs, measured
 physical-link replacements, definitional/graph-only/no-op behavior, exact inverse
-pairing and historical ID reuse, Incomplete/retry, malformed metadata, loader order, and SDK reads.
+pairing and historical ID reuse, confirmed-abort retry, unknown-outcome fencing, malformed metadata, loader order, and SDK reads.
 Verify hybrid inverse maintenance, scoped identity, compact metadata agreement
 and coordinated activation. No Sequence-column UI, storage-native sort,
 fractional/lexicographic rank type, general property bag, or CRDT work.

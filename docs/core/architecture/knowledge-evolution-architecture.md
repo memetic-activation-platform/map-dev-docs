@@ -327,8 +327,9 @@ algebra, and query traversal mechanisms as the rest of the MAP graph.
 Successful publication establishes that authored Predecessor and materialized Successor edges
 remain within the version's native lineage. Ordinary topology traversal trusts that invariant
 rather than fetching each domain record to re-prove membership. Required existence, topology,
-Delete-evidence and decoding failures still propagate. General Commit completion and
-partial-persistence contracts remain authoritative.
+Delete-evidence and decoding failures still propagate. The shared atomic Commit outcome,
+verified abort and OutcomeUnknown contracts remain authoritative; no failed-call persisted
+prefix is resumed. General unknown-outcome recovery remains open and deferred.
 
 ## 5.6 Structural and active heads
 
@@ -375,8 +376,8 @@ Branching alone is not an ordinary ambiguity error and does not select a winning
 
 A shared derived Lineage Resolution Registry retains successful exact selections and successful
 absence; errors remain errors. Local evolutionary evidence invalidates its lineage
-determination, using existing Commit response evidence for targeted host invalidation even
-after partial persistence. The Space retains the transient registry holon in its own long-lived
+determination, using successful Commit response evidence for targeted host invalidation.
+Confirmed rollback publishes nothing; unknown outcomes require conservative handling. The Space retains the transient registry holon in its own long-lived
 transaction, separate from domain and Session-registry transactions. Existing multi-owner
 transport returns updates to that owner across requests; domain completion does not dispose it.
 Unaffected entries remain reusable, and maintaining the registry does not publish to the DHT.

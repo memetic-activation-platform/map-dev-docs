@@ -62,8 +62,8 @@ relationship (Query.HolonType)-[ResultContextBindings]->(ContextSlot.HolonType) 
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   relationships {
     Constraints -> ZeroOrMore.CardinalityConstraint
     HasInverse -> (ContextSlot.HolonType)-[ReturnedAsQueryContext]->(Query.HolonType)
@@ -78,8 +78,8 @@ inverse relationship (ContextSlot.HolonType)-[ReturnedAsQueryContext]->(Query.Ho
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   relationships {
     Constraints -> ZeroOrMore.CardinalityConstraint
   }
@@ -93,8 +93,8 @@ relationship (QueryExpression.HolonType)-[BindInputContext]->(ContextSlot.HolonT
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   relationships {
     Constraints -> ZeroOrOne.CardinalityConstraint
     HasInverse -> (ContextSlot.HolonType)-[BoundFromInput]->(QueryExpression.HolonType)
@@ -109,8 +109,8 @@ inverse relationship (ContextSlot.HolonType)-[BoundFromInput]->(QueryExpression.
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   relationships {
     Constraints -> ZeroOrMore.CardinalityConstraint
   }
@@ -124,8 +124,8 @@ relationship (QueryExpression.HolonType)-[BindOutputContext]->(ContextSlot.Holon
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   relationships {
     Constraints -> ZeroOrOne.CardinalityConstraint
     HasInverse -> (ContextSlot.HolonType)-[BoundFromOutput]->(QueryExpression.HolonType)
@@ -140,8 +140,8 @@ inverse relationship (ContextSlot.HolonType)-[BoundFromOutput]->(QueryExpression
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   relationships {
     Constraints -> ZeroOrMore.CardinalityConstraint
   }

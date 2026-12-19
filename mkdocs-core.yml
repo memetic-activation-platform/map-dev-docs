@@ -49,6 +49,7 @@ nav:
 
   - MAP Architecture:
       - Architecture Overview: architecture/arch-overview.md
+      - Stable Descriptors and Contextual Contracts: architecture/stable-descriptors-and-contextual-contracts.md
       - Deployment Architecture: architecture/deployment-arch.md
       - Holon Layered Representation Design Spec: architecture/holon-layered-representation-design-spec.md
       - Holons Shared Objects Layer Design Spec: architecture/holons-shared-objects-layer-design-spec.md
@@ -156,7 +157,9 @@ nav:
       - Peer Validation Language (PVL) Design Spec: validation/pvl-design-spec.md
       - Dependency Gravity: validation/dependency-gravity.md
       - First-Class Definitional Constraints Documentation Plan: validation/definitional-constraints-docs-impl-plan.md
+      - Commit Validation Delivery Closeout: validation/commit-validation-closeout.md
       - Commit Validation Implementation Plan: validation/commit-validation-impl-plan.md
+      - Validation Obligation Status: validation/validation-obligation-status.md
       - PVL Implementation Plan: validation/pvl-impl-plan.md
 
   - Holon Loader Spec: holon-data-loader-design-spec.md
@@ -177,6 +180,7 @@ nav:
           - Shared Foundation and Planning:
               - DAHN Architecture: hx/dahn-arch.md
               - DAHN Design Spec: hx/dahn-design-spec.md
+              - Visualizer Hierarchy Illustrated Guide: hx/visualizer-hierarchy-guide.md
               - DAHN Launch Experience: hx/dahn-launch-experience-design-spec.md
               - DAHN Foundation Roadmap: hx/dahn-implementation-plan.md
               - Documentation Refactor Plan: hx/dahn-docs-refactor-impl-plan.md

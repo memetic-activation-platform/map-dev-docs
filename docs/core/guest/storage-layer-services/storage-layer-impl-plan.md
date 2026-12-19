@@ -596,8 +596,10 @@ Audit exact SmartLink traversal, root existence, native Delete evidence, require
 and Commit-established lineage membership. Support the shared resolver above descriptor-agnostic
 storage without persisting graph/settlement state or introducing a parallel storage primitive.
 Measure topology reads, Delete/detail reads and domain hydration separately; no metadata-only
-Delete API or performance improvement is claimed. Preserve partial-persistence/retry behavior
-with coordinated required-metadata format activation.
+Delete API or performance improvement is claimed. Coordinate required-metadata format activation
+with atomic local Commit: successful effects publish together, verified MAP abort permits retained
+host-work retry, and unknown publication blocks retry/mutation. Preserve available inspection
+and disposal; unknown-outcome recovery remains open and deferred.
 
 ## Hybrid inverse and ownership discovery integration
 
@@ -634,4 +636,6 @@ Relationship Collections RC3 #895 consumes #897/#898's verified handoff, while
 RC1 remains independent of Holon Evolution. The
 [collection delivery plan](../../architecture/relationship-collections-impl-plan.md#holon-evolution-delivery-and-activation-dependencies)
 records activation evidence and the boundary between preparation and publication.
-PR #101's review hold is unchanged; no runtime or schema activation is claimed.
+PR #101 is merged. Resolution #896 and lifecycle/removal safety #834 are delivered
+through map-holons #904/#910; hybrid preparation #897 and activation #898 remain
+open. This documentation does not claim runtime or schema activation.

@@ -109,19 +109,20 @@ defines this internal boundary.
 Membership TTL/Reuse/Fresh policy describes occurrence freshness. Local SmartLink additions or
 removals, including paired inverses, must update/invalidate their affected physical buckets; native
 lineage changes independently invalidate selection. A newly selected candidate absent from stale
-inverse evidence cannot be recovered by registry lookup. Incomplete or uncertain local writes
+inverse evidence cannot be recovered by registry lookup. Unknown local-write outcomes
 require conservative handling of affected evidence, and in-flight old fetches must not restore
 it after invalidation. Replace retained entries rather than mutate already returned results.
 
 Commit supplies a deduplicated list of affected physical (source, relationship name) buckets,
 qualified by the executing Space. Record potentially affected buckets before additions/removals,
-including inverse/shared-root and ownership-index effects. Returned Complete/Incomplete outcomes
+including inverse/shared-root and ownership-index effects. Returned Complete outcomes
 invalidate only listed host memberships, including cached-empty entries; retain unrelated entries
 and existing policy lifetimes. Fence pre-invalidation fetches, including fetches for previously
 absent buckets. Reuse the effects for guest post-write reads where needed.
 
 When a response or its required effect information is unavailable after possible persistence,
 clear all retained relationship memberships in that Space and fence old fetches conservatively.
+Confirmed atomic rollback adopts no provisional guest state and needs no write-driven invalidation.
 This exceptional fallback is not the normal Commit policy. A proven no-write outcome needs no
 write-driven invalidation. Never equate missing effect information with an empty list or retry
 persistence to recover cache data. Preserve returned-result immutability, and handle retained

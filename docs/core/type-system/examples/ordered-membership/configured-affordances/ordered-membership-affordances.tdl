@@ -32,8 +32,8 @@ relationship (OrderedMembershipAffordance.CommandAffordanceBinding)-[UsesMembers
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed configured-affordance metadata. Block deletion is provisional."
     display_name: "UsesMembershipBinding"
@@ -54,8 +54,8 @@ inverse relationship (OrderedMembershipBinding.HolonType)-[UsedByConfiguredAffor
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived inverse of UsesMembershipBinding."
     display_name: "UsedByConfiguredAffordance"

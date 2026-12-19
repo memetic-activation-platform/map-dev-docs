@@ -116,8 +116,8 @@ relationship (ComputedRelationshipType.RelationshipType)-[ComputedBy]->(Query.Ho
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed declared ComputedBy contract; Block deletion is provisional."
     display_name: "ComputedBy"
@@ -138,8 +138,8 @@ inverse relationship (Query.HolonType)-[ComputesRelationship]->(ComputedRelation
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived exact inverse of ComputedBy."
     display_name: "ComputesRelationship"
@@ -159,8 +159,8 @@ relationship (OrderedMembershipBinding.HolonType)-[LogicalRelationship]->(Comput
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed declared LogicalRelationship contract; Block deletion is provisional."
     display_name: "LogicalRelationship"
@@ -181,8 +181,8 @@ inverse relationship (ComputedRelationshipType.RelationshipType)-[HasMembershipB
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived exact inverse of LogicalRelationship."
     display_name: "HasMembershipBinding"
@@ -202,8 +202,8 @@ relationship (OrderedMembershipBinding.HolonType)-[MembershipRelationship]->(Dec
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed declared MembershipRelationship contract; Block deletion is provisional."
     display_name: "MembershipRelationship"
@@ -224,8 +224,8 @@ inverse relationship (DeclaredRelationshipType.RelationshipType)-[MembershipChan
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived exact inverse of MembershipRelationship."
     display_name: "MembershipChannelFor"
@@ -245,8 +245,8 @@ relationship (OrderedMembershipBinding.HolonType)-[ParticipantRelationship]->(De
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed declared ParticipantRelationship contract; Block deletion is provisional."
     display_name: "ParticipantRelationship"
@@ -267,8 +267,8 @@ inverse relationship (DeclaredRelationshipType.RelationshipType)-[ParticipantCha
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived exact inverse of ParticipantRelationship."
     display_name: "ParticipantChannelFor"
@@ -288,8 +288,8 @@ relationship (OrderedMembershipBinding.HolonType)-[PositionProperty]->(PropertyT
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed declared PositionProperty contract; Block deletion is provisional."
     display_name: "PositionProperty"
@@ -310,8 +310,8 @@ inverse relationship (PropertyType.TypeDescriptor)-[PositionPropertyFor]->(Order
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived exact inverse of PositionProperty."
     display_name: "PositionPropertyFor"

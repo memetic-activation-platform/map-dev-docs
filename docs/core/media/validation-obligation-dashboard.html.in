@@ -1,0 +1,99 @@
+<div id="validation-obligation-dashboard">
+  <style>
+    #validation-obligation-dashboard { color:var(--foreground); font-family:inherit; font-size:var(--font-size-base,14px); display:flex; flex-direction:column; gap:24px; padding:8px 0; --complete:var(--viz-series-1); --partial:var(--viz-series-2); --pending:color-mix(in srgb,var(--foreground) 16%,var(--background)); }
+    #validation-obligation-dashboard .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted-foreground); margin-bottom:8px; }
+    #validation-obligation-dashboard h1 { font-size:30px; font-weight:500; letter-spacing:-.035em; line-height:1.12; padding-right:88px; }
+    #validation-obligation-dashboard h2 { font-size:18px; font-weight:500; }
+    #validation-obligation-dashboard .sub { margin-top:9px; color:var(--muted-foreground); font-size:12px; }
+    #validation-obligation-dashboard .stat-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    #validation-obligation-dashboard .ordinal { color:var(--muted-foreground); font-size:12px; }
+    #validation-obligation-dashboard .percentage { font-size:48px; line-height:1; font-weight:500; letter-spacing:-.055em; margin:20px 0 8px; }
+    #validation-obligation-dashboard .ratio { font-size:13px; color:var(--card-foreground); }
+    #validation-obligation-dashboard .bar { height:12px; display:flex; overflow:hidden; border-radius:4px; background:var(--pending); margin:22px 0 14px; }
+    #validation-obligation-dashboard .seg { height:100%; }
+    #validation-obligation-dashboard .full { background:var(--complete); }
+    #validation-obligation-dashboard .part { background:var(--partial); }
+    #validation-obligation-dashboard .wait { background:var(--pending); }
+    #validation-obligation-dashboard .counts { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:12px; }
+    #validation-obligation-dashboard .counts span { display:inline-flex; align-items:center; gap:6px; }
+    #validation-obligation-dashboard .dot { width:8px; height:8px; display:inline-block; border-radius:50%; flex-shrink:0; }
+    #validation-obligation-dashboard .section { display:flex; flex-direction:column; gap:18px; }
+    #validation-obligation-dashboard .runtime-row { display:grid; grid-template-columns:minmax(150px,1.2fr) minmax(130px,2fr) auto; align-items:center; gap:16px; }
+    #validation-obligation-dashboard .runtime-row .bar { margin:0; height:9px; }
+    #validation-obligation-dashboard .metric { font-size:20px; font-weight:500; letter-spacing:-.02em; text-align:right; }
+    #validation-obligation-dashboard .caption { font-size:12px; color:var(--muted-foreground); margin-top:4px; }
+    #validation-obligation-dashboard .foot { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:12px; color:var(--muted-foreground); }
+    #validation-obligation-dashboard details { font-size:12px; color:var(--foreground); }
+    #validation-obligation-dashboard summary { cursor:pointer; width:fit-content; }
+    #validation-obligation-dashboard .methods { display:flex; flex-direction:column; gap:8px; padding-top:14px; }
+    #validation-obligation-dashboard .methods div { line-height:1.6; }
+    #validation-obligation-dashboard .methods strong { font-weight:500; }
+    @media(max-width:600px) { #validation-obligation-dashboard .runtime-row { grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; } #validation-obligation-dashboard .runtime-row .bar { grid-column:1/-1; grid-row:2; } #validation-obligation-dashboard h1 { font-size:26px; } }
+  </style>
+  <header>
+    <div class="eyebrow">MAP / Validation delivery</div>
+    <h1>Implemented support,<br>by obligation count</h1>
+    <div class="sub">Register review · {{review_date}} · Equal weight per row · Partial support earns no completion credit</div>
+  </header>
+  <div class="viz-grid">
+    <section class="card" aria-label="Rule support: {{rules.full}} of {{rules.total}} complete, {{rules.percent}} percent">
+      <div class="stat-head"><h2>Rules</h2><span class="ordinal">01 / 03</span></div>
+      <div class="percentage tabular-nums">{{rules.percent}}<span style="font-size:24px">%</span></div>
+      <div class="ratio"><strong>{{rules.full}} of {{rules.total}}</strong> fully supported</div>
+      <div class="bar" role="img" aria-label="{{rules.full}} delivered, {{rules.partial}} partial, {{rules.missing}} outstanding"><span class="seg full" style="width:{{rules.full_width}}%"></span><span class="seg part" style="width:{{rules.partial_width}}%"></span><span class="seg wait" style="width:{{rules.missing_width}}%"></span></div>
+      <div class="counts"><span><i class="dot full"></i>{{rules.full}} full</span><span><i class="dot part"></i>{{rules.partial}} partial</span><span><i class="dot wait"></i>{{rules.missing}} missing</span></div>
+    </section>
+    <section class="card" aria-label="Constraint evaluator support: {{constraints.full}} of {{constraints.total}} complete, {{constraints.percent}} percent">
+      <div class="stat-head"><h2>Constraint types</h2><span class="ordinal">02 / 03</span></div>
+      <div class="percentage tabular-nums">{{constraints.percent}}<span style="font-size:24px">%</span></div>
+      <div class="ratio"><strong>{{constraints.full}} of {{constraints.total}}</strong> evaluators delivered</div>
+      <div class="bar" role="img" aria-label="{{constraints.full}} delivered, {{constraints.partial}} partial, {{constraints.missing}} outstanding"><span class="seg full" style="width:{{constraints.full_width}}%"></span><span class="seg part" style="width:{{constraints.partial_width}}%"></span><span class="seg wait" style="width:{{constraints.missing_width}}%"></span></div>
+      <div class="counts"><span><i class="dot full"></i>{{constraints.full}} full</span><span><i class="dot part"></i>{{constraints.partial}} partial</span><span><i class="dot wait"></i>{{constraints.missing}} missing</span></div>
+    </section>
+    <section class="card" aria-label="Built-in support: {{builtins.full}} of {{builtins.total}} complete, {{builtins.percent}} percent">
+      <div class="stat-head"><h2>Built-in checks</h2><span class="ordinal">03 / 03</span></div>
+      <div class="percentage tabular-nums">{{builtins.percent}}<span style="font-size:24px">%</span></div>
+      <div class="ratio"><strong>{{builtins.full}} of {{builtins.total}}</strong> fully supported</div>
+      <div class="bar" role="img" aria-label="{{builtins.full}} delivered, {{builtins.partial}} partial, {{builtins.missing}} outstanding"><span class="seg full" style="width:{{builtins.full_width}}%"></span><span class="seg part" style="width:{{builtins.partial_width}}%"></span><span class="seg wait" style="width:{{builtins.missing_width}}%"></span></div>
+      <div class="counts"><span><i class="dot full"></i>{{builtins.full}} full</span><span><i class="dot part"></i>{{builtins.partial}} partial</span><span><i class="dot wait"></i>{{builtins.missing}} missing</span></div>
+    </section>
+  </div>
+  <div class="caption" style="margin-top:-12px">Separate inventories · Overlapping coverage · No combined completion percentage</div>
+  <hr>
+  <section class="section" aria-label="Recorded enforcement and infrastructure">
+    <h2>Support ≠ enforcement ≠ activation</h2>
+    <div class="runtime-row">
+      <div>Rule enforcement<div class="caption">{{enforcement.active}} active + {{enforcement.guaranteed}} construction guarantee</div></div>
+      <div class="bar" role="img" aria-label="{{enforcement.full}} of {{rules.total}} enforced or guaranteed, {{enforcement.partial}} partially enforced, {{enforcement.missing}} inactive"><span class="seg full" style="width:{{enforcement.full_width}}%"></span><span class="seg part" style="width:{{enforcement.partial_width}}%"></span><span class="seg wait" style="width:{{enforcement.missing_width}}%"></span></div>
+      <div class="metric tabular-nums">{{enforcement.full}} / {{rules.total}}<div class="caption">{{enforcement.percent}}% covered</div></div>
+    </div>
+    <div class="runtime-row">
+      <div>Production constraint types<div class="caption">Types with recorded production invocation</div></div>
+      <div class="bar" role="img" aria-label="{{reached.full}} of {{constraints.total}} types invoked in production, {{reached.percent}} percent"><span class="seg full" style="width:{{reached.full_width}}%"></span></div>
+      <div class="metric tabular-nums">{{reached.full}} / {{constraints.total}}<div class="caption">{{reached.percent}}% reached</div></div>
+    </div>
+    <div class="runtime-row">
+      <div>Infrastructure bundles<div class="caption">Inventory bundles · Recorded complete</div></div>
+      <div class="bar" role="img" aria-label="{{foundation.full}} of {{foundation.total}} infrastructure bundles complete"><span class="seg full" style="width:{{foundation.full_width}}%"></span></div>
+      <div class="metric tabular-nums">{{foundation.full}} / {{foundation.total}}<div class="caption">{{foundation.percent}}% complete</div></div>
+    </div>
+    <div class="runtime-row">
+      <div>Static source verification (#914)<div class="caption">{{source_verification.status}} · {{source_verification.revision}} · CI enforced</div></div>
+      <div class="bar" role="img" aria-label="{{source_verification.full}} of {{source_verification.total}} static source-verification obligation delivered"><span class="seg full" style="width:{{source_verification.full_width}}%"></span></div>
+      <div class="metric tabular-nums">{{source_verification.full}} / {{source_verification.total}}<div class="caption">{{source_verification.percent}}% delivered</div></div>
+    </div>
+    <div class="viz-row" style="justify-content:space-between;gap:12px"><span>Persistent Enabled / Disabled</span><span class="viz-badge">{{activation}}</span></div>
+  </section>
+  <hr>
+  <details>
+    <summary>Count basis &amp; evidence</summary>
+    <div class="methods">
+      <div><strong>Completion:</strong> full support ÷ inventory rows. Partial = 0 completion credit. Construction guarantees count as delivered support.</div>
+      <div><strong>Scope:</strong> {{rules.total}} declared Rules; {{constraints.total}} evaluator types; {{builtins.total}} built-in paths. Built-ins overlap named Rules. {{configured.total}} configured instances are a separate inventory view, not additional evaluator types.</div>
+      <div><strong>Rules:</strong> {{rules.full}} full / {{rules.partial}} partial / {{rules.missing}} missing implementation; {{enforcement.full}} active-or-guaranteed / {{enforcement.partial}} partial / {{enforcement.missing}} inactive enforcement.</div>
+      <div><strong>Evidence:</strong> validation-obligation-status.md, reviewed {{review_date}}. Runtime support carried forward from recorded map-holons {{runtime_revision}} evidence; no new comprehensive runtime audit.</div>
+      <div><strong>Excluded:</strong> other feature/tooling follow-ups. Static source verification is shown separately from runtime support; delivery of #914 does not implement runtime DS-SCHEMA-002 (#836). Percentages do not measure production readiness or effort.</div>
+    </div>
+  </details>
+  <footer class="foot"><span>Source: Validation Obligation Status</span><span>Runtime evidence: {{runtime_revision}}</span><span>Activation values: unknown, not zero</span></footer>
+</div>

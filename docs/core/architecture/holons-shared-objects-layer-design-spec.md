@@ -356,18 +356,19 @@ assigned once and retained through transport, assessment, and retries.
 
 The saved basis captures membership and semantic relative order needed to
 validate replay. Prepared positions, physical link IDs, and exact storage
-operations are rebuildable products of Commit preparation. Retained execution
-progress identifies acknowledged effects of partially completed Commit work;
-it does not become a second source of mutation intent. The canonical pending
-entry remains available through `Committed`/`Incomplete` states until its
-required relationship work has completed under the resubmission contract.
+operations are rebuildable products of Commit preparation. Retained host intent
+and assigned occurrence IDs survive a confirmed whole-call rollback; provisional
+guest publication and execution progress do not. A retry rebuilds the physical
+plan from the retained pre-call work and current saved evidence. Successful
+completion follows the normal transaction lifecycle. An unknown persistence
+outcome fences mutation and resubmission rather than authorizing replay.
 
 After a source-chain conflict, Commit refreshes the authoritative basis and
 prepared physical identities. Unexplained membership or relative-order changes
 in a touched collection produce an explicit conflict instead of silent rebasing.
-Numeric relabeling alone is not a semantic conflict. Recognized effects of the
-same partially completed Commit remain resumable using retained intent and
-execution progress; matching a target alone does not prove such an effect.
+Numeric relabeling alone is not a semantic conflict. Confirmed rollback leaves
+no persisted prefix to recognize or resume. Matching a target alone does not
+establish a successful prior attempt or resolve an unknown outcome.
 
 New-source creation publishes the complete assembled collection value rather
 than reconstructing transient assembly history against a saved source. Ordinary

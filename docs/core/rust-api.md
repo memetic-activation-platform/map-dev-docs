@@ -245,10 +245,16 @@ A complete commit satisfies:
 **Complete Commit** – All staged holons and relationships persisted successfully.  
 The Nursery is cleared of committed entries.
 
-**Partial Commit** – Some holons committed successfully, others remain staged with error details.  
-No staged holons are automatically removed, allowing retries.
+**Rejected** — Semantic validation refuses persistence and returns findings with staged work.
 
-**Failure** – System-level issue prevented commit; no changes persisted.
+**Confirmed rollback** — A verified MAP abort leaves no writes from that local attempt. Retry
+uses host pre-call work; LoadHolons instead reruns prepared input in the same designated Space.
+
+**Unknown outcome** — A conductor/IPC failure may occur after publication. OutcomeUnknown blocks
+retry/durable mutation, while available inspection and explicit disposal remain possible. Generic
+errors, including Tauri/host panic after dispatch, do not prove rollback. User recovery remains
+open and deferred. The [transaction contract](transactions/transactions-design-spec.md#commit-outcomes-and-resubmission)
+owns outcome classification; successful partial-persistence Incomplete is superseded.
 
 ---
 
@@ -634,7 +640,9 @@ for holon_ref in view.get_members() {
 Relationship writes use the source's bound `WritableHolon` operations so
 access checks, descriptor policy, lifecycle classification, and mutation intent
 are applied together. Ordered insertion and movement use opaque occurrence
-handles and relative placement. A scoped `OrderedCollection` adapter borrows
+handles and relative placement under the target contract. Their implementation
+status is recorded in the [RC2/RC3 delivery plan](architecture/relationship-collections-impl-plan.md#implementation-sequence-and-dependencies).
+A scoped `OrderedCollection` adapter borrows
 an existing collection internally; it does not replace collection return types
 or create a second member store.
 
@@ -926,7 +934,7 @@ This appendix serves as a concise **signature-only** reference for all key API a
 # Appendix B – HolonError Reference
 
 The historical C2 implementation reports `CompetingStagedReplacements` for same-source candidates.
-The [delivered reference-semantics correction](validation/commit-validation-impl-plan.md#post-c2-reference-semantics-correction-baseline)
+The [delivered reference-semantics correction](https://github.com/memetic-activation-platform/map-dev-docs/blob/d03fd803a2d379e6668b3934f81c9b79dd1a60a1/docs/core/validation/commit-validation-impl-plan.md#post-c2-reference-semantics-correction-baseline)
 removes that ancestry-only restriction: common ancestry does not make successors conflicting
 replacements or make an exact saved reference unreadable. Retained conflict diagnostics must follow the actual
 operation and protected invariant. No new `StagingConflict` error variant is specified here.
@@ -959,9 +967,9 @@ Each variant captures a distinct failure domain within the MAP reference layer.
 ```rust, no_run
 match commit(context) {
     Ok(resp) if resp.is_complete() => println!("Commit succeeded!"),
-    Ok(resp) => eprintln!("Partial commit: {:?}", resp.summary()),
+    Ok(resp) => eprintln!("Non-complete response: {:?}; inspect its outcome", resp.summary()),
     Err(HolonError::CommitFailure) => eprintln!("Commit failed."),
-    Err(HolonError::NetworkError) => eprintln!("Network issue, retry later."),
+    Err(HolonError::NetworkError) => eprintln!("Publication may be unknown; do not blindly retry."),
     Err(e) => eprintln!("Unhandled error: {:?}", e),
 }
 ```

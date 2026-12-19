@@ -58,8 +58,8 @@ relationship (Playlist.HolonType)-[TrackMemberships]->(TrackMembership.HolonType
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed declared TrackMemberships contract; Block deletion is provisional."
     display_name: "TrackMemberships"
@@ -80,8 +80,8 @@ inverse relationship (TrackMembership.HolonType)-[MembershipInPlaylist]->(Playli
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived exact inverse of TrackMemberships."
     display_name: "MembershipInPlaylist"
@@ -101,8 +101,8 @@ relationship (TrackMembership.HolonType)-[PlayedBy]->(Song.HolonType) {
   IsDefinitional true
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Proposed declared PlayedBy contract; Block deletion is provisional."
     display_name: "PlayedBy"
@@ -123,8 +123,8 @@ inverse relationship (Song.HolonType)-[SongMemberships]->(TrackMembership.HolonT
   IsDefinitional false
   IsOrdered false
   AllowsDuplicates false
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Derived exact inverse of PlayedBy."
     display_name: "SongMemberships"
@@ -142,8 +142,8 @@ holon Tracks.ComputedRelationshipType {
   IsDefinitional true
   IsOrdered true
   AllowsDuplicates true
-  TargetBinding Version
-  deletion_semantic Block
+  TargetBinding enum("Version")
+  deletion_semantic enum("Block")
   header {
     description: "Read-only computed ordered Song occurrences. Repeated Songs are allowed through different membership holons; no Tracks SmartLinks are authored."
     display_name: "Tracks"
@@ -214,7 +214,7 @@ instance PlaylistTracks.OrderMemberships {
 instance PlaylistTracks.PositionOrder {
   type OrderBySpec.HolonType
   PropertyName "SequencePosition"
-  SortDirection Ascending
+  SortDirection enum("Ascending")
   NullPlacement Missing-Last
 }
 

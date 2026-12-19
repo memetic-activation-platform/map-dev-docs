@@ -310,6 +310,8 @@ and designates it and attaches its type before the loader's existing Commit. Reg
 
 Verify scalar/list/mixed target round trips, target order/multiplicity, reserved keyword placement,
 quoted-key distinction, JSON shape errors, absent designation with no writes, saved/staged keyless
-resolution, identical packages in two Spaces, endpoint validation and retained Incomplete Commit
-retry without reloading or changing Space identity. Record actual implementation/code revision and
+resolution, identical packages in two Spaces and endpoint validation. After a confirmed MAP abort,
+rerun LoadHolons from prepared input with the same host-designated Space; do not require a guest
+pre-persistence Nursery snapshot. Unknown publication is non-retryable and does not authorize
+reloading or a new Space. General recovery remains open and deferred. Record actual implementation/code revision and
 checks; this addendum does not claim delivery, merge PR #101 or change existing TDL unit dependencies.
