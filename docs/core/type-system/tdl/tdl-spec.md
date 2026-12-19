@@ -1,9 +1,12 @@
-# MAP Type Definition Language (TDL) Specification v0.12
+# MAP Type Definition Language (TDL) Specification v0.14
 
 ## **Validation status:**
 
 The Schema 2.0 Core Schema TDL corpus is the primary test of this specification's syntactic
-completeness and expressive adequacy. The corpus now expresses graph-derived Instance TypeKind
+completeness and expressive adequacy. Conformance to this revision requires explicit
+enum/bytes literals and preservation of their native distinctions in generated imports;
+legacy conversion by an older loader does not establish conformance. The corpus expresses
+graph-derived Instance TypeKind
 classification through explicit `DefinesInstanceTypeKind` anchor values and contains no authored
 legacy `TypeKind` property, enum, or key rule.
 
@@ -23,8 +26,25 @@ semantics during source conversion.
 
 ## ChangeLog
 
-Entries before `v0.12` describe the model implemented by those historical revisions. Where they
-conflict, the `v0.12` rules are authoritative.
+Entries before `v0.14` describe the model implemented by those historical revisions. Where they
+conflict, the `v0.14` rules are authoritative.
+
+- `v0.14`
+
+  - defines the source package used to bind authored references: an explicit `ComponentOf` or
+    `RuleOf` owner, otherwise the file's declared Schema
+  - defines the authored reference surface shared by static source verification and runtime
+    DS-SCHEMA-002 enforcement
+  - rejects authored `Predecessor` relationships; infrastructure records version ancestry
+  - requires keys to be unique across the repository source corpus
+
+- `v0.13`
+
+  - makes enum tokens and bytes explicit with enum("token") and bytes([0,255])
+  - preserves these scalar forms as EnumValue / BytesValue objects in generated JSON
+  - keeps arrays as homogeneous lists of scalar literals and removes descriptor-dependent
+    representation conversion, including enum/default repair after loading
+  - requires explicit enum literals in deletion_semantic clauses
 
 - `v0.12`
 
@@ -366,6 +386,7 @@ relationship
 inverse  
 def  
 enum  
+bytes
 variant
 holon  
 type
@@ -381,6 +402,7 @@ depends_on
 header
 relationships
 variants
+loading_space
 
 ---
 
@@ -445,7 +467,9 @@ Preserve an explicit name that differs from shorthand when emitting TDL.
 Relationship name and endpoint declarations must remain consistent with the
 qualified relationship key.
 
-References elsewhere in TDL use keys. A reference may resolve to a holon in the current schema
+Ordinary references elsewhere in TDL use keys. The explicit contextual relationship target
+loading_space is the exception described below; it is not a key reference. An ordinary reference
+may resolve to a holon in the current schema
 package and its dependency closure. An authored reference must bind to exactly
 one version, even when competing versions share a lineage. Later semantic
 validation uses the resolved version identity. Binding
@@ -458,6 +482,101 @@ of the deferred Extension Schema identity design, not an inference made by TDL.
 A key or reference containing whitespace must be quoted. Delimiter-free keys may be written bare.
 Quoting is lexical only and does not change key identity. Fully qualified relationship keys retain
 their dedicated structural syntax.
+
+## Source packages and reference binding
+
+This section defines the scope in which authored references bind and the references that scope
+governs. Static source verification and runtime DS-SCHEMA-002 enforcement share this surface; the
+dependency rules themselves are stated in [File Structure](#2-file-structure) and
+[Schema Design §14](../schema-design-spec.md#14-schemas-and-dependencies).
+
+**Source package.** A holon belongs to the Schema named by its explicit `ComponentOf` or `RuleOf`;
+a holon with neither belongs to the Schema declared by its file. Descriptors receive `ComponentOf`
+from the file's schema declaration, so for them the two coincide. An ownership reference must name
+exactly one Schema defined in the analyzed source. Holons without an owner, such as Theme
+instances, design tokens and visualizers, use their file's Schema only as their binding unit;
+dependency-driven loading may later assign them owners.
+
+**Binding scope.** A reference binds within its source package's closure: that Schema plus every
+Schema reachable through transitive `depends_on`. The target's package is determined by the same
+rule, so a holon owned by one Schema but declared in another Schema's file binds as a member of its
+owner on both ends of a reference.
+
+**Authored reference surface.** These authored keys are references and must bind:
+
+- `type`, which lowers to `DescribedBy`;
+- every key target lowered from descriptor clauses and relationship maps, including `ComponentOf`
+  and `RuleOf`.
+
+`depends_on` targets must name Schemas defined in the analyzed source. They establish the closure
+rather than binding within it. These are not key references and are not checked: contextual
+`loading_space` targets (a quoted `"loading_space"` is an ordinary key), relationship names,
+property values, and inverse occurrences, which are derived rather than authored.
+
+**Version ancestry.** `Predecessor` is recorded by infrastructure when a new version is staged.
+TDL rejects an authored `Predecessor` relationship. A source key names a lineage rather than a
+version, so binding within the closure cannot identify "the previous version" of a definition.
+Authoring ancestry between Schema releases, if it is needed, belongs to schema-evolution design and
+would require its own binding scope.
+
+**Direct dependencies.** For a holon with an explicit owner (a Component or Rule), a reference whose
+target belongs to another Schema requires a direct `depends_on` from the owner to that Schema.
+Ownership references establish the package and are exempt. A holon without an owner needs only to
+bind within its closure.
+
+**Repository source uniqueness.** The repository's schema source roots are analyzed as one
+compilation, and keys must be unique across that corpus. This is stricter than the per-closure
+uniqueness stated above and in
+[Schema Design §9.6](../schema-design-spec.md#96-key-composition-and-identity-contract), and it
+follows from loading the repository corpus together. Extension Schema identity may relax it for
+independently authored packages.
+
+### Static source verification
+
+`map-schema verify-references` checks the repository's schema source roots together in schema
+verification and CI. Compiler diagnostics, including duplicate keys and authored `Predecessor`,
+are reported first; binding is checked only when there are none. It then reports:
+
+| Finding | Condition |
+| --- | --- |
+| `SOURCE_UNRESOLVED_REFERENCE` | No definition in the analyzed source, or a `depends_on`, `ComponentOf` or `RuleOf` target that is not a defined Schema |
+| `SOURCE_MULTIPLE_OWNERS` | A holon's ownership references name more than one Schema |
+| `SOURCE_REFERENCE_OUTSIDE_CLOSURE` | The target's package is outside the source package's closure |
+| `SOURCE_MISSING_DIRECT_DEPENDENCY` | A Component or Rule reaches another Schema's definition without a direct `depends_on` |
+| `SOURCE_DEPENDENCY_CYCLE` | A `depends_on` path returns to its starting Schema; reported on the closing edge |
+
+The check verifies authored provenance only. It selects no versions and adds no loader or runtime
+resolver. At runtime, DS-SCHEMA-002 enforces direct dependencies for staged Components and Rules
+over this same surface, and DS-SCHEMA-001 enforces acyclicity.
+
+## Contextual relationship target: loading_space
+
+The unquoted reserved keyword loading_space names the runtime-designated destination Space for
+this load. It is permitted only as a target in a relationships map, alone or within a target
+list alongside ordinary keyed targets. It cannot name a declaration, a relationship source, a
+relationship map entry, or a target in type/extends/source/target and other descriptor clauses.
+Quoted "loading_space" remains an ordinary key; the keyword is recognized through syntax, not
+by reinterpreting key text.
+
+```tdl
+relationships {
+  OfferedByHolonSpace -> loading_space
+}
+```
+
+Compilation preserves an explicit contextual target in LoaderRefRep. Canonical loader JSON uses
+{"$context": "loading_space"}, distinct from {"$ref": "loading_space"}, which is an ordinary
+keyed reference. The contextual form contains no $ref or other target identity. Decompilation
+restores the bare keyword only from that explicit marker; it never resolves a Space or guesses
+context from a key. Preserve target order and multiplicity through TDL/JSON conversion.
+
+The guest loader resolves the marker to the Space already designated for the executing load,
+including a staged keyless Space during bootstrap. Missing designation is an operational resolution
+error without key fallback. The parser creates/designates no Space, performs no lookup and acquires
+no descriptor. Normal relationship validation establishes the actual endpoint's validity. After
+resolution it is an ordinary bound reference subject to existing Commit/inverse/retry contracts,
+not a new HolonReference variant or persistent contextual relationship kind. See the
+[loader contract](../../holon-data-loader-design-spec.md#contextual-target-loading_space).
 
 A qualified relationship key has the form:
 
@@ -503,7 +622,39 @@ is an adapter operation performed before binding.
 Examples:
 
     IsValueRequired true
-    DefaultValue None
+    DefaultValue false
+    Binding enum("Version")
+    Digest bytes([0,255])
+    Labels ["Version","Lineage"]
+    Bindings [enum("Version"),enum("Lineage")]
+    Digests [bytes([1,2]),bytes([])]
+
+The enum(...) and bytes(...) forms are fixed literal syntax, not function calls,
+reference resolution, or schema-defined operators. Enum tokens require quoted strings.
+Byte payloads contain integer bytes in 0..255. Quoted strings, booleans, and signed
+64-bit integers retain their ordinary native representations. A plain [1,2] is always
+an integer array; [[1,2]] is an unsupported nested property array, not a bytes array.
+
+Lower enum("Version") to the JSON property value {"EnumValue":"Version"} and
+bytes([0,255]) to {"BytesValue":[0,255]}. Source arrays remain plain JSON lists of
+these scalar forms. These are the only reserved object-valued scalar forms in property
+source JSON; they have exactly one recognized key and the required scalar payload.
+No native ArrayValue envelope is authored in source JSON. Decompilation preserves the
+scalar distinction by emitting the explicit literal forms, without descriptor lookup.
+
+Parsing establishes representation. ValueType and ElementValueType subsequently
+establish conformance; they never cause string-to-enum or integer-array-to-bytes
+conversion. Unknown explicit enum tokens retain their spelling for membership findings.
+Existing bare key/reference spelling in a scalar property position denotes string key
+text, not an enum token or a resolved reference. Reference positions such as type,
+extends, value, and relationship targets keep their own existing rules. Enum variant
+declarations name descriptors and are not token-valued literal assignments.
+
+Property arrays contain homogeneous scalar literals and must be non-empty; omit an
+unpopulated property. Source-only conversion must not erase an explicit invalid empty
+array. bytes([]) is instead an unambiguous empty bytes scalar, allowed subject to scalar
+constraints. Relationship-target lists retain their distinct reference syntax. See the
+[Value Array source contract](../value-array-design-spec.md#tdl-and-json-import-literals).
 
 Inheritance policy is not a TDL property assignment. The kernel selects it
 from canonical relationship identity, so no TDL form may author, omit,
@@ -662,7 +813,7 @@ relationship (HolonType.TypeDescriptor)-[InstanceKeyRule]->(KeyRuleType.HolonTyp
   }
   source HolonType.TypeDescriptor
   target KeyRuleType.HolonType
-  deletion_semantic Allow
+  deletion_semantic enum("Allow")
 }
 
 ## 10.2 Definitional Relationship
@@ -725,7 +876,7 @@ relationship (Book.HolonType)-[Authors]->(Person.HolonType) {
     Constraints -> ZeroOrMore.CardinalityConstraint
     HasInverse -> AuthoredBy.InverseRelationshipType
   }
-  deletion_semantic Allow
+  deletion_semantic enum("Allow")
 }
 ```
 
@@ -800,7 +951,7 @@ inverse relationship (Schema)-[Components]->(TypeDescriptor) {
   }
   source Schema
   target TypeDescriptor
-  deletion_semantic Block
+  deletion_semantic enum("Block")
 }
 
 Rules:
@@ -819,7 +970,9 @@ Rules:
 - `DeletionSemantic` is required on every inverse relationship descriptor and is directional. It
   must be authored or completed independently of the paired declared relationship.
 
-`deletion_semantic` is valid only on relationship descriptors.
+`deletion_semantic` is valid only on relationship descriptors and requires an explicit
+EnumLiteral, such as deletion_semantic enum("Allow"). Bare enum-token operands must
+be migrated; the compiler does not infer EnumValue from a property name.
 
 ---
 
@@ -1144,7 +1297,7 @@ relationship (HolonType)-[ParentOf]->(HolonType) {
   extends DeclaredRelationshipType
   source HolonType
   target HolonType
-  deletion_semantic Allow
+  deletion_semantic enum("Allow")
   ordered
 }
 
@@ -1313,11 +1466,11 @@ diagnostics back to TDL locations, but it is not another semantic representation
 
 When parser output is submitted for Holon Loading, responsibility proceeds in this order:
 
-1. the existing Holon Loader resolves keyed references and constructs the staged holonic graph;
-2. the loader runs its final default-population and enum-materialization pass: normalize enum
-   defaults, attempt `WritableHolon::populate_defaults()`, then materialize enum properties.
-   Earlier attachment-time attempts may already have copied some defaults;
-3. materialization errors prevent commit from being called;
+1. the existing Holon Loader resolves keyed references and explicit loading_space targets against
+   the designated load context, then constructs the staged holonic graph;
+2. the loader retries ordinary `WritableHolon::populate_defaults()` after relationship
+   resolution; explicit literals and defaults already have their native representation;
+3. operational loading/default-population errors prevent commit from being called;
 4. commit invokes the shared Holon Validator; and
 5. commit persists nothing when blocking validation violations remain.
 
@@ -1357,7 +1510,7 @@ A TDL parser and lowerer must:
    cardinality, inverse pairing, and explicit unbounded maxima without semantic inference;
 7. preserve authored values and omissions, including explicit `DefinesInstanceTypeKind true`;
 8. lower `abstract` to `IsAbstractType true` without inferring an Instance TypeKind anchor;
-9. preserve reference keys for guest-side `LoaderReferenceResolution`; and
+9. preserve reference keys and explicit contextual targets for guest-side `LoaderReferenceResolution`; and
 10. limit host diagnostics to syntax and source-to-`LoaderRefRep` construction failures.
 
 The parser must not synthesize `DescribedBy`, `Extends`, `DefinesInstanceTypeKind`, legacy
@@ -1368,9 +1521,11 @@ vocabulary, Validation Schema extension holons, and `ValidationBindings` relatio
 authored and lowered as ordinary schema-backed holon content.
 
 When loading, the existing Holon Loader client serializes `LoaderRefRep` to the guest. Guest loader
-components resolve the staged graph, run loader-specific default materialization, and invoke
-commit. Commit orchestrates the reusable Holon Validator before persistence. The same validator is
-available outside the loader lifecycle, while descriptor-independent PVL remains a separate
+components resolve the staged graph, retry ordinary default population, and invoke
+commit. Native literal construction precedes descriptor resolution and copies no string
+or integer list into another representation based on a descriptor. Commit orchestrates
+the reusable Holon Validator before persistence. The same validator is available outside
+the loader lifecycle, while descriptor-independent PVL remains a separate
 Integrity-layer concern.
 
 The current Core Schema corpus is the acceptance fixture for this boundary. It explicitly authors
@@ -1410,7 +1565,7 @@ def relationship (TypeDescriptor)-[ComponentOf]->(Schema.HolonType) {
   }
   source TypeDescriptor
   target Schema.HolonType
-  deletion_semantic Block
+  deletion_semantic enum("Block")
 
   header {
     description: "Links a type descriptor to the schema that contains it."
@@ -1425,7 +1580,7 @@ inverse relationship (Schema.HolonType)-[Components]->(TypeDescriptor) {
   }
   source Schema.HolonType
   target TypeDescriptor
-  deletion_semantic Block
+  deletion_semantic enum("Block")
 }
 
 property Description.PropertyType {
@@ -1489,10 +1644,12 @@ This section provides a concise list of the rules used on decompile (from JSON->
 | `target` | On relationship descriptors, lower to `TargetType <TargetTypeKey>`. | Collapse the populated `TargetType` relationship when representable exactly. |
 | `instance_keyrule` | Lower the rule instance reference to `InstanceKeyRule` on a holon-type descriptor. The selected instance governs holons described by that descriptor. | Emit the selected instance reference through `instance_keyrule`. |
 | `rule_of` | On a generic `Constraint`, `ValidationRule`, or key-rule instance, lower the explicit Schema reference to its required `RuleOf` relationship. Never infer it from the containing file. | Collapse the required `RuleOf` occurrence on those instance families to `rule_of <SchemaKey>`. |
-| `relationships { ... }` | Resolve each map entry name through the describing type's effective relationship contract and lower its target keys to a populated descriptor relationship. `InstanceProperties` targets property keys; `InstanceRelationships` targets declared relationship keys. A declared relationship authors its inverse pairing as `HasInverse -> <InverseRelationshipKey>`. | Emit locally populated relationship target collections as map entries, preserving member names, complete target collections, and ordering when applicable. Emit declared-side `HasInverse`; do not emit a redundant inverse-side pairing clause. |
+| `loading_space` | Preserve an explicit contextual relationship target; canonical JSON uses {"$context": "loading_space"}. Resolve only in the guest loader against the runtime-designated Space. | Emit the bare keyword from the explicit marker; preserve an ordinary key named loading_space with quotes. |
+| `relationships { ... }` | Resolve each map entry name through the describing type's effective relationship contract and lower its ordinary keyed or explicit contextual targets to a populated descriptor relationship. `InstanceProperties` targets property keys; `InstanceRelationships` targets declared relationship keys. A declared relationship authors its inverse pairing as `HasInverse -> <InverseRelationshipKey>`. | Emit locally populated relationship target collections as map entries, preserving member names, complete target collections, and ordering when applicable. Emit declared-side `HasInverse`; do not emit a redundant inverse-side pairing clause. |
 | `header { ... }` | Lower header fields such as description/display fields/type plural metadata to descriptor properties.                                                                                                                                                                                            | Collapse header-shaped descriptor properties back into `header { ... }` whenever they are representable by the header surface; omit compiled-form duplicates that are fully implied by concise header syntax.                                                                                                                                                                                                                                                                          |
 | `cardinality` | Valid only on an explicit `CardinalityConstraint` instance. Lower the minimum and finite optional maximum to properties of that same instance; `*` omits its maximum property. It never creates a holon, key, ownership fact, or `Constraints` occurrence. | Collapse only an explicit cardinality-constraint instance whose bound properties can be represented exactly. Never emit it on a relationship declaration. |
-| `deletion_semantic` | Lower to the relationship descriptor property of the same semantic name.                                                                                                                                                                                                                         | Collapse the property back to the `deletion_semantic` clause on relationship descriptors only.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `deletion_semantic` | Lower its explicit enum literal to the corresponding EnumValue object on the relationship descriptor.                                                                                                                                                                                                                         | Collapse the property back to the `deletion_semantic` clause on relationship descriptors only.                                                                                                                                                                                                                                                                                                                                                                                         |
+| `enum("token")` / `bytes([0,255])` | Lower the explicit scalar literal to its EnumValue / BytesValue source JSON object without descriptor lookup. | Emit the matching explicit literal, preserving native kind, exact token spelling and byte payload. |
 | `ordered` / `duplicates` | Set the corresponding relationship Boolean properties to explicit `true`; preserve absent flags as omissions in `LoaderRefRep`. | Collapse true values back to presence-based flags; preserve explicit false values. |
 
 
@@ -1511,10 +1668,21 @@ Lexical conventions:
   `Description.PropertyType`.
 - `QuotedReference` means a JSON string containing a MAP key, required when the key contains
   whitespace.
-- `Reference` means either reference form; quoting does not change key identity.
+- `Reference` means either ordinary reference form; quoting does not change key identity.
+  The reserved bare token loading_space is excluded; quoted "loading_space" is an ordinary key.
+- `RelationshipTarget` additionally admits the explicit contextual loading_space keyword only
+  within a relationships map.
 - `DescriptorKey` means either a `Reference` or a fully qualified relationship key.
 - `Literal` means a JSON-style scalar literal accepted in descriptor-property assignments or
   header fields.
+- `StringLiteral` is a JSON quoted string; `IntegerLiteral` is a signed decimal integer
+  within the native signed 64-bit range. No floating-point property literal is supported.
+- `EnumLiteral` and `BytesLiteral` specify native scalar representation without descriptors.
+  Byte is an integer in 0..255; an empty ByteList denotes an empty bytes scalar.
+- `ArrayLiteral` preserves a homogeneous list of scalar literals. Recursive property
+  lists are not supported. Explicit empty property arrays fail the Value Array contract;
+  source-only conversion must not erase them. Metadata/header JSON syntax retains its
+  existing scope; it does not authorize arbitrary object-valued property assignments.
 - `Integer` means a non-negative base-10 integer literal.
 - `NL` means one or more line breaks.
 
@@ -1662,13 +1830,21 @@ TypeClause              ::= "type" DescriptorKey ;
 ExtendsClause           ::= "extends" DescriptorKey ;
 ValueClause             ::= "value" DescriptorKey ;
 PropertyAssignmentClause ::= Identifier PropertyValue ;
-PropertyValue           ::= Literal | DescriptorKey ;
+PropertyValue           ::= ScalarLiteral | DescriptorKey | ArrayLiteral ;
+ScalarLiteral           ::= StringLiteral | BooleanLiteral | IntegerLiteral
+                          | EnumLiteral | BytesLiteral ;
+BooleanLiteral          ::= "true" | "false" ;
+IntegerLiteral          ::= [ "-" ] Integer ;
+EnumLiteral             ::= "enum" "(" StringLiteral ")" ;
+BytesLiteral            ::= "bytes" "(" ByteList ")" ;
+ByteList                ::= "[" [ Byte { "," Byte } ] "]" ;
+ArrayLiteral            ::= "[" [ ScalarLiteral { "," ScalarLiteral } ] "]" ;
 SourceClause            ::= "source" DescriptorKey ;
 TargetClause            ::= "target" DescriptorKey ;
 InstanceKeyRuleClause   ::= "instance_keyrule" Reference ;
 CardinalityClause       ::= "cardinality" Integer ".." CardinalityMaximum ;
 CardinalityMaximum      ::= Integer | "*" ;
-DeletionSemanticClause  ::= "deletion_semantic" Reference ;
+DeletionSemanticClause  ::= "deletion_semantic" EnumLiteral ;
 
 RelationshipFlagClause  ::= "ordered"
                          | "duplicates" ;
@@ -1679,10 +1855,12 @@ RelationshipMap         ::= "relationships" "{" NL
 
 RelationshipAssignment  ::= Identifier "->" RelationshipTargets ;
 
-RelationshipTargets     ::= DescriptorKey
+RelationshipTargets     ::= RelationshipTarget
                          | "[" NL
-                             { DescriptorKey [ "," ] NL }
+                             { RelationshipTarget [ "," ] NL }
                            "]" ;
+
+RelationshipTarget      ::= DescriptorKey | "loading_space" ;
 
 QualifiedRelationshipKey ::= "(" DescriptorKey ")-[" Identifier "]->("
                               DescriptorKey ")" ;
@@ -1702,7 +1880,7 @@ HeaderBlock             ::= "header" "{" NL
                               { HeaderField NL }
                             "}" ;
 
-HeaderField             ::= Identifier ":" Literal ;
+HeaderField             ::= Identifier ":" PropertyValue ;
 ```
 ## Appendix C: Mechanical Decompile Keyword Selection
 
@@ -1816,7 +1994,7 @@ Recognized clause collapses include:
 | one `TargetType` target on relationship declarations | `target <ref>` |
 | Explicit `CardinalityConstraint` instance with finite bounds | `cardinality min..max` inside that `instance` declaration |
 | Explicit `CardinalityConstraint` instance with an omitted maximum | `cardinality min..*` inside that `instance` declaration |
-| `DeletionSemantic` | `deletion_semantic <value>` |
+| `DeletionSemantic` | `deletion_semantic enum("<token>")` |
 | explicit true `IsOrdered` | `ordered` |
 | explicit true `AllowsDuplicates` | `duplicates` |
 
@@ -1837,6 +2015,11 @@ Otherwise, `ComponentOf` must be preserved explicitly as a literal relationship.
 ### C.11 Literal Residue
 
 Any authored loader fact not consumed by a mechanically faithful concise rule must be emitted literally.
+
+Enum and bytes property literals retain their explicit forms even in literal fallback.
+An emitter must not turn an EnumValue into a quoted string or unwrap a BytesValue into
+an integer list. Their native distinctions are source facts, not descriptor-derived
+formatting choices.
 
 Literal residue includes:
 

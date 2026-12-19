@@ -56,6 +56,8 @@ nav:
       - Internationalization Design Spec: architecture/i18n-design-spec.md
       - Tiered AI Trust Model in the MAP: architecture/ai-architecture/3-tiered-ai-assistant-model.md
       - Knowledge Evolution Architecture: architecture/knowledge-evolution-architecture.md
+      - Holon Evolution Design Specification: architecture/holon-evolution-design-spec.md
+      - Holon Evolution Implementation Plan: architecture/holon-evolution-impl-plan.md
 
   - Client Security:
       - Client Security Design Specification: security/map-client-security-design-spec.md
@@ -152,7 +154,9 @@ nav:
       - Peer Validation Language (PVL) Design Spec: validation/pvl-design-spec.md
       - Dependency Gravity: validation/dependency-gravity.md
       - First-Class Definitional Constraints Documentation Plan: validation/definitional-constraints-docs-impl-plan.md
+      - Commit Validation Delivery Closeout: validation/commit-validation-closeout.md
       - Commit Validation Implementation Plan: validation/commit-validation-impl-plan.md
+      - Validation Obligation Status: validation/validation-obligation-status.md
       - PVL Implementation Plan: validation/pvl-impl-plan.md
 
   - Holon Loader Spec: holon-data-loader-design-spec.md

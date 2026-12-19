@@ -60,7 +60,7 @@ The normative rule changes concern lifecycle validation (Sections 9, 10.2, 11, a
 The normative changes concern the SmartLink envelope work in PR 6:
 
 - Pinned ActionHash-only SmartLink endpoint forms and distinguished endpoint identity failures from Tag v1 grammar failures (Section 8.3).
-- Made SmartLink create and delete dependency behavior explicit: creates resolve no dependencies, and a `StoreRecord::DeleteLink` resolves its exact target action with `must_get_action` without re-validating the target tag (Section 9).
+- Made SmartLink create and delete dependency behavior explicit: creates originally resolved no dependencies (superseded by the required-root contract in Sections 8.3 and 9), and a `StoreRecord::DeleteLink` resolves its exact target action with `must_get_action` without re-validating the target tag (Section 9).
 - Added `InvalidLinkDeleteTarget` and `MAP-PVL-2004` so a link-delete target action-kind failure has a deterministic PVL result (Sections 10.2 and 14).
 - Corrected and hardened the Tag v1 codec-error mapping: invalid UTF-8 in a canonical key maps to `CanonicalKey`, the codec separates encode and decode errors, and its typed structural positions are projected into `PvlField` by one shared pure-core mapper (Section 10.3).
 
@@ -426,11 +426,19 @@ Violation:
 
 ## 6.6 Collection Values
 
-Where native property arrays or collections are supported:
+The target native representation is BaseValue::ArrayValue(ValueArray), with
+homogeneous typed vectors of string, Boolean, integer, enum-token, or bytes scalars.
+PropertyValue remains an alias for BaseValue. See the
+[Value Array contract](../type-system/value-array-design-spec.md).
+
+For native property arrays:
 
     MAX_COLLECTION_ITEMS = 1_024
 
-A collection must not contain more than 1,024 elements.
+A populated property array must be non-empty and must not contain more than 1,024
+elements. Empty arrays may decode structurally but are invalid property values;
+PVL does not silently omit them or mutate the property map. Requiredness of absent
+properties remains descriptor-dependent.
 
 Each element must independently satisfy its scalar or byte-value limit.
 
@@ -453,7 +461,11 @@ Violations:
         item_index,
     }
 
-Grounding note (v0.2): the current `PropertyValue` (`BaseValue`) has no collection variant, so these rules are satisfied by construction and require only regression tests until a collection representation is introduced.
+The typed native variants exclude heterogeneous arrays by construction. Malformed
+wire/input shapes must fail explicitly; scalar limits and collection-count checks
+still execute over every actual array. Reuse the stable native diagnostic registry,
+with element indexes where applicable. Array constraint evaluation remains separate
+from these representation checks.
 
 ---
 
@@ -478,7 +490,9 @@ Violation:
 
 If the current `PropertyValue` model cannot represent nested values, this limit is satisfied by construction and requires only a regression test.
 
-Grounding note (v0.2): verified — `BaseValue` is scalar-only, so value depth is fixed at 1 today. The depth-2 allowance is reserved headroom for a future collection representation.
+The native ValueArray variants contain scalar wrappers and cannot contain another
+ValueArray. A bytes scalar's byte vector does not add a value-nesting level.
+Validate malformed external representations before accepting a native value.
 
 ---
 
@@ -666,6 +680,43 @@ Violations:
 
 ---
 
+### 8.3.1 Required target lineage root
+
+Every decoded SmartLink supplies `target_lineage_root`, direction, own target binding and, for an inverse, paired forward target binding.
+The storage specification encodes the indicators in one post-prefix flags byte and
+includes a root hash only when distinct from the target; omission means target=self-root.
+Bit 5 is the inverse's paired declared target binding; declared links require canonical zero.
+Bits 6–7 remain reserved. Structural validation rejects noncanonical use without resolving descriptors.
+Paired-forward Lineage does not require this inverse's exact target to be a root: its own binding
+and target record govern that existing check. No new PVL source-record dependency is added.
+PVL validates canonical conditional encoding, reserved bits, native ActionHash shape
+and agreement with the exact target's lineage. For local targets, the Integrity
+adapter obtains one `must_get_valid_record(target)` dependency and establishes that
+it is a HolonNode. Its Create action identifies its own root; its Update action
+identifies the root through `original_action_address`. Existing HolonNode lifecycle
+validation establishes the latter's root validity; no ancestry traversal is needed.
+
+The adapter supplies these authoritative facts to the pure validator. A mismatch
+uses `InvalidSmartLinkTargetLineage` (`MAP-PVL-2005`); a non-HolonNode target
+also violates this invariant. A Lineage-bound target must itself be the root;
+a Version binding may name the root exactly or a successor. PVL does not select a
+version or infer binding from root equality. Unavailable dependencies remain
+UnresolvedDependencies. Root correctness is structural, not relationship authority,
+selection policy or a comparison against coordinator cache state. The same check
+applies to declared and inverse links. The root is scoped to the target's Space;
+local Commit supports local endpoints and requires no cross-Space lineage traversal.
+External routing does not authorize substituting local-Space metadata for a remote
+target's root.
+
+Commit's existing descriptor-aware validation/preparation establishes agreement of
+name, direction, own binding, inverse paired-forward binding, endpoint compatibility and the paired inverse with the
+applicable relationship descriptors. These fields are derived, not accepted as
+unchecked caller assertions. Descriptor-level validation checks actual link metadata against
+these contracts, including supplied persisted links within its assessment scope; construction
+from a descriptor alone does not satisfy this obligation. Descriptor-aware peer validation is not part of the design;
+descriptor-independent PVL cannot prove that arbitrary peer-authored flags agree
+with a descriptor. No descriptor lookup dependency is added to this PVL path.
+
 ## 8.4 Canonical Key Values
 
     MAX_CANONICAL_KEY_BYTES = 256
@@ -748,7 +799,7 @@ Descriptor-independent PVL v1 has no runtime dependency counter. Its closed oper
 | Create `HolonNode` | 0 |
 | Update `HolonNode` | 1 |
 | Delete `HolonNode` | 1 |
-| Create SmartLink (declared or inverse) | 0 |
+| Create SmartLink (declared or inverse, local target) | 1 |
 | Delete SmartLink (`RegisterDeleteLink` / `StoreRecord::DeleteLink`) | 0 / 1 |
 
 The bound is per validation call, not per logical write. One authored update reaches validation through several flattened operations, each validated independently and usually by a different authority; each call follows its own zero-or-one-dependency path.
@@ -782,7 +833,7 @@ Choose by whether the target is a structural parent:
 
 - **Update target** — the lineage root is the structural parent of every version in its lineage, so use `must_get_valid_record`. Root-addressing bounds the induction at exactly one hop, and a lineage must not be rooted at an entry the network reports invalid.
 - **Delete target** — a delete names one exact version, asserts no lineage, and carries no structure forward, so use `must_get_action`.
-- **SmartLink create** — the complete tag and endpoint identities are carried by the operation. PVL resolves no endpoint existence dependencies; it validates only their exact native forms.
+- **SmartLink create** — for a local target, use `must_get_valid_record` on the exact target to establish HolonNode identity and validate required target lineage metadata against its native action. No second root dependency or graph traversal is needed.
 - **SmartLink delete** — `RegisterDeleteLink` already carries the original `CreateLink` and resolves no dependency. `StoreRecord::DeleteLink` uses `must_get_action` to establish that the exact named target is a `CreateLink`; the target's scoped link type then selects the applicable validator rather than constituting a second target-validity axis. Neither form deserializes a record or re-validates the target tag, whose structural validity was established at creation.
 
 In both cases the rule reads the target's entry type from its **action**. Lifecycle validation must not deserialize the target entry. The entry's own validity was established when it was authored, and decoding it again pays up to `MAX_HOLON_NODE_BYTES` of work per validated operation to learn a fact the action already carries — which is exactly the multiplication the Section 12.2 acceptance rule forbids.
@@ -1021,6 +1072,10 @@ Deleting a non-root version is structurally valid. Whether a given version *shou
 
 ### Invalid link delete target
 
+    InvalidSmartLinkTargetLineage {
+        reason: String, // Diagnostic-only: non-HolonNode target or root mismatch
+    }
+
     InvalidLinkDeleteTarget {
         expected_target_kind: String,
         actual_target_kind: String,
@@ -1072,9 +1127,15 @@ To keep messages stable, use typed malformed reasons:
         PayloadFlags,
         OutboundProxyId,
         OccurrenceId,
+        TargetLineageRoot,
         PropertySectionType,
         PropertySection,
     }
+
+`TargetLineageRoot` names missing/truncated root metadata when explicitly flagged; malformed native
+root hash encoding uses `InvalidSmartLinkEndpoint` with endpoint `target_lineage_root`.
+The `InvalidSmartLinkTargetLineage.reason` field is diagnostic-only and does not
+change its deterministic message/code.
 
 `PropertySection` covers all section-level framing failures (declared length and boundary crossing), matching the codec's single `SectionBoundaryCrossing` error; it is not split into a separate length field.
 
@@ -1415,6 +1476,7 @@ Persistent reporting, metrics, or governance escalation belongs to coordinator o
 | `MAP-PVL-2002` | `InvalidSmartLinkEndpoint` |
 | `MAP-PVL-2003` | `UnsupportedSmartLinkEndpointKind` |
 | `MAP-PVL-2004` | `InvalidLinkDeleteTarget` |
+| `MAP-PVL-2005` | `InvalidSmartLinkTargetLineage` |
 | `MAP-PVL-2101` | `EmptyRelationshipName` |
 | `MAP-PVL-2102` | `InvalidRelationshipName` |
 | `MAP-PVL-2103` | `RelationshipNameTooLong` |
@@ -1450,9 +1512,12 @@ Status of the pre-implementation decisions, updated for v0.7 after integration r
 1. Confirm the proposed numeric limits against real serialized fixtures.
    **Initially measured** (Section 12.4). Entry-level limits pass the acceptance rule against the core-schema corpus. Tag measurements used the superseded encoding; ratification requires re-measurement with the shared Tag v1 encoder, published as a committed reproducible artifact, and coverage of representative content holons.
 2. Confirm whether property collections currently exist in `PropertyValue`.
-   **Resolved.** They do not: `PropertyValue = BaseValue` has five scalar variants. Section 6.6 is satisfied by construction.
+   **Resolved target.** PropertyValue remains BaseValue and adds a typed ValueArray
+   variant. Section 6.6 applies to populated arrays; implementation delivery is
+   tracked separately in the Commit Validation implementation plan.
 3. Confirm whether nested values are representable at all.
-   **Resolved.** They are not. Section 6.7 is satisfied by construction.
+   **Resolved target.** Nested value arrays remain unrepresentable because ValueArray
+   contains only scalar wrappers. Section 6.7 retains its structural boundary.
 4. Confirm the exact canonical property-name validation already provided by `PropertyName`.
    **Resolved.** `PropertyName(pub MapString)` is a thin wrapper with no validating constructor; PVL implements the Section 5.3 rules itself. Fixtures must confirm that existing core-schema names pass them.
 5. Confirm the current SmartLink tag fields and serialized size.
@@ -1475,7 +1540,7 @@ Status of the pre-implementation decisions, updated for v0.7 after integration r
     All are consumed by `holons_guest_integrity` (substrate adapter) and coordinator preflight (Section 3.3). Note: adding the `HolonError::PvlViolation` variant fans out to the existing exhaustive `HolonError` consumers — `HolonErrorKind` and its `From<&HolonError>` mapping, the `From<HolonError> for ResponseStatusCode` classification, and the hand-maintained `HolonErrorWire` TypeScript SDK mirror.
 
 11. Confirm SmartLink envelope mapping, endpoint forms, and delete-target behavior.
-    **Resolved.** The codec separates encode and decode errors and owns typed structural positions; `pvl_validation` owns the one exhaustive decode-error-to-PVL mapper. SmartLink bases, Holochain link targets, and present outbound proxies are ActionHash identities. Create validation resolves no dependencies. `RegisterDeleteLink` carries a resolved `CreateLink`; `StoreRecord::DeleteLink` uses `must_get_action` to establish the target action kind, after which scoped link type selects the validator. Neither form re-validates the original tag (Sections 8.3, 9.2, and 10.3).
+    **Resolved.** The codec separates encode and decode errors and owns typed structural positions; `pvl_validation` owns the one exhaustive decode-error-to-PVL mapper. SmartLink bases, Holochain link targets, and present outbound proxies are ActionHash identities. Create validation acquires the exact local target's valid record to check required lineage-root metadata. `RegisterDeleteLink` carries a resolved `CreateLink`; `StoreRecord::DeleteLink` uses `must_get_action` to establish the target action kind, after which scoped link type selects the validator. Neither form re-validates the original tag (Sections 8.3, 9.2, and 10.3).
 
 12. Confirm whether PVL v1 needs a runtime dependency counter.
     **Resolved in v0.7: no.** Every v1 operation has a closed zero-or-one dependency path, and exact-call-count adapter tests pin the structural bound. The former limit constant, violation variant, and `3001` code are removed from the active pre-release contract. Any future composed or data-driven dependency rule must introduce an explicit budget before activation (Section 9.1).

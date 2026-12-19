@@ -50,13 +50,14 @@ explicit evidence that the completed persistence effects cannot change prepared
 descriptor products. The verdict is produced by persistence orchestration, not a
 caller-selected exemption. Missing or malformed evidence requires reset whenever
 persistence may have occurred. A demonstrably empty attempt and semantic rejection
-before persistence preserve the Session. Incomplete or uncertain persistence
-conservatively resets: successfully written nodes or relationships are not rolled
-back. A relationship-only retry can have effects without adding a SavedHolons member.
+before persistence preserve the Session. Confirmed whole-call rollback also preserves it and
+adopts no provisional guest products. An unknown persistence outcome conservatively resets;
+a lost response is not proof of rollback. A successful relationship-only Commit can have
+effects without adding a SavedHolons member.
 
 Descriptor semantics owns the relationship-input inventory used by this verdict.
 Effect accounting covers both physical SmartLink directions and the complete
-Nursery persistence scope, including previously committed retry participants.
+Nursery persistence scope, including all participants in the successful call.
 Any potentially affecting write can reset the whole Session without inspecting
 which registry entries depend on it. The predicate adds no descriptor acquisition,
 storage read, or inheritance traversal.
@@ -178,3 +179,49 @@ identity, and memo recovery within that scope are specified in
 Ordinary separate reads have no operation-wide snapshot guarantee. An operation
 requiring stable prepared inputs must capture them explicitly; automatic wrapper
 recovery alone does not provide that guarantee.
+
+## Independent lineage resolution state
+
+The [Lineage Resolution
+Registry](../architecture/holon-evolution-design-spec.md#4-lineage-resolution-registry) is
+derived Space/access-context state retaining selected exact identities or successful absence. It
+has evolutionary evidence invalidation and freshness checks; it is not a prepared descriptor
+product or a replacement for this Session's adopted-result contract. The Space retains its
+transient registry holon in a separate dedicated long-lived transaction. Domain transaction
+completion and this Session's retirement do not dispose that owner. Existing multi-owner
+transport carries its transaction state alongside the executing transaction, preserving reference
+ownership and using existing return hydration. Existing Commit responses identify the affected
+lineages for targeted invalidation; unaffected entries remain. No whole-registry reset or
+registry-specific publication/retry protocol is introduced.
+
+The Lineage Registry's transport coverage and per-entry adoption are distinct from the descriptor
+registry's Commit-specific exact-product return contract. Carry this owner when guest resolution
+requires it; reconcile each determination under its captured host revision and current access
+context after persistence invalidation. Do not replace the live registry snapshot wholesale.
+An obsolete return cannot undo a host invalidation, including after an entry has been removed.
+Rejecting optional registry installation leaves a valid exact-reference result intact and adds no
+read retry, retargeting or new result-publication mechanism.
+
+Selection observations have a configurable Space-wide maximum age, default 90 seconds, separate
+from relationship membership policies. Local persistence still invalidates only affected lineages
+immediately. RequireFresh bypasses selection reuse; a Fresh membership fetch alone does not.
+The host measures age monotonically, omits expired entries at dispatch, and carries remaining
+lifetime without rejuvenation. Echoes retain their original observation basis; genuinely refreshed
+or new guest results are conservatively dated from host dispatch. Host adoption must pass both
+age and per-entry revision checks. A long request may return valid exact results while expired
+registry returns are discarded without read retry or Commit replay. Commit's affected physical
+relationship-bucket list separately drives targeted membership invalidation after successful writes.
+Confirmed rollback imports no provisional effects and requires no write-driven invalidation. If a response/effect list is unavailable after possible writes, clear retained membership
+for that Space and fence older fetches; do not infer no writes or replay Commit. This does not
+replace targeted Lineage Registry invalidation or the descriptor Session reset contract. See
+[registry freshness](../architecture/holon-evolution-design-spec.md#62-remote-activity-and-freshness).
+
+Registry invalidation does not retarget existing exact references, retire an EHD or Visualizer
+result, or reset physical relationship membership. Session retirement alone does not force
+membership retrieval. Cached stored occurrence evidence may outlive a lineage determination,
+but ordinary navigation reapplies selection on each read through the registry. Membership TTL
+does not freeze previously selected versions. Local occurrence writes separately update or
+invalidate affected physical buckets; Session retirement is not a substitute. Already returned
+results remain pinned. RequireFresh bypasses occurrence/selection reuse where necessary. Runtime-space termination disposes the registry. Concrete placement and
+coordination follow the Holon Evolution implementation plan without adding a public transaction
+lifecycle.
