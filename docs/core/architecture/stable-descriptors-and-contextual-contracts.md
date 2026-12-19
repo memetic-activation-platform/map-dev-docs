@@ -1,8 +1,8 @@
 # Stable Descriptors and Contextual Contracts
 
 Status: architectural pattern and modeling guidance. Component specifications
-own their concrete contracts; the examples below do not establish new Core types
-or imply implementation of the proposed capabilities.
+own their concrete contracts. This document introduces no Core types and does
+not define component implementation status.
 
 ## Intent
 
@@ -79,8 +79,9 @@ separates a shared context, a participant's contextual involvement, and the
 participant itself. Facts about involvement belong to a role holon rather than
 being confused with intrinsic properties of the participant.
 
-It exposes a related modeling choice, but its current template proposal and
-the fixed binding model are not identical. The Participation template produces
+The linked document is an exploratory concept, not an active schema specification
+or a prerequisite for this pattern. Its template proposal and the fixed binding
+model are not identical. The Participation template produces
 concrete domain-owned descriptors with explicit endpoint contracts; it does not
 require generic Core Participation or ParticipantRole types. Reusing a template
 reuses a schema-authoring structure. Parameterizing fixed descriptors reuses a
