@@ -3,8 +3,8 @@
 **Assessment date:** December 20, 2026  
 **Purpose:** December solstice / Q4 2026 closeout; cumulative delivery, including earlier quarters.  
 **Tracking:** [DevDocs issue #135](https://github.com/memetic-activation-platform/map-dev-docs/issues/135)  
-**Implementation snapshot:** map-holons main at [`d7bc24d2c34fe4ce39b565b5405275ed5895d0d7`](https://github.com/evomimic/map-holons/blob/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7). The GitHub main SHA matched the locally inspected origin/main; the working checkout is an older feature branch and was not used as the delivery baseline.  
-**Design snapshot:** map-dev-docs [`f12031809f86e43cd779fc39fc6251d5d7a8cb6f`](https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f).
+**Implementation snapshot:** map-holons main at [`d7bc24d2c34fe4ce39b565b5405275ed5895d0d7`](https://github.com/evomimic/map-holons/commit/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7). The GitHub main SHA matched the locally inspected origin/main; the working checkout is an older feature branch and was not used as the delivery baseline.  
+**Design snapshot:** map-dev-docs [`f12031809f86e43cd779fc39fc6251d5d7a8cb6f`](https://github.com/memetic-activation-platform/map-dev-docs/commit/f12031809f86e43cd779fc39fc6251d5d7a8cb6f).
 
 ## Finding
 
