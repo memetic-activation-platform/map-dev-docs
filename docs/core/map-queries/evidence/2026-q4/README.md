@@ -11,6 +11,7 @@ These AI-generated graphics are explanatory artifacts. The closeout record, merg
 | Artifact | Purpose |
 | --- | --- |
 | [Delivery dashboard](delivery-dashboard.png) | Core query runtime — foundation delivered: 6/6 foundational slices complete (100.0%); filtering 5/7 (71.4%); correlation 2/4 (50.0%). |
+| [Query expressions and delivery status](query-expression-delivery-status.png) | Focused collection → expression → collection model, complete expression family and cumulative status; Bind seeds records, ExtendBindings expands, DistinctBindings deduplicates assignments. |
 | [Terminology](query-terminology.png) | Query, expressions, QueryDance, QuerySubTree, execution and data relationships. |
 | [Delivery status](delivery-status.png) | Delivered versus planned capabilities; QuerySubTree schema versus execution. |
 | [Book/author/city walkthrough](book-author-city-walkthrough.png) | Clara lives in Lyon; 2 books → 4 author assignments → 3 qualifying triples. |
@@ -39,4 +40,10 @@ The book-first and author-first plans agree on the example’s matches under the
 
 ## Artifact validation and provenance
 
-The PNGs are retained from supporting asset commit `b813106408ffe5e078604bc8d9dd5d641b8e3655`; their wording/diagrams simplify the model and do not override the surrounding closeout text. The GQL text artifact was repaired during integration to match the shown MATCH/WHERE/RETURN query (the initial generated text file was invalid). The dashboard metadata records slice inventories, not a test coverage or effort metric. Later implementation should update the forward plan rather than reinterpret these images as live status.
+The original seven PNGs are retained from supporting asset commit `b813106408ffe5e078604bc8d9dd5d641b8e3655`; their wording/diagrams simplify the model and do not override the surrounding closeout text. The GQL text artifact was repaired during integration to match the shown MATCH/WHERE/RETURN query (the initial generated text file was invalid). The dashboard metadata records slice inventories, not a test coverage or effort metric. Later implementation should update the forward plan rather than reinterpret these images as live status.
+
+The expression-status companion was generated with the built-in imagegen tool on
+December 20 from the design spec’s status-independent expression model, using the
+December 19 delivery snapshot. It clarifies the operations underlying Bind,
+ExtendBindings and DistinctBindings. It supplements the original seven artifacts;
+the design spec retains its status-independent image.

@@ -83,11 +83,26 @@ separately, not a reduction of the completed six-slice foundation. See the
 
 ## Infographic archive
 
-All seven final images are stored locally in [the artifact index](evidence/2026-q4/README.md).
+The seven original images and the focused expression-status companion are stored
+locally in [the artifact index](evidence/2026-q4/README.md).
 They are explanatory snapshots subordinate to the normative specifications and
 verified implementation, not new authorities. In particular, a type declaration
 does not establish executable behavior, and a GQL illustration is not an
 implemented language front end.
+
+### Query expressions and delivery status
+
+![QueryExpression model with cumulative delivery status](evidence/2026-q4/query-expression-delivery-status.png)
+
+This focused companion adds the December 19 cumulative status to the
+[design spec’s status-independent expression model](query-engine-design-spec.md#initial-expression-set).
+Bind seeds binding records from input holons; ExtendBindings expands from a bound
+holon while retaining prior assignments; DistinctBindings compares complete
+assignments to remove duplicate binding records. Bind and ExtendBindings are
+delivered; DistinctBindings execution remains planned. Single-source Project is
+delivered while binding-source Project remains planned. QuerySubTree’s schema is
+delivered while composite execution remains planned. Filter’s core predicates are
+delivered; Like and MatchesRegex remain planned.
 
 ### Terminology and delivery boundaries
 
