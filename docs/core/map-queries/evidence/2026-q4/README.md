@@ -14,7 +14,7 @@ These AI-generated graphics are explanatory artifacts. The closeout record, merg
 | [Query expressions and delivery status](query-expression-delivery-status.png) | Focused collection → expression → collection model, complete expression family and cumulative status; Bind seeds records, ExtendBindings expands, DistinctBindings deduplicates assignments. |
 | [Query engine and QueryDance delivery status](query-engine-and-querydance-delivery-status.png) | Delivered direct/adapter routes and runtime foundation; QRY5 composite execution and QRY6 invocation binding/save/replay remain unfinished. |
 | [Terminology](query-terminology.png) | Query, expressions, QueryDance, QuerySubTree, execution and data relationships. |
-| [Delivery status](delivery-status.png) | Delivered versus planned capabilities; QuerySubTree schema versus execution. |
+| [Delivery status](delivery-status.png) | Combined definition/execution/collection model and delivery status, with the Entry block removed; invocation routes are covered by the focused engine/QueryDance companion. |
 | [Book/author/city walkthrough](book-author-city-walkthrough.png) | Clara lives in Lyon; 2 books → 4 author assignments → 3 qualifying triples. |
 | [Execution order comparison](execution-order-comparison.png) | Book-first versus author-first binding evolution and scope caveats. |
 | [Declarative intent and plans](declarative-intent-and-plans.png) | Today’s authored plans versus planned GQL compiler/optimizer. |
@@ -41,7 +41,7 @@ The book-first and author-first plans agree on the example’s matches under the
 
 ## Artifact validation and provenance
 
-The original seven PNGs are retained from supporting asset commit `b813106408ffe5e078604bc8d9dd5d641b8e3655`; their wording/diagrams simplify the model and do not override the surrounding closeout text. The GQL text artifact was repaired during integration to match the shown MATCH/WHERE/RETURN query (the initial generated text file was invalid). The dashboard metadata records slice inventories, not a test coverage or effort metric. Later implementation should update the forward plan rather than reinterpret these images as live status.
+The original seven-image baseline comes from supporting asset commit `b813106408ffe5e078604bc8d9dd5d641b8e3655`. Six baseline PNGs remain unchanged; `delivery-status.png` was replaced on December 20 with the approved simplified version removing the Entry block. The original remains in Git history. Their wording/diagrams simplify the model and do not override the surrounding closeout text. The GQL text artifact was repaired during integration to match the shown MATCH/WHERE/RETURN query (the initial generated text file was invalid). The dashboard metadata records slice inventories, not a test coverage or effort metric. Later implementation should update the forward plan rather than reinterpret these images as live status.
 
 The expression-status companion was generated with the built-in imagegen tool on
 December 20 from the design spec’s status-independent expression model, using the

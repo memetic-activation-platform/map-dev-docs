@@ -21,7 +21,7 @@ composite execution, invocation binding/replay or every intended operation exist
 | Latest query capability merge | [`8d84bbd`](https://github.com/evomimic/map-holons/commit/8d84bbd62899b8b566890b8ab9af3c49ab2a96e6), C2 / PR #911, December 13, 2026 |
 | Integration follow-ups | PR #910 hardened graph-only relationship removal / saved lifecycle; PR #915 added static schema-reference checks. Neither adds a remaining query slice. |
 | Original plan and estimates | [Pre-reset plan snapshot](queries-impl-plan-history-2026-12-19.md), including checkpoints, accepted decisions, estimates and dated adjustments |
-| Graphics provenance | Seven conversation-generated explanatory images from [asset commit `b813106`](https://github.com/memetic-activation-platform/map-dev-docs/commit/b813106408ffe5e078604bc8d9dd5d641b8e3655), integrated here with metadata and repaired copyable GQL |
+| Graphics provenance | Seven conversation-generated explanatory images from [asset commit `b813106`](https://github.com/memetic-activation-platform/map-dev-docs/commit/b813106408ffe5e078604bc8d9dd5d641b8e3655), integrated with metadata and repaired copyable GQL; combined delivery diagram simplified December 20 and two focused status companions added |
 
 The latest runtime main CI [run 50381980727](https://github.com/evomimic/map-holons/actions/runs/50381980727)
 passed fmt, light, all three heavy shards and the aggregate gate; **dance was
@@ -83,7 +83,8 @@ separately, not a reduction of the completed six-slice foundation. See the
 
 ## Infographic archive
 
-The seven original images and the two focused delivery-status companions are stored
+The seven-image baseline, with its combined delivery diagram simplified, and two
+focused delivery-status companions are stored
 locally in [the artifact index](evidence/2026-q4/README.md).
 They are explanatory snapshots subordinate to the normative specifications and
 verified implementation, not new authorities. In particular, a type declaration
@@ -123,7 +124,11 @@ retains its status-independent execution model.
 
 ![Query terminology](evidence/2026-q4/query-terminology.png)
 
-![Delivered and planned query capabilities](evidence/2026-q4/delivery-status.png)
+![Query definitions, execution, collections and cumulative delivery status](evidence/2026-q4/delivery-status.png)
+
+The combined diagram omits the former Entry block; the focused engine/QueryDance
+companion above covers invocation routes. Its December 19 delivery snapshot is
+unchanged.
 
 QueryDance is the delivered adapter into the same direct engine. QuerySubTree's
 schema is delivered while composite execution remains QRY5. Single-source
