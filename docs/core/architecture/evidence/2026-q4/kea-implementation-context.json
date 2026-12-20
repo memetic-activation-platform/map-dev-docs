@@ -1,0 +1,25 @@
+{
+  "title": "KEA implementation",
+  "subtitle": "Cumulative Q4 closeout · December 20, 2026 · From individual holons to coordinated knowledge evolution",
+  "holon_evolution_source": "holon-evolution-delivery-data.json",
+  "architecture_source": "docs/core/architecture/knowledge-evolution-architecture.md#17-subordinate-design-specifications",
+  "focus": {"id": "KEA-01", "title": "Holon Evolution", "description": "Independent versioning and resolution", "scope": "The percentages below measure this implementation plan only."},
+  "broader_context": "Coordinated Evolutionary Units, knowledge artifacts, releases and pull-based adoption extend beyond this plan.",
+  "delivery_heading": "Explicit resolution is delivered; ordinary navigation integration remains incomplete.",
+  "broader_capabilities": [
+    {"id": "KEA-02", "title": "Knowledge artifact composition", "description": "Stewardship anchors, exact working compositions and nested artifacts.", "status": "Planned capability"},
+    {"id": "KEA-03", "title": "Merge & reconciliation", "description": "Multi-parent authoring, content merging and conflict-resolution tools.", "status": "Planned authoring"},
+    {"id": "KEA-04", "title": "Publication & release", "description": "Atomic publication exists; artifact release governance remains planned.", "status": "Publication substrate delivered"},
+    {"id": "KEA-05", "title": "Compatibility & evolution analysis", "description": "Change impact, migrations and dependent-relative compatibility.", "status": "Planned capability"},
+    {"id": "KEA-06", "title": "Dependency & adoption", "description": "Explicit pull-based adoption into new dependent versions.", "status": "Planned workflow"},
+    {"id": "KEA-07", "title": "Knowledge mappings & commoning", "description": "Versioned correspondences between independently evolving meanings.", "status": "Planned capability"}
+  ],
+  "limits": [
+    "The 40.0 percent is 2 of 5 named Holon Evolution increments, not 40 percent of KEA.",
+    "KEA-02–KEA-07 describe broader target capabilities; existing reusable substrate does not establish their complete delivery.",
+    "EU configuration materialization remains planned and has no completion percentage in this dashboard.",
+    "The three headline cards retain their existing inventories and counts. Selected prerequisites remain separate from IE1–IE5.",
+    "KEA family labels express scope, not a mandatory implementation sequence or seven equal-sized units.",
+    "No new runtime test run or design change; the prior dated delivery baseline is retained."
+  ]
+}
