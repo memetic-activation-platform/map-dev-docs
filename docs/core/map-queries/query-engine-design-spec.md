@@ -84,6 +84,12 @@ ExecutionInstance
   ExecutionResult -> HolonCollection?
 ```
 
+![Reusable Query and QueryExpression definitions versus per-invocation ExecutionInstance and QueryExpressionExecution records; runtime records refer back to their definitions and hold context, status, inputs and results.](images/query-definitions-and-runtime-state.png)
+
+*Reusable definitions describe the query and its expression steps. Each invocation
+creates separate execution records for its focal space, execution status, inputs,
+results and runtime bindings; those values are not written onto the definitions.*
+
 `ExecutionInstance.FocalSpace` is transient per-invocation context, required
 exactly once, and is not saved on `Query` or a `QueryExpression`. It is local
 to `SeedHolons` scope in this version; it is not the future multi-space
