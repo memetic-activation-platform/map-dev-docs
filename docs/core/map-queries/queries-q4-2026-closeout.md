@@ -2,9 +2,11 @@
 
 Status: documentation checkpoint recorded December 19, 2026, under
 [DevDocs #128](https://github.com/memetic-activation-platform/map-dev-docs/issues/128).
-This closes out the old delivery-plan presentation, not the quarter before its
-calendar end and not all intended query capabilities. Later deliveries belong in
-the [forward implementation plan](queries-impl-plan.md); keep this snapshot dated.
+MAP quarters follow the equinoxes and solstices: Q4 runs from the September
+equinox to the December Solstice. This closes out the old delivery-plan
+presentation at a checkpoint before that solstice; it does not mark all intended
+query capabilities complete. Later deliveries belong in the
+[forward implementation plan](queries-impl-plan.md); keep this snapshot dated.
 
 **Core query runtime — foundation delivered.** Six of six foundational slices
 are complete: QRY0, QRY1, QRY2 and QRY4a–c. This recognizes reusable definitions,
@@ -47,7 +49,7 @@ dates, not issue-closure dates; several old issues were closed later as cleanup.
 | --- | --- | --- | --- |
 | QRY0 | Independently owned Query schema and separate QueryDance adapter schema | [#648](https://github.com/evomimic/map-holons/pull/648), [#650](https://github.com/evomimic/map-holons/pull/650), August 18 | Before Q4 |
 | QRY1 | Definition/runtime-state separation, direct and Dance execution scaffold | [#712](https://github.com/evomimic/map-holons/pull/712), September 21 | Before Q4 |
-| QRY2 | SeedHolons, descriptor-validated Expand and linear Next chaining | [#727](https://github.com/evomimic/map-holons/pull/727), [#729](https://github.com/evomimic/map-holons/pull/729), [#731](https://github.com/evomimic/map-holons/pull/731), September 26–27 | Before Q4 |
+| QRY2 | SeedHolons, descriptor-validated Expand and linear Next chaining | [#727](https://github.com/evomimic/map-holons/pull/727), [#729](https://github.com/evomimic/map-holons/pull/729), [#731](https://github.com/evomimic/map-holons/pull/731), September 26–27 | Q4 |
 | QRY4a | Transient authoring, OrderBy, Skip and Limit | [#766](https://github.com/evomimic/map-holons/pull/766), [#767](https://github.com/evomimic/map-holons/pull/767), October 2–5 | Q4 |
 | QRY4b | Reference-identity Distinct and deferred OrderBy regressions | [#813](https://github.com/evomimic/map-holons/pull/813), [#814](https://github.com/evomimic/map-holons/pull/814), October 11 | Q4 |
 | F1 | Shared typed Contains predicate path, Filter and seed/expansion attachments | [#819](https://github.com/evomimic/map-holons/pull/819), [#821](https://github.com/evomimic/map-holons/pull/821), [#827](https://github.com/evomimic/map-holons/pull/827), October 16 | Q4 |

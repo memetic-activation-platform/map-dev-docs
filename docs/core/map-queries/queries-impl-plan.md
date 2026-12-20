@@ -64,6 +64,7 @@ This is dependency guidance, not a single mandatory serial schedule.
 | QRY6 | Partial saved-definition substrate; full workflow planned | Query definitions and execution lifecycle | This plan; no dedicated open issue found |
 | QRY7 | Planned host coordination | Local engine; reconcile continuation contract with needed QRY5/QRY6 behavior | This plan; define supported distributed slice |
 | QRY8 | Planned declarative compiler and later optimization | Executable target expressions; C3 for illustrated multi-binding RETURN | This plan and planner appendix; define supported language subset |
+| Holon Evolution integration | Retained cross-track handoff; sequencing and acceptance owned by the Holon Evolution plan | Shared IE2/IE3 navigation boundaries; coordinate IE4 bulk/query and host/guest integration | [Holon Evolution delivery increments](../architecture/holon-evolution-impl-plan.md#delivery-increments) |
 | Search | Open consumer integration | Shared Contains/predicates and described collections | [#792](https://github.com/evomimic/map-holons/issues/792) |
 | Identity correction | Open correctness issue | Existing reference-layer definition identity | [#909](https://github.com/evomimic/map-holons/issues/909) |
 
@@ -208,6 +209,26 @@ scope, multiplicity and observable semantics, including required ordering and
 failures. Book-first and author-first sample agreement alone is insufficient;
 record counts do not measure DHT calls or cost. Both compiled and authored plans
 use the same runtime, not a new row-stream executor.
+
+### Holon Evolution query integration
+
+Retain the SeedHolons/Expand adoption and IE4 transport/bulk/query handoff from
+the pre-reset plan. The [Holon Evolution implementation plan](../architecture/holon-evolution-impl-plan.md#delivery-increments)
+owns sequencing, current integration boundaries and acceptance; this remains
+cross-track work rather than an additional completed foundation slice.
+
+As the shared IE2/IE3 boundaries become available, adopt their resolved exact
+collections through the existing navigation/reference services. Coordinate IE4
+host/guest and bulk/query integration, selected-version saved-key matching and
+shared freshness behavior. Preserve typed inputs, authored staged references,
+order/multiplicity and permitted cache reuse; RequireFresh must refresh both
+collection and resolution evidence. Do not add a Query-local resolver or a new
+schema freshness parameter.
+
+**Delivery evidence:** the owning plan’s branching settlement, retraction,
+inverse nonparticipation, root-versus-selected properties, repeated occurrences,
+explicit history, operational failures and cold/warm transport checks. Preserve
+exact relationship and lineage-selection rules under that plan’s authority.
 
 ### Consumer integration and hardening
 
