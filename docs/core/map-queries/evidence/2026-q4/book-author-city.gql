@@ -1,0 +1,6 @@
+MATCH (book:Book)-[:AuthoredBy]->(author:Person)
+      -[:LivesIn]->(city:City)
+WHERE city.Population > 1000000
+RETURN book.Title AS BookTitle,
+       author.Name AS AuthorName,
+       city.Name AS CityName;

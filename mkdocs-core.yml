@@ -150,7 +150,10 @@ nav:
         - Query Planner Compatibility: map-queries/declarative-query/query-planner-algebra.md
         - OpenCypher Operator Inventory (Reference): map-queries/declarative-query/cypher-operator-inventory.md
 
+    - Q4 2026 Delivery Closeout: map-queries/queries-q4-2026-closeout.md
+    - Q4 Infographic Archive: map-queries/evidence/2026-q4/README.md
     - Query Implementation Plan: map-queries/queries-impl-plan.md
+    - Historical Implementation Plan (December 19): map-queries/queries-impl-plan-history-2026-12-19.md
   - Validation:
       - Validation Architecture: validation/validation-arch.md
       - Commit Validation Design Spec: validation/commit-validation-design-spec.md

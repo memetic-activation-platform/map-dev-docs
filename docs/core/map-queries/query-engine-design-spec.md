@@ -56,6 +56,12 @@ Dance types. `QueryDance` is a separate descriptor-afforded adapter: it adapts
 the Dance's `AffordingHolon` into the same focal-space context and forwards an
 optional collection reference through the Dance layer.
 
+![Query engine and QueryDance: direct callers and the Dance adapter invoke the same query execution entry, with shared execution semantics and distinct return contracts.](images/query-engine-and-querydance.png)
+
+*Direct callers invoke Query without importing Dance types. QueryDance adapts
+the Dance invocation and response contracts to the same engine; the engine owns
+query semantics and execution state.*
+
 QueryCore is the internal direct-execution submodule of `map-query-schema`. It
 owns the execution contract and lifecycle beneath the `Query` entry point; it
 is not a separately loadable schema package or a generic direct-caller API.
@@ -77,6 +83,12 @@ ExecutionInstance
   ExpressionExecutions -> QueryExpressionExecution*
   ExecutionResult -> HolonCollection?
 ```
+
+![Reusable Query and QueryExpression definitions versus per-invocation ExecutionInstance and QueryExpressionExecution records; runtime records refer back to their definitions and hold context, status, inputs and results.](images/query-definitions-and-runtime-state.png)
+
+*Reusable definitions describe the query and its expression steps. Each invocation
+creates separate execution records for its focal space, execution status, inputs,
+results and runtime bindings; those values are not written onto the definitions.*
 
 `ExecutionInstance.FocalSpace` is transient per-invocation context, required
 exactly once, and is not saved on `Query` or a `QueryExpression`. It is local
@@ -249,6 +261,13 @@ The first expression family includes:
 The [correlated query composition specification](correlated-query-composition-design-spec.md)
 extends this set with `Bind`, `ExtendBindings`, and `DistinctBindings`, which carry
 named variable associations across steps as collections of binding-record holons.
+
+![The QueryExpression model: a HolonCollection passes through a QueryExpression to a result HolonCollection, with the defined expression family shown beneath it.](images/query-expression-model.png)
+
+*The collection operand/result model and defined expression family, including the
+`QuerySubTree` composite form. `SeedHolons` is the source-expression exception:
+it produces the initial collection from the focal `HolonSpace` without consuming
+an input collection.*
 
 These names identify expression semantics. Concrete expression types declare
 their parameter contracts in the schema. `SeedHolons.SeedPredicate` and
