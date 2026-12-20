@@ -83,7 +83,7 @@ separately, not a reduction of the completed six-slice foundation. See the
 
 ## Infographic archive
 
-The seven original images and the focused expression-status companion are stored
+The seven original images and the two focused delivery-status companions are stored
 locally in [the artifact index](evidence/2026-q4/README.md).
 They are explanatory snapshots subordinate to the normative specifications and
 verified implementation, not new authorities. In particular, a type declaration
@@ -103,6 +103,21 @@ delivered; DistinctBindings execution remains planned. Single-source Project is
 delivered while binding-source Project remains planned. QuerySubTree’s schema is
 delivered while composite execution remains planned. Filter’s core predicates are
 delivered; Like and MatchesRegex remain planned.
+
+### Query engine, QueryDance and delivery status
+
+![Query engine and QueryDance with cumulative delivery status](evidence/2026-q4/query-engine-and-querydance-delivery-status.png)
+
+Both direct invocation and the QueryDance adapter are delivered and use the same
+core query runtime foundation: six of six foundational slices complete. Reusable
+definitions, linear chains, per-invocation execution records, collection-based
+execution and both return contracts are delivered. Invocation parameter binding,
+including the RequestParameters mapping, remains QRY6; QuerySubTree execution
+remains QRY5. Concrete saved definitions can execute, while the general
+parameter-binding and save/replay workflow remains unfinished. This companion
+adds the December 19 cumulative status; the
+[design spec’s engine/QueryDance diagram](query-engine-design-spec.md#normative-execution-model)
+retains its status-independent execution model.
 
 ### Terminology and delivery boundaries
 
