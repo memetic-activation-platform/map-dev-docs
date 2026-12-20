@@ -241,11 +241,11 @@ Follow design-spec §§2, 5–10 and 12 for authoritative constraints. For imple
 | AS3 — Persist Agent-owned personal Usages | AS2, Usage design gates | Personal configuration stored and retrievable through authorized Agent/context access |
 | AS4 — Agent/context selection | AS3 | Rust selection reuses correctly scoped personal-state index; defaults remain write-free |
 | AS5 — Profile and close first milestone | AS4 | Measured selection costs, correct ownership and restart behavior; no multi-space prerequisite |
-| AS6 — Multi-AgentSpace infrastructure | AS5 for this delivery sequence; separate infrastructure design gates | Independent spaces, remote authoritative CoreSchema access, reference resolution and required communication; repeat personal provisioning |
-| AS7 — Personas and shared We-Space participation | AS6 where cross-space interaction required; identity/admission design gates | Contextual identities and shared interaction without implicit collective identity |
-| AS8 — Governed collective and Agreement capabilities | AS7 and governance/eligibility design gates | Accountable participation, collective sovereignty, and delegated execution |
+| AS6 — Incremental multi-space substrate | Existing first-space foundation and applicable D9/runtime/reference/security contracts; no blanket AS3–AS5 dependency | MS1 context/provisioning, MS2 CoreSchema access and MS3 selected operations; MS4 constitution and MS5 governed interaction separately gated |
+| AS7 — Personas and shared We-Space participation | Identity/admission/privacy gates; MS1–MS3 for additional contexts and MS5 only where the workflow crosses Spaces | Contextual identities and shared interaction without implicit collective identity |
+| AS8 — Governed collective and Agreement capabilities | Applicable identity features, collective authority and shared enforcement; MS5 only for actual cross-space workflows | Accountable participation, collective sovereignty, and delegated execution |
 
-AS1–AS2 deliver the first durable sovereign AgentSpace. AS3–AS5 deliver Agent-owned personalization and selection performance. The former AS2b is retired as a separate pre-AS5 gate; second independent AgentSpace provisioning is verified in AS6. A narrower test representing multiple Agent holons in the first space is allowed but does not count as multi-space support. Unit identifiers are delivery labels, not runtime types. Split units into independently reviewable PRs; create issues once the relevant design gates have been resolved.
+AS1–AS2 establish the first durable sovereign AgentSpace; their actual engineering evidence and remaining acceptance are recorded above. AS3–AS5 deliver Agent-owned personalization and selection performance. AS6 retains its identifier and is decomposed into MS1–MS5 below; its former after-AS5 ordering is superseded. The first Space's personalization and the bounded additional-Space investigation can proceed independently once their own contracts are satisfied. Multiple Agent holons in the first Space or raw-cell installation do not count as independent semantic Space provisioning. Labels identify planning units, not runtime types, approved APIs or newly created issues.
 
 ### AS0 — Close implementation-relevant design contracts
 
@@ -599,20 +599,162 @@ has zero durable personal Usage creations; required personal saves do not gate
 foreground usability. Report residual discovery/materialization costs explicitly.
 No percentage improvement or absolute startup target is presumed.
 
-### AS6 — Introduce multi-AgentSpace infrastructure
+<a id="as6--introduce-multi-agentspace-infrastructure"></a>
 
-Treat multi-AgentSpace support as a separately estimated, designed, and reviewed infrastructure undertaking. Before implementation, resolve the design-spec deferred D9 gate in the authoritative design documentation (and any relevant CoreSchema, reference, Holochain, or TrustChannel specifications). Do not interpret compatibility accommodations from AS0–AS5 as proof that remote operations already work.
+### AS6 — Incremental multi-space substrate (MS1–MS5)
 
-Implementation slices, to be separately scoped and ordered after design review:
+**Planning status — December 20, 2026:** retained candidate decomposition, not implementation
+delivery or approval of a transport, installation profile or schema. Resolve applicable D9
+decisions in the [design specification](agent-spaces-design-spec.md#53-future-multi-agentspace-coreschema-access)
+and owning shared designs before grounding implementation issues. The current delivery record
+above remains authoritative for the first-space baseline; none of its first-space evidence
+establishes a second semantic Space.
 
-1. Provision a second independent HolonSpace/AgentSpace context without changing the first space's identity, data, or stewardship. Establish the required DHT/cell lifecycle and durable installation registry or equivalent approved discovery mechanism.
-2. Obtain and verify a trusted reference to the existing authoritative `MAP.CoreSchemaSpace` using approved bootstrap information. Resolve schema identity, compatible versions, and authentication without assuming a preexisting PersonAgent, Agreement, or TrustChannel.
-3. Read and reference authorized remote CoreSchema descriptors through the approved reference layer. Preserve Home Space/version identity and use permitted immutable caching; do not load a second authoritative CoreSchema graph.
-4. Add necessary inter-space transport, routing, request authorization, and failure handling through the appropriate owning runtime design. Do not bypass reference, validation, or projection boundaries.
-5. Make PersonAgent onboarding, logical creation/acquisition, runtime readiness and compatible Provision/Open repeatable for the second independent space without hardcoded founder IDs or development filesystem paths. Upgrade and rehabilitation require their separate design; provisioning a second Space does not establish recovery of the first.
-6. Verify isolation between distinct Agents and spaces, including personal Usages and configuration. Document what is and is not supported for multi-device Persona/key continuity; do not claim it implicitly.
+#### Dependency boundaries and earliest usable outcome
 
-**Exit evidence:** two independently provisioned spaces reopen with distinct identities and authoritative holons; the second accesses the existing CoreSchema without creating a competing authoritative copy; remote references and caches preserve identity/version; failures, unauthorized reads, and partial provisioning are handled under approved contracts; the first space's personal state remains isolated. Any capabilities not yet supplied (e.g., complete TrustChannel governance) are explicitly recorded as later gates.
+The minimum bounded development outcome combines **MS1b + MS2 + MS3**: an independently
+provisioned additional unacquired Space, access to the existing authoritative CoreSchema and
+explicit routing of a finite permitted operation set. MS1a is a precursor, not that outcome.
+A second PersonAgent, general DAHN selection, personal Usages, profiling and full inter-space
+governance are not blanket dependencies.
+
+| Candidate increment | Required inputs | Reviewable result |
+| --- | --- | --- |
+| MS1a — Additional cell/context precursor | Existing ready first-space foundation; approved development installation/admission and package/author/modifier contract | Durable independent execution context with isolated runtime state and restart discovery; no claim of semantic Space provisioning |
+| MS2a — Bounded CoreSchema lookup/read | Existing authoritative Core source; admitted source/version/read contract and guest-capable Reference Layer path | Exact source-preserving descriptor and relationship reads with explicit unavailable/ambiguous outcomes |
+| MS2b + MS1b — Semantic additional-Space provisioning | MS1a, MS2a and shared external-reference persistence plus later-Space staging/designation contracts | Ordinarily described, homed and committed additional HolonSpace without duplicating CoreSchema |
+| MS3 — Selected local operations | Provisioned semantic context, per-context availability and admission for each exposed operation | Explicit Space-to-execution-context routing with cross-context misuse rejection |
+| MS4 — Repeatable constitution | MS1–MS3 plus applicable AS2-C, Client Security, historical eligibility and shared enforcement; AS2-O for acquired Open | Additional sovereign association and authorized restart without replacing either Space |
+| MS5 — Governed cross-space interaction | The actual operation's reference, TrustChannel/Agreement, authority and disclosure contracts | A bounded supported interaction; MS4 only if sovereign participants are required |
+
+MS1a and MS2a investigations may proceed independently; semantic provisioning joins them.
+Context-selection development may start on the precursor, but semantic local-operation acceptance
+requires the provisioned Space. AS2 supported choices and AS3–AS5 retain their own first-space
+dependencies. AS7/AS8 consume only the contexts, identity features and boundary crossings their
+chosen workflows need.
+
+#### Candidate deployment route and alternatives
+
+Investigate a second installed instance of the same packaged hApp in the existing development
+conductor, with explicitly approved instance modifiers, app identity and author custody.
+This is a candidate to assess, not an enabled path. Distinct app labels or authors alone do not
+prove independent DNA/DHT contexts. Preserve the retained first installation, keystore, Space,
+CoreSchema and content; do not reinstall it or weaken integrity/coordinator/package verification
+to enable an experiment.
+
+| Alternative | Review boundary |
+| --- | --- |
+| Additional configured instance | Assess install/list/enable and cell-bound caller reuse, modifier-aware package verification, custody and durable context discovery. |
+| Cloned cell | Recheck clone limits and packaged role/one-cell assumptions; generic Holochain support alone is not an admitted MAP route. |
+| Separate conductor/store | Isolation can be useful, but directory selection alone supplies neither live Space routing nor shared Core access. |
+| General network discovery and TrustChannels | Remain separately governed capabilities; a bounded configured-origin bootstrap contract needs its own admission and reference design. |
+| Import another authoritative Core graph | Excluded: it hides the external-reference dependency and violates the single-origin bootstrap design. |
+
+A configured-origin read bridge or a provenance-preserving immutable dependency capture can be
+investigated only through the owning bootstrap/reference/security contracts. Neither host cache
+availability nor a generic local-cell call proves guest interpretation, authorized access or
+external descriptor persistence. Do not add arbitrary zome-call ingress, a wire bootstrap flag,
+a shadow resolver, a general registry/journal or a direct-storage provisioning shortcut.
+
+#### MS1 — Independent context and semantic provisioning
+
+MS1a inventories native setup, app/cell enumeration, package verification, custody and separate
+RuntimeSession/HolonSpaceManager/SpaceSession instances. Each context retains its own transactions,
+cache and readiness. Changing one manager's Space ID cannot retag already bound handles.
+
+MS1b stages a keyless, non-versionable, domain-property-free HolonSpace through ordinary
+TransactionContext/Reference Layer/loader/Commit boundaries. It establishes the later Space's
+durable local designation only after the required successful publication. It must not invoke
+first-origin Core bootstrap or a legacy direct-persist helper as a substitute. No sovereign
+association, Space successor, mandatory SpaceProfile or second Core graph is implied.
+
+**Acceptance:** independent execution and saved Space identities, enumeration and cold restart;
+ordinary description and Home Space evidence; no first-space rebootstrap; first identities,
+content and Open preserved on both success and failure. Record MS1a precursor results separately
+from semantic provisioning results.
+
+#### MS2 — CoreSchema access and reference persistence
+
+MS2a defines the trusted origin, compatible schema/version basis, allowed lookup/node/relationship
+reads, dependency closure and identity transformation at the boundary. Host and guest consumers
+must preserve source Home Space, exact selected identity and required descriptor dependencies.
+Origin-local references cannot be reinterpreted as local references in the new context.
+
+MS2b integrates the shared external-reference persistence needed to describe the new Space and
+its admitted foundation. Consume the [Proxy Holon baseline](../core-runtime/proxy-holon-design-spec.md)
+and ordinary relationship publication; the concrete descriptor-proxy/schema integration is still
+open. Reads alone do not establish writable local endpoint support. First-origin and
+external-Core readiness must remain distinct.
+
+**Acceptance:** both contexts reach the same selected authoritative definitions; guest-side
+interpretation and relationship reads work; saved references survive restart/cache reconstruction.
+Wrong origin/version, unavailable dependencies, unauthorized reads and unsupported external
+references refuse explicitly, without local Core import, new ownership claims over source
+descriptors or validation weakening.
+
+#### MS3 — Explicit Space selection and permitted local operations
+
+Bind each selected semantic Space to its actual app/CellId, caller, transaction session and
+availability/compatibility state. Begin with backend selection and a finite exposed-operation
+inventory; generalized DAHN multi-space navigation or multiple Navigator windows are not required.
+
+**Acceptance:** discovery and selection work after cold restart; permitted reads/operations target
+the selected context; wrong-context handles, caches, local IDs and disallowed actions are rejected.
+An unavailable second context cannot reset the first. Selecting an unacquired Space establishes
+neither sovereignty nor permission for arbitrary execution. Acquired-space Open consumes its
+applicable security contract.
+
+#### MS4 — Repeatable sovereign constitution
+
+Reuse the supported constitution flow against an eligible additional Space. Preserve its contents,
+identity, admitted exact governor and Home Space relationships. Consume AS2-C/AS2-O and CS-L1
+custody, principal binding, privilege retirement and historical sovereign-eligibility evidence;
+a filtered-empty inverse cannot establish eligibility.
+
+**Acceptance:** distinct intended Agent lineages and Space associations, duplicate/conflicting and
+historical-replacement rejection, valid-credential Open, missing-credential denial and personal-state
+isolation. Use current atomic local Commit outcomes: rejection and confirmed-abort retry remain
+distinct from OutcomeUnknown fencing. Do not restore partial-publication recovery, a new retry
+protocol or incompatible-Space rehabilitation.
+
+#### MS5 — Bounded authorized cross-space interaction
+
+Define the chosen operation and returned-data scope, admitted caller/principal/author context,
+exact references, disclosure and failure behavior through the owning contracts. Reuse existing
+transport/reference surfaces where adequate; a class called TrustChannel proves no governance.
+
+**Acceptance:** allowed and denied calls, permitted response projection, Home Space/version
+preservation, unavailable-origin/timeout outcomes and supported retry/refusal without authority
+expansion. Two installed cells or a bounded Core read do not establish production inter-space
+assurance, general remote queries, Agreement negotiation or cross-cell atomicity.
+
+#### Design gates and evidence before implementation
+
+1. Approve the installation/clone route, modifiers, author custody and modifier-aware package checks.
+2. Specify trusted Core source/version binding, exact external identity, required dependency closure,
+   guest read placement and unavailable/ambiguous behavior.
+3. Resolve later-Space staging/designation and durable external descriptor endpoint support with
+   shared bootstrap/reference/persistence owners. Preserve ordinary validation and local Commit.
+4. Define per-operation development admission and per-context availability independently of
+   constitution/acquired Open. Routing never grants authority.
+5. Resolve only the additional history, credential, disclosure and governance contracts required by
+   MS4/MS5 and concrete AS7/AS8 workflows.
+
+The earlier investigation inspected map-holons
+[`0e26cd973dc03eb91987ee164633545e4c08fcc0`](https://github.com/evomimic/map-holons/tree/0e26cd973dc03eb91987ee164633545e4c08fcc0).
+Its observations about one-app/one-cell checks, zero clone limits, bootstrap hooks, external cache
+routing and local-only persistence were historical source evidence, not a current audit.
+Re-audit native setup/configuration, native access/cell callers, per-context readiness,
+bootstrap/designation, cache routing, guest reads, loader dependency binding and external-target
+publication before specifying the corresponding change. Later atomic Commit and lifecycle delivery
+in #910 supersedes the old retry/outcome assumptions; the first-space delivery table above retains
+that evidence.
+
+No new multi-space experiment or runtime test was run for this documentation reconciliation.
+No MS increment is marked delivered here. Each implementation PR must record revisions,
+admitted operation inventory, source/context/Space mapping, positive and negative real-boundary
+results, restart behavior and preservation of the first Space. Shared reference/persistence work
+may be separately reviewed; do not hide it in an all-in-one multi-space PR.
 
 ### AS7 — Add Personas and shared We-Space participation
 
@@ -715,14 +857,25 @@ unit does not silently narrow their target state.
 
 ### Future multi-AgentSpace acceptance (not AS0–AS5)
 
-- [ ] A new independent HolonSpace can access an existing authoritative CoreSchemaSpace without creating another authoritative CoreSchema copy.
-- [ ] Inter-space references and permitted caches preserve Home Space and version identity.
-- [ ] Shared We-Space participation does not implicitly create a collective Agent or disclose private Persona mappings.
+- [ ] MS1a precursor evidence is distinguished from a semantically provisioned second Space.
+- [ ] The minimum MS1b/MS2/MS3 result preserves the first Space, Agent, authoritative CoreSchema
+  and content; the additional Space has distinct durable identity and the approved independent context.
+- [ ] Both contexts survive cold restart and support explicit selection with transaction/cache/local-ID isolation.
+- [ ] Guest-capable Core interpretation and persisted external descriptor references preserve
+  source Home Space and exact-version identity without importing another authoritative Core graph.
+- [ ] Admitted operations target the selected context; wrong sources, incompatible versions,
+  unavailable dependencies, unauthorized reads and unsupported references refuse explicitly.
+- [ ] Additional provisioning and context failures leave first-space identity, data and Open intact.
+- [ ] MS4 supplies its own constitution/history/credential/isolation evidence and authorized Open;
+  MS1–MS3 do not imply it.
+- [ ] MS5 supplies the selected interaction's positive/negative and disclosure evidence; no general
+  inter-space trust, multi-device continuity, remote query or distributed atomicity is inferred.
+- [ ] Shared We-Space participation creates no implicit collective Agent or private Persona disclosure.
 
 ## Reconciliation and change-control record
 
 - **Design authority:** `agent-spaces-design-spec.md` v0.6. This plan must not become a second source for ontology, lifecycle semantics, authorization rules, or acceptance policy. If a conflict appears, update the design specification first and then align the affected implementation step.
-- **Delivery changes:** former AS2b is folded into AS6; former AS6/AS7 become AS7/AS8; AS1 no longer creates an AgentSpace/ISpace/WeSpace type hierarchy; AS2 explicitly separates unclaimed provisioning, PersonAgent establishment, atomic creation/acquisition, runtime readiness, and restart; AS6 is a separately scoped multi-space undertaking.
+- **Delivery changes:** former AS2b is folded into AS6; former AS6/AS7 become AS7/AS8; AS1 no longer creates an AgentSpace/ISpace/WeSpace type hierarchy; AS2 separates unclaimed provisioning, PersonAgent establishment, atomic creation/acquisition, runtime readiness and restart. The December 20 AS6 replan retains separate scope but replaces after-AS5 sequencing with MS1–MS5 and per-capability dependencies.
 - **Retained detail:** repository baseline, direct schema dependencies and inverse handling, DAHN Usage persistence/indexing, migration safeguards, profiling instrumentation, integration-test expectations, and evidence tracking remain part of this implementation plan.
 - **Earlier reconciliation (2026-11-11):** settled cardinality and Home Space correspondence, atomic create/acquire, sovereignty without persistent Active, complementary space aspects and Dancer definition/operation distinction follow design v0.5. Milestone checklists formerly in the design spec are maintained above; AS0–AS8 dependencies and downstream profiling/migration details are retained.
 - **Status:** AS1 is delivered as recorded below; AS2 and later units remain planned. Older repository observations and verification entries are dated historical checkpoints, not current completion claims.

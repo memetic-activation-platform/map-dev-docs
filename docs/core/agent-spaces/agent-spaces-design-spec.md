@@ -214,11 +214,36 @@ The existing CoreSchema bootstrap and readiness behavior MUST be preserved throu
 
 ### 5.3 Future multi-AgentSpace CoreSchema access
 
-Future independently provisioned HolonSpaces should resolve an existing authoritative CoreSchemaSpace instead of creating new authoritative CoreSchema graphs. Future bootstrap must address trusted CoreSchemaSpace identity, network/DNA discovery, schema-root reference, compatibility, authentication/trust anchor, read-only descriptor retrieval, and immutable cache/version policy.
+Future independently provisioned HolonSpaces resolve the existing authoritative CoreSchema
+instead of creating another authoritative graph. The source binding must identify the
+stewarding Space, execution context and compatible schema/version basis. Read admission,
+unavailable or ambiguous source behavior, and exact identity-preserving node and relationship
+access must be explicit. Routing to a source does not grant write or sovereign authority there.
 
-The future initial connection cannot depend circularly on an existing PersonAgent, ordinary Agreement, or TrustChannel. Concrete transport, authorization, and reference-resolution protocols are **deferred and not required for the first personal deployment**.
+A trusted, locally configured source is a possible bounded deployment contract before general
+network discovery. The initial connection cannot depend circularly on a PersonAgent in the new
+Space, an ordinary Agreement or a preexisting general TrustChannel. The precise bootstrap
+admission and transport remain open under their owning runtime/reference/security contracts;
+a development profile does not authorize arbitrary cross-cell calls or bypass the normal
+reference and validation boundaries.
 
-**Compatibility constraint:** early APIs MUST preserve distinctions between local ownership, authoritative Home Space, references, and cached immutable versions. They MUST NOT assume that all descriptors are necessarily locally homed, but they need not implement remote resolution yet. The first-space bootstrap may be implemented locally without building a speculative multi-space abstraction framework.
+Descriptors must be available where interpretation and validation execute, including the guest.
+Host-cached descriptors alone do not establish that capability. References and cached content
+must preserve the source Home Space, selected exact identities and required dependency closure.
+An unavailable dependency must not trigger local Core import, local-ID reinterpretation or a
+relaxed validator.
+
+Persisted descriptor relationships needed to describe an additional Space require the shared
+external-reference persistence contract as well as reads. The
+[Proxy Holon baseline](../core-runtime/proxy-holon-design-spec.md) defines the target separation
+between remote referents, disposable cached state and durable local endpoints; concrete
+normalization, schema and bootstrap integration remain open. The
+[Core bootstrap specification](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md)
+owns first-origin versus later-Space provisioning and readiness.
+
+These future contracts are not prerequisites for the first personal deployment. Early APIs
+preserve ownership, locality, version and context distinctions without claiming that remote
+resolution, additional-Space provisioning or general TrustChannel governance is implemented.
 
 ## 6. Provisioning, acquisition, and runtime readiness
 
@@ -400,11 +425,32 @@ The table's role-qualified sources and targets are semantic descriptions, **not 
 
 ## 9. Deployment compatibility and deferred multi-AgentSpace infrastructure
 
-The first personal deployment operates one authoritative HolonSpace that also serves as MAP.CoreSchemaSpace. Independent-space provisioning, remote CoreSchema resolution, cross-DHT discovery, inter-space TrustChannels, and cross-space admission are a separately designed infrastructure undertaking, not prerequisites for initial sovereignty or Agent-owned personal configuration.
+The first personal deployment operates one authoritative HolonSpace that stewards CoreSchema.
+Independent-space provisioning, remote CoreSchema resolution and cross-space admission remain
+future infrastructure. They are not prerequisites for initial sovereignty or Agent-owned
+personal configuration. Conversely, an additional-Space substrate does not inherently require
+personal VisualizerUsages, Slot preferences, generalized DAHN Agent/context selection or profiling.
 
-Early interfaces MUST preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor and device identities; one authoritative Home Space; explicit sovereign context; local stewardship versus remote references/caches; and acyclic schema dependencies. They must not assume all future descriptors are locally homed or conflate technical keys with sovereign principals.
+Provisioning a context, accessing CoreSchema, selecting a context for permitted local operations,
+constituting another sovereign Agent, authorizing acquired-space Open and conducting governed
+cross-space interactions are distinct capabilities. Each requires its actual authority,
+reference and availability contracts. A bounded development installation/read profile is not
+production inter-space admission or permission to constitute another Agent. General Agreement
+negotiation and collective governance are not blanket prerequisites for every infrastructure
+experiment, but remain required wherever the chosen operation consumes them.
 
-Supporting these distinctions does not require speculative transport, remote resolution, full Agreements, or a multi-space framework in the first deployment. Representing several Agents within one space, or recognizing its complementary I-Space/We-Space aspects, does not prove independently operating spaces or production shared admission.
+Early interfaces preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor, CellId
+and device identities; one authoritative Home Space; explicit sovereign context; local stewardship
+versus external references/caches; and acyclic schema dependencies. Transactions, caches,
+readiness and local identifiers must not leak between selected execution contexts. Additional
+provisioning must preserve the first Space's identities, content and retained Open on success
+and failure.
+
+A raw cell, a list of saved environment directories, or several Agent holons in one Space does
+not establish independently operating semantic Spaces. Local collective constitution does not
+inherently require inter-space transport; crossing a Space boundary introduces its applicable
+authorization, disclosure and reference contracts. Upgrade and rehabilitation remain separate
+future design under §6.7, not an implied result of provisioning another Space.
 
 ## 10. Persistence and runtime requirements
 
@@ -471,7 +517,7 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 
 ### Deferred capabilities
 
-- **D9 — Independent-space infrastructure:** space/DHT provisioning, discovery, authoritative remote CoreSchema access, references, caches and continuity.
+- **D9 — Independent-space infrastructure:** resolve cell/DHT lifecycle and admitted installation profile, durable Space/context binding, explicit context selection, trusted CoreSchema source/version binding, guest-capable descriptor reads, persisted external descriptor references, cache isolation and per-operation authority/readiness. A configured-source deployment is a candidate under §5.3, not an enabled route. Personalization is not a blanket dependency; constitution/acquired Open and general cross-space interaction retain their own gates.
 - **D10 — Persona lifecycle:** durable Persona/key relation, rotation, revocation, Holochain identity mapping and private disclosure.
 - **D11 — We-Space participation:** qualified roles, admission, routing and shared/personal configuration; complementary space aspects and Agent-side participation are settled.
 - **D12 — Agreements and collective governance:** accountable-party eligibility, constitution and representative authority, AgreementParticipation, Roles, TrustChannels and external commitments. Collective emergence and acquisition of an existing We-Space are supported architecturally; exact governance remains open.
