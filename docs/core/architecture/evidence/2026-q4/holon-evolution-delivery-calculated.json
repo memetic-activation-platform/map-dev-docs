@@ -1,0 +1,34 @@
+{
+  "cards": [
+    {
+      "card": "Resolution foundations",
+      "full": 2,
+      "partial": 0,
+      "missing": 0,
+      "total": 2,
+      "percent": 100.0
+    },
+    {
+      "card": "Navigation & activation",
+      "full": 0,
+      "partial": 3,
+      "missing": 0,
+      "total": 3,
+      "percent": 0.0
+    },
+    {
+      "card": "Selected prerequisites",
+      "full": 2,
+      "partial": 0,
+      "missing": 0,
+      "total": 2,
+      "percent": 100.0
+    }
+  ],
+  "increments": {
+    "full": 2,
+    "partial": 3,
+    "missing": 0
+  },
+  "increment_completion_percent": 40.0
+}
