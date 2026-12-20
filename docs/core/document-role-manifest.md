@@ -75,7 +75,7 @@ whole type system or runtime.
 | Extension schemas | `type-system/extension-schema-design.md` | Non-authoritative WIP placeholder; no accepted extension-specific ownership, compatibility, or evolution rules yet |
 | Schema ripple process | `type-system/schema-ripple-design-spec.md` | Schema-change derivation, impact analysis, and consistency workflow |
 | Schema inventory and ownership | `type-system/schema-catalog.md` | Logical schema catalog and mapping to centrally stored TDL sources |
-| External referents and local proxy endpoints | `core-runtime/proxy-holon-design-spec.md` | Target design baseline for TrustChannel-contextual proxy identity, lazy materialization and durable local endpoints; concrete schema/runtime/protocol decisions remain open and existing reference, transaction and security authorities retain their scope |
+| External referents and local proxy endpoints | `core-runtime/proxy-holon-design-spec.md` | Unified target design baseline for external references and Space Mirror/proxy roles: TrustChannel/steward-contextual identity, Agreement-scoped projections, Space-scoped reuse, lazy materialization, durable local endpoints and chained disclosure; concrete schema/runtime/protocol and naming decisions remain open, with existing scoped authorities retained |
 | Exact MAP schema declarations | `map-holons/schema-src/**/*.tdl` | Authoritative type, property, relationship, key-rule, and schema declarations |
 | TDL language | `type-system/tdl/tdl-spec.md` | Normative syntax, binding, omission, and translation behavior |
 | Schema authoring workflow | `type-system/guides/map-schema-authoring-guide.md` | Operational use of the current schema tooling |
