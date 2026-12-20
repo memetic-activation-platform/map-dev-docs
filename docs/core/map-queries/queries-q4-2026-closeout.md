@@ -21,7 +21,7 @@ composite execution, invocation binding/replay or every intended operation exist
 | Latest query capability merge | [`8d84bbd`](https://github.com/evomimic/map-holons/commit/8d84bbd62899b8b566890b8ab9af3c49ab2a96e6), C2 / PR #911, December 13, 2026 |
 | Integration follow-ups | PR #910 hardened graph-only relationship removal / saved lifecycle; PR #915 added static schema-reference checks. Neither adds a remaining query slice. |
 | Original plan and estimates | [Pre-reset plan snapshot](queries-impl-plan-history-2026-12-19.md), including checkpoints, accepted decisions, estimates and dated adjustments |
-| Graphics provenance | Seven conversation-generated explanatory images from [asset commit `b813106`](https://github.com/memetic-activation-platform/map-dev-docs/commit/b813106408ffe5e078604bc8d9dd5d641b8e3655), integrated with metadata and repaired copyable GQL; combined delivery diagram simplified December 20 and two focused status companions added |
+| Graphics provenance | Seven conversation-generated explanatory images from [asset commit `b813106`](https://github.com/memetic-activation-platform/map-dev-docs/commit/b813106408ffe5e078604bc8d9dd5d641b8e3655), integrated with metadata and repaired copyable GQL; combined delivery diagram simplified December 20 and three focused status companions added |
 
 The latest runtime main CI [run 50381980727](https://github.com/evomimic/map-holons/actions/runs/50381980727)
 passed fmt, light, all three heavy shards and the aggregate gate; **dance was
@@ -83,7 +83,7 @@ separately, not a reduction of the completed six-slice foundation. See the
 
 ## Infographic archive
 
-The seven-image baseline, with its combined delivery diagram simplified, and two
+The seven-image baseline, with its combined delivery diagram simplified, and three
 focused delivery-status companions are stored
 locally in [the artifact index](evidence/2026-q4/README.md).
 They are explanatory snapshots subordinate to the normative specifications and
@@ -119,6 +119,21 @@ parameter-binding and save/replay workflow remains unfinished. This companion
 adds the December 19 cumulative status; the
 [design spec’s engine/QueryDance diagram](query-engine-design-spec.md#normative-execution-model)
 retains its status-independent execution model.
+
+### Reusable definitions, runtime state and delivery status
+
+![Reusable definitions versus runtime state with cumulative delivery status](evidence/2026-q4/query-definitions-and-runtime-state-delivery-status.png)
+
+Reusable Query/QueryExpression definitions and separate per-invocation
+ExecutionInstance/QueryExpressionExecution records are delivered, including
+context, status, input/result collections and references back to the definitions.
+ResultBindingSchema carries delivered correlation scope (C1/C2); GeneratedSchema
+records a generated schema for delivered single-source Project when needed.
+RuntimeParameters describes the invocation-binding design, whose execution
+support remains QRY6. Concrete saved definitions can execute; general parameter
+binding and save/replay remain unfinished. The
+[design spec’s definition/runtime diagram](query-engine-design-spec.md#normative-execution-model)
+retains its status-independent model.
 
 ### Terminology and delivery boundaries
 

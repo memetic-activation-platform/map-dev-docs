@@ -13,6 +13,7 @@ These AI-generated graphics are explanatory artifacts. The closeout record, merg
 | [Delivery dashboard](delivery-dashboard.png) | Core query runtime — foundation delivered: 6/6 foundational slices complete (100.0%); filtering 5/7 (71.4%); correlation 2/4 (50.0%). |
 | [Query expressions and delivery status](query-expression-delivery-status.png) | Focused collection → expression → collection model, complete expression family and cumulative status; Bind seeds records, ExtendBindings expands, DistinctBindings deduplicates assignments. |
 | [Query engine and QueryDance delivery status](query-engine-and-querydance-delivery-status.png) | Delivered direct/adapter routes and runtime foundation; QRY5 composite execution and QRY6 invocation binding/save/replay remain unfinished. |
+| [Reusable definitions and runtime state delivery status](query-definitions-and-runtime-state-delivery-status.png) | Delivered definition/runtime separation, correlation scope and conditional generated schema; invocation parameter binding and general save/replay remain QRY6. |
 | [Terminology](query-terminology.png) | Query, expressions, QueryDance, QuerySubTree, execution and data relationships. |
 | [Delivery status](delivery-status.png) | Combined definition/execution/collection model and delivery status, with the Entry block removed; invocation routes are covered by the focused engine/QueryDance companion. |
 | [Book/author/city walkthrough](book-author-city-walkthrough.png) | Clara lives in Lyon; 2 books → 4 author assignments → 3 qualifying triples. |
@@ -54,3 +55,10 @@ tool on December 20 from the design spec’s status-independent engine/QueryDanc
 diagram, using the December 19 delivery snapshot. It marks delivered invocation
 routes, runtime foundation and return contracts separately from planned QRY5/QRY6
 capabilities. The design spec retains its status-independent original.
+
+The definition/runtime status companion was generated with the built-in imagegen
+tool on December 20 from the design spec’s status-independent definition/runtime
+diagram, using the December 19 delivery snapshot. It distinguishes delivered
+execution records, ResultBindingSchema and conditional GeneratedSchema from
+planned RuntimeParameters execution support and general save/replay (QRY6).
+The design spec retains its status-independent original.
