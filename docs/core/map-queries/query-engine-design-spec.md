@@ -250,6 +250,13 @@ The [correlated query composition specification](correlated-query-composition-de
 extends this set with `Bind`, `ExtendBindings`, and `DistinctBindings`, which carry
 named variable associations across steps as collections of binding-record holons.
 
+![The QueryExpression model: a HolonCollection passes through a QueryExpression to a result HolonCollection, with the defined expression family shown beneath it.](images/query-expression-model.png)
+
+*The collection operand/result model and defined expression family, including the
+`QuerySubTree` composite form. `SeedHolons` is the source-expression exception:
+it produces the initial collection from the focal `HolonSpace` without consuming
+an input collection.*
+
 These names identify expression semantics. Concrete expression types declare
 their parameter contracts in the schema. `SeedHolons.SeedPredicate` and
 `Expand.ExpansionPredicate` are optional relationships to `QueryPredicate`.
