@@ -56,6 +56,12 @@ Dance types. `QueryDance` is a separate descriptor-afforded adapter: it adapts
 the Dance's `AffordingHolon` into the same focal-space context and forwards an
 optional collection reference through the Dance layer.
 
+![Query engine and QueryDance: direct callers and the Dance adapter invoke the same query execution entry, with shared execution semantics and distinct return contracts.](images/query-engine-and-querydance.png)
+
+*Direct callers invoke Query without importing Dance types. QueryDance adapts
+the Dance invocation and response contracts to the same engine; the engine owns
+query semantics and execution state.*
+
 QueryCore is the internal direct-execution submodule of `map-query-schema`. It
 owns the execution contract and lifecycle beneath the `Query` entry point; it
 is not a separately loadable schema package or a generic direct-caller API.
