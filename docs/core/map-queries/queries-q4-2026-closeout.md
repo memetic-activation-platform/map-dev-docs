@@ -139,11 +139,13 @@ retains its status-independent model.
 
 ![Query terminology](evidence/2026-q4/query-terminology.png)
 
-![Query definitions, execution, collections and cumulative delivery status](evidence/2026-q4/delivery-status.png)
+![Query definitions, collections, correlation and cumulative delivery status](evidence/2026-q4/delivery-status.png)
 
-The combined diagram omits the former Entry block; the focused engine/QueryDance
-companion above covers invocation routes. Its December 19 delivery snapshot is
-unchanged.
+The combined diagram omits the former Entry and Execute blocks. The focused
+engine/QueryDance companion above covers invocation routes; the reusable
+definitions/runtime companion covers per-invocation execution state. The remaining
+sections focus on definitions, typed collections, correlation and planned
+capabilities. Its December 19 delivery snapshot is unchanged.
 
 QueryDance is the delivered adapter into the same direct engine. QuerySubTree's
 schema is delivered while composite execution remains QRY5. Single-source
