@@ -1,0 +1,7 @@
+Use case: text-localization / precise-object-edit. Make ONLY two small presentation corrections to this otherwise completed infographic. Preserve every graph node, graph arrow, selection ring, relationship, source scope, sentence, layout and image dimensions except the two requested changes.
+
+1. In the narrow bridge row just above section 3, the small RIGHTMOST text currently reads approximately "This elaborates the 'Resolve lineage' callout from Section 2, not a new lifecycle." Replace this production-style explanation with the reader-facing text "The stored root anchor stays unchanged in all three snapshots." Keep it readable within the same rightmost area, wrapping naturally. Do not change the main bridge question or the known-unaffiliated scope note.
+
+2. In the bottom three status boxes, the MIDDLE "INTEGRATION TARGET:" badge is currently green. Change ONLY that badge to warm AMBER with dark readable lettering, matching the staging amber palette. This must visually distinguish pending automatic navigation from the left green DELIVERED badge and right violet PLANNED badge. Keep the label "INTEGRATION TARGET:" and its explanation "automatic lineage-aware navigation." unchanged.
+
+No other edits. In particular preserve the exact condition "If V4 is the sole structural head and is unretracted." and every section-3 stored S → V1 arrow and every ancestry edge.

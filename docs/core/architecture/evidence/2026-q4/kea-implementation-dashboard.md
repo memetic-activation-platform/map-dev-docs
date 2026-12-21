@@ -58,8 +58,9 @@ existing reusable substrate without crediting that substrate as complete deliver
 - [Original increment count basis and implementation evidence](holon-evolution-delivery-dashboard.md)
 - Merged map-holons PRs #904, #905 and #910; implementation snapshot `d7bc24d2c34fe4ce39b565b5405275ed5895d0d7`.
 
-This is a presentation reframing of the same dated assessment. No spec, plan,
-retraction semantics or runtime implementation changed. Historical verification
+This is a presentation reframing of the same dated assessment. The dashboard changes no design,
+retraction semantics or runtime implementation. The linked implementation plan
+now records this cumulative delivery baseline. Historical verification
 evidence is retained; no runtime tests were rerun. Rendering checks confirm the
 original denominators/counts, six broader-family labels, valid SVG and text bounds.
 The PNG was visually inspected for legibility and layout.
@@ -71,3 +72,16 @@ fonts. It reads `kea-implementation-context.json` and the existing
 `holon-evolution-delivery-data.json`, then writes the PNG and linked SVG. Counts are
 calculated from the shared inventory; broader family scope comes from the context
 file. No image-generation model, network access or dependency changes are required.
+
+## Complementary concept infographics
+
+The dashboard records delivery; the three-part concept series explains the terms
+and relationships, with delivered foundations distinguished from planned capabilities:
+
+1. [Holonic foundations and lineage resolution](holon-foundations-and-resolution.md).
+2. [EU release versions, exact manifests and explicit adoption](kea-part-2-release-manifests.md).
+3. [Reconciliation, compatibility analysis and release](kea-part-3-release-manifest.md).
+
+Parts 2 and 3 use the same example: Rx contains A3/B7/C2; Ry contains A5/B8/D1.
+The final Part 3 example was aligned on December 21; delivery counts retain their
+December 20 assessment date. See the [updated implementation plan](../../holon-evolution-impl-plan.md).
