@@ -16,7 +16,7 @@ CS-L1 is tracked by [map-holons #872](https://github.com/evomimic/map-holons/iss
 
 ### Reconciled CS-L1 implementation units — proposal for review, 2026-11-16
 
-CS-L1 is the bounded security milestone. CS1–CS5 name its supported-configuration, Welcome-admission, credential-custody, binding/retirement and assurance contract areas; they are not five completed deliveries or automatically five PRs. The following units assign reviewable outcomes and explicit AS2 consumers. The [AS2 unit/first-constitution contract](../agent-spaces/agent-spaces-impl-plan.md#reconciled-implementation-units--proposal-for-review-2026-11-16) defines lifecycle outcomes; this plan supplies mechanisms and security evidence, not a competing onboarding flow.
+CS-L1 is the bounded security milestone. CS1–CS5 name its supported-configuration, Welcome-admission, credential-custody, binding/retirement and assurance contract areas; they are not five completed deliveries or automatically five PRs. The following units assign reviewable outcomes and explicit AS2 consumers. The [AS2 unit/first-constitution contract](../agent-spaces/agent-spaces-impl-plan.md#as2-supported-first-space-provisioning-constitution-and-open) defines lifecycle outcomes; this plan supplies mechanisms and security evidence, not a competing onboarding flow.
 
 | Unit | Security delivery and AS2 consumer | Exit evidence / current allocation |
 | --- | --- | --- |
@@ -203,7 +203,7 @@ Verification results for this increment are recorded after the implementation ch
 
 The rebuilt supported packaged application now reaches terminal `foundation-present` on retained state, with the constitution action disabled. Logs confirm the same startup path adopts the existing Space without bootstrap import replay and checks the 31 fixed configured definitions. This resolves the earlier live terminal-startup evidence limit; it does not establish acquisition eligibility, credential custody, retirement, historical continuity or authorized acquired-space reopening.
 
-The native conductor delay was isolated to repeated gossip-sector database scans and corrected in a bounded native dependency patch, with an additive index migration documented in `map-holons/host/patches/README.md`. A backup preceded retained-store migration. The [AS2-P delivery record](../agent-spaces/agent-spaces-impl-plan.md#as2-p-delivery--bounded-first-space-foundation-2026-11-16) records evidence and the retained shared bootstrap-readiness gap. This does not broaden CS-L1 or resolve its remaining security-assurance gates.
+The native conductor delay was isolated to repeated gossip-sector database scans and corrected in a bounded native dependency patch, with an additive index migration documented in `map-holons/host/patches/README.md`. A backup preceded retained-store migration. The [AS2-P delivery record](../agent-spaces/agent-spaces-q4-2026-closeout.md#archived-as2-engineering-checkpoints) records evidence and the retained shared bootstrap-readiness gap. This does not broaden CS-L1 or resolve its remaining security-assurance gates.
 
 The final AS2-P host suite passed all 35 tests, including real-conductor provisioning/restart and interface-denial assertions; the 3 shipped Welcome-script tests also passed. These are lifecycle/mechanism checks, not a replacement for the outstanding CS-L1 security-assurance gates.
 
