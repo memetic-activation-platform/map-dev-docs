@@ -285,6 +285,46 @@ holon into MAP schema packages.
 
 ---
 
+## Property Selector Schema
+
+`PropertySelector` is an ordinary Query-owned holon type that identifies one
+property for a ComparisonPredicate subject, an OrderBySpec sort key or a
+ProjectionField source. Each of those owners references exactly one selector
+through its declared `Selector` relationship. Its describing type is the ordinary
+holon-type meta-descriptor.
+
+| InstanceProperty | ValueType | IsValueRequired | DefaultValue |
+| --- | --- | --- | --- |
+| `PropertyName` | `MapStringValueType` | true | None |
+| `SourceBindingName` | `MapStringValueType` | false | None |
+
+| DeclaredRelationship | Source → target | MinCardinality | MaxCardinality | IsOrdered | Inverse |
+| --- | --- | --- | --- | --- | --- |
+| `Selector` | `ComparisonPredicate` → `PropertySelector` | 1 | 1 | false | `SelectorForComparisonPredicates`, zero or more predicates. |
+| `Selector` | `OrderBySpec` → `PropertySelector` | 1 | 1 | false | `SelectorForOrderBySpecs`, zero or more specs. |
+| `Selector` | `ProjectionField` → `PropertySelector` | 1 | 1 | false | `SelectorForProjectionFields`, zero or more fields. |
+
+PropertyName is a concrete string naming one declared property. It is not a path
+or computed expression, and there is no relationship from a selector to a
+PropertyType descriptor. Without SourceBindingName the selector is unqualified:
+PropertyName resolves on the input collection's declared ElementType. With
+SourceBindingName it is qualified: the name selects a variable of the input
+binding schema, and PropertyName resolves on that variable's declared type, as
+described under [Correlated Composition Schema](#correlated-composition-schema).
+
+The selector holds only names. The execution context decides whether a qualified
+selector is valid, and resolved descriptors and binding state remain
+execution-local; nothing is written back to the selector. The inverses are
+unconstrained, so one selector may serve several owners. An owner without exactly
+one Selector is a malformed definition, rejected before any member read, even
+for empty input.
+
+A schema position chooses its form deliberately: a position that may select
+through a bound variable references a PropertySelector, and a position that
+only ever selects locally declares a plain PropertyName.
+
+---
+
 ## OrderBy Spec Schema
 
 These are normative intended Query-owned schema contracts. The executable TDL
@@ -294,22 +334,17 @@ that the loadable package already contains the types.
 | Holon type | Base type | Instance members |
 | --- | --- | --- |
 | `OrderBy` | `QueryExpression` | `OrderBySpecs` relationship. |
-| `OrderBySpec` | Ordinary holon type | `PropertyName`, `SourceBindingName`, `SortDirection`, and `NullPlacement` properties. |
+| `OrderBySpec` | Ordinary holon type | `Selector` relationship; `SortDirection` and `NullPlacement` properties. |
 
 | InstanceProperty | ValueType | IsValueRequired | DefaultValue |
 | --- | --- | --- | --- |
-| `PropertyName` | `MapStringValueType` | true | None |
-| `SourceBindingName` | `MapStringValueType` | false | None |
 | `SortDirection` | `QuerySortDirection`, enum variants `Ascending`, `Descending` | true | `Ascending` |
 | `NullPlacement` | `QueryNullPlacement`, enum variants `Missing-First`, `Missing-Last` | true | `Missing-Last` |
 
-SortDirection and NullPlacement have descriptor-defined defaults; PropertyName
-is required and has no default. SourceBindingName is the shared optional selector
-qualifier described under
-[Correlated Composition Schema](#correlated-composition-schema): absent, PropertyName
-resolves on the input collection's declared ElementType; present, it names a
-variable of the input binding schema and PropertyName resolves on that variable's
-declared type. During evaluation, an explicit shared
+SortDirection and NullPlacement have descriptor-defined defaults. The sort key
+is the spec's exactly-one Selector, described under
+[Property Selector Schema](#property-selector-schema); its PropertyName is
+required and has no default. During evaluation, an explicit shared
 descriptor-backed accessor resolves an absent argument to its effective default
 without writing that value to the supplied holon. Explicit values take
 precedence and must validate; they are not replaced by defaults on error.
@@ -321,18 +356,22 @@ These are not concrete-syntax conventions or bespoke runtime values.
 | DeclaredRelationship | Source → target | MinCardinality | MaxCardinality | IsOrdered | Inverse |
 | --- | --- | --- | --- | --- | --- |
 | `OrderBySpecs` | `OrderBy` → `OrderBySpec` | 1 | 5 | true | `OrderBySpecForExpressions`, zero or more expressions. |
+| `Selector` | `OrderBySpec` → `PropertySelector` | 1 | 1 | false | `SelectorForOrderBySpecs`, zero or more specs. |
 
-OrderBySpecs is attached as an InstanceRelationship of OrderBy. PropertyName,
-SortDirection, and NullPlacement are attached as InstanceProperties of
-OrderBySpec. PropertyName is a concrete string selecting one declared property,
-not a path or computed expression. The schema has no OrderBySpec.Property
-relationship or PropertyForOrderBySpecs inverse.
+OrderBySpecs is attached as an InstanceRelationship of OrderBy. Selector is
+attached as an InstanceRelationship of OrderBySpec, and SortDirection and
+NullPlacement as its InstanceProperties. The selector's PropertyName is a
+concrete string selecting one declared property, not a path or computed
+expression. The schema has no relationship from a spec or selector to a
+PropertyType descriptor.
 
-At execution time, resolve PropertyName against the input collection's declared
-ElementType surface through shared descriptor facilities. The selected declaration
-fixes the ValueType and requiredness for every occurrence; subtype declarations
-do not rebind the key. The selected ValueType must support the OrderBy comparison
-contract. No descriptor reference is written back to the spec. This follows the
+At execution time, resolve the selector through shared descriptor facilities:
+an unqualified selector against the input collection's declared ElementType
+surface, a qualified one against the named variable's declared type. The
+selected declaration fixes the ValueType and requiredness for every occurrence;
+subtype declarations do not rebind the key. The selected ValueType must support
+the OrderBy comparison contract. No descriptor reference is written back to the
+spec or selector. This follows the
 [name-selection policy](query-engine-design-spec.md#name-selection-and-execution-time-descriptor-resolution).
 
 An author constructs transient expression/spec holons and attaches the specs
@@ -345,8 +384,9 @@ Execution does not mutate the expression or specs. Separate declaration/binding
 relationships remain the model for parameterized execution; they are not
 required to author and execute a concrete transient query graph.
 
-Validate one through five specs, a required string-valued PropertyName,
-and valid effective required enum values even when input is empty. Property-name
+Validate one through five specs, each with exactly one selector carrying a
+required string-valued PropertyName, and valid effective required enum values
+even when input is empty. Property-name
 resolution and comparison-domain validation use the declared ElementType, even
 when no input members exist.
 Repeated property specifications are interpreted in sequence, not as overrides. Stable comparison,
@@ -471,12 +511,12 @@ definitions or to their parameter holon types, not to a separate
 
 ### Shared filtering and collection Search contracts
 
-QueryPredicate is the abstract shared anchor. ComparisonPredicate declares a
-required string PropertyName with no default, the shared optional
-SourceBindingName qualifier, exactly one Operator relationship to an
-OperatorType descriptor, and ordered Operands to typed literal-value holons.
-The schema realizes the canonical comparison model: PropertyName supplies the
-subject selector; Operator prescribes total arity; ordered Operands supplies
+QueryPredicate is the abstract shared anchor. ComparisonPredicate declares
+exactly one Selector relationship to a
+[PropertySelector](#property-selector-schema), exactly one Operator relationship
+to an OperatorType descriptor, and ordered Operands to typed literal-value
+holons. The schema realizes the canonical comparison model: the selector
+identifies the subject property; Operator prescribes total arity; ordered Operands supplies
 exactly arity minus one authored literals for a fixed-arity operator. Unary has
 none, binary has one, ternary has two. Validate the definition against ElementType,
 operator affordance/subject requirements, and each operand's specified ValueType.
@@ -760,16 +800,17 @@ holon BindingVariable {
 `ExpansionRelationshipName`, the property `Expand` declares.
 
 `SourceBindingName` is one shared `MapStringValueType` declaration with
-`IsValueRequired` false and no default. `ExtendBindings`, `ComparisonPredicate`,
-`OrderBySpec`, and `ProjectionField` all attach it. On `ComparisonPredicate` and
-`OrderBySpec` it qualifies `PropertyName` as the structured selector
-`(SourceBindingName, PropertyName)`; only `Filter` and `OrderBy` receive the
-predecessor binding schema that makes a qualified selector valid, and every
-other predicate context refuses one. `ExtendBindings` still requires its source
-argument: that is an expression-specific requirement enforced when the
-expression is validated, for transient and saved definitions alike, not a
-per-owner override of the declaration's requiredness. The declaration is optional
-so that ordinary unqualified leaves and specs remain valid.
+`IsValueRequired` false and no default. `ExtendBindings` and `PropertySelector`
+attach it. On a [PropertySelector](#property-selector-schema) it qualifies
+`PropertyName`, making the selector variable-qualified. `ComparisonPredicate`,
+`OrderBySpec`, and `ProjectionField` reach it only through their `Selector`.
+Only `Filter`, `OrderBy`, and binding-source `Project` receive the predecessor
+binding schema that makes a qualified selector valid; every other context
+refuses one. `ExtendBindings` still requires its source argument: that is an
+expression-specific requirement enforced when the expression is validated, for
+transient and saved definitions alike, not a per-owner override of the
+declaration's requiredness. The declaration is optional so that unqualified
+selectors remain valid.
 
 ```tdl
 def relationship Bindings {
@@ -883,27 +924,26 @@ Projection base. Their describing types are the ordinary holon-type meta-descrip
 | --- | --- | --- | --- | --- | --- |
 | Project | ProjectionSpecification | ProjectionSpecification | 1..1 | ProjectionSpecificationFor | 0..* |
 | ProjectionSpecification | ProjectionFields | ProjectionField | ordered 1..* | ProjectionFieldOf | 1..1 |
+| ProjectionField | Selector | PropertySelector | 1..1 | SelectorForProjectionFields | 0..* |
 
 Each declared/inverse descriptor pair belongs to Query. A specification can be
 referenced by multiple Projects. Each field belongs to one specification, and
-the ordered membership determines field order.
+the ordered membership determines field order. A field's source property is
+its exactly-one [Selector](#property-selector-schema).
 
 ProjectionField declares these instance properties:
 
 | Property | ValueType | IsValueRequired | Descriptor default |
 | --- | --- | --- | --- |
-| PropertyName (existing Query declaration) | MapStringValueType | true | none |
 | OutputName | MapStringValueType | false | none |
 | OutputIsRequired | MapBooleanValueType | false | none |
-| SourceBindingName (binding-source extension) | MapStringValueType | false | none |
 
 An absent OutputName resolves to the selected source property's member name.
 An absent OutputIsRequired resolves to source-property requiredness; explicit
 false overrides it. These are execution-derived fallbacks, not DefaultValue
-declarations. SourceBindingName reuses the shared optional qualifier declaration and follows
-the context-specific rules of the correlated binding-source form. ExtendBindings'
-mandatory source argument remains an expression-specific requirement; there is
-no per-owner override of PropertyType requiredness.
+declarations. Single-source projection uses unqualified selectors, resolved on
+the input's declared ElementType. Qualified selectors follow the
+context-specific rules of the correlated binding-source form.
 
 Resolved output names must be valid property member names and unique, including
 compatibility with inherited output declarations. Repeated source selections may
@@ -981,8 +1021,9 @@ Construction does not stage/commit artifacts or publish a successful partial res
 Single-source Project is an operand-consuming transform: a root requires an
 explicit HolonCollectionReference, while a successor consumes its predecessor's
 Result collection by identity. Empty input still resolves its definition and
-output ElementType. SourceBindingName belongs to the binding-source extension,
-which requires a predecessor schema and does not admit root-imported scope.
+output ElementType. Qualified field selectors belong to the binding-source
+extension, which requires a predecessor schema and does not admit root-imported
+scope.
 
 Project is not terminal-only. Ordinary successor expressions resolve against the
 output ElementType under existing reference-phase rules. Project clears binding

@@ -48,8 +48,9 @@ expression-definition identity in the Next-cycle guard and identity assertions.
 Distinct keyless transient expressions can currently be reported as cyclic.
 This does not require a schema redesign or gate independent issue grounding.
 
-**Recommended next feature to ground: C3 — binding-source Project.** Its C1,
-C2 and QRY4c prerequisites are delivered, and it completes the illustrated
+**Recommended next feature to ground: C3 — binding-source Project**, after the
+C2 selector refactor it now depends on. Its C1, C2 and QRY4c prerequisites are
+delivered, and it completes the illustrated
 book/author/city output path. C4 and Search can proceed independently. F7/F8
 need bounded operator-design decisions before implementation. QRY5/QRY6 are
 separate extensions; QRY7/QRY8 follow a supported local execution surface.
@@ -57,7 +58,8 @@ This is dependency guidance, not a single mandatory serial schedule.
 
 | Unit | Status / gate | Dependencies already delivered | Tracking at December 19 |
 | --- | --- | --- | --- |
-| C3 | Ready for current-code grounding; accepted projection design | C1, C2, QRY4c | This plan; no dedicated open implementation issue found |
+| C2 selector refactor | Ready for grounding; accepted PropertySelector design | C2, QRY4c | [DevDocs #119](https://github.com/memetic-activation-platform/map-dev-docs/pull/119); no implementation issue yet |
+| C3 | Ready for current-code grounding after the C2 selector refactor; accepted projection design | C1, C2, QRY4c | This plan; no dedicated open implementation issue found |
 | C4 | Ready for grounding independently of C3 | C1, QRY4b | This plan; no dedicated open issue found |
 | F7 / F8 | Settle pattern contracts before code | F1 and shared operators; neither requires the other | This plan; no dedicated open issue found |
 | QRY5 | QuerySubTree schema delivered; runtime planned | Definition/execution scaffold and linear chains | This plan; ground a bounded composite delivery |
@@ -73,6 +75,32 @@ issues for the rows described above. That is a dated tracking snapshot, not a
 reservation of issue numbers. Recheck before creating any follow-on issue.
 This documentation reset creates no new implementation tickets or estimates.
 
+### QRY-C2 selector refactor — PropertySelector
+
+**Next action:** ground one implementation issue against delivered
+[C2 #911](https://github.com/evomimic/map-holons/pull/911) and
+[QRY4c #908](https://github.com/evomimic/map-holons/pull/908), using the
+[Property Selector Schema](command-dance-query-schema-tdl.md#property-selector-schema)
+and [qualified selectors](correlated-query-composition-design-spec.md#variable-resolution-and-qualified-selectors).
+
+- Add PropertySelector, with a required PropertyName and an optional
+  SourceBindingName, and exactly-one Selector relationships from
+  ComparisonPredicate, OrderBySpec and ProjectionField with zero-or-more
+  inverses. Remove those owners' own PropertyName and SourceBindingName members
+  and regenerate the imports from TDL.
+- Read each owner's selector through its relationship in the existing shared
+  selector resolution. Reject a missing or repeated Selector before member
+  reads. Resolution rules, the contexts that admit qualification, and
+  execution-local resolved state do not change.
+- Update authoring constructors and fixtures for Filter, OrderBy and
+  single-source Project. Binding-source Project keeps refusing qualified field
+  selectors until C3.
+
+**Delivery evidence:** the existing F1–F4/F6, QRY4a, QRY4c, C1 and C2 behavior
+holds with selector-shaped definitions on the direct and QueryDance routes;
+missing and repeated selectors fail before member reads, including for empty
+input; qualified selectors are still refused outside Filter and OrderBy.
+
 ### QRY-C3 — Binding-source Project
 
 **Next action:** ground one implementation issue against delivered
@@ -82,8 +110,8 @@ This documentation reset creates no new implementation tickets or estimates.
 and [general Project contract](query-engine-design-spec.md#project).
 The former QRY4c implementation prerequisite is satisfied.
 
-- Extend the existing field contract with accepted SourceBindingName semantics.
-  All fields in binding-source form are qualified; reject mixed forms and
+- Accept qualified field selectors, which ProjectionField can already author
+  after the C2 selector refactor. All fields in binding-source form are qualified; reject mixed forms and
   qualification without predecessor-provided binding scope. Wholly unqualified
   Project remains ordinary projection on BindingRecord's own effective surface.
 - Resolve fields against declared variable types before member reads, even for

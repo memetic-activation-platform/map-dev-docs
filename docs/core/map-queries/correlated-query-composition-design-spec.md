@@ -63,6 +63,7 @@ execution model:
 | Binding collection | A collection whose `ElementType` is `BindingRecord`. |
 | Binding schema | The ordered list of variables in scope at a step, each with its declared `HolonType`. It is resolved execution state, not definition state. |
 | Occurrence | One member position in a collection. Equal contents at two positions are two occurrences. |
+| Property selector | One `PropertySelector` holon: a `PropertyName`, optionally qualified by a variable's `SourceBindingName`. |
 
 The names `Bind`, `ExtendBindings`, `DistinctBindings`, `BindingRecord`,
 `BindingEntry`, `BindingSchema`, `BindingVariable`, `BindingName`,
@@ -218,8 +219,15 @@ when a reusable predicate is authored. The name allows the same predicate
 definition to resolve the variable separately in each execution. The actual
 assigned holons continue to be accessed through their original references.
 
-A **variable-qualified selector** is a structured pair
-`(SourceBindingName, PropertyName)`. It is not a dotted path string. Resolve
+A **property selector** is a `PropertySelector` holon with a required
+`PropertyName` and an optional `SourceBindingName`. A **variable-qualified
+selector** carries both; an unqualified selector carries only `PropertyName`.
+It is not a dotted path string. `ComparisonPredicate`, `OrderBySpec`, and
+`ProjectionField` each reference exactly one selector through their `Selector`
+relationship, so qualification changes how the owner's property is identified
+without adding another independent argument to the owner. The
+[Property Selector Schema](command-dance-query-schema-tdl.md#property-selector-schema)
+owns the declarations. Resolve
 `SourceBindingName` in the input binding schema, then resolve `PropertyName` on
 that variable's declared type's effective property surface, using the shared
 descriptor facilities and inheritance rules of the
@@ -230,6 +238,13 @@ For each record, execution reads the variable's entry, follows `BoundHolon`
 through ordinary reference access, and reads the property there. Missing and
 present optional values, required absence, and representation checks behave
 exactly as they do for an unqualified selector on an ordinary collection.
+
+One shared resolution serves every owner: an unqualified selector resolves
+against the supplied subject type, and a qualified selector resolves its variable
+in the supplied binding schema and then the property on that variable's declared
+type. The execution context decides whether qualification is valid. Resolved
+descriptors and binding state remain execution-local; they are never stored on
+the selector.
 
 An unknown variable, a property absent from the selected declared type's
 effective surface, and a qualified selector without an input binding schema are
@@ -341,9 +356,9 @@ records delivery of QRY4c. The binding-source form uses the same general output
 contract; it requires predecessor binding scope, and outputs retain no automatic
 source reference.
 
-Using `SourceBindingName` on projection fields is accepted. It identifies the
-variable supplying each selected property using the same execution-resolved
-qualification as predicates and ordering. This decision defines value sources;
+Qualified selectors on projection fields are accepted. Each field's selector
+identifies the variable supplying its property, using the same
+execution-resolved qualification as predicates and ordering. This decision defines value sources;
 it does not settle or replace the general Project output contract owned above.
 
 A projection field in binding-source form selects a value from a named
@@ -352,13 +367,12 @@ variable:
 | Field member | Contract |
 | --- | --- |
 | `OutputName` | Optional output property name; absence uses the resolved source member name. Resolved output names are unique. |
-| `SourceBindingName` | The variable whose bound holon supplies the value. Must name a variable in the input binding schema. |
-| `PropertyName` | The required property name on that variable's declared type, resolved as a variable-qualified selector. |
+| `Selector` | Exactly one variable-qualified `PropertySelector`. Its `SourceBindingName` names the variable whose bound holon supplies the value, which must be in the input binding schema; its `PropertyName` resolves on that variable's declared type. |
 | `OutputIsRequired` | Optional Boolean override; absence inherits source-property requiredness. Source-read errors are unchanged. |
 
 The form is determined by the definition, never inferred from runtime members.
-A projection whose fields carry `SourceBindingName` requires a binding
-collection input, and every field must then carry it; mixed qualified and
+A projection with a qualified field selector requires a binding collection
+input, and every field selector must then be qualified; mixed qualified and
 unqualified fields remain unsupported in that form. A projection without any
 qualified fields uses the general Project contract on the record's own effective
 surface, including inherited members. It cannot implicitly select properties
@@ -382,7 +396,7 @@ second collection of domain references exists.
 | Expression | Behavior on a binding collection |
 | --- | --- |
 | `Filter` | Retains or drops whole record occurrences. Unqualified leaves select properties on the record's effective surface; qualified leaves select bound variables. Both may compose under `Not`, `AllOf`, and `AnyOf` using ordinary Boolean semantics. |
-| `OrderBy` | Each specification selects either the record's own effective property or, with SourceBindingName, a bound variable's property. Ties keep input occurrence order. |
+| `OrderBy` | Each specification's selector selects either the record's own effective property or, when qualified, a bound variable's property. Ties keep input occurrence order. |
 | `Skip`, `Limit` | Count record occurrences, not distinct bound holons. |
 | `Distinct` | Compares `BindingRecord` reference identity. Records from `Bind` and `ExtendBindings` are always distinct, so it removes only a repeated reference to the same record. It does not compare assignments; use `DistinctBindings` for that. |
 | `Expand` | Resolves any valid declared or inverse channel on BindingRecord's effective surface through ordinary descriptor/reference rules. Bindings yields BindingEntry references. It never implicitly navigates from a bound variable, and a declared inverse alone does not populate transient occurrences. |
@@ -393,14 +407,16 @@ second collection of domain references exists.
 
 ### Qualified predicate leaves and ordering specifications
 
-`ComparisonPredicate` and `OrderBySpec` each gain one optional member:
+`ComparisonPredicate` and `OrderBySpec` each identify their property through
+exactly one `Selector` relationship to a `PropertySelector`:
 
-| Member | Contract |
+| Selector member | Contract |
 | --- | --- |
-| `SourceBindingName` | Optional string property. When absent, the selector resolves against the collection's declared `ElementType`, exactly as today. When present, `PropertyName` resolves as a variable-qualified selector. |
+| `PropertyName` | Required string property naming the selected property. No path syntax or computed expression. |
+| `SourceBindingName` | Optional string property. When absent, the selector resolves against the collection's declared `ElementType`, as on an ordinary collection. When present, `PropertyName` resolves as a variable-qualified selector. |
 
-`PropertyName`, `Operator`, `Operands`, `SortDirection`, and `NullPlacement`
-keep their contracts. Operators remain those afforded by the resolved property's
+`Operator`, `Operands`, `SortDirection`, and `NullPlacement` keep their
+contracts. Operators remain those afforded by the resolved property's
 `ValueType`; there is no binding-specific operator registry. `Not`, `AllOf`, and
 `AnyOf` compose qualified and unqualified leaves without any change to their
 Boolean semantics.
@@ -410,9 +426,9 @@ binding collection, the input binding schema. A qualified leaf validated without
 a binding schema is an error. This applies to `SeedHolons.SeedPredicate`,
 `Expand.ExpansionPredicate`, `ExtendBindings.ExpansionPredicate`, and any
 predicate validated against an ordinary collection, including the collection
-Search Dance and other consumers of the shared predicate model. The optional
-member adds no capability to those consumers and changes nothing they already
-author.
+Search Dance and other consumers of the shared predicate model. Those consumers
+author unqualified selectors, which select exactly as before; qualification adds
+no capability to them.
 
 ## DistinctBindings
 
@@ -565,7 +581,7 @@ because these are two different book/author associations.
 
 The next expression selects `author` as its source, traverses LivesIn, and adds
 `city`. Its Population predicate evaluates the candidate City directly, so that
-predicate carries no SourceBindingName.
+predicate's selector is unqualified.
 
 | New record | book | author | city |
 | --- | --- | --- | --- |
@@ -586,8 +602,9 @@ record. Retrieval, authorization and validation failures remain errors.
 Inserting this Filter after the city step illustrates variable qualification:
 
 ```text
-SourceBindingName: author
-PropertyName: Name
+Selector:
+  SourceBindingName: author
+  PropertyName: Name
 Operator: Equals
 Operand: "Bob"
 ```
@@ -602,7 +619,7 @@ This Filter is an optional variation, not part of the three-output chain above.
 
 Projecting the unfiltered three-record result uses these field sources:
 
-| Output property | SourceBindingName | PropertyName |
+| Output property | Selector SourceBindingName | Selector PropertyName |
 | --- | --- | --- |
 | BookTitle | book | Title |
 | AuthorName | author | Name |
@@ -770,9 +787,9 @@ abstractions. Reference-valued correlation does not need it.
 A `Filter` could name one variable and evaluate an unmodified predicate against
 that variable's holons, leaving the shared predicate grammar untouched. It is
 not adopted because one filter could not combine conditions on different
-variables under `AnyOf` or `Not`. The leaf-level qualifier is optional, is
-rejected wherever no binding schema exists, and leaves every existing predicate
-unchanged.
+variables under `AnyOf` or `Not`. Leaf-level qualification through the leaf's
+selector is optional, is rejected wherever no binding schema exists, and leaves
+unqualified selection unchanged.
 
 ### A.8 Eager per-match records
 
@@ -782,6 +799,20 @@ not an irreversible physical requirement. A future executor may batch, share, or
 factorize internal state, provided every expression boundary exposes the same
 records, occurrences, and order.
 
+### A.9 Flat qualifier members on each owner
+
+An earlier accepted form put an optional `SourceBindingName` beside
+`PropertyName` on `ComparisonPredicate`, `OrderBySpec`, and `ProjectionField`.
+It was revised in December 2026 in favor of `PropertySelector`. Qualification
+changes how the subject property is identified; it is not another independent
+argument of a comparison, sort key, or projected field. As a holon type, the
+selector is an explicit concept in the query graph that schema-driven tools and
+other clients can see. Each schema position then accepts either a selector or a
+plain `PropertyName` on purpose, so a plain name means local selection rather
+than leaving open whether qualification was overlooked. One selector abstraction
+owns validation and resolution of both forms for every owner, instead of each
+owner repeating the branching.
+
 ## Appendix B — Accepted design decisions
 
 1. **Descriptor strategy — accepted.** Use the fixed
@@ -789,16 +820,17 @@ records, occurrences, and order.
    rather than generated per-query or per-step descriptors. The stable
    descriptors govern contextual schema instances and record instances, as
    explained in A.2.
-2. **Shared predicate qualifier — accepted.** Retain optional
-   `SourceBindingName` on each shared `ComparisonPredicate` leaf. It names a
-   variable resolved against execution-supplied binding context, rather than a
+2. **Shared predicate qualifier — accepted.** Each shared `ComparisonPredicate`
+   leaf identifies its subject through one `PropertySelector` (decision 6),
+   whose optional `SourceBindingName` names a variable resolved against
+   execution-supplied binding context, rather than a
    particular holon or an execution-local schema instance. Unqualified ordinary
    predicates retain their behavior. Qualified leaves require a binding context
    and are rejected in target-local expansion predicates and other consumers
    without that context, including nested leaves and empty input. Boolean and
    comparison semantics remain shared, as explained in A.7.
-3. **Projection qualifier — accepted.** Use `SourceBindingName` on each
-   binding-source projection field to select its variable. Share the engine's
+3. **Projection qualifier — accepted.** Each binding-source projection field
+   selects its variable through a qualified `PropertySelector` (decision 6). Share the engine's
    transient output-descriptor/reuse model and source-derived output requiredness
    with explicit override. The field model, absence-preserving defaults policy and
    construction-validation boundaries are shared. Descriptor construction and
@@ -814,3 +846,10 @@ records, occurrences, and order.
    original references; binding wrappers do not substitute transient domain
    copies. Execution of the transient binding graph uses its declared forward
    relationships and does not rely on automatically populated inverses.
+6. **Property selector — accepted December 2026.** `ComparisonPredicate`,
+   `OrderBySpec`, and `ProjectionField` reference exactly one `PropertySelector`
+   holon through `Selector`, in place of their own `PropertyName` and
+   `SourceBindingName` members. The selector holds a required `PropertyName` and
+   an optional `SourceBindingName`. Resolution rules, the contexts that admit
+   qualification, and execution-local resolved state are unchanged. This
+   revises the flat form of decisions 2 and 3, as explained in A.9.
