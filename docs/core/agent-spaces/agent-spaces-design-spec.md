@@ -1,8 +1,8 @@
 # MAP Agent Spaces — Reconciled Design Specification
 
-**Version:** 0.11 (keyless PersonAgent creation)
+**Version:** 0.13 (supported first-space choices with stable Space identity)
 
-**Date:** 2026-11-16
+**Date:** 2026-12-05
 
 **Project:** MAP / Agent Spaces
 **Status:** Design direction with explicit implementation gates; not a claim of implemented behavior
@@ -21,7 +21,7 @@ The conceptual progression is:
 
 This specification reconciles the earlier Agent Spaces design draft (2026-11-04), the Agent Spaces implementation plan (2026-11-09), and the bootstrap/acquisition design (2026-11-10). It supersedes the earlier proposed `AgentSpace extends HolonSpace; ISpace extends AgentSpace; WeSpace extends AgentSpace` inheritance hierarchy. It retains the earlier specifications' Persona, participation, privacy, collective agency, and DAHN ownership requirements.
 
-**Scope:** Agent/space ontology, I-Space and We-Space roles, Holochain grounding, CoreSchema access, onboarding and acquisition, authorization, ownership, contextual identity, Agreement eligibility, Dancers, persistence, and staged delivery boundaries. Detailed authentication protocols, TrustChannel transport, full Promise Weave, collective governance, and multi-AgentSpace runtime infrastructure remain separate design work.
+**Scope:** Agent/space ontology, I-Space and We-Space roles, Holochain grounding, CoreSchema access, onboarding and acquisition, authorization, ownership, contextual identity, Agreement eligibility, Dancers, persistence, and staged delivery boundaries. Detailed authentication protocols, TrustChannel transport, full Promise Weave, collective governance, and multi-AgentSpace runtime infrastructure remain separate design work. The initial personal lifecycle covers provisioning, constitution and compatible Open. Upgrade, DHT migration and rehabilitation of incompatible Spaces retain a separate future design boundary (§6.7); retaining an incompatible store does not provide recovery.
 
 **Normative language:** MUST and MUST NOT state target design invariants. Proposed names and deferred capabilities are not implemented contracts until their owning schema/design decisions are approved. An unclaimed HolonSpace may be provisioned before its sovereign association exists. This does not relax the complete-interior requirement for any BioSocialAgent admitted as committed state.
 
@@ -214,17 +214,42 @@ The existing CoreSchema bootstrap and readiness behavior MUST be preserved throu
 
 ### 5.3 Future multi-AgentSpace CoreSchema access
 
-Future independently provisioned HolonSpaces should resolve an existing authoritative CoreSchemaSpace instead of creating new authoritative CoreSchema graphs. Future bootstrap must address trusted CoreSchemaSpace identity, network/DNA discovery, schema-root reference, compatibility, authentication/trust anchor, read-only descriptor retrieval, and immutable cache/version policy.
+Future independently provisioned HolonSpaces resolve the existing authoritative CoreSchema
+instead of creating another authoritative graph. The source binding must identify the
+stewarding Space, execution context and compatible schema/version basis. Read admission,
+unavailable or ambiguous source behavior, and exact identity-preserving node and relationship
+access must be explicit. Routing to a source does not grant write or sovereign authority there.
 
-The future initial connection cannot depend circularly on an existing PersonAgent, ordinary Agreement, or TrustChannel. Concrete transport, authorization, and reference-resolution protocols are **deferred and not required for the first personal deployment**.
+A trusted, locally configured source is a possible bounded deployment contract before general
+network discovery. The initial connection cannot depend circularly on a PersonAgent in the new
+Space, an ordinary Agreement or a preexisting general TrustChannel. The precise bootstrap
+admission and transport remain open under their owning runtime/reference/security contracts;
+a development profile does not authorize arbitrary cross-cell calls or bypass the normal
+reference and validation boundaries.
 
-**Compatibility constraint:** early APIs MUST preserve distinctions between local ownership, authoritative Home Space, references, and cached immutable versions. They MUST NOT assume that all descriptors are necessarily locally homed, but they need not implement remote resolution yet. The first-space bootstrap may be implemented locally without building a speculative multi-space abstraction framework.
+Descriptors must be available where interpretation and validation execute, including the guest.
+Host-cached descriptors alone do not establish that capability. References and cached content
+must preserve the source Home Space, selected exact identities and required dependency closure.
+An unavailable dependency must not trigger local Core import, local-ID reinterpretation or a
+relaxed validator.
+
+Persisted descriptor relationships needed to describe an additional Space require the shared
+external-reference persistence contract as well as reads. The
+[Proxy Holon baseline](../core-runtime/proxy-holon-design-spec.md) defines the target separation
+between remote referents, disposable cached state and durable local endpoints; concrete
+normalization, schema and bootstrap integration remain open. The
+[Core bootstrap specification](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md)
+owns first-origin versus later-Space provisioning and readiness.
+
+These future contracts are not prerequisites for the first personal deployment. Early APIs
+preserve ownership, locality, version and context distinctions without claiming that remote
+resolution, additional-Space provisioning or general TrustChannel governance is implemented.
 
 ## 6. Provisioning, acquisition, and runtime readiness
 
 ### 6.1 Independent lifecycle dimensions
 
-The installation lifecycle distinguishes **Provision** (durable installation/space identity, initial content and completion evidence), **Open** (reuse completed state and rebuild runtime/caches without reprovisioning), and **Upgrade** (explicit versioned changes with compatibility and recovery). Once startup has adopted the local Space identity, host consumers reuse its bound reference rather than repeating persisted-designation discovery. Ordinary holon content reads retain the existing Reference Layer/cache-manager routing and automatic backend fetch on a content-cache miss; application call sites must not implement a separate host/guest fallback. An initially unknown Space identity is resolved from the persisted local designation by the infrastructure resolver. Reusing Space identity does not establish sovereign authority or replace any explicitly required fresh sovereign-membership read.
+The supported first-space lifecycle distinguishes **Provision** (durable installation/space identity, initial content and completion evidence), **constitution** (establishing the sovereign association under the approved contracts), and **Open** (reuse compatible completed state and rebuild runtime/caches without reprovisioning). Upgrade is a separate future version-transition capability, not an implicit part of Open or a prerequisite for this initial lifecycle (§6.7). Once startup has adopted the local Space identity, host consumers reuse its bound reference rather than repeating persisted-designation discovery. Ordinary holon content reads retain the existing Reference Layer/cache-manager routing and automatic backend fetch on a content-cache miss; application call sites must not implement a separate host/guest fallback. An initially unknown Space identity is resolved from the persisted local designation by the infrastructure resolver. Reusing Space identity does not establish sovereign authority or replace any explicitly required fresh sovereign-membership read.
 
 Possible reference-backed HolonSpace and aspect-specific I-Space/We-Space
 wrappers are under [design discussion](../architecture/holon-layered-representation-design-spec.md#holonspace-domain-wrapper).
@@ -244,7 +269,7 @@ Acquisition is the constitutive transition establishing AgentSpace. Its complete
 
 There is no separate persistent Active sovereignty state. Runtime conditions such as **Closed, Opening, Ready, and Closing** are independent: an acquired space remains acquired while closed, and reopening it does not authorize or require reacquisition. These conceptual states do not imply new HolonTypes. Readiness is contextual to the dependencies of a Dance; it is not a global assertion that every schema and operation is available. Dependency-driven schema availability is the future direction: existing local schemas satisfy declared needs, missing dependencies may come from registered sources and future spaces may use remotely stewarded schemas. No general resolver or distributed registry is required for the initial deployment.
 
-Provision/Open/Upgrade classification must be derived from authoritative durable evidence and compatible versions, independently of runtime readiness. The required distinctions and safety outcomes are:
+Available lifecycle actions MUST be derived from authoritative durable evidence, current code/schema compatibility and applicable authority, independently of runtime readiness. Welcome communicates the choices that are valid now. Detailed diagnostics may support that determination internally, but do not constitute a continuation or recovery capability. The required distinctions and safety outcomes are:
 
 | Evidence classification | Required behavior |
 | --- | --- |
@@ -255,17 +280,28 @@ Provision/Open/Upgrade classification must be derived from authoritative durable
 | Acquisition request outcome unknown | Enter OutcomeUnknown, prohibit retry/durable mutation, and preserve available inspection/disposal. Preserve any established sovereign association; unavailable/ambiguous evidence does not authorize fresh acquisition. User recovery remains open and deferred. |
 | Acquired and closed | Open reconstructs the existing authority without reacquisition or bootstrap escalation. |
 | Acquired and ready | Admit operations only under applicable sovereign/delegated authority. |
-| Upgrade required | Use an explicit supported versioned upgrade; opening is not implicit content replay. |
-| Upgrade interrupted | Detect it and apply the approved deterministic recovery policy. |
-| Incompatible persistent state | Refuse incompatible operation without replacing identities or reopening bootstrap privileges. |
+| Incompatible persistent state | Refuse incompatible Open or constitution without replacing identities or reopening bootstrap privileges. Where supported, offer an explicit choice to start a separate fresh environment; this does not recover the old Space. |
+| No supported continuation established | Withhold the unavailable action. Do not offer speculative repair/retry or infer permission to acquire again. |
 
-These are required classifications, not additional sovereignty states or HolonTypes. The acquisition predicate is settled above; provisioning/loading evidence, lookup/retry mechanics and supported recovery/compatibility transitions retain their owning implementation gates. Initial personal authority is resolved in §6.4. Compatibility includes installation and HolonSpace identity, Agent lineage, CoreSchema version, Agent Spaces schema version, established-association evidence and authorization-state interpretation. Upgrade must preserve those identities and the established lineage pair; its supported transitions and interruption policy must be explicit. No general-purpose migration framework is prescribed.
+These distinctions determine the permitted choices; they are not additional sovereignty states or HolonTypes. Provisioning/loading evidence and lookup/retry mechanics retain their owning implementation gates. Complete/no-write Rejected, confirmed-abort retry and non-retryable OutcomeUnknown remain distinct from rehabilitation of an incompatible Space. If a supported continuation is not established, refusal is a valid outcome rather than a promise of recovery. Initial personal authority is resolved in §6.4. Compatibility includes installation and HolonSpace identity, Agent lineage, the code that consumes the CoreSchema and Agent Spaces definitions, established-association evidence and authorization-state interpretation. Compatible acquired state permits authorized Open; eligible compatible unclaimed state permits admitted constitution. Creating a separate fresh environment is a distinct choice and transfers neither the prior identity nor its contents. The stable HolonSpace identity and fixed Home Space/interior associations in §2.3 remain authoritative. Optional SpaceProfile evolution does not version or replace the Space; neither compatibility handling nor fresh-environment creation authorizes reassignment of those associations.
 
 ### 6.2 Creation, acquisition and Commit remediation
 
 Initial BioSocialAgent creation and sovereign acquisition MUST constitute one logical MAP transaction establishing the Agent, its authoritative Home Space, required interior association and corresponding sovereign authorization state. Its local persistence attempt follows the atomic Commit contract: all required local writes publish together or the call aborts without publishing that attempt’s write set. This does not assert distributed atomicity or simultaneous DHT observation.
 
 A human exercising legitimate control over a MAP installation may explicitly initiate personal self-constitution through its trusted Welcome experience. Provisioning precedes constitution; PersonAgent creation and acquisition of the installation's eligible, unclaimed HolonSpace then form one logical onboarding operation. This unilateral founding act requires neither external identity recognition nor a preexisting MAP Agent, Agreement or WeSpace admission. It confers no authority over another Agent or an already acquired space. Authorization of the human's constitution act does not depend circularly on an already established PersonAgent principal. The PersonAgent and its interior association are staged and committed together. General Declaration or CommitmentStructure implementation is not required to persist explicit constitutional evidence. Trusted boundaries, commitment evidence and recovery remain required; logical atomicity does not prove a physical atomicity mechanism. The separate collective pathway may acquire an already operating unclaimed We-Space under legitimate collective authority. The acquisition flow MUST NOT intentionally create an interior-less PersonAgent in a separate completed transaction. A confirmed atomic rollback retains available host pre-call work for correction and retry of the same logical acquisition; it leaves no partially published Agent/association prefix.
+
+A failure after PersonAgent node creation but before required association or
+governor links finish aborts the entire local attempt; it does not leave a saved
+Agent prefix to resume. After confirmed rollback, retry uses the original host
+pre-call candidate, admitted association and exact governor under the shared
+[fixed-membership](../type-system/relationship-constraints-design-spec.md#fixed-membership-at-first-commit)
+and [governor-continuity](../transactions/transactions-design-spec.md#governing-descriptor-continuity)
+contracts. Changed-association/governor resubmission must reject before writes.
+An unknown outcome fences resubmission; an absent inverse or unavailable evidence
+does not authorize another Agent or prove the Space safely unclaimed. Provision
+may commit the Space before constitution; PersonAgent creation and its required
+association still constitute one complete atomic local operation.
 
 Acquisition MUST:
 
@@ -319,9 +355,19 @@ The matrix is Agent Spaces domain policy. [Client Security](../security/map-clie
 
 ### 6.6 Restart and recovery integration
 
-Open consumes Client Security's valid-credential authorization contract and shared persistence's completed-acquisition evidence. It recovers the same PersonAgent and HolonSpace lineages and reconstructs runtime context without reacquisition, initial-content reload or bootstrap reopening. Missing credentials fail closed under Client Security; missing, partial or incompatible domain evidence follows the lifecycle classification in §6.1.
+Open consumes Client Security's valid-credential authorization contract and shared persistence's completed-acquisition evidence. It reopens the same PersonAgent and HolonSpace lineages and reconstructs runtime context without reacquisition, initial-content reload or bootstrap reopening. Missing credentials fail closed under Client Security; missing, partial or incompatible domain evidence follows the lifecycle classification in §6.1.
 
 Credential-loss/compromise recovery and rotation/revocation belong to Client Security and future authorized recovery work; they are not ordinary Open. General Declaration/Agreement implementation, collective governance, external identity proofing and cross-device sovereign recovery are not prerequisites for the initial personal lifecycle. Deferred capabilities do not relax required restart authorization or sovereign continuity.
+
+### 6.7 Future Upgrade, migration and rehabilitation design
+
+Retaining an incompatible Space preserves an artifact, not a supported recovery path. Listing or selecting its directory does not establish that available code can reconnect to it, interpret its schemas or rehabilitate its state. The current runtime MUST NOT imply recoverability from retention alone. Starting a fresh environment is not an Upgrade, identity continuation or transfer of the old Space's contents.
+
+Upgrade and rehabilitation require design at the boundaries between code, schema components and persisted state. CoreSchema components are correlated with the coordinator/host code that relies on their definitions; compatibility cannot be established from a retained directory or schema version label alone. An integrity-definition change that changes DNA identity requires a new DHT; it cannot be treated as an in-place coordinator-only update.
+
+Future design must determine which compatible combinations and transitions can be supported. Possibilities include selecting or rebuilding a prior compatible code state, updating older schema elements, or moving data to a new DHT. None is selected or promised here. The design must define component boundaries, authorization, identity/content treatment, transition prerequisites, interruption behavior and evidence of compatibility before offering such a choice. In particular, migration must not assume that technical identity or the existing sovereign lineage pair automatically carries across DHTs.
+
+The first-space lifecycle does not depend on implementing these capabilities. Its obligations are accurate supported choices, compatible authorized Open, safe refusal of incompatible operation and no false recovery claim. Existing Commit remediation/resubmission remains baselined and is not an incompatible-Space rehabilitation mechanism.
 
 ## 7. Stewardship, semantic ownership, and contextual disclosure
 
@@ -379,15 +425,36 @@ The table's role-qualified sources and targets are semantic descriptions, **not 
 
 ## 9. Deployment compatibility and deferred multi-AgentSpace infrastructure
 
-The first personal deployment operates one authoritative HolonSpace that also serves as MAP.CoreSchemaSpace. Independent-space provisioning, remote CoreSchema resolution, cross-DHT discovery, inter-space TrustChannels, and cross-space admission are a separately designed infrastructure undertaking, not prerequisites for initial sovereignty or Agent-owned personal configuration.
+The first personal deployment operates one authoritative HolonSpace that stewards CoreSchema.
+Independent-space provisioning, remote CoreSchema resolution and cross-space admission remain
+future infrastructure. They are not prerequisites for initial sovereignty or Agent-owned
+personal configuration. Conversely, an additional-Space substrate does not inherently require
+personal VisualizerUsages, Slot preferences, generalized DAHN Agent/context selection or profiling.
 
-Early interfaces MUST preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor and device identities; one authoritative Home Space; explicit sovereign context; local stewardship versus remote references/caches; and acyclic schema dependencies. They must not assume all future descriptors are locally homed or conflate technical keys with sovereign principals.
+Provisioning a context, accessing CoreSchema, selecting a context for permitted local operations,
+constituting another sovereign Agent, authorizing acquired-space Open and conducting governed
+cross-space interactions are distinct capabilities. Each requires its actual authority,
+reference and availability contracts. A bounded development installation/read profile is not
+production inter-space admission or permission to constitute another Agent. General Agreement
+negotiation and collective governance are not blanket prerequisites for every infrastructure
+experiment, but remain required wherever the chosen operation consumes them.
 
-Supporting these distinctions does not require speculative transport, remote resolution, full Agreements, or a multi-space framework in the first deployment. Representing several Agents within one space, or recognizing its complementary I-Space/We-Space aspects, does not prove independently operating spaces or production shared admission.
+Early interfaces preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor, CellId
+and device identities; one authoritative Home Space; explicit sovereign context; local stewardship
+versus external references/caches; and acyclic schema dependencies. Transactions, caches,
+readiness and local identifiers must not leak between selected execution contexts. Additional
+provisioning must preserve the first Space's identities, content and retained Open on success
+and failure.
+
+A raw cell, a list of saved environment directories, or several Agent holons in one Space does
+not establish independently operating semantic Spaces. Local collective constitution does not
+inherently require inter-space transport; crossing a Space boundary introduces its applicable
+authorization, disclosure and reference contracts. Upgrade and rehabilitation remain separate
+future design under §6.7, not an implied result of provisioning another Space.
 
 ## 10. Persistence and runtime requirements
 
-Provisioning MUST record durable completion independently of incidental schema presence. Opening MUST reconstruct the same installation, HolonSpace, Agent association, and saved holons without reprovisioning. Upgrades MUST be explicit, versioned, and recoverable. Interrupted provisioning/acquisition, duplicate calls, conflicting associations, incompatible versions, and partial durable state require defined detection and recovery; neither an in-memory space ID nor a successful transport response alone proves readiness.
+Provisioning MUST record durable completion independently of incidental schema presence. Compatible authorized Open MUST reconstruct the same installation, HolonSpace, Agent association, and saved holons without reprovisioning. Interrupted provisioning/acquisition, duplicate calls, conflicting associations and partial durable state use the existing shared evidence and Commit contracts to determine supported continuation or refusal; neither an in-memory space ID nor a successful transport response alone proves readiness. Incompatible versions require safe refusal, not an implied repair or Upgrade. Future version transitions and rehabilitation follow the separate design boundary in §6.7.
 
 Existing Reference Layer binding, TransactionContext mutation/Commit, and wire projection boundaries must be preserved. No direct-storage shortcut or competing mutation API should be introduced. Descriptor recognition and validation follow their owning specifications; opening is not permission to replay initial content acceptance on every startup.
 
@@ -400,11 +467,11 @@ The existing descriptor-aware validator and transaction machinery own enforcemen
 - Descriptor contracts express actual type lineage, declared/inverse endpoint compatibility, committed BioSocialAgent interior requiredness, and the space-side zero-or-one sovereign constraint.
 - Prospective Commit assessment includes affected local declared and derived inverse occurrences, Home Space correspondence, and the effect of removal or replacement. Incomplete staged construction is not admitted as valid committed state.
 - [Client Security](../security/map-client-security-design-spec.md) owns acquisition admission and execution authority; structural validity alone is not authorization.
-- Commit orchestration and its owning persistence contracts establish the required all-or-nothing acquisition outcome, conflict handling, completion evidence, and retry/recovery behavior.
+- Commit orchestration and its owning persistence contracts establish the complete atomic local acquisition outcome: Complete publishes the local write set, Rejected writes nothing, confirmed abort retains host pre-call work for supported resubmission, and OutcomeUnknown fences further mutation and replay. Conflict handling and completion evidence retain those shared boundaries; this does not imply distributed atomicity or general recovery.
 - Client Security resolves sovereign principal, Holochain author, executor and delegation; operational readiness does not change persistent sovereignty.
 - Holochain integrity validation remains within its owning architectural boundary; descriptor-dependent semantics must not be silently moved into integrity validation.
 
-**AS1/AS2 enforcement boundary.** General relationship pairing, mirrored endpoints, occurrence compatibility, order/duplicate policy, binding-aware cardinality, affected saved/inverse buckets and add/remove/replace effects are already specified by the [relationship constraints](../type-system/relationship-constraints-design-spec.md), [descriptor rules](../type-system/descriptor-semantics-rules.md) and [Commit validation §12](../validation/commit-validation-design-spec.md#12-multi-hop-relationship-validation). Their complete Commit enforcement is shared Capability 4 work, not Agent Spaces design to reopen. Discovery and inverse materialization do not prove cardinality enforcement. Pairwise holon-deletion execution remains explicitly proposed in its owning specification; the approved directional values do not settle that algorithm.
+**AS1/AS2 enforcement boundary.** General relationship pairing, mirrored endpoints, occurrence compatibility, order/duplicate policy, binding-aware cardinality, affected saved/inverse buckets and add/remove/replace effects are already specified by the [relationship constraints](../type-system/relationship-constraints-design-spec.md), [descriptor rules](../type-system/descriptor-semantics-rules.md) and [Commit validation §7.2](../validation/commit-validation-design-spec.md#72-bounded-aggregate-and-inverse-evaluation). Their complete Commit enforcement is shared Capability 4 work, not Agent Spaces design to reopen. Discovery and inverse materialization do not prove cardinality enforcement. Pairwise holon-deletion execution remains explicitly proposed in its owning specification; the approved directional values do not settle that algorithm.
 
 Home Space correspondence enforcement and both historical sovereign-continuity obligations are prerequisites before constitution/acquisition. Reusable historical relationship evaluation, authoritative evidence preparation, extension dispatch and affected-endpoint scheduling belong to shared validation/persistence capabilities; Agent Spaces supplies its declarative commitments and authorized acquisition orchestration. AS1 declares the target contracts and uses conforming fixtures, with evidence clearly limited to delivered shared capabilities. Agent Spaces owns completed-acquisition semantics; shared persistence owns physical commitment and conflict/recovery mechanisms, and Client Security owns authorization. Complete collective, transfer and remote-coordination protocols are deferred, but ordinary local mutation cannot admit an invalid committed BioSocialAgent.
 
@@ -439,9 +506,9 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 - **D1 — Sovereign relationship semantics and shared enforcement.** §2.3 settles endpoints, Version/Lineage binding, definitional status, cardinalities and historical continuity. Agent Spaces owns those declarations. Shared relationship/reference/validation/persistence owners resolve source-version and inverse traversal, authoritative history, current-version/branch resolution and reusable historical enforcement. Home Space correspondence and both continuity invariants remain prerequisites, not an AS2-local validator. Pairwise deletion execution remains separately owned.
 - **D2 — Initial constitution authority: architecturally resolved.** Local Sovereign Constitution (§6.4) is the intended production model. Remaining local authorization and assurance decisions belong to Client Security §8. Commitment/conflict/recovery mechanisms belong to shared transactions/persistence. Agent Spaces defines constitution eligibility, required effects and completion semantics and consumes these contracts.
 - **D3 — Sovereign execution integration.** Client Security owns trusted principal/author/executor/delegation resolution. Agent Spaces integrates that authority with acquired sovereignty and runtime readiness; it does not design a general authorization engine.
-- **D4 — Lifecycle evidence and recovery.** The completed-constitution predicate is committed IsInteriorOf, with no separate constitution-completion artifact or Recognized stage. Consume atomic local Commit, typed abort classification and OutcomeUnknown safety boundaries. Confirmed rollback retains host pre-attempt work; unknown publication cannot be retried merely by starting a fresh transaction. General user recovery, including Tauri/host crash and restart, remains open and deferred. Existing-state lookup and competing-attempt handling remain shared mechanism gates; Agent Spaces owns their lifecycle outcomes. Provisioning/schema completion and supported Open/Upgrade retain bounded evidence contracts. Current restart authorization belongs to Client Security; no persistent Active state or reacquisition is introduced.
+- **D4 — Lifecycle evidence and recovery.** The completed-constitution predicate is committed IsInteriorOf, with no separate constitution-completion artifact or Recognized stage. Consume atomic local Commit, typed abort classification and OutcomeUnknown safety boundaries. Confirmed rollback retains host pre-attempt work; unknown publication cannot be retried merely by starting a fresh transaction. General user recovery, including Tauri/host crash and restart, remains open and deferred. Existing-state lookup and competing-attempt handling remain shared mechanism gates; Agent Spaces owns their lifecycle outcomes. Provisioning/schema completion and compatible authorized Open retain bounded evidence contracts. Withhold unsupported continuation; incompatible-Space rehabilitation remains separate future design (§6.7). Current restart authorization belongs to Client Security; no persistent Active state or reacquisition is introduced.
 - **D5 — Architectural choices resolved; bounded delivery checks remain.** §§2.2.1–2.2.2 approve hierarchy/abstractness, name properties, keyless PersonAgent instances, package identity/location, Core-only dependency and configured import route. Shared optional-template composition belongs to #868/#87 and is not required by the current NoneRule contract. Tooling/packaging compatibility is checked during implementation without another type system or loader. Identical-version reuse is the target; current repeated-create rejection must be disclosed until shared loader reconciliation exists.
-- **D6 — Existing CoreSchema integration (AS2):** preserve the same first personal HolonSpace and locally bootstrapped content through constitution; reconcile current MAP.CoreSchemaSpace naming assumptions without creating a replacement space. Define compatible Open/Upgrade over both schema versions, association evidence and authorization state, including supported transitions and interrupted-upgrade recovery, without duplicate canonical content or a general migration framework. Deployment-controlled future sourcing remains distinct.
+- **D6 — Existing CoreSchema integration:** preserve the same designated keyless first personal HolonSpace and locally bootstrapped content through constitution, without name-derived Space lookup or creating a replacement Space. Establish compatible Open over the consuming code, local schemas, association evidence and authorization state, without duplicate canonical content. Incompatibility permits refusal or a supported explicit fresh-environment choice, not inferred recovery. Upgrade/rehabilitation component boundaries and transitions are deferred under D14. Deployment-controlled future sourcing remains distinct.
 
 ### Personal state and DAHN integration
 
@@ -450,15 +517,18 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 
 ### Deferred capabilities
 
-- **D9 — Independent-space infrastructure:** space/DHT provisioning, discovery, authoritative remote CoreSchema access, references, caches and continuity.
+- **D9 — Independent-space infrastructure:** resolve cell/DHT lifecycle and admitted installation profile, durable Space/context binding, explicit context selection, trusted CoreSchema source/version binding, guest-capable descriptor reads, persisted external descriptor references, cache isolation and per-operation authority/readiness. A configured-source deployment is a candidate under §5.3, not an enabled route. Personalization is not a blanket dependency; constitution/acquired Open and general cross-space interaction retain their own gates.
 - **D10 — Persona lifecycle:** durable Persona/key relation, rotation, revocation, Holochain identity mapping and private disclosure.
 - **D11 — We-Space participation:** qualified roles, admission, routing and shared/personal configuration; complementary space aspects and Agent-side participation are settled.
 - **D12 — Agreements and collective governance:** accountable-party eligibility, constitution and representative authority, AgreementParticipation, Roles, TrustChannels and external commitments. Collective emergence and acquisition of an existing We-Space are supported architecturally; exact governance remains open.
 - **D13 — Sovereignty succession:** authorized transfer, recovery and decommissioning without reopening bootstrap privileges.
+- **D14 — Upgrade, DHT migration and rehabilitation:** establish compatible code/schema component boundaries, supported transitions, identity/content treatment and interruption policies (§6.7). Consider prior-code selection/rebuild and schema updates without presuming either is a supported repair. Retaining an incompatible store does not resolve this gate.
 
 
 
 ## 14. Design provenance
+
+- Supported first-space lifecycle reconciliation, 2026-11-25: available choices derive from compatibility, durable evidence and authority; incompatible-Space retention provides no recovery. Upgrade, DHT migration and rehabilitation retain a separate future design boundary. Baselined Commit semantics and shared validation/security ownership are unchanged.
 
 Conformance requires evidence that the stated invariants hold, including persistent identity, authorization separation, acquisition uniqueness, restart continuity, and Agent-owned DAHN isolation. The concrete validation procedures, test suites, profiling, and implementation sequencing are defined only in `agent-spaces-impl-plan.md`.
 

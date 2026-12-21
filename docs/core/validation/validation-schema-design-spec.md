@@ -1,5 +1,11 @@
 # Validation Extension Schema Design Spec
 
+> This is intended schema and execution-boundary design. Delivered corpus counts, bindings,
+> implementations and invocation at the recorded baseline belong in the
+> [delivery closeout record](commit-validation-closeout.md#3-full-baseline-enforcement-inventory).
+> The [implementation plan](commit-validation-impl-plan.md) proposes infrastructure PRs, including activation.
+> The [status register](validation-obligation-status.md) tracks remaining obligation delivery.
+
 ## Purpose and authority
 
 This specification defines the Validation Schema extension: the one-way Core-dependent holon
@@ -13,6 +19,10 @@ representation-neutral meaning of Schema 2.0 descriptor conformance rules. This 
 runtime extension shape used to implement, group, invoke, and report validation rules. The
 type-system-owned `Constraints` relationship defines configured invariants; Core owns the
 complementary rule and binding vocabulary for Commit obligations that are not constraints.
+The [Commit Validation Design Specification](commit-validation-design-spec.md#5-read-activation-and-locate-implementations)
+owns Always On execution, subject discovery, static registrations, activation and the acceptance
+decision. This document defines the schema's role in those contracts; it does not introduce a
+second activation policy.
 
 ## Package boundary
 
@@ -22,10 +32,12 @@ Core owns:
 - the initial Commit-rule metadata closure: `ValidationLevel`, `ValidationSeverity`, and
   `ValidationDeterminismClass`, including their required enum variants, plus `ValidationLevel`,
   `DeterminismClass`, `SemanticAuthority`, and `ValidationRuleDescription` property descriptors;
+- the `ValidationActivation` enum (Enabled/Disabled) and `ValidationActivation.PropertyType` on
+  Rule and configured Constraint holons, inherited through their Core contracts;
 - the generic additive `ValidationBindings` / `ValidationBindingFor` relationship pair for
   non-constraint rules; and
 - the `RuleOf` / materialized `Rules` relationship pair that records rule package provenance; and
-- the classified, initially unbound Core Commit-rule inventory.
+- the classified Core rule vocabulary and intended applicability attachments.
 
 The Validation Schema extension owns:
 
@@ -53,14 +65,83 @@ The Validation Schema does not own:
 - descriptor-independent PVL semantics; or
 - TypeActivation and governance policy.
 
+Enabled/Disabled is persistent Core schema data on Rule and configured Constraint holons,
+not metadata on runtime registrations. Static registries identify implementations. This creates no
+Core dependency on extension `ValidationImplementation` and no per-binding or per-request override.
+Runtime Recognition/TypeActivation and dynamic implementation selection remain separate concerns.
+
 ## Core-owned rule and binding model
+
+### Obligation and Attach
+
+An **Obligation** is either a Rule or a configured Constraint. **Attach** means to declare its
+applicability to a type's governed subjects through a schema relationship: `ValidationBindings`
+for a Rule, `Constraints` for a configured Constraint. An **attachment** is the relationship
+occurrence; inherited applicability uses ordinary effective relationship semantics.
+
+These collective terms introduce no `Obligation` or `Attachment` holon type. Attaching does not
+implement or enable enforcement. The [Commit terminology](commit-validation-design-spec.md#12-obligations-attachments-and-enforcement)
+defines Always On and Switchable enforcement and validation infrastructure. Neither enforcement
+category is an ontology-defined type. Enabled/Disabled is a persistent enum property on each
+Rule or configured Constraint, independent of implementation registration.
+
+<a id="foundation-checks-and-feature-obligations"></a>
+
+### Always On and Switchable obligations
+
+Always On policy protects interpretation, operation legality and unconditional infrastructure
+or lifecycle invariants. Versioning permission, fixed membership, governor continuity and
+DS-SCHEMA-001 are Always On under the [Commit catalog](commit-validation-design-spec.md#91-always-on-checks).
+Always On policy requires enforcement whenever an obligation applies. The implementation mechanism can be
+registered evaluation, an intrinsic check or a construction guarantee; policy does not select it. Intrinsic checks can be scheduled by
+the algorithm without an attachment. An Always On obligation represented by a schema holon must
+carry Enabled; Disabled is invalid configuration and cannot suppress the check. Historical
+bindings or semantic products do not cause duplicate execution.
+
+Switchable obligations declare applicability through attachments and carry their own activation
+property. Disabled obligations are ignored during subject evaluation: no findings, observations,
+response metadata or evaluator-only preparation are produced. Registrations can be supplied before
+activation; implementation availability does not change persistent state. Query definitions to
+inspect which obligations are Enabled or Disabled.
+
+### Persistent activation property
+
+Core owns `ValidationActivation.EnumValueType` with Enabled and Disabled variants and the required
+`ValidationActivation.PropertyType` in the Rule contract, inherited by configured Constraints.
+`ValidationRule` families and configured Constraint families carry this property on their instances.
+It is not on a new `Obligation` type, an attachment, an evaluator registration or solely on
+`ConstraintType`. The runtime name `ObligationActivation` denotes the decoded enum value.
+
+Every Rule and configured Constraint definition explicitly authors its activation value.
+No TDL authoring default is defined by this contract.
+A future authoring convenience would have to materialize a persistent value before Commit;
+it could not introduce an assessment-time fallback.
+
+There is no implicit activation default during assessment. Missing, unreadable or invalid state
+is a declaration defect. State is read from the exact bound obligation version, including an
+explicitly referenced staged definition. Changing state is an ordinary schema-data change under
+existing authoring, versioning and adoption contracts, not an assessment option.
+
+Two configured Constraints of one type can have different activation. Every effective attachment
+to one exact configured Constraint version sees the same value; attachments cannot override it.
+Always On declarations must carry Enabled. Declaration/configuration checks remain mandatory even
+when the subject-evaluation obligation is Disabled.
+
+| Concern | Schema responsibility | Runtime responsibility |
+| --- | --- | --- |
+| Enforcement policy | No new Always On/Switchable holon type is introduced | Use explicit per-check policy; do not infer it from registry presence |
+| Rule or configured Constraint | Persist explicit activation on the holon and declare its applicability | Read the exact version's state before implementation lookup |
+| Always On obligation | If represented by a holon, it carries Enabled | Enforce through its specified registered or intrinsic route; reject Disabled configuration |
+| Switchable obligation carrying Disabled | Preserve intended declaration and attachments | Skip without lookup, evaluation or recording |
+| Obligation requiring evaluation | Supply valid definition and activation | Locate compatible code, prepare bounded inputs and evaluate or block |
 
 ### ValidationRule
 
 A Core-owned `ValidationRule` is a holon that names one semantic validation condition.
 
 It defines the commitment content, not the executable implementation. The target Core-owned
-metadata surface is the four property descriptors listed in the package boundary above.
+metadata surface includes the descriptive property descriptors and persistent activation listed
+in the package boundary above.
 Constraint parameters belong only to `Constraint` instances and their `ConstraintType` contracts.
 Future remediation or execution-selection metadata require an explicit schema-design decision;
 they are not implied by this initial Core closure.
@@ -71,13 +152,12 @@ as `RequiredPropertyPresence.ValidationRule` or `ExtensionFoo.StringPattern.Vali
 generated storage identity. Saved holon identity may be resolved normally, but semantic rule
 identity and wrapper dispatch must remain stable across loads and schema packaging.
 
-Fixed or contextual checks that remain outside the configured constraint model may be represented
-by MAP-seeded `ValidationRule` holons before executable support exists. A rule becomes an active,
-non-optional Core commitment only when the appropriate Core type declares the compatible
-occurrence of `ValidationBindings` in the same delivered capability as its handler. Applications
-and extensions cannot remove or override that effective Core relationship; until it is introduced,
-the unbound rule is not discovered during Commit validation. A parameterized definitional invariant
-does not become a rule merely to gain a stable identity.
+Fixed or contextual Switchable checks outside the configured constraint model may be represented
+by Core rule holons before executable support exists. A compatible `ValidationBindings` occurrence
+makes a rule applicable; its persistent activation property controls Switchable enforcement. Applications and extensions
+cannot remove inherited Core relationships or override activation per request. An unbound
+Switchable rule is not discovered through attachments. An Always On check still runs independently
+of bindings. A parameterized invariant does not become a rule merely to gain a stable identity.
 
 Rust may expose typed `ValidationRule` wrappers around `HolonReference`s to ValidationRule holons.
 Those wrappers provide schema-backed access to rule metadata and dispatch inputs. They are runtime
@@ -158,8 +238,8 @@ without becoming a Schema- or transaction-wide validation subject.
 `KeyUniqueness.ValidationRule` has `SemanticAuthority DS-KEY-006`, is described by
 `HolonValidationRule.HolonType`, and has `ValidationLevel Holon` and `DeterminismClass Contextual`.
 It uses locally visible saved and staged key-to-lineage associations in the local HolonSpace.
-Its compatible Commit-context handler is activated on `HolonType.TypeDescriptor`, so ordinary and
-descriptor holons inherit the binding. Key dispatch identifies an implementation; it does not
+Its binding on `HolonType.TypeDescriptor` makes it applicable to ordinary and descriptor holons
+through inheritance; the registration controls enforcement. Key dispatch identifies an implementation; it does not
 establish the identity of the discovered rule definition or replace its provenance.
 
 ### `ValidationBindings` relationships
@@ -174,7 +254,7 @@ ValidationRule -[ValidationBindingFor 0..*]-> TypeDescriptor
 
 The forward relationship is additive through `Extends`. Its generic contract is licensed once by
 `MetaTypeDescriptor` through inherited `InstanceRelationships`, making it available to descriptor
-kinds through ordinary inheritance. Each active forward occurrence is authored on the descriptor
+kinds through ordinary inheritance. Each forward occurrence is authored on the descriptor
 family root selected by the binding-placement convention below. Validation discovers occurrences
 through the governed descriptor's populated effective-member targets, using
 `effective_validation_bindings()` over the generic `effective_relationship_targets(member)`
@@ -184,19 +264,19 @@ This pair replaces the superseded association model. Core defines no `Validation
 `AppliesTo` / `HasValidationBinding`, `UsesRule` / `UsedByValidationBinding`, or replacement
 association holon.
 
-VAL0b authors no active occurrences, so rule-family/descriptor-kind compatibility is vacuously
-satisfied. The first capability that introduces one must prove both that a compatible pairing is
-accepted and that an incompatible pairing fails as descriptor/schema self-conformance before
-handler dispatch.
+Declared bindings must be well formed and have compatible schema placement. Disabling a subject
+evaluator does not exempt its declaration from Always On checks. Enabled dispatch additionally
+verifies implementation-level subject, family, declaring-role and native-kind compatibility.
 
 `ValidationBindings` carries applicability only. The current Commit contract has no
 binding-specific severity, blocking, profile, override, label, or remediation metadata. Every
-authored binding is mandatory and every current finding uses `Error` severity. Such metadata must
-remain absent until a focused design has a concrete non-blocking use case and defines its policy.
+applicable enabled obligation is mandatory and every finding uses `Error` severity. A disabled
+Switchable obligation is skipped without recording. Missing required support and failed
+Always On or Enabled evaluations block Commit; missing state never implies Disabled.
 
 #### Binding placement
 
-Additive inheritance is what makes activation economical. `ValidationBindings` accumulates through
+Additive inheritance is what makes applicability declarations economical. `ValidationBindings` accumulates through
 `Extends`, and the governing descriptor at every validation subject level is itself a member of the
 descriptor family it belongs to. One occurrence authored on a family root is therefore effective for
 every descriptor in that family, discovered through the ordinary effective-member surface:
@@ -211,7 +291,7 @@ every descriptor in that family, discovered through the ordinary effective-membe
   `DeclaredRelationshipType.RelationshipType`.
 
 **Bind each rule exactly once, on the root of the descriptor family that governs its subject
-level.** Per-type or per-member authoring is not the activation model. It multiplies occurrences
+level.** Per-type or per-member authoring is not the default applicability model. It multiplies occurrences
 without narrowing the commitment, and it fails open wherever an author omits one.
 
 | Rule kind | Binding target |
@@ -223,6 +303,9 @@ without narrowing the commitment, and it fails open wherever an author omits one
 | Value instance conformance | the applicable value-type family root, such as `StringValueType.ValueType` |
 | Relationship occurrence conformance | `DeclaredRelationshipType.RelationshipType` |
 | Schema aggregate | `Schema.HolonType` |
+
+These rows specify placement of rule bindings or retained historical attribution. They do not
+require a binding for an Always On check or turn an Always On identity into a Switchable obligation registration.
 
 The meta-type row and the `HolonType.TypeDescriptor` row select deliberately different populations,
 and that difference is what keeps descriptor invariants off ordinary holons:
@@ -257,49 +340,43 @@ versions. Publishing a Schema successor does not automatically copy inverse memb
 
 ### Core seed data
 
-Core seeds the classified `ValidationRule` identities that remain fixed or contextual Commit
-checks after configured definitional constraints are represented through `Constraints`. A Core rule
-becomes active only when its applicable Core type declares a compatible occurrence of
-`ValidationBindings` in the same delivered capability as its handler.
+Core seeds stable rule identities and the intended applicability attachments. The owning package
+authors each Switchable rule binding at its family root. Descendants inherit it through `Extends` and
+cannot remove the Core commitment. The Rule's persistent activation determines Switchable enforcement;
+seeding or attaching a rule does not register an implementation or enable it.
 
-These active commitments are authored by the MAP schema package that owns the corresponding
-descriptor semantics. Effective relationship semantics make them available to specialized
-descriptors through `Extends`; downstream schemas cannot remove inherited Core commitments.
-
-The VAL0b Core TDL contains no active `ValidationBindings` occurrences because no rule handler has
-yet been implemented. A future implementation PR introduces its handler, fixtures, and the
-corresponding family-root binding together. For example, after delivering a fixed required-property
-rule:
+For example:
 
 ```text
 PropertyType.TypeDescriptor
   ValidationBindings -> RequiredPropertyPresence.ValidationRule
 ```
 
-That single occurrence activates the rule for every property descriptor, because each one extends
-`PropertyType.TypeDescriptor` and `ValidationBindings` is additive through `Extends`. The rule is
-not authored again on `RequiredDisplayName.PropertyType` or any other individual property
-descriptor. Each descriptor's configured length or pattern constraints are instead separately
-present in its own effective `Constraints` collection.
+This makes required-property presence applicable to every property descriptor. The rule is not
+repeated on `RequiredDisplayName.PropertyType` or other individual descriptors. With Enabled on
+the Rule holon it must evaluate or block; with Disabled it is skipped without recording. Configured length or other value constraints are separately attached
+through `Constraints` and use their concrete constraint-type registrations.
+
+Always On checks execute without this seed data. Historical rule identities retained for their
+diagnostics do not control enforcement or require a second execution path.
 
 ## TDL corpus deliverable
 
 The target Core corpus must provide `MetaValidationRule`, abstract `ValidationRule`, the Commit
-families, the four-property metadata closure described above, the generic
+families, the descriptive metadata and persistent activation defined above, the generic
 `ValidationBindings` / `ValidationBindingFor` pair licensed through `MetaTypeDescriptor`, and the
-classified unbound Core Commit rules. It also provides the Core-owned `RuleOf` / `Rules` package
-provenance pair. It must never contain a `ValidationBinding` association holon. It contains no
-active binding occurrence at VAL0b; from the first capability that delivers a handler onward, it
-contains exactly the family-root occurrences that the delivered capabilities have activated, and no
-others. The Core type-system corpus separately provides `Constraint`,
+classified Core Switchable rule declarations and intended family-root bindings. It also provides the
+Core-owned `RuleOf` / `Rules` package provenance pair. It must never contain a `ValidationBinding`
+association holon. There is no
+requirement that attachment wait for executable support. A binding can precede implementation
+when the Rule holon explicitly carries Disabled. Always On checks do not require bindings.
+The Core type-system corpus separately provides `Constraint`,
 `ConstraintType`, `Constraints`, applicability declarations, and every Core constraint type used by
 Core definitions.
 
-The canonical TDL currently still contains the superseded `DefaultSeverity` and
-`MinimumBlockingBehavior` properties and their blocking-policy vocabulary. Removing that source
-surface and regenerating JSON are tracked as VAL0 follow-up work by the
-[Commit Validation Implementation Plan](commit-validation-impl-plan.md); this documentation pass
-does not edit the corpus.
+The target corpus excludes the superseded `DefaultSeverity` and `MinimumBlockingBehavior`
+surfaces. The persistent activation property is not a per-binding severity or blocking-policy override. Dated
+source cleanup and regeneration status belongs in the implementation plan.
 
 The Validation Schema extension must provide `ValidationImplementation`, `ValidationRuleSet`,
 `ValidationResult`, `Validate`, and Command/Dance/Agreement rule families. VAL0b defines no
@@ -307,7 +384,8 @@ rule-to-implementation, rule-set-membership, result/evidence, or `Validate`-affo
 
 The corpus should be usable both as loader input and as a golden fixture for TDL/JSON round-trip
 tests. It must not encode executable Rust behavior; it names the holonic rule inventory and
-relationship commitments that the runtime wrapper factory recognizes.
+relationship commitments that the runtime recognizes. Implementation registrations remain runtime code. Activation is ordinary Rule/Constraint
+property data and is carried through TDL and generated loader representations.
 
 The Core sources and their generated JSON are canonical for Commit rule/binding vocabulary. The
 extension source remains `map-holons/schema-src/validation/schema.tdl`, with generated JSON at
@@ -316,11 +394,11 @@ extension source remains `map-holons/schema-src/validation/schema.tdl`, with gen
 The design must maintain traceability for every stable `DS-*` rule ID listed in
 [Descriptor-Kernel Semantic Rules](../type-system/descriptor-semantics-rules.md). The
 [Validation Architecture](validation-arch.md) defines guarantees and layers; it does not define a
-fixed set of enforcement categories. Executable predicates retain distinct stable rule
-  identities for diagnostics, evidence, and unsupported-rule handling. Kernel computations,
-  coordination obligations, and evolution policies are instead audited through their owning kernel,
-  workflow, or test surface; they do not require vacuous `ValidationRule` holons solely for
-  one-to-one corpus coverage.
+fixed set of enforcement categories. Rule predicates with Switchable enforcement retain stable rule identities for
+diagnostics and unsupported-rule handling. Always On checks can use stable diagnostic identifiers
+without requiring rule holons or attachments; their specified route may be intrinsic or registered. Kernel computations, coordination obligations
+and evolution policies retain their owning contracts; one-to-one `ValidationRule` corpus coverage
+is not required for every invariant.
 
 ### ValidationImplementation
 
@@ -359,6 +437,11 @@ Carrier typing is best effort during bootstrap; allocation and population are re
 staged and carrier findings contribute to `ValidationViolationCount`. This transport requires no
 durable evidence holon.
 
+Disabled Switchable obligations are not recorded in Commit reports or responses. Their
+persistent activation is queried from Rule and configured Constraint definitions. This introduces
+no `DisabledObligationObservation`, result holon, transient response holon or receipt. Commit
+acceptance establishes only that applicable Always On and Enabled checks passed.
+
 ## Deferred parameter and execution-selection model
 
 VAL0b defines no rule parameter-schema, binding override, or execution-selection contract. String
@@ -370,118 +453,78 @@ property and relationship surface explicitly; it is not implied by `ValidationRu
 
 ## Initial execution mode
 
-The initial Descriptor-Aware Holon Validation execution mode uses family-specific Rust
-`ValidationRule` wrappers and one static registration per built-in rule key. A separate
-static lookup keyed by concrete constraint type is an internal evaluator invoked by governing
-conformance handlers; it is not a peer Commit commitment or policy surface.
+The Commit runtime statically links checking code. Schema holons declare Switchable obligations and
+applicability; they do not supply Rust function pointers, enable flags or implementation loaders.
+The extension `Validate` operator and `ValidationImplementation` are not required by this path.
+The [Commit registration contract](commit-validation-design-spec.md#5-read-activation-and-locate-implementations)
+defines the exact registration types and lookup order.
 
-Commit reads each active rule holon's key and selects its registration before resolving its
-describing rule-family descriptor. For an implemented registration it verifies placement and
-subject compatibility, then dispatches through that registration using the actual rule and binding
-references. When that handler governs conformance to configured constraints, it resolves each
-constraint holon and concrete `ConstraintType` and invokes the internal typed evaluator with the constraint's
-parameters. The initial static Commit path does not require the extension `Validate` operator;
-that operator remains unoccupied in VAL0b and reserved for future extension execution. This
-provides:
+<a id="built-in-rule-registrations"></a>
 
-- stable rule identity for diagnostics and future schema declarations;
-- deterministic built-in execution;
-- fail-closed handling for enforced or unknown unsupported mandatory rules; and
-- a migration path to `ValidationImplementation` and Dance-based execution.
+<a id="feature-rule-registrations"></a>
 
-Every effective `Constraints` attachment is mandatory by virtue of that attachment; there is no
-separate activation relationship analogous to `ValidationBindings`. When a subject validator reaches
-an effective attachment and Commit cannot resolve a compatible handler for its concrete
-`ConstraintType`, it emits a blocking `UnsupportedConstraintType` finding, identifying both the
-configured constraint instance and its concrete constraint type, and rejects the Commit. It must not
-ignore the attachment, fall back to retired descriptor properties, or treat the constraint as
-inactive. Consequently, strict Core bootstrap remains unavailable until handlers exist for every
-effective Core constraint type the delivered subject traversal reaches.
+<a id="switchable-rule-registrations"></a>
 
-Reaching an attachment is what triggers that handling. Validating a constraint *declaration* —
-`DS-CONSTRAINT-001` monotonicity, `DS-CONSTRAINT-002` attachment applicability, and
-`DS-CONSTRAINT-003` configuration validity — asks only whether the declaration is well formed and
-admissible on the descriptor that carries it. Those checks are complete without the ability to
-evaluate the constraint against a subject, so they do not emit `UnsupportedConstraintType` for a
-well-formed attachment whose evaluator has not yet been delivered. An attachment that no delivered
-subject traversal reaches is outside the coverage Commit currently claims, not an excused gap within
-it.
+### Rule implementation registrations
 
-Failure of an applicable, well-formed definitional constraint is unconditionally Commit-blocking.
-The constraint type carries no Commit-policy metadata. A failed evaluation produces a
-`ConstraintViolation` with the constraint family's stable semantic code and identifies the
-configured instance, its concrete type, the constrained subject, and the descriptor that
-contributed the constraint. Current findings have `Error` severity. A governing rule's identity,
-such as `PropertyValueConformance.ValidationRule` for value constraints or `DS-CARD-001` for
-cardinality, may attribute the finding even when its handler is not bound; binding does not
-activate or suppress constraint evaluation. See the
-[Commit Validation Design Specification](commit-validation-design-spec.md#51-violation-and-report-types)
-for the finding contract.
-
-`PropertyValueConformance.ValidationRule` dispatches for execution evidence and binding-compatibility
-proof, with no independent findings in scalar value validation. Fixed property traversal owns
-`UnresolvedLocalDependency` for a populated property without exactly one usable authored
-`ValueType`; native-kind rules own mismatch findings; fixed attachment traversal owns scalar
-evaluation. The property handler repeats neither. Scalar constraint findings use the canonical
-`PropertyValueConformance` rule identity whether or not its handler is bound.
-
-Built-in Rust enforcement implements the selected rule for a validation context. Where validation
-follows directly from Core Schema-defined descriptor semantics, the selected rule delegates
-normative `DS-*` meaning to the descriptor kernel. The `ValidationRule` holon supplies the stable
-rule identity, metadata, dispatch family, and diagnostics boundary; it does not become a second
-source of descriptor semantics.
-
-Core-derived rules may be seeded before implementation, but only an active
-occurrence of `ValidationBindings` makes one part of a type's Commit contract. Descriptor
-resolution is bootstrap navigation; cardinality of `DescribedBy` remains ordinary relationship
-validation rather than a special hard-coded rule.
-
-An active mandatory binding with an unregistered or unimplemented rule key emits
-`UnsupportedValidationRule` before any rule-describer read, including when that describer is
-missing or ambiguous. An implemented registration with incompatible placement emits
-`IncompatibleValidationBinding` and dispatches no handler. Both findings block Commit. Unbound
-rules do not participate in validation.
-
-### Built-in rule registrations
-
-Each `CoreValidationRuleName` has one exhaustive registration, expressed as static Rust metadata
-or an exhaustive `match`. It supplies all of the following:
+Static Rust mappings connect rule keys to checking implementations and compatible input contracts.
+They may serve Always On and Switchable obligations. Adding a Rule holon or checking function does
+not automatically register code, and editing a registration does not alter a holon's activation.
 
 | Registration field | Contract |
 | --- | --- |
-| Implementation or route | Subject handler, prepared descriptor product, Schema aggregate handler, or no implementation. |
-| Subject level | The Holon, Property, or Value invocation boundary. |
-| Expected family role | The Core role required in the encountered rule describer's lineage. |
-| Declaring-descriptor role | The Core role required in the actual binding contributor's lineage. |
-| Native kind | The required native value representation where the rule is kind-specific. |
-| Diagnostic code | The stable code supplied to the handler or prepared-product emitter. |
-| Prerequisite flag | Whether prepared findings must remain reportable when compatible bindings cannot be discovered. DS-STRUCT-002–005 and DS-KIND-004/005 retain this behavior. |
-| Subject applicability | A predicate over prepared subject classification, independent of successful ownership resolution. It permits a Holon-level binding whose subject scope is restricted to Components and Rules. |
+| Implementation or route | Typed subject handler, prepared semantic product or Schema aggregate handler |
+| Subject level and context | Compatible subject boundary and bounded inputs |
+| Family and declaring roles | Required semantic roles; attachment provenance is optional for algorithm-selected Always On invocation |
+| Native kind | Required representation for kind-specific implementations |
+| Diagnostic code | Stable invariant code |
+| Subject applicability | Predicate over prepared classification; not inferred from implementation availability |
 
-A rule key selects implementation logic only. It never establishes definition identity, authority,
-version equivalence, or validity. Family and declaring roles are checked on the actual reached
-definitions under the [Core role-recognition policy](commit-validation-design-spec.md#core-role-recognition).
-The encountered rule and binding references remain authoritative for interpretation, provenance,
-and diagnostics. No independently resolved canonical rule is compared for definition equality.
-Direct descriptor-product dispatch preserves binding provenance and the existing `Violation` and
-`UnresolvedDependency` diagnostic kinds. Registrations do not load dynamic implementations or
-resolve schema catalogs.
+Registrations carry no activation property. If policy requires registered execution and compatible
+support is missing, assessment blocks. An intrinsic Always On path may execute without a registry
+entry. A historical binding or registered route never causes duplicate checking.
 
-The DS-SCHEMA-002 binding is Holon-level on `HolonType.TypeDescriptor`, with applicability limited
-to Component and Rule subjects. Components are recognized by the `TypeDescriptor` role in the
-subject lineage; Rules by `Rule.HolonType` or `ConstraintType.HolonType` in the governing lineage.
-Classification precedes ownership checks: missing or malformed `ComponentOf` or `RuleOf` produces
-`SchemaOwnership`, rather than making such a subject non-applicable. Exact ownership and direct
-dependency evidence are specified in the [consumer/input matrix](commit-validation-design-spec.md#core-role-recognition).
-The [implementation plan](commit-validation-impl-plan.md#readiness-context-retirement-831)
-records the binding's deferred activation and dependency-representation work.
+### Constraint registrations
+
+The concrete type key selects a compatible evaluator; each configured Constraint supplies its own
+persistent activation and parameters. Sharing an evaluator does not couple configured instances'
+activation. Commit does not change QueryCore's literal-evaluation contract or other consumers'
+use of the shared pure evaluator.
+
+### Lookup, execution and acceptance
+
+| Encountered obligation | Required behavior |
+| --- | --- |
+| Missing, unreadable or invalid activation | Block as a declaration defect; never infer Disabled |
+| Always On | Enforce via the required intrinsic or registered route; a schema holon carrying Disabled is invalid |
+| Well-formed Switchable Rule or Constraint carrying Disabled | Skip without implementation lookup, evaluator-only inputs, findings, observations or response metadata |
+| Enabled Switchable obligation | Locate compatible implementation, prepare required inputs and evaluate or block |
+| Required registered execution without compatible support | Block with `UnsupportedValidationRule` or `UnsupportedConstraintType` |
+
+Read activation during definition discovery, before evaluator-only describer reads or compatibility
+preparation. Required incompatible rule dispatch retains `IncompatibleValidationBinding`. Exact
+bound versions remain authoritative for identity and state; matching keys only select code.
+
+Declaration safeguards still assess inherited-obligation preservation, attachment applicability
+and configuration validity. Disabled skips subject evaluation, not these Always On checks or
+relationship-subject discovery. State changes affect every attachment to the same exact obligation
+version and cannot be overridden by the caller. They do not certify earlier accepted data.
+
+Constraint failures retain their configured-instance and type identities and semantic codes.
+`PropertyValueConformance` attribution does not enable a Constraint or replace its activation
+property. The execution-evidence handler does not repeat value checks. Obtaining a usable governing
+descriptor and contextual ValueType remains infrastructure work independently of activation.
+
+The DS-SCHEMA-002 policy and inputs remain as specified by the Commit contract and descriptor
+semantics; changing activation storage does not reclassify it. Current infrastructure delivery
+and remaining per-obligation work belong in the plan and status register.
 
 ## Schema-seeded non-authorable rule inventory
 
-Core may seed Core-derived `ValidationRule` holons for stable identity, diagnostics, and dispatch.
-An entry becomes executable only when a compatible type
-declares an occurrence of `ValidationBindings` targeting its implemented handler. These Core commitments are not
-alterable by application or extension descriptor authors.
+Core may seed rule holons for stable identity, diagnostics and dispatch for Switchable obligations. Rule bindings
+declare applicability; persistent activation controls Switchable execution. Always On identities can remain
+diagnostic vocabulary without making registration presence an enforcement-policy flag. Inherited Core commitments are not removable
+by application or extension authors, and authors cannot override runtime activation.
 
 | Invariant area | Primary validator level | Semantic authority |
 |---|---|---|
@@ -502,82 +545,93 @@ alterable by application or extension descriptor authors.
 | Schema dependency validity | Schema / Descriptor Holon | `DS-SCHEMA-*` |
 | Instance key rule validity | Holon | `DS-KEY-*` |
 
-### Current ValidationRule disposition
+<a id="current-validationrule-disposition"></a>
 
-The following table is the complete disposition of the concrete rule identities in the current
-Core Validation Schema corpus. “Fixed kernel” means the identity may remain available for stable
-diagnostics or dispatch, but its normative semantics are the cited descriptor-kernel rule rather
-than configuration on a `ValidationRule` holon. “Remove” means the identity leaves the target
-corpus because a configured `ConstraintType` or an exclusively kernel-owned invariant replaces it.
+### Core rule identity disposition
 
-The five rows marked “Remove” have already left canonical `schema-src/core/validation.tdl`, which
-seeds **45** rule instances; adding `KeyUniqueness.ValidationRule` makes **46**. Seeded identities,
-active bindings, fixed checks, and implemented handlers are tracked separately: a seeded identity
-need not be bound. The previously documented
-`ExactlyOneDescribedBy.ValidationRule` is not present in canonical TDL and is therefore not an
-inventory row.
+The table records semantic ownership and replacements in the Core vocabulary, not release
+activation. "Kernel semantics" identifies the normative algorithm; it does not mean every such
+identity is an always-on Always On check or that kernel code runs only through a binding.
+The Commit specification's Always On catalog and guards define required enforcement;
+Switchable obligations use explicit registrations. "Remove" means configured constraints or an
+exclusively kernel-owned invariant replace the former identity.
 
-| Current identity | Disposition | Semantic authority / replacement |
+Baseline identity counts, bindings and implementations belong in the closeout record. Current
+progress belongs in the status register; persistent activation is queried from the definitions. Retained historical Always On diagnostic names are diagnostic vocabulary, not
+activation controls. `ExactlyOneDescribedBy.ValidationRule` is not required: resolving a usable
+governing descriptor is a direct Always On check, separate from configured cardinality evaluation.
+
+| Identity | Semantic disposition | Semantic authority / replacement |
 | --- | --- | --- |
-| `AtMostOneDirectParent.ValidationRule` | Fixed kernel | `DS-STRUCT-*` lineage integrity |
-| `AcyclicExtendsLineage.ValidationRule` | Fixed kernel | `DS-STRUCT-*` lineage integrity |
-| `ExtendsLineageTerminatesAtTypeDescriptor.ValidationRule` | Fixed kernel | `DS-STRUCT-*` lineage integrity |
-| `UniqueTypeDescriptorRoot.ValidationRule` | Fixed kernel | `DS-STRUCT-005` |
-| `SchemaDependenciesAcyclic.ValidationRule` | Fixed kernel | `DS-SCHEMA-*` |
-| `CrossSchemaDependenciesDeclared.ValidationRule` | Fixed kernel; seeded but unbound (temporarily inactive); target Holon-level Component/Rule subject scope | `DS-SCHEMA-002`; activation follows the dependency-representation work recorded in the implementation plan |
+| `AtMostOneDirectParent.ValidationRule` | Kernel semantics | `DS-STRUCT-*` lineage integrity |
+| `AbstractPropertyParent.ValidationRule` | Always On; concrete property definitions are leaves | `DS-STRUCT-006` |
+| `AcyclicExtendsLineage.ValidationRule` | Kernel semantics | `DS-STRUCT-*` lineage integrity |
+| `ExtendsLineageTerminatesAtTypeDescriptor.ValidationRule` | Kernel semantics | `DS-STRUCT-*` lineage integrity |
+| `UniqueTypeDescriptorRoot.ValidationRule` | Kernel semantics | `DS-STRUCT-005` |
+| `SchemaDependenciesAcyclic.ValidationRule` | Always On; bounded Schema dependency integrity | `DS-SCHEMA-001` |
+| `CrossSchemaDependenciesDeclared.ValidationRule` | Kernel semantics; Core Switchable obligation with Holon-level Component/Rule subject scope | `DS-SCHEMA-002`; activation follows the dependency-representation work recorded in the implementation plan |
 | `CoreAccumulatorsAreAdditive.ValidationRule` | Remove | `DS-SCHEMA-003` is exclusively a kernel invariant with exhaustive unit tests |
-| `LocalInstanceKindAnchorDesignation.ValidationRule` | Fixed kernel | `DS-KIND-*` |
-| `InstanceKindAnchorsAreAbstract.ValidationRule` | Fixed kernel | `DS-KIND-*` |
-| `TypeDescriptorRootKindException.ValidationRule` | Fixed kernel | `DS-KIND-*` |
-| `DescribingCategoryCompatibility.ValidationRule` | Fixed kernel | `DS-KIND-*` |
-| `DescriptorMetaTypeCorrespondence.ValidationRule` | Fixed kernel | `DS-KIND-*` |
-| `NoInheritedMemberRedeclaration.ValidationRule` | Fixed kernel | kernel inheritance rules |
-| `UniqueSemanticMemberNames.ValidationRule` | Fixed kernel | `DS-CONTRACT-*` |
-| `WellFormedEffectiveMemberDefinitions.ValidationRule` | Fixed kernel | `DS-CONTRACT-*` |
-| `ContractMemberKindCompatibility.ValidationRule` | Fixed kernel | `DS-CONTRACT-*` |
-| `InheritedValueConstraintNonRelaxation.ValidationRule` | Fixed kernel | `DS-CONSTRAINT-001` |
-| `DefaultsRequireRequiredProperties.ValidationRule` | Fixed kernel; Holon-level definition check | `DS-DEFAULT-001` |
-| `DefaultValueConformance.ValidationRule` | Fixed kernel; Holon-level definition check | `DS-DEFAULT-002` |
-| `InverseEndpointCorrespondence.ValidationRule` | Fixed kernel | `DS-REL-002` |
-| `DirectionalDeletionDeclarations.ValidationRule` | Fixed kernel | `DS-REL-003` |
-| `EffectiveKeyRuleSelection.ValidationRule` | Fixed kernel | `DS-KEY-001` |
-| `KeyRuleTargetCompatibility.ValidationRule` | Fixed kernel | `DS-KEY-002` |
-| `ExplicitKeylessBaseline.ValidationRule` | Fixed kernel | `DS-KEY-003` |
-| `EnumMemberNamesUnique.ValidationRule` | Fixed kernel | `DS-ENUM-001` |
-| `AbstractMemberMinimumEnforcement.ValidationRule` | Fixed kernel | `DS-CONFORM-002`; member-specific minimum exemptions preserve structural requirements |
-| `UniquePropertyMemberBinding.ValidationRule` | Fixed kernel | `DS-BIND-001`; contract-guard attribution |
-| `RelationshipOccurrenceGrouping.ValidationRule` | Fixed kernel | `DS-OCC-001` |
-| `AdditionalRelationshipPolicy.ValidationRule` | Fixed kernel | `DS-OCC-004` |
-| `ExplicitKeylessness.ValidationRule` | Fixed kernel | `DS-KEY-004` |
-| `KeyPresenceAndValue.ValidationRule` | Fixed kernel | `DS-KEY-005`, including missing or conflicting required declaring-owner evidence on creates and new immutable versions |
+| `LocalInstanceKindAnchorDesignation.ValidationRule` | Always On; descriptor-kind interpretation | `DS-KIND-*` |
+| `InstanceKindAnchorsAreAbstract.ValidationRule` | Always On; descriptor-kind model | `DS-KIND-*` |
+| `TypeDescriptorRootKindException.ValidationRule` | Always On; descriptor-kind interpretation | `DS-KIND-*` |
+| `DescribingCategoryCompatibility.ValidationRule` | Always On; governing category compatibility | `DS-KIND-*` |
+| `DescriptorMetaTypeCorrespondence.ValidationRule` | Always On; descriptor/meta-type correspondence | `DS-KIND-*` |
+| `NoInheritedMemberRedeclaration.ValidationRule` | Always On declaration check | kernel inheritance rules |
+| `UniqueSemanticMemberNames.ValidationRule` | Always On interpretation check | `DS-CONTRACT-*` |
+| `WellFormedEffectiveMemberDefinitions.ValidationRule` | Always On; structural usability only | `DS-CONTRACT-003`; member-definition self-conformance is a separate process |
+| `ContractMemberKindCompatibility.ValidationRule` | Always On; member descriptor category compatibility | `DS-CONTRACT-*` |
+| `InheritedValueConstraintNonRelaxation.ValidationRule` | Always On declaration check | `DS-CONSTRAINT-001` |
+| `DefaultsRequireRequiredProperties.ValidationRule` | Kernel semantics; Holon-level definition check | `DS-DEFAULT-001` |
+| `DefaultValueConformance.ValidationRule` | Kernel semantics; Holon-level definition check | `DS-DEFAULT-002` |
+| `InverseEndpointCorrespondence.ValidationRule` | Kernel semantics | `DS-REL-002` |
+| `DirectionalDeletionDeclarations.ValidationRule` | Kernel semantics | `DS-REL-003` |
+| `EffectiveKeyRuleSelection.ValidationRule` | Kernel semantics | `DS-KEY-001` |
+| `KeyRuleTargetCompatibility.ValidationRule` | Kernel semantics | `DS-KEY-002` |
+| `ExplicitKeylessBaseline.ValidationRule` | Kernel semantics | `DS-KEY-003` |
+| `EnumMemberNamesUnique.ValidationRule` | Kernel semantics | `DS-ENUM-001` |
+| `AbstractMemberMinimumEnforcement.ValidationRule` | Always On applicability; underlying minimum obligations retain their own policies | `DS-CONFORM-002`; `MinimumApplies` computes applicability only; presence/count obligations enforce their own requirements |
+| `UniquePropertyMemberBinding.ValidationRule` | Always On guard attribution; intrinsic or registered execution as specified | `DS-BIND-001`; contract-guard attribution |
+| `RelationshipOccurrenceGrouping.ValidationRule` | Kernel semantics | `DS-OCC-001` |
+| `AdditionalRelationshipPolicy.ValidationRule` | Kernel semantics | `DS-OCC-004` |
+| `ExplicitKeylessness.ValidationRule` | Kernel semantics | `DS-KEY-004` |
+| `KeyPresenceAndValue.ValidationRule` | Kernel semantics | `DS-KEY-005`, including missing or conflicting required declaring-owner evidence on creates and new immutable versions |
 | `KeyUniqueness.ValidationRule` | Contextual, local HolonSpace | `DS-KEY-006` |
-| `ConcreteDescribingType.ValidationRule` | Fixed kernel | `DS-CONFORM-001` |
-| `NoUndescribedProperties.ValidationRule` | Fixed kernel | `DS-PROP-003` |
-| `RequiredPropertyPresence.ValidationRule` | Fixed kernel | `DS-PROP-001` |
-| `PropertyValueConformance.ValidationRule` | Fixed kernel | `DS-PROP-002` |
-| `BaseValueKindMatchesString.ValidationRule` | Fixed kernel | native value-kind conformance |
+| `ConcreteDescribingType.ValidationRule` | Kernel semantics | `DS-CONFORM-001` |
+| `NoUndescribedProperties.ValidationRule` | Kernel semantics | `DS-PROP-003` |
+| `RequiredPropertyPresence.ValidationRule` | Kernel semantics | `DS-PROP-001` |
+| `PropertyValueConformance.ValidationRule` | Kernel semantics | `DS-PROP-002` |
+| `BaseValueKindMatchesString.ValidationRule` | Kernel semantics | native value-kind conformance |
 | `StringLength.ValidationRule` | Remove | `StringLengthConstraint.ConstraintType` attached to a string value type |
-| `BaseValueKindMatchesInteger.ValidationRule` | Fixed kernel | native value-kind conformance |
+| `BaseValueKindMatchesInteger.ValidationRule` | Kernel semantics | native value-kind conformance |
 | `IntegerRange.ValidationRule` | Remove | `NumericRangeConstraint.ConstraintType` attached to an integer value type |
-| `BaseValueKindMatchesBoolean.ValidationRule` | Fixed kernel | native value-kind conformance |
-| `BaseValueKindMatchesEnum.ValidationRule` | Fixed kernel | native value-kind conformance |
-| `EnumTokenMembership.ValidationRule` | Fixed kernel | enum value semantics |
-| `EnumTokenNonRetroactivity.ValidationRule` | Seeded but unbound; no Commit check | `DS-ENUM-003`, guaranteed by exact-version interpretation of `Version`-bound enum references |
-| `BaseValueKindMatchesBytes.ValidationRule` | Fixed kernel | native value-kind conformance |
+| `BaseValueKindMatchesBoolean.ValidationRule` | Kernel semantics | native value-kind conformance |
+| `BaseValueKindMatchesEnum.ValidationRule` | Kernel semantics | native value-kind conformance |
+| `EnumTokenMembership.ValidationRule` | Kernel semantics | enum value semantics |
+| `EnumTokenNonRetroactivity.ValidationRule` | Always On | `DS-ENUM-003`; mechanism: guaranteed by construction through exact-version interpretation of Version-bound enum references |
+| `BaseValueKindMatchesBytes.ValidationRule` | Kernel semantics | native value-kind conformance |
 | `BytesLength.ValidationRule` | Remove | `BytesLengthConstraint.ConstraintType` attached to a bytes value type |
-| `RelationshipOccurrenceBinding.ValidationRule` | Fixed kernel | `DS-BIND-002` |
-| `RelationshipEndpointCompatibility.ValidationRule` | Fixed kernel | `DS-OCC-002` |
-| `RelationshipCollectionPolicy.ValidationRule` | Fixed kernel | `DS-OCC-003` |
+| `RelationshipOccurrenceBinding.ValidationRule` | Kernel semantics | `DS-BIND-002` |
+| `RelationshipEndpointCompatibility.ValidationRule` | Kernel semantics | `DS-OCC-002` |
+| `RelationshipCollectionPolicy.ValidationRule` | Kernel semantics | `DS-OCC-003` |
 | `RelationshipCardinality.ValidationRule` | Remove | `CardinalityConstraint.ConstraintType`; `DS-CARD-001` is the stable finding identity for evaluating effective instances |
-| `RelationshipDescriptorPairing.ValidationRule` | Fixed kernel | `DS-REL-001` |
+| `RelationshipDescriptorPairing.ValidationRule` | Kernel semantics | `DS-REL-001` |
 
 ### Enum, default, and holon conformance placement
 
-Each rule has exactly one canonical binding at the root below; descendants use effective
-binding inheritance. All seven rules have `Deterministic` determinism. Family and level
-compatibility are required independently of placement.
+DS-CONTRACT-003's Always On scope is structural usability. It does not own or execute broader
+member-definition conformance; the ordinary holon-conformance path assesses each descriptor under
+its own meta-type and selects each obligation by its policy and state. DS-CONFORM-002 always
+computes `MinimumApplies(H, M)`, including exact-identity abstract exemptions. It does not
+perform presence/count tests, make optional members required or reactivate a Disabled obligation.
+The historical `AbstractMemberMinimumEnforcement.ValidationRule` key remains unchanged. See the [Commit boundaries](commit-validation-design-spec.md#362-structural-validity-and-minimum-applicability).
+Shared property/value/array checking paths carry no blanket enforcement policy of their own.
 
-| Rule | Family / level | Canonical binding root |
+Switchable rules use the canonical applicability roots below, with inherited bindings. Historical
+Always On diagnostic names retain their attribution roots without allowing attachment or registration presence to
+determine enforcement policy. All seven listed identities have Deterministic semantics. An enabled Switchable obligation
+implementation must be compatible with its family and subject independently of placement.
+
+| Identity | Family / level | Switchable applicability root or historical attribution root |
 | --- | --- | --- |
 | `EnumTokenMembership` | EnumValue / Value | `EnumValueType.ValueType` |
 | `EnumMemberNamesUnique` | Holon / Holon | `MetaEnumValueType.MetaValueType` |
@@ -588,9 +642,11 @@ compatibility are required independently of placement.
 | `AbstractMemberMinimumEnforcement` | Holon / Holon | `MetaTypeDescriptor.HolonType` |
 
 `EnumMemberNamesUnique` owns duplicate-token and concrete-`Variants`-target checks
-(`DS-ENUM-001`). `EnumTokenNonRetroactivity` remains seeded and unbound, with no handler.
+(`DS-ENUM-001`) when enabled. `EnumTokenNonRetroactivity` (DS-ENUM-003) is Always On and
+guaranteed by construction through exact-version references. Its retained Rule holon carries
+Enabled; a missing dedicated evaluator does not justify Disabled or an unsupported finding.
 
-Default rules assess property-descriptor definitions. `DS-DEFAULT-001` produces a
+Enabled default rules assess property-descriptor definitions. `DS-DEFAULT-001` produces a
 `RuleViolation` on the property-descriptor Holon subject. `DefaultValueConformance` invokes
 the shared value assessment once against the declaring property's effective value type.
 Constraint failures use `ConstraintViolation` with subject
@@ -603,13 +659,13 @@ must not duplicate findings. Staged property definitions are assessed even when 
 supporting definitions and unrelated Schema members are not independently scheduled. Commit
 never supplies a default to satisfy an omission.
 
-The contract-vocabulary guard acts as `UniquePropertyMemberBinding`'s handler. When the
-rule is effectively bound, it reports one `DS-BIND-001` finding per populated colliding
-property name, carrying the rule key and naming all colliding descriptors and their
-owners, and records dispatch. When the rule is not effectively bound, or the subject populates
-no colliding name, it emits the generic blocker; other unusability causes (relationship-name
-collisions or unnamed members) also retain the generic blocker. Rejection is unconditional and no contribution is selected.
-Zero matches retain the single `NoUndescribedProperties` / `DS-PROP-003` finding.
+The contract-vocabulary guard is a direct Always On check. A populated colliding property name
+receives one DS-BIND-001 finding with the historical `UniquePropertyMemberBinding` identity,
+naming the colliding descriptors and declaring owners. Other unusable vocabulary, or a subject
+without a populated colliding name, retains an explaining generic blocker. No contribution is
+selected arbitrarily. The guard is scheduled independently of optional bindings; a retained
+historical binding does not cause duplicate checking or optional dispatch for Switchable obligations. An undeclared
+property with zero matching declarations is the separate DS-PROP-003 Switchable check when enabled.
 
 The Core constraint inventory additionally introduces `ItemCountConstraint.ConstraintType` and
 `UniqueItemsConstraint.ConstraintType` for configured value-array invariants. They have no
@@ -623,27 +679,24 @@ type-system model.
 
 ## Extension authoring
 
-An extension author adds non-constraint validation commitments by:
+An extension author introduces a Switchable Rule by defining its semantics and scope, declaring
+the Rule with explicit persistent activation, and attaching it at the appropriate family root.
+An unfinished evaluator leaves that holon Disabled. Before authoring/adopting Enabled, provide
+compatible registered implementation, full subject discovery, required inputs and public-path
+acceptance/rejection evidence.
 
-1. declaring a `ValidationRule` holon in a schema that depends on Core;
-2. declaring one occurrence of `ValidationBindings` at the placement selected by the binding-placement
-   convention above — the root of the extension-owned descriptor family the rule governs — in the
-   same delivered capability as a compatible handler;
-3. ensuring that Commit has a compatible static handler before relying on the rule to pass Commit.
-
-Extension-authored mandatory rules fail closed when selected by commit-oriented validation and no
-implementation is available.
-
-An extension author adds a configured definitional invariant through the type-system model: define
-an extension `ConstraintType`, declare its `ApplicableToDescriptorTypes`, and attach a concrete
-constraint instance through `Constraints` to an extension-owned type or subtype. This requires no
-new Core descriptor property or specialized relationship pair.
+For a Constraint, define its concrete type, applicability and parameters, declare a configured
+instance with explicit activation, and attach it through `Constraints`. Supply a compatible shared
+evaluator before enabling that configured instance. Other instances of the type retain their own
+state; all attachments to the same exact instance version share its state. No caller or binding
+can override the property. Always On declaration checks continue regardless of subject-evaluation
+activation; Disabled obligations produce no per-assessment records.
 
 ## Deferred behavior
 
 The following remain deferred:
 
-- dynamic rule collection beyond the initial effective `ValidationBindings` traversal;
+- additional dynamic rule-set selection beyond effective attachment discovery;
 - dynamic `ValidationImplementation` activation and selection;
 - WASM, third-party, or process-isolated validation engines;
 - generic Dance-based validation dispatch;
@@ -655,7 +708,7 @@ The following remain deferred:
 
 - Exact property and relationship names for the deferred extension implementation, rule-set, and
   result/evidence surfaces.
-- Duplicate normalization for additive active bindings collected across an `Extends` lineage. The
+- Duplicate normalization for additive effective bindings collected across an `Extends` lineage. The
   binding-placement convention makes this a narrow case rather than a routine one: binding once at
   the family root leaves no inherited occurrence for a descendant to repeat, and a descendant that
   repeats one anyway is an inherited-member redeclaration under `DS-CONTRACT-001`. The remaining

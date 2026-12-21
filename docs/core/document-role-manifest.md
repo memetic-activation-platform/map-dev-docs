@@ -50,7 +50,7 @@ concepts it defines. The physical TDL source files are organized under
 | `dances/` | Dance definitions, invocation and execution behavior, capsules, and dance-owned schema | Generic command or query semantics |
 | `map-queries/` | Query model, query engine, planning, execution, distribution, and query-owned schema | General storage or collection contracts except where consumed by queries |
 | `transactions/` | Transaction lifecycle, staging, commit, rollback, recovery, occurrence persistence, and transaction-owned schema | Descriptor semantics or generic storage implementation |
-| `core-schema-bootstrap/` | First-space Core Schema provisioning, `CoreSchemaSpace` identity and readiness, bootstrap recovery, and later-space Core Schema source contracts | Generic loader mechanics, transaction/commit semantics, descriptor semantics, or storage implementation |
+| `core-schema-bootstrap/` | First-space Core Schema provisioning, the first Space's stewardship role and readiness, bootstrap recovery, and later-space Core Schema source contracts | Generic loader mechanics, transaction/commit semantics, descriptor semantics, or storage implementation |
 | `agent-spaces/` | Agent/Space ontology, Local Sovereign Constitution, sovereign lifecycle, domain policy and agent-space-owned schema | Shared client security mechanisms, general transaction/validation or reference behavior |
 | `security/` | MAP Client Security: shared authentication/authorization, trusted execution, credential/capability lifecycle, principal/author/executor/delegation and assurance | AgentSpace ontology, transaction commitment or descriptor validation |
 | `validation/` | Validation architecture, PVL, validation execution, and validation-owned schema | Descriptor-dependent semantics that PVL intentionally excludes |
@@ -65,6 +65,7 @@ whole type system or runtime.
 | Concern | Canonical document or source | Role |
 |---|---|---|
 | Type-system orientation | `type-system/map-type-system.md` | Concise conceptual overview and navigation |
+| Stable descriptors and contextual variation | `architecture/stable-descriptors-and-contextual-contracts.md` | Architectural modeling guidance; component specs retain authority over contextual validation, schema and lifecycle contracts |
 | Schema locality and ownership | `type-system/schema-design-spec.md` | Normative Schema/Component stewardship boundary and cross-Schema reference model |
 | Structural schema model | `type-system/schema-design-spec.md` | Normative meta-model, relationships, declaration surfaces, and structural invariants |
 | Descriptor invariants | `type-system/descriptor-semantics-rules.md` | Normative representation-neutral algorithms and stable `DS-*` invariants |
@@ -74,6 +75,7 @@ whole type system or runtime.
 | Extension schemas | `type-system/extension-schema-design.md` | Non-authoritative WIP placeholder; no accepted extension-specific ownership, compatibility, or evolution rules yet |
 | Schema ripple process | `type-system/schema-ripple-design-spec.md` | Schema-change derivation, impact analysis, and consistency workflow |
 | Schema inventory and ownership | `type-system/schema-catalog.md` | Logical schema catalog and mapping to centrally stored TDL sources |
+| External referents and local proxy endpoints | `core-runtime/proxy-holon-design-spec.md` | Unified target design baseline for external references and Space Mirror/proxy roles: TrustChannel/steward-contextual identity, Agreement-scoped projections, Space-scoped reuse, lazy materialization, durable local endpoints and chained disclosure; concrete schema/runtime/protocol and naming decisions remain open, with existing scoped authorities retained |
 | Exact MAP schema declarations | `map-holons/schema-src/**/*.tdl` | Authoritative type, property, relationship, key-rule, and schema declarations |
 | TDL language | `type-system/tdl/tdl-spec.md` | Normative syntax, binding, omission, and translation behavior |
 | Schema authoring workflow | `type-system/guides/map-schema-authoring-guide.md` | Operational use of the current schema tooling |
@@ -91,8 +93,10 @@ whole type system or runtime.
 | Commit validation behavior | `validation/commit-validation-design-spec.md` | Normative Commit assessment, outcome, state, and public persistence-gate contract |
 | Relationship occurrence persistence | `transactions/relationship-persistence-design-spec.md` | Normative local bucket, paired persistence, concurrency retry, and deferred cross-Space inverse contract |
 | Validation rule vocabulary and inventory | `validation/validation-schema-design-spec.md` | Core/extension package boundary, rule identities, bindings, and current/target corpus inventory |
-| Commit-validation delivery sequence | `validation/commit-validation-impl-plan.md` | Precursor, vertical capabilities, final coverage/convergence milestone, and branch/merge sequencing |
-| Core Schema bootstrap | `core-schema-bootstrap/core-schema-bootstrap-design-spec.md` | One-time first-space provisioning of `CoreSchemaSpace` and the Core Schema, readiness, recovery, and later-space schema-source contracts |
+| Commit-validation delivery closeout | `validation/commit-validation-closeout.md` | Closeout checklist and decision, baseline evidence, full enforcement inventory, transferred obligations and delivery history |
+| Commit-validation infrastructure implementation | `validation/commit-validation-impl-plan.md` | Candidate PR bundles and dependencies for completing the shared validation infrastructure; references design-spec contracts |
+| Validation obligation progress | `validation/validation-obligation-status.md` | Current unfinished obligations, consuming delivery references and completion evidence; not a validation-track implementation sequence |
+| Core Schema bootstrap | `core-schema-bootstrap/core-schema-bootstrap-design-spec.md` | One-time first-space provisioning of the keyless first Space and the Core Schema, readiness, recovery, and later-space schema-source contracts |
 | Agent and AgentSpace domain model | `agent-spaces/agent-spaces-design-spec.md` | Authoritative Agent/Space semantics, Local Sovereign Constitution and lifecycle; remaining design gates are explicit. |
 | MAP Client Security | `security/map-client-security-design-spec.md` | Shared security authority and required guarantees; minimum local implementation contract remains open. |
 | Client Security delivery | `security/map-client-security-impl-plan.md` | Bounded initial local capability and assurance handoff, separate from later capabilities. |

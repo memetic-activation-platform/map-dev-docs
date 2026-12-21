@@ -1,4 +1,4 @@
-# MAP Type Definition Language (TDL) Specification v0.13
+# MAP Type Definition Language (TDL) Specification v0.14
 
 ## **Validation status:**
 
@@ -26,8 +26,17 @@ semantics during source conversion.
 
 ## ChangeLog
 
-Entries before `v0.13` describe the model implemented by those historical revisions. Where they
-conflict, the `v0.13` rules are authoritative.
+Entries before `v0.14` describe the model implemented by those historical revisions. Where they
+conflict, the `v0.14` rules are authoritative.
+
+- `v0.14`
+
+  - defines the source package used to bind authored references: an explicit `ComponentOf` or
+    `RuleOf` owner, otherwise the file's declared Schema
+  - defines the authored reference surface shared by static source verification and runtime
+    DS-SCHEMA-002 enforcement
+  - rejects authored `Predecessor` relationships; infrastructure records version ancestry
+  - requires keys to be unique across the repository source corpus
 
 - `v0.13`
 
@@ -473,6 +482,72 @@ of the deferred Extension Schema identity design, not an inference made by TDL.
 A key or reference containing whitespace must be quoted. Delimiter-free keys may be written bare.
 Quoting is lexical only and does not change key identity. Fully qualified relationship keys retain
 their dedicated structural syntax.
+
+## Source packages and reference binding
+
+This section defines the scope in which authored references bind and the references that scope
+governs. Static source verification and runtime DS-SCHEMA-002 enforcement share this surface; the
+dependency rules themselves are stated in [File Structure](#2-file-structure) and
+[Schema Design §14](../schema-design-spec.md#14-schemas-and-dependencies).
+
+**Source package.** A holon belongs to the Schema named by its explicit `ComponentOf` or `RuleOf`;
+a holon with neither belongs to the Schema declared by its file. Descriptors receive `ComponentOf`
+from the file's schema declaration, so for them the two coincide. An ownership reference must name
+exactly one Schema defined in the analyzed source. Holons without an owner, such as Theme
+instances, design tokens and visualizers, use their file's Schema only as their binding unit;
+dependency-driven loading may later assign them owners.
+
+**Binding scope.** A reference binds within its source package's closure: that Schema plus every
+Schema reachable through transitive `depends_on`. The target's package is determined by the same
+rule, so a holon owned by one Schema but declared in another Schema's file binds as a member of its
+owner on both ends of a reference.
+
+**Authored reference surface.** These authored keys are references and must bind:
+
+- `type`, which lowers to `DescribedBy`;
+- every key target lowered from descriptor clauses and relationship maps, including `ComponentOf`
+  and `RuleOf`.
+
+`depends_on` targets must name Schemas defined in the analyzed source. They establish the closure
+rather than binding within it. These are not key references and are not checked: contextual
+`loading_space` targets (a quoted `"loading_space"` is an ordinary key), relationship names,
+property values, and inverse occurrences, which are derived rather than authored.
+
+**Version ancestry.** `Predecessor` is recorded by infrastructure when a new version is staged.
+TDL rejects an authored `Predecessor` relationship. A source key names a lineage rather than a
+version, so binding within the closure cannot identify "the previous version" of a definition.
+Authoring ancestry between Schema releases, if it is needed, belongs to schema-evolution design and
+would require its own binding scope.
+
+**Direct dependencies.** For a holon with an explicit owner (a Component or Rule), a reference whose
+target belongs to another Schema requires a direct `depends_on` from the owner to that Schema.
+Ownership references establish the package and are exempt. A holon without an owner needs only to
+bind within its closure.
+
+**Repository source uniqueness.** The repository's schema source roots are analyzed as one
+compilation, and keys must be unique across that corpus. This is stricter than the per-closure
+uniqueness stated above and in
+[Schema Design §9.6](../schema-design-spec.md#96-key-composition-and-identity-contract), and it
+follows from loading the repository corpus together. Extension Schema identity may relax it for
+independently authored packages.
+
+### Static source verification
+
+`map-schema verify-references` checks the repository's schema source roots together in schema
+verification and CI. Compiler diagnostics, including duplicate keys and authored `Predecessor`,
+are reported first; binding is checked only when there are none. It then reports:
+
+| Finding | Condition |
+| --- | --- |
+| `SOURCE_UNRESOLVED_REFERENCE` | No definition in the analyzed source, or a `depends_on`, `ComponentOf` or `RuleOf` target that is not a defined Schema |
+| `SOURCE_MULTIPLE_OWNERS` | A holon's ownership references name more than one Schema |
+| `SOURCE_REFERENCE_OUTSIDE_CLOSURE` | The target's package is outside the source package's closure |
+| `SOURCE_MISSING_DIRECT_DEPENDENCY` | A Component or Rule reaches another Schema's definition without a direct `depends_on` |
+| `SOURCE_DEPENDENCY_CYCLE` | A `depends_on` path returns to its starting Schema; reported on the closing edge |
+
+The check verifies authored provenance only. It selects no versions and adds no loader or runtime
+resolver. At runtime, DS-SCHEMA-002 enforces direct dependencies for staged Components and Rules
+over this same surface, and DS-SCHEMA-001 enforces acyclicity.
 
 ## Contextual relationship target: loading_space
 

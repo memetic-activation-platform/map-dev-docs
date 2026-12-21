@@ -22,8 +22,24 @@ The long-term intent is to support four related layers:
 4. distributed, multi-space query execution over MAP's topology of nested
    belonging
 
-Initial implementation work is focused on the third layer: executable
-`QueryTree`s and the core query algebra used by both host and guest execution.
+## Delivery and next work
+
+**Core query runtime — foundation delivered:** QRY0–QRY2 and QRY4a–c are
+complete. Shared scalar predicates, binding records and qualified Filter/OrderBy
+are also delivered. Composite execution, invocation binding/replay,
+binding-source Project, assignment distinctness, additional pattern operators,
+distribution and declarative compilation/optimization remain separate work.
+
+- [Q4 2026 delivery closeout](queries-q4-2026-closeout.md): dated status, evidence,
+  dashboard, terminology, examples and all seven archived infographics.
+- [Forward implementation plan](queries-impl-plan.md): remaining tasks,
+  dependencies, decisions and validation; C3 is the next recommended feature.
+- [Pre-reset implementation history](queries-impl-plan-history-2026-12-19.md):
+  completed instructions, historical estimates and dated scope adjustments.
+
+The foundation milestone is not a claim that every intended query capability
+exists. The closeout is a December 19 checkpoint; the active plan owns later
+implementation updates.
 
 ---
 
@@ -105,7 +121,7 @@ This document defines:
 - the storage/coordinator boundary
 - the minimal `HolonNode` and SmartLink read algebra
 - idempotent SmartLink insertion and exact deletion
-- occurrence identity for duplicate-allowing relationships
+- occurrence identity for ordered or duplicate-allowing relationships and their paired realizations
 - the canonical version 1 SmartLink tag format
 - exact and prefix canonical-key access paths
 - authoritative relationship properties and best-effort target-property caches
@@ -160,9 +176,10 @@ steps. Its scope is:
 
 ### [queries-impl-plan.md](queries-impl-plan.md)
 
-Current delivery sequence for the storage-grounded query engine. This plan
-implements the schema and execution specification in small, dependency-ordered
-slices; it is not a design authority.
+Current remaining-work queue for extending the delivered storage-grounded query
+runtime. It identifies dependencies, decision gates, tracking and required
+evidence; it is not a design authority. Delivery history and infographics live
+in the [Q4 closeout](queries-q4-2026-closeout.md).
 
 ### [command-dance-query-schema-tdl.md](command-dance-query-schema-tdl.md)
 

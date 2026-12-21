@@ -1,0 +1,105 @@
+{
+  "as_of": "2026-12-19",
+  "basis": "Cumulative delivered work, not Q4 additions only; based on session Q4 assessment and merged-PR review. Selected presentation groups, not an exhaustive obligation register.",
+  "method": "Equal weight per named slice within each card. The core query runtime foundation is delivered (6/6); unfinished capabilities including QRY5 composite execution and QRY6 invocation binding/replay are shown separately. Counts measure slices, not effort or total product completion. No combined completion percentage.",
+  "groups": [
+    {
+      "name": "Core query runtime — foundation delivered",
+      "full": [
+        "QRY0",
+        "QRY1",
+        "QRY2",
+        "QRY4a",
+        "QRY4b",
+        "QRY4c"
+      ],
+      "partial": [],
+      "planned": [],
+      "percent": 100,
+      "scope": "Six foundational slices only. QRY5 and QRY6 are separate, unfinished capability extensions; not a claim that all engine capabilities or the query product are complete."
+    },
+    {
+      "name": "Filtering",
+      "full": [
+        "QRY-F1",
+        "QRY-F2",
+        "QRY-F3",
+        "QRY-F4",
+        "QRY-F6"
+      ],
+      "planned": [
+        "QRY-F7",
+        "QRY-F8"
+      ],
+      "excluded": [
+        "QRY-F5 dropped"
+      ],
+      "percent": 71.4
+    },
+    {
+      "name": "Correlated composition",
+      "full": [
+        "QRY-C1",
+        "QRY-C2"
+      ],
+      "planned": [
+        "QRY-C3",
+        "QRY-C4"
+      ],
+      "percent": 50
+    }
+  ],
+  "remaining": [
+    {
+      "id": "QRY5",
+      "name": "Composite execution",
+      "status": "Schema delivered; subtree execution planned"
+    },
+    {
+      "id": "QRY6",
+      "name": "Saving, parameters & replay",
+      "status": "Partial substrate; full workflow planned"
+    },
+    {
+      "id": "QRY-C3",
+      "name": "Binding-source Project",
+      "status": "Planned; C1, C2 and QRY4c delivered"
+    },
+    {
+      "id": "QRY-C4",
+      "name": "DistinctBindings",
+      "status": "Planned; C1 and QRY4b delivered"
+    },
+    {
+      "id": "QRY-F7",
+      "name": "Like",
+      "status": "Planned; pattern contract pending"
+    },
+    {
+      "id": "QRY-F8",
+      "name": "MatchesRegex",
+      "status": "Planned; pattern and resource contract pending"
+    },
+    {
+      "id": "QRY7",
+      "name": "Cross-space coordination",
+      "status": "Planned"
+    },
+    {
+      "id": "QRY8",
+      "name": "GQL compiler & optimizer",
+      "status": "Planned"
+    },
+    {
+      "id": "#792",
+      "name": "Search Dance + UI",
+      "status": "Open"
+    }
+  ],
+  "bug": {
+    "id": "#909",
+    "name": "False Next-cycle detection for keyless transient expressions",
+    "status": "Open"
+  },
+  "evidence": "Merged PR and source review; no new comprehensive runtime test. #908 single-source Project and #911 qualified selectors supersede stale plan statuses."
+}

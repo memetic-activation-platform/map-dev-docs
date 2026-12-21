@@ -420,6 +420,29 @@ Value-constraint declarations and their evaluation are delegated to the
 [value constraints design](value-constraints-design-spec.md)
 and the descriptor-kernel semantic rules.
 
+#### Safe integer value type
+
+Core provides the concrete `SafeInteger.IntegerValueType`, described by
+`MetaIntegerValueType.MetaValueType` and specializing
+`MapIntegerValueType.IntegerValueType`. It represents integers in the inclusive
+range `-9007199254740991..9007199254740991` (`-(2^53 - 1)..(2^53 - 1)`).
+Every integer in this range is exactly representable by a JavaScript `number`.
+
+The type attaches the Core-owned `SafeIntegerRange.NumericRangeConstraint`
+instance through `Constraints`, configured with:
+
+- `Minimum = -9007199254740991`;
+- `MinimumIsInclusive = true`;
+- `Maximum = 9007199254740991`; and
+- `MaximumIsInclusive = true`.
+
+This is a reusable constrained integer ValueType, using the existing
+`IntegerValue` representation and numeric-range validation family. It introduces
+no new scalar kind and does not restrict the general MAP integer type.
+`SequencePosition` occurrence metadata uses this ValueType under the
+[relationship ordering contract](relationship-constraints-design-spec.md#sequenceposition-values-and-assignment).
+Its use does not license arbitrary properties on relationship occurrences.
+
 ### 8.5 Relationship descriptors
 
 Every concrete relationship descriptor defines a direction with:
@@ -759,7 +782,8 @@ Under the current `ExtendedTypeRule`, changing the immediate `Extends` parent
 changes the derived key for subsequently created descriptor versions. Because
 `Extends` is definitional, this is a breaking schema change rather than a
 key-stable internal refactor. An ordinary type with local name `Employee` whose
-immediate parent has local name `Person` composes `Employee.Person`.
+immediate parent has local name `Person` composes `Employee.Person`. More than one
+immediate parent is a composition failure.
 
 When an `ExtendedTypeRule` subject has no `Extends` parent, compose its local `TypeName` alone.
 The canonical root `TypeDescriptor` therefore composes `TypeDescriptor`. This does not waive
@@ -912,7 +936,13 @@ validation of authored declaration keys and the `instance_keyrule` shorthand.
   selects exactly one version. Two versions of one lineage still violate this source-binding
   requirement. Ordinary saved-key lookup selecting one applicable version does not prove this
   package-source uniqueness; assess the authored package/dependency scope independently.
+  A static `map-schema` check verifies this binding against each Schema's transitive `DependsOn`
+  closure in schema verification and CI; it checks authored provenance and selects no versions.
   Cross-schema qualification and key aliases require explicit schema policy.
+- **Repository source uniqueness.** The repository's schema source is analyzed as one compilation,
+  so its keys must be unique across the whole corpus, not only within each closure. The
+  [TDL source packages](tdl/tdl-spec.md#source-packages-and-reference-binding) section defines
+  the source package, the checked references and this policy.
 
 #### Key-producing relationship inputs
 
@@ -1362,6 +1392,18 @@ over the resulting transitive dependency closure. The same direct-dependency obl
 to authored references from Rule subjects. Check the staged subject's references using exact
 ownership as supporting evidence; do not discover active heads or reassess all Schema members.
 Schema dependency removal has a distinct impact-validation scope that must be specified explicitly.
+
+Authored source and staged definitions are checked against one reference surface, defined in
+[TDL source packages and reference binding](tdl/tdl-spec.md#source-packages-and-reference-binding).
+Ownership references (`ComponentOf`, `RuleOf`) establish a definition's Schema rather than consume
+another Schema's contract, so they require no `DependsOn`. `Predecessor` is version ancestry
+recorded by infrastructure, not a semantic reference, and creates no dependency obligation. A
+static `map-schema` check verifies repository source for closure binding, direct dependencies and
+acyclicity. At runtime,
+[DS-SCHEMA-002](descriptor-semantics-rules.md#ds-schema-002-declared-cross-schema-dependencies)
+enforces direct dependencies for staged Components and Rules, and
+[DS-SCHEMA-001](descriptor-semantics-rules.md#ds-schema-001-acyclic-schema-dependencies) enforces
+acyclicity.
 
 Multiple TDL files may contribute components to the same schema holon. Forward
 and circular references among those components are within-schema references,

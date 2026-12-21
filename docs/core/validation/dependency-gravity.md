@@ -74,7 +74,7 @@ Schema member or the entire Space.
 
 The Nursery is data within Commit's bounded context, not an independent validation layer. The
 public persistence decision belongs to Commit. Under the
-[Commit reference contract](commit-validation-design-spec.md#prospective-reference-semantics),
+[Commit reference contract](commit-validation-design-spec.md#33-exact-references-and-subject-identity),
 prospective collections account for pending relationship effects; they do not make a saved
 definition interchangeable with its staged successor.
 
@@ -89,7 +89,8 @@ focused designs must state exactly what proposition each outcome establishes.
 
 A semantic commitment and its executor are separate:
 
-- a configured `Constraint` is an intrinsic mandatory part of a type definition;
+- a configured `Constraint` declares an intended invariant of a type definition; attachment makes
+  it applicable, while its own persistent activation controls Switchable enforcement and its concrete type selects code;
 - a `ValidationRule` gives a stable identity to a non-constraint commitment when the schema model
   calls for one;
 - a fixed kernel or PVL invariant need not be represented by a `ValidationRule`; and
@@ -101,10 +102,17 @@ obtained its ordinary effective products. The handler receives the narrow typed 
 its subject. It does not perform a second lineage traversal, infer a broader snapshot, or promote an
 incomplete observation to a pass.
 
-All current Commit rules and configured constraints are blocking. Missing support for an effective
-constraint or authored binding fails closed. Durable validation evidence is a separate future use
-of `ValidationResult`; transient Commit assessment uses `CommitValidationReport` and
-`CommitValidationViolation`.
+Commit Always On obligations require enforcement through their specified registered or intrinsic
+route. Rule and configured Constraint holons carry persistent Enabled/Disabled values; registries
+locate implementations. Enabled Switchable obligations evaluate or block. Disabled Switchable
+obligations are skipped without lookup, evaluator-only inputs or recording; query their definitions
+for activation state. Missing/invalid state and unavailable support for required execution block.
+
+Subject discovery, including affected relationship collections and inverse endpoints, is shared
+infrastructure work independent of activation. The [Commit activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract)
+owns these decisions. Persistent schema activation is separate from Runtime Recognition,
+TypeActivation and caller profiles. Durable evidence remains a distinct future use of
+`ValidationResult`; Commit does not create evidence for skipped obligations.
 
 ## 5. Seven dependency classes
 

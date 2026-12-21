@@ -1,0 +1,682 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Commit Validation Architecture — historical baseline snapshot</title>
+<meta name="claude:search" content="A technical reference for MAP's Commit Validation: the steps a Commit runs, its possible outcomes, which validation rules and constraints are enforced, the evidence each step prepares, and where unfinished work is owned. It reads like an engineering manual with a contents rail, status pills, filterable tables and flow diagrams. Also an architecture snapshot and status report.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a reference manual. Sticky contents rail on wide screens, one reading column, wide tables scroll in place. */
+:root {
+  --bg: #f5f7f9;
+  --surface: #ffffff;
+  --sunken: #eceff3;
+  --ink: #18212b;
+  --muted: #536170;
+  --rule: #d5dbe2;
+  --accent: #1d5c8f;
+  --accent-soft: #e2ecf5;
+  --done: #23794a;       --done-bg: #e3f2e9;
+  --active: #9a5b00;     --active-bg: #fbefd9;
+  --planned: #3c55a5;    --planned-bg: #e6eaf8;
+  --proposed: #7a3d8f;   --proposed-bg: #f2e6f6;
+  --risk: #a3352b;       --risk-bg: #f8e4e1;
+  --font-display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161c; --surface: #171e26; --sunken: #1d2630; --ink: #e3e9ef; --muted: #9aa8b6; --rule: #2c3743;
+    --accent: #7db4e6; --accent-soft: #1b3042;
+    --done: #6fcf97; --done-bg: #173325; --active: #f0b35a; --active-bg: #3a2a12;
+    --planned: #9fb2f0; --planned-bg: #1f2747; --proposed: #d49be6; --proposed-bg: #33213b;
+    --risk: #f08c7f; --risk-bg: #3d1f1b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161c; --surface: #171e26; --sunken: #1d2630; --ink: #e3e9ef; --muted: #9aa8b6; --rule: #2c3743;
+  --accent: #7db4e6; --accent-soft: #1b3042;
+  --done: #6fcf97; --done-bg: #173325; --active: #f0b35a; --active-bg: #3a2a12;
+  --planned: #9fb2f0; --planned-bg: #1f2747; --proposed: #d49be6; --proposed-bg: #33213b;
+  --risk: #f08c7f; --risk-bg: #3d1f1b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+}
+.shell {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px;
+  max-width: 1240px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 80px;
+}
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13px; }
+nav.toc .label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: toc; }
+nav.toc a { display: block; padding: 4px 8px; border-radius: 4px; color: var(--muted); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--sunken); color: var(--ink); outline: none; }
+main { min-width: 0; }
+
+header.masthead { display: grid; gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); margin-bottom: 32px; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1.15; margin: 0; text-wrap: balance; }
+.lede { font-size: 16.5px; color: var(--muted); max-width: 68ch; margin: 0; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 500; }
+
+section { padding-block: 8px 28px; scroll-margin-top: 24px; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 24px; margin: 24px 0 8px; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 17px; margin: 24px 0 6px; }
+p { margin: 0 0 12px; max-width: 72ch; }
+code, .mono { font-family: var(--font-mono); font-size: .88em; }
+code { background: var(--sunken); padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+a { color: var(--accent); }
+ul.plain { margin: 0 0 12px; padding-left: 20px; max-width: 72ch; }
+ul.plain li { margin-bottom: 4px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; font-weight: 500; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.s-done { color: var(--done); background: var(--done-bg); }
+.s-active { color: var(--active); background: var(--active-bg); }
+.s-planned { color: var(--planned); background: var(--planned-bg); }
+.s-proposed { color: var(--proposed); background: var(--proposed-bg); }
+.s-risk { color: var(--risk); background: var(--risk-bg); }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
+.stat { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.stat .v { font-family: var(--font-display); font-weight: 700; font-size: 30px; line-height: 1.1; }
+.stat p { font-size: 13.5px; margin: 4px 0 0; color: var(--muted); }
+
+/* Phase rail: the order of Commit is real, so steps are numbered. */
+ol.rail { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 0; counter-reset: step; }
+ol.rail > li { counter-increment: step; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; position: relative; padding-bottom: 18px; }
+ol.rail > li::before {
+  content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); border: 1.5px solid var(--rule); color: var(--ink); z-index: 1;
+}
+ol.rail > li::after { content: ""; position: absolute; left: 17.5px; top: 36px; bottom: 0; width: 1.5px; background: var(--rule); }
+ol.rail > li:last-child::after { display: none; }
+.step { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.step-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 6px; }
+.step-head h3 { margin: 0; font-size: 16px; }
+.step-head .where { font-family: var(--font-mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.step p { margin-bottom: 8px; font-size: 14.5px; }
+.io { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 20px; font-size: 13.5px; }
+.io div { min-width: 0; }
+.io .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: block; }
+.boundary {
+  margin: 4px 0 22px 58px; padding: 10px 14px; border-radius: 6px; font-size: 13.5px;
+  background: var(--accent-soft); color: var(--ink); border: 1px dashed var(--accent);
+}
+.boundary b { font-family: var(--font-mono); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); margin-right: 6px; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); margin: 12px 0 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 760px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--sunken); position: sticky; top: 0; }
+tr:last-child td { border-bottom: none; }
+td.what { font-weight: 600; min-width: 170px; }
+td .sub { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+td code { font-size: 12px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+.filters .k { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.filters button {
+  font: inherit; font-family: var(--font-mono); font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--rule); background: var(--surface); color: var(--muted); cursor: pointer;
+}
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Layers */
+.layers { display: grid; gap: 8px; margin: 14px 0; }
+.layer { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+.layer .name { font-family: var(--font-display); font-weight: 600; font-size: 14.5px; }
+.layer .name small { display: block; font-family: var(--font-mono); font-weight: 400; font-size: 11px; color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+.layer p { margin: 0; font-size: 14px; max-width: none; }
+
+.identity-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin: 12px 0; }
+.identity { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+.identity .n { font-family: var(--font-display); font-weight: 600; }
+.identity p { font-size: 13.5px; margin: 4px 0 0; }
+.identity .keys { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-top: 6px; display: block; }
+
+.diagram { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 12px 0; }
+.note { font-size: 13px; color: var(--muted); }
+.callout { border-left: 3px solid var(--accent); background: var(--surface); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 12px 0; font-size: 14px; }
+.callout p { margin: 0 0 6px; } .callout p:last-child { margin: 0; }
+ol.decisions { padding-left: 20px; max-width: 76ch; }
+ol.decisions li { margin-bottom: 10px; }
+footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 20px 60px; }
+  nav.toc { position: static; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  h1 { font-size: 27px; }
+  .layer { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .boundary { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#phases">Commit phases</a></li>
+      <li><a href="#outcomes">Outcomes</a></li>
+      <li><a href="#enforcement">Enforcement inventory</a></li>
+      <li><a href="#identities">Identities</a></li>
+      <li><a href="#layers">Storage layers</a></li>
+      <li><a href="#inventory">Evidence inventory</a></li>
+      <li><a href="#spine">Evidence spine</a></li>
+      <li><a href="#handoffs">Remaining work</a></li>
+      <li><a href="#opportunities">Optimizations</a></li>
+      <li><a href="#principles">Guardrails</a></li>
+      <li><a href="#decisions">Decisions</a></li>
+      <li><a href="#changelog">Change log</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="masthead" id="overview">
+      <div class="eyebrow">MAP · holons_validation · historical snapshot · December 14, 2026</div>
+      <h1>Commit Validation Architecture</h1>
+      <p class="lede">What Commit does and guarantees at map-holons <code>919a24e</code>, the merge that completed #834: the steps it runs, the outcomes it can return, the rules it actually enforces, the evidence it prepares, and who owns the work that remains. Use it to inspect the recorded baseline; consult the current plan for remaining work.</p>
+      <div class="meta">
+        <span>As of <b>2026-12-14</b></span>
+        <span>Code <b>map-holons 919a24e</b> (PR #910 merge)</span>
+        <span>Design context <b>pre-December 16 revision</b> (DevDocs #121 closeout proposal)</span>
+      </div>
+      <div class="legend" aria-label="Status legend">
+        <span class="pill s-done">Delivered</span>
+        <span class="pill s-active">Open issue</span>
+        <span class="pill s-planned">Functional handoff</span>
+        <span class="pill s-proposed">Proposed</span>
+        <span class="pill s-risk">Gap</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="callout">
+        <p><b>Historical snapshot, not current design.</b> This page records the December 14 baseline at <code>919a24e</code>. The December 16 model supersedes its activation and handoff assumptions: foundation checks run directly, feature attachments declare applicability, and explicit registrations enable enforcement. The <a href="commit-validation-design-spec.md">current design spec</a> owns runtime contracts, the <a href="commit-validation-impl-plan.md">implementation plan</a> proposes foundation PRs, and the <a href="validation-obligation-status.md">status register</a> tracks obligation progress.</p>
+        <p><b>The revised foundation remains incomplete.</b> General relationship-subject discovery and registration-based activation remain unfinished foundation work. “Active” pills below describe baseline execution, not an Enabled registration. The <a href="commit-validation-closeout.md">delivery closeout record</a> preserves baseline evidence and the pending phase-closeout decision; it does not verify the revised foundation.</p>
+        <p><b>Historical direction.</b> The December 14 replan proposed foundation closeout and feature-driven enforcement. The revised plan preserves outstanding acceptance, separates shared foundation work from feature evaluators, and does not recreate C4 as a replacement project.</p>
+        <p><b>The core guarantee:</b> after construction, package and instance validation make no schema-side backend relationship queries. Instance reads stay separate and bounded. Each prepared input has a named consumer.</p>
+      </div>
+
+      <h3>Status at a glance</h3>
+      <div class="stats">
+        <div class="stat"><div class="v">32 / 47</div><p>seeded rule identities are bound and implemented in Commit</p></div>
+        <div class="stat"><div class="v">13</div><p>seeded identities have no registration: DS-KEY-001–005, DS-OCC-001–004, DS-REL-001–003, DS-BIND-002</p></div>
+        <div class="stat"><div class="v">6</div><p>value-constraint evaluators: string, bytes, numeric range, item count, unique items, template syntax</p></div>
+        <div class="stat"><div class="v">394</div><p><code>CardinalityConstraint</code> attachments on relationship descriptors, not reached: no relationship traversal yet</p></div>
+      </div>
+
+      <h3>What the recorded Commit baseline guarantees</h3>
+      <ul class="plain">
+        <li>Every public Commit assesses every live candidate in the Nursery before any write. Any finding returns <code>Rejected</code> with no writes.</li>
+        <li>A persistence failure aborts the whole outer call with a verified payload, and the conductor rolls back everything. The host keeps its pre-call candidates for explicit resubmission.</li>
+        <li>An outcome the host cannot classify fences the transaction in <code>OutcomeUnknown</code>: reads and disposal only. Recovery is deferred.</li>
+        <li>One candidate per exact saved source. Updates respect versioning policy, fixed membership and the exact governing descriptor.</li>
+        <li>Supported relationship removals are prepared exactly before the first write; unsupported or ambiguous ones are rejected.</li>
+      </ul>
+      <h3>What it does not yet guarantee</h3>
+      <ul class="plain">
+        <li>Composed-key conformance (DS-KEY-001–005), relationship occurrence and cardinality rules, and cross-schema dependency coverage.</li>
+        <li>PVL failures caught before the first write. Storage still checks them defensively, which aborts the call.</li>
+        <li>Commit as the sole persistence gate: <code>holon_storage_persist</code>, <code>smartlink_put</code> and <code>smartlink_delete</code> remain production bypasses.</li>
+      </ul>
+    </section>
+
+    <section id="phases">
+      <h2>Commit phases</h2>
+      <p>One public Commit runs these steps in order. Steps 2–9 are <code>holons_validation</code>; the rest are the guest Commit in <code>happ/crates/holons_guest/src/guest_shared_objects/commit_functions.rs</code> and its <code>removals</code> module. Steps 11 and 12 are not yet built.</p>
+
+      <ol class="rail">
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Select candidates</h3><span class="pill s-done">Delivered</span><span class="where">commit_functions::commit</span></div>
+            <p>Derive live validation candidates from the complete Nursery. Abandoned and already committed entries are excluded. Validation, Pass 1, and <code>CommitsAttempted</code> share this exact slice.</p>
+            <div class="io"><div><span class="k">Reads</span>Staged memory only</div><div><span class="k">Produces</span><code>Vec&lt;StagedReference&gt;</code></div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Freeze, guard and group updates</h3><span class="pill s-done">Delivered</span><span class="where">assess_commit_candidates_with_observer · lifecycle::group_updates</span></div>
+            <p>Begin the frozen validation scope and require distinct live candidates. Group update candidates once by exact saved source. Two candidates for one source, or a source with a retained committed registration, reject as <code>DuplicateSavedSource</code>. Then resolve each saved source's governing descriptor.</p>
+            <div class="io"><div><span class="k">Backend reads</span>Saved <code>DescribedBy</code> per updated source; none for creates</div><div><span class="k">Produces</span><code>SavedUpdates</code></div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Subject preparation</h3><span class="pill s-done">Delivered</span><span class="where">construct_assessment_with_observer</span></div>
+            <p>Prepare DS-KEY-006 key claims once per distinct key. For each exact definition, diagnose the subject and governing <code>Extends</code> lineages once, classify kind and roles, and resolve the describing type. Missing or multiple <code>DescribedBy</code> records <code>NoDescriptor</code>.</p>
+            <div class="io"><div><span class="k">Backend reads</span><code>DescribedBy</code>, <code>Extends</code>, Owns-by-key per distinct key, saved lineage roots</div><div><span class="k">Produces</span><code>SubjectPreparation</code>, <code>StructuralDiagnoses</code>, <code>KeyClaim</code></div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Schema workset</h3><span class="pill s-done">Delivered</span><span class="where">SchemaWorkset::prepare</span></div>
+            <p>Resolve <code>ComponentOf</code> / <code>RuleOf</code> owners and group staged Components and Rules under their exact Schema owner.</p>
+            <div class="io"><div><span class="k">Backend reads</span>Ownership edges, owner describing lineage</div><div><span class="k">Produces</span><code>SchemaWorkset</code></div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Package discovery and prepared products</h3><span class="pill s-done">Delivered</span><span class="where">DescriptorPackages::construct_with_observer</span></div>
+            <p>Role-driven discovery from governing roots, declaration seeds and affected Schemas. Saved HolonType products are restored from the EHD registry; staged ones are computed. PropertyType and ValueType use DerivedDescriptor. Products are prepared once per exact identity, including <code>PreparedRelationship</code> lifecycle facts: fixed membership, target binding and definitional status.</p>
+            <div class="io"><div><span class="k">Backend reads</span>Requested member collections, navigation (<code>SourceOf</code>, <code>SourceType</code>; mostly redundant, see O10), <code>Variants</code>, <code>DependsOn</code>, constraint configuration</div><div><span class="k">Produces</span><code>DescriptorPackages</code> and <code>PreparationEdge</code> demand events</div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Cross-candidate evidence</h3><span class="pill s-done">Delivered</span><span class="where">lifecycle::assess_updates · declaring_owner::prepare · BindingRoleMemo</span></div>
+            <p>Lifecycle admission against each saved source, using the saved governor's policy: <code>InstanceVersioningDenied</code>, <code>FixedMembershipChanged</code> and <code>GoverningDescriptorContinuity</code>. Then declaring-owner evidence for owner-dependent keys, binding roles and universal contracts. The earlier graph-only overlap check is retired: the duplicate-source check supersedes it.</p>
+            <div class="io"><div><span class="k">Backend reads</span>Saved <code>OwnedBy</code> and fixed relationships per update; successor lineage roots</div><div><span class="k">Produces</span>Lifecycle findings, <code>PreparedDeclaringOwners</code>, <code>BindingRoleMemo</code></div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Definition checks</h3><span class="pill s-done">Delivered</span><span class="where">ConstructedAssessment::prepare_checks</span></div>
+            <p>Interpret each effective contract once per exact definition, prepare bindings per governing lineage, run DS-SCHEMA-001 over <code>DependsOn</code>, assess constraint declarations, and route definition findings to every candidate sharing the definition. Diagnoses are sealed.</p>
+            <div class="io"><div><span class="k">Reads</span>Prepared products</div><div><span class="k">Produces</span><code>ContractInterpretation</code> per definition, <code>PreparedBinding</code> per subject</div></div>
+          </div>
+        </li>
+      </ol>
+      <div class="boundary"><b>Read boundary</b> Construction is complete. From here on there are no schema-side backend relationship queries. Tests enforce this: <code>tests/schema.rs</code>, <code>tests/preparation_characterization.rs</code>, and the owner-evidence Theme test.</div>
+      <ol class="rail" style="counter-reset: step 7">
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Assess definitions, then instances</h3><span class="pill s-done">Delivered</span><span class="where">ConstructedAssessment::assess → assess_holon</span></div>
+            <p>Definitions first, then instances, in deterministic order. Each subject dispatches its descriptor products, passes interpretation guards, then runs bindings, holon-level constraints, the undeclared-relationship gate, and property and value assessment, including scalar arrays.</p>
+            <div class="io"><div><span class="k">Reads</span>Prepared products; staged instance state</div><div><span class="k">Produces</span>Findings in <code>ValidationCollector</code>, coverage observations</div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Decide and install</h3><span class="pill s-done">Delivered</span><span class="where">PreparedAssessment::install_outcomes</span></div>
+            <p>Any finding rejects the whole candidate set. Commit returns <code>Rejected</code> with findings and pools, before any write. Otherwise subjects become <code>Validated</code>. Operational failure installs nothing.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Prepare removals</h3><span class="pill s-done">Delivered</span><span class="where">removals::GraphChanges::prepare</span></div>
+            <p>Freeze exact deletion identities from saved evidence scoped to this attempt. Supported: local, unordered, duplicate-disallowing removals with an exact occurrence, paired inverse and authority. Unsupported, ambiguous or occurrence-specific removals return <code>Rejected</code> (<code>UnsupportedRelationshipRemoval</code>) with no writes. Initial keyed <code>Owns</code> membership and historical key rows are never selected.</p>
+            <div class="io"><div><span class="k">Backend reads</span>Affected buckets and source versions, counted as removal-preparation reads</div><div><span class="k">Produces</span>Exact deletions and normalized additions</div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Aggregate relationship pass</h3><span class="pill s-planned">Handoff</span><span class="where">not yet present</span></div>
+            <p>Build prospective Commit-local buckets and evaluate DS-OCC, DS-REL and DS-CARD-001 on each affected directional bucket, with inverse cardinality on the version selected after the Commit (<a href="https://github.com/evomimic/map-holons/issues/896">#896</a>). Owned by relationship mutation consistency, coordinated with RC2/RC3.</p>
+            <div class="io"><div><span class="k">Needs</span>Occurrence index, relationship facts, bucket snapshots</div><div><span class="k">Produces</span>One prepared plan for cardinality, the PVL preflight and Pass 2, extending step 9</div></div>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>PVL preflight</h3><span class="pill s-planned">Handoff</span><span class="where">not yet present</span></div>
+            <p>Run descriptor-independent PVL over every exact node model and prepared SmartLink tag before the first write. Today storage's defensive checks catch these during Pass 1 or 2, which aborts the whole call. Owned by persistence-boundary hardening.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step">
+            <div class="step-head"><h3>Persist</h3><span class="pill s-done">Delivered</span><span class="where">commit_functions::commit · Pass 1 / Pass 2</span></div>
+            <p>Complete occurrence identity, then Pass 1 writes nodes. Pass 2 first deletes against the frozen evidence, then writes this attempt's SmartLinks, derives inverses and maintains the keyed <code>Owns</code> index. It reuses facts this attempt already has (#892) and never rescans earlier committed entries.</p>
+            <div class="io"><div><span class="k">Backend reads</span>Existing buckets for successors only; none for new endpoints</div><div><span class="k">On error</span>Outer call fails with <code>CommitAborted</code>; the conductor rolls back the attempt</div></div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="outcomes">
+      <h2>Outcomes</h2>
+      <p>The host classifies each Commit or LoadHolons call before adopting anything. Only a verified abort payload proves rollback.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Outcome</th><th>Evidence</th><th>Host adopts</th><th>Transaction afterwards</th></tr></thead>
+          <tbody>
+            <tr><td class="what">Complete</td><td><code>CommitRequestStatus = Complete</code> with saved holons</td><td>Targeted lineage invalidation, then registry adoption</td><td>Committed work published</td></tr>
+            <tr><td class="what">Rejected</td><td><code>Rejected</code>, findings and returned pools; zero write attempts</td><td>Returned findings and pools</td><td>Open; correct and resubmit</td></tr>
+            <tr><td class="what">Confirmed abort</td><td>Verified <code>CommitAborted</code> payload: error plus optional candidate</td><td>Nothing; keeps pre-call pools</td><td>Open; explicit resubmission revalidates retained work</td></tr>
+            <tr><td class="what">Known not executed</td><td><code>PersistenceNotExecuted</code>: unsent, or refused before dispatch</td><td>Nothing</td><td>Open</td></tr>
+            <tr><td class="what">Unknown</td><td>Anything else after submission, including final Holochain validation failure without a payload</td><td>Nothing; conservative <code>invalidate_all</code></td><td><code>OutcomeUnknown</code>: reads and disposal only, no retry; recovery deferred</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><code>Incomplete</code> and failed-prefix continuation were removed by #834. LoadHolons may be rerun explicitly after a confirmed abort; bootstrap fails closed on Unknown.</p>
+    </section>
+
+    <section id="enforcement">
+      <h2>Enforcement inventory</h2>
+      <p>Which commitments Commit actually enforces at <code>919a24e</code>. A seeded identity alone enforces nothing; a binding must reach an implemented handler. 32 of 47 seeded identities are bound and implemented. Counts exclude test schemas.</p>
+      <div class="filters" role="group" aria-label="Filter rules by status">
+        <span class="k">Show</span>
+        <button type="button" data-target="rules-table" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-target="rules-table" data-filter="done" aria-pressed="false">Active</button>
+        <button type="button" data-target="rules-table" data-filter="gap" aria-pressed="false">Not enforced</button>
+      </div>
+      <div class="table-wrap">
+        <table id="rules-table">
+          <thead><tr><th>Rules</th><th>Bound on</th><th>Route</th><th>Status</th><th>Owner of remaining work</th></tr></thead>
+          <tbody>
+            <tr data-status="done"><td class="what">DS-STRUCT-002–006<span class="sub">Extends structure</span></td><td><code>MetaTypeDescriptor</code></td><td>Descriptor product</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-KIND-001–005<span class="sub">instance-kind anchors, category, meta-type</span></td><td><code>MetaTypeDescriptor</code>; 004–005 on <code>HolonType</code></td><td>Descriptor product</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-CONFORM-001–002</td><td><code>HolonType</code>; <code>MetaTypeDescriptor</code></td><td>Descriptor product; subject handler</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-CONTRACT-001–004<span class="sub">DS-CONTRACT-003's relationship portion is partial</span></td><td><code>MetaTypeDescriptor</code></td><td>Descriptor product</td><td><span class="pill s-done">Active</span></td><td>Relationship portion: relationship mutation consistency</td></tr>
+            <tr data-status="done"><td class="what">DS-CONSTRAINT-001</td><td><code>MetaTypeDescriptor</code></td><td>Descriptor product</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-BIND-001</td><td><code>HolonType</code></td><td>Contract guard</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-PROP-001–003</td><td><code>PropertyType</code>; 003 on <code>HolonType</code></td><td>Subject handlers</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">BaseValueKindMatches ×5<span class="sub">string, integer, boolean, bytes, enum</span></td><td>Abstract value types</td><td>Subject handler</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-ENUM-001–002</td><td>Enum value types</td><td>Subject handlers</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-DEFAULT-001–002</td><td><code>MetaPropertyType</code></td><td>Subject handlers</td><td><span class="pill s-done">Active</span></td><td>Update-staging defaults: <a href="https://github.com/evomimic/map-holons/issues/913">#913</a></td></tr>
+            <tr data-status="done"><td class="what">DS-SCHEMA-001</td><td><code>Schema</code></td><td>Schema aggregate</td><td><span class="pill s-done">Active</span></td><td>—</td></tr>
+            <tr data-status="done"><td class="what">DS-KEY-006<span class="sub">local historical key-to-lineage uniqueness</span></td><td><code>HolonType</code></td><td>Subject handler</td><td><span class="pill s-done">Active</span></td><td>Composed keys: semantic key handoff</td></tr>
+            <tr data-status="gap"><td class="what">DS-ENUM-003<span class="sub">token non-retroactivity</span></td><td>Unbound</td><td>Registered, no implementation</td><td><span class="pill s-risk">Not enforced</span></td><td>No consumer yet</td></tr>
+            <tr data-status="gap"><td class="what">DS-SCHEMA-002<span class="sub">cross-schema dependencies declared</span></td><td>Unbound (deactivated)</td><td>Registered, no implementation</td><td><span class="pill s-risk">Not enforced</span></td><td>Shared dependency handoff; <a href="https://github.com/evomimic/map-holons/issues/836">#836</a></td></tr>
+            <tr data-status="gap"><td class="what">DS-KEY-001–005<span class="sub">key-rule selection, compatibility, keyless baseline, keylessness, presence and value</span></td><td>Unbound</td><td>No registration</td><td><span class="pill s-risk">Not enforced</span></td><td>Semantic key authoring and persistence</td></tr>
+            <tr data-status="gap"><td class="what">DS-OCC-001–004<span class="sub">occurrence grouping, endpoints, collection and additional-relationship policy</span></td><td>Unbound</td><td>No registration</td><td><span class="pill s-risk">Not enforced</span></td><td>DS-OCC-002: <a href="https://github.com/evomimic/map-holons/issues/839">#839</a>; others: relationship mutation consistency</td></tr>
+            <tr data-status="gap"><td class="what">DS-REL-001–003, DS-BIND-002<span class="sub">relationship pairing, inverse endpoints, deletion declarations, occurrence binding</span></td><td>Unbound</td><td>No registration</td><td><span class="pill s-risk">Not enforced</span></td><td>Relationship mutation consistency</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Fixed checks</h3>
+      <p>Enforced by traversal or Commit code without a rule binding. Findings use <code>RuleViolation</code> codes.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>Codes</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td class="what">Constraint declarations</td><td>DS-CONSTRAINT-002, DS-CONSTRAINT-003</td><td>Definition checks over staged Rules</td></tr>
+            <tr><td class="what">Lifecycle admission</td><td><code>DuplicateSavedSource</code>, <code>InstanceVersioningDenied</code>, <code>FixedMembershipChanged</code>, <code>FixedMembershipPolicyUnavailable</code>, <code>GoverningDescriptorContinuity</code></td><td><code>assessment/lifecycle.rs</code></td></tr>
+            <tr><td class="what">Relationship removal</td><td><code>UnsupportedRelationshipRemoval</code>, coordination required</td><td><code>commit_functions/removals.rs</code></td></tr>
+            <tr><td class="what">Value traversal</td><td><code>UnresolvedLocalDependency</code>; unsupported reached constraints fail closed</td><td>Property and value assessment</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Constraint coverage</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Constraint type</th><th>Evaluator</th><th>Canonical attachments</th><th>Reached by Commit</th></tr></thead>
+          <tbody>
+            <tr><td class="what">StringLength</td><td>Yes</td><td>1: <code>Length16k</code> on <code>MapStringValueType</code></td><td><span class="pill s-done">Yes</span></td></tr>
+            <tr><td class="what">PositionalStringTemplateSyntax</td><td>Yes</td><td>1: <code>ValidSyntax</code> on <code>PositionalStringTemplateValueType</code></td><td><span class="pill s-done">Yes</span></td></tr>
+            <tr><td class="what">BytesLength, NumericRange, ItemCount, UniqueItems</td><td>Yes</td><td>None in canonical schemas; available to authored types</td><td><span class="pill s-done">When attached</span></td></tr>
+            <tr><td class="what">CardinalityConstraint</td><td>No</td><td>394 on relationship descriptors</td><td><span class="pill s-risk">No traversal</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">An accepted report means complete mandatory coverage within the traversed scope. The 394 cardinality attachments sit on relationship subjects that Commit does not traverse yet, so they are listed here rather than counted as enforced.</p>
+    </section>
+
+    <section id="identities">
+      <h2>Identities</h2>
+      <p>Every prepared product is keyed by exactly one of these identities. Keys and ancestry never stand in for definition identity.</p>
+      <div class="identity-grid">
+        <div class="identity"><div class="n">Candidate</div><p>One staged entry, by temporary ID. Includes no-op and graph-only candidates.</p><span class="keys">findings · key claims · owner evidence · pending deltas</span></div>
+        <div class="identity"><div class="n">Exact saved source</div><p>The saved version an update candidate was staged from. At most one live candidate per source.</p><span class="keys">lifecycle admission · removal evidence</span></div>
+        <div class="identity"><div class="n">Definition / version</div><p>One exact saved version or version-producing staged candidate. Graph-only and no-op candidates keep their source's identity.</p><span class="keys">diagnoses · packages · constraints · interpretations</span></div>
+        <div class="identity"><div class="n">Lineage</div><p>The logical holon across versions. Its governing descriptor is fixed across versions. New lineages get an assessment-local identity.</p><span class="keys">DS-KEY-006 · owner agreement · Lineage binding</span></div>
+        <div class="identity"><div class="n">Key</div><p>The complete semantic key without the version qualifier. Equal keys never establish definition or lineage identity. Keyless holons have none.</p><span class="keys">key evidence lookups · Owns index</span></div>
+      </div>
+    </section>
+
+    <section id="layers">
+      <h2>Storage layers</h2>
+      <p>Evidence moves down this stack. Higher layers reuse lower ones; none introduces a parallel descriptor cache.</p>
+      <div class="layers">
+        <div class="layer"><div class="name">Storage / DHT<small>guest storage</small></div><p>Nodes, SmartLinks and keyed indexes. Every read here is a cost to minimise. Storage keeps defensive PVL checks; a failure aborts the whole Commit call.</p></div>
+        <div class="layer"><div class="name">Saved holon cache<small>Reference Layer</small></div><p>The 10,000-entry saved cache, <code>SavedHolonRetention</code> leases, and complete requested-set membership prefetch through <code>prepare_relationships</code>. The Lineage Registry (#896) holds committed selections only.</p></div>
+        <div class="layer"><div class="name">Descriptor runtime products<small>holons_core · shared</small></div><p>EffectiveHolonDescriptor registry for saved HolonTypes, including <code>PreparedSchema</code> (navigation, key-rule strategy, deletion and versioning permission, relationship lifecycle facts), DerivedDescriptor for PropertyType and ValueType, and the key resolver, composer and configuration checker from #888.</p></div>
+        <div class="layer"><div class="name">Assessment-scoped products<small>holons_validation · one Commit</small></div><p><code>SavedUpdates</code>, <code>StructuralDiagnoses</code>, <code>DescriptorPackages</code>, <code>SchemaWorkset</code>, <code>BindingRoleMemo</code>, <code>ContractInterpretation</code> and per-candidate <code>SubjectPreparation</code>. Discarded after the assessment.</p></div>
+        <div class="layer"><div class="name">Attempt-scoped persistence<small>guest Commit · one call</small></div><p>Frozen removal evidence and <code>GraphChanges</code>, plus #892's publication facts for Pass 2. Never reused after a rollback.</p></div>
+        <div class="layer"><div class="name">Outputs<small>collector → staged state → response</small></div><p>Findings become the report and each candidate's <code>ValidationState</code>. The response is Complete, Rejected, or an outer error the host classifies.</p></div>
+      </div>
+    </section>
+
+    <section id="inventory">
+      <h2>Evidence inventory</h2>
+      <p>What Commit prepares, keyed how, stored where, and consumed by whom. "Reads" lists backend reads during preparation; consumption reads none.</p>
+      <div class="filters" role="group" aria-label="Filter evidence by status">
+        <span class="k">Show</span>
+        <button type="button" data-target="inventory-table" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-target="inventory-table" data-filter="done" aria-pressed="false">Delivered</button>
+        <button type="button" data-target="inventory-table" data-filter="active" aria-pressed="false">Open issue</button>
+        <button type="button" data-target="inventory-table" data-filter="planned" aria-pressed="false">Handoff</button>
+        <button type="button" data-target="inventory-table" data-filter="proposed" aria-pressed="false">Proposed</button>
+      </div>
+      <div class="table-wrap">
+        <table id="inventory-table">
+          <thead><tr><th>Evidence</th><th>Keyed by</th><th>Prepared in</th><th>Stored in</th><th>Consumers</th><th>Reads</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr data-status="done"><td class="what">Live candidate set</td><td>Candidate</td><td><code>commit</code></td><td>candidate slice</td><td>Validation, Pass 1, response counts</td><td>None</td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Saved-source table<span class="sub">O1, lifecycle part</span></td><td>Exact saved source</td><td><code>group_updates</code></td><td><code>SavedUpdates</code></td><td>Duplicate-source, versioning, fixed-membership and governor checks</td><td>Saved <code>DescribedBy</code>, <code>OwnedBy</code> and fixed relationships per update; none for creates</td><td><span class="pill s-done">#834</span></td></tr>
+            <tr data-status="done"><td class="what">Key claims (DS-KEY-006)</td><td>Key → Lineage</td><td><code>prepare_key_evidence</code></td><td><code>SubjectPreparation.key_claim</code></td><td><code>key_uniqueness</code></td><td>One Owns-by-key lookup per distinct key; <a href="https://github.com/evomimic/map-holons/issues/903">#903</a> proposes one load for two or more</td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Structural diagnosis</td><td>Definition</td><td><code>StructuralDiagnoses::get</code></td><td>shared <code>Arc</code>, sealed</td><td>Kind and role classification, packages, binding roles, guards</td><td><code>DescribedBy</code>, <code>Extends</code></td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Schema workset</td><td>Definition (Schema)</td><td><code>SchemaWorkset::prepare</code></td><td><code>SchemaWorkset</code></td><td>Schema ownership, DS-SCHEMA-001</td><td>Ownership edges, <code>DependsOn</code></td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Effective schema and name indexes</td><td>Definition</td><td>package discovery</td><td><code>PreparedDefinition</code></td><td>Contract checks, subject conformance, owner evidence</td><td>Source collections for computed definitions; restored products for saved ones</td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Navigation inputs</td><td>Definition</td><td>Navigation scope</td><td>saved cache</td><td>Relationships vocabulary checks</td><td>3 <code>SourceOf</code> and 64 <code>SourceType</code> queries in <code>usage</code>; <a href="https://github.com/evomimic/map-holons/issues/903">#903</a> removes the redundant ones</td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Relationship facts<span class="sub">O4, first facts</span></td><td>Definition (relationship)</td><td>descriptor runtime</td><td><code>PreparedRelationship</code></td><td>Fixed membership, target binding, definitional status</td><td>None for restored types</td><td><span class="pill s-done">#834</span></td></tr>
+            <tr data-status="done"><td class="what">Property, value, enum, default and constraint products</td><td>Definition</td><td>PreparedProducts phase</td><td>packages</td><td>DS-PROP, native kind, DS-ENUM, DS-DEFAULT, value constraints including arrays</td><td><code>ValueType</code>, <code>Variants</code>, constraint configuration</td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Binding roles and universal contracts</td><td>Definition</td><td><code>BindingRoleMemo::prepare</code></td><td>memo, <code>SubjectPreparation</code></td><td>Binding compatibility, abstract-member minimum</td><td>Rule <code>DescribedBy</code></td><td><span class="pill s-done">Delivered</span></td></tr>
+            <tr data-status="done"><td class="what">Declaring-owner evidence</td><td>(Candidate, declaration)</td><td><code>declaring_owner::prepare</code></td><td><code>SubjectPreparation.declaring_owners</code></td><td><code>compose_key_with_owner_view</code></td><td>Successor lineage roots</td><td><span class="pill s-done">#888</span></td></tr>
+            <tr data-status="done"><td class="what">Removal evidence</td><td>(Source, relationship)</td><td><code>GraphChanges::prepare</code></td><td>attempt-scoped</td><td>Pass 2 deletions; rejection of unsupported removals</td><td>Affected buckets and source versions</td><td><span class="pill s-done">#834</span></td></tr>
+            <tr data-status="planned"><td class="what">Key composition inputs</td><td>Candidate</td><td>semantic key work</td><td>to be decided</td><td>DS-KEY-004/005</td><td>Target stored keys</td><td><span class="pill s-planned">Handoff</span></td></tr>
+            <tr data-status="planned"><td class="what">Prospective relationship buckets</td><td>(Source, relationship descriptor)</td><td>relationship work</td><td>prospective local view</td><td>DS-OCC, DS-REL, DS-CARD-001</td><td>Saved members of affected buckets</td><td><span class="pill s-planned">Handoff</span></td></tr>
+            <tr data-status="proposed"><td class="what">Key-rule products</td><td>Rule instance</td><td>new KeyRule role</td><td>packages</td><td>See O5</td><td>Selectors, <code>TemplateParameters</code></td><td><span class="pill s-proposed">Proposed</span></td></tr>
+            <tr data-status="proposed"><td class="what">Target table</td><td>Definition (target)</td><td>once, at construction</td><td>assessment</td><td>Key inputs, then endpoint checks</td><td>Each saved target once</td><td><span class="pill s-proposed">Proposed</span></td></tr>
+            <tr data-status="proposed"><td class="what">Authored occurrence index</td><td>(Candidate, relationship descriptor)</td><td>once, after packages</td><td>assessment</td><td>DS-OCC, cardinality, inverse derivation</td><td>None</td><td><span class="pill s-proposed">Proposed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="spine">
+      <h2>Evidence spine</h2>
+      <p>Shared products that later checks should reuse instead of rebuilding. Colour shows which pieces exist and who owns the rest.</p>
+      <div class="diagram">
+<svg class="spine" viewBox="0 0 990 510" role="img" aria-label="Evidence spine: shared products and the checks that reuse them">
+<style>
+.spine{display:block;width:100%;min-width:760px;height:auto;font-family:var(--font-body);}
+.spine text{font-size:13px;text-anchor:middle;dominant-baseline:central;fill:var(--ink);}
+.spine rect{stroke-width:1.5;}
+.spine .sp-done rect{fill:var(--done-bg);stroke:var(--done);}
+.spine .sp-key rect{fill:var(--planned-bg);stroke:var(--planned);}
+.spine .sp-rel rect{fill:var(--proposed-bg);stroke:var(--proposed);}
+.spine .sp-edge{stroke:var(--muted);stroke-width:1.3;fill:none;}
+.spine #sp-arrow path{fill:var(--muted);}
+</style>
+<defs><marker id="sp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<line x1="170" y1="50" x2="220" y2="50" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="170" y1="130" x2="220" y2="130" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="170" y1="130" x2="220" y2="310" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="370" y1="50" x2="420" y2="90" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="370" y1="130" x2="420" y2="90" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="370" y1="310" x2="620" y2="290" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="170" y1="270" x2="620" y2="290" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="570" y1="250" x2="620" y2="290" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="170" y1="50" x2="220" y2="210" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="295" y1="150" x2="295" y2="190" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="370" y1="210" x2="420" y2="250" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="370" y1="210" x2="420" y2="350" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="370" y1="130" x2="420" y2="350" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="495" y1="270" x2="495" y2="330" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="170" y1="350" x2="420" y2="350" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="170" y1="430" x2="620" y2="430" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="570" y1="350" x2="620" y2="430" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="770" y1="430" x2="820" y2="390" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<line x1="770" y1="430" x2="820" y2="470" class="sp-edge" marker-end="url(#sp-arrow)"/>
+<g class="sp-done"><rect x="20" y="30" width="150" height="40" rx="6"/><text x="95.0" y="50.0">Nursery</text></g>
+<g class="sp-done"><rect x="20" y="110" width="150" height="40" rx="6"/><text x="95.0" y="130.0">Descriptor runtime</text></g>
+<g class="sp-done"><rect x="20" y="250" width="150" height="40" rx="6"/><text x="95.0" y="270.0">Owner evidence</text></g>
+<g class="sp-done"><rect x="20" y="330" width="150" height="40" rx="6"/><text x="95.0" y="350.0">Version selection</text></g>
+<g class="sp-done"><rect x="20" y="410" width="150" height="40" rx="6"/><text x="95.0" y="430.0">Removal preparation</text></g>
+<g class="sp-done"><rect x="220" y="30" width="150" height="40" rx="6"/><text x="295.0" y="50.0">Saved-source table</text></g>
+<g class="sp-done"><rect x="220" y="110" width="150" height="40" rx="6"/><text x="295.0" y="130.0">Relationship facts</text></g>
+<g class="sp-rel"><rect x="220" y="190" width="150" height="40" rx="6"/><text x="295.0" y="210.0">Occurrence index</text></g>
+<g class="sp-key"><rect x="220" y="290" width="150" height="40" rx="6"/><text x="295.0" y="310.0">Key-rule products</text></g>
+<g class="sp-done"><rect x="420" y="70" width="150" height="40" rx="6"/><text x="495.0" y="90.0">Lifecycle checks</text></g>
+<g class="sp-key"><rect x="420" y="230" width="150" height="40" rx="6"/><text x="495.0" y="250.0">Target table</text></g>
+<g class="sp-rel"><rect x="420" y="330" width="150" height="40" rx="6"/><text x="495.0" y="350.0">Prospective buckets</text></g>
+<g class="sp-key"><rect x="620" y="270" width="150" height="40" rx="6"/><text x="695.0" y="290.0">Key composition</text></g>
+<g class="sp-rel"><rect x="620" y="410" width="150" height="40" rx="6"/><text x="695.0" y="430.0">One prepared plan</text></g>
+<g class="sp-rel"><rect x="820" y="370" width="150" height="40" rx="6"/><text x="895.0" y="390.0">PVL preflight</text></g>
+<g class="sp-done"><rect x="820" y="450" width="150" height="40" rx="6"/><text x="895.0" y="470.0">Pass 2 writes</text></g>
+</svg>
+      </div>
+      <div class="legend" aria-label="Spine legend">
+        <span class="pill s-done">Exists at 919a24e</span>
+        <span class="pill s-planned">Semantic key handoff</span>
+        <span class="pill s-proposed">Relationship mutation consistency</span>
+      </div>
+      <p class="note">Removal preparation (#834) already freezes exact deletions before the first write. The prepared plan should extend it, and RC3 (<a href="https://github.com/evomimic/map-holons/issues/895">#895</a>) should prepare sequence positions the same way.</p>
+    </section>
+
+    <section id="handoffs">
+      <h2>Remaining work</h2>
+      <p>The closeout replan moves unfinished C3/C4 and convergence work to functional owners. Each ships its behaviour and validation together. Original acceptance criteria stay outstanding until met.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Owner</th><th>Obligations</th><th>Evidence needed</th><th>Reuse</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="what">Semantic key authoring and persistence</td><td>Report-only key audit and corpus alignment; producer compose-and-set; staged key-index coherence; DS-KEY-001–005; configured key-rule validity; DS-KEY-003 route</td><td>Key-rule products, composition inputs, authored keys</td><td>Resolver, composer and checker (#888); owner evidence; O5–O7</td><td><span class="pill s-planned">Handoff</span></td></tr>
+            <tr><td class="what">Shared dependency and adoption</td><td>Static source-scope check (gate 3, option A); DS-SCHEMA-002; dependency-driven loads replacing <code>load_with</code></td><td>Authored provenance per Schema and its <code>DependsOn</code> closure</td><td>Schema workset; <a href="https://github.com/evomimic/map-holons/issues/836">#836</a> to be reassessed</td><td><span class="pill s-planned">Handoff</span></td></tr>
+            <tr><td class="what">Typed relationship authoring</td><td>DS-OCC-002 endpoint compatibility; declaration repair</td><td>Target describing lineages</td><td>Target table (O7)</td><td><span class="pill s-active"><a href="https://github.com/evomimic/map-holons/issues/839">#839</a></span></td></tr>
+            <tr><td class="what">Relationship mutation consistency</td><td>DS-OCC/DS-REL policies, cardinality, DS-CONTRACT-003 relationship portion; SpaceProfile production gate</td><td>Occurrence index, relationship facts, prospective buckets, one prepared plan</td><td>Removal preparation; #896 selection; RC2/RC3 (<a href="https://github.com/evomimic/map-holons/issues/894">#894</a>, <a href="https://github.com/evomimic/map-holons/issues/895">#895</a>); <a href="https://github.com/evomimic/map-holons/issues/897">#897</a>/<a href="https://github.com/evomimic/map-holons/issues/898">#898</a></td><td><span class="pill s-planned">Handoff</span></td></tr>
+            <tr><td class="what">Persistence-boundary hardening</td><td>Whole-workset PVL preflight; internalize or restrict direct storage externs</td><td>Encoded node and SmartLink payloads</td><td>The prepared plan</td><td><span class="pill s-planned">Handoff</span></td></tr>
+            <tr><td class="what">Saved-update defaults</td><td>Settle default population on update staging</td><td>None in Commit</td><td>—</td><td><span class="pill s-active"><a href="https://github.com/evomimic/map-holons/issues/913">#913</a></span></td></tr>
+            <tr><td class="what">Performance</td><td>Redundant validation reads; measured construction work</td><td>See optimizations</td><td>—</td><td><span class="pill s-active"><a href="https://github.com/evomimic/map-holons/issues/903">#903</a>, <a href="https://github.com/evomimic/map-holons/issues/816">#816</a></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="opportunities">
+      <h2>Optimizations</h2>
+      <p>Proposals and their owners, from <code>docs/core/validation/commit-validation-proposed-optimizations.md</code>. None is a closeout gate.</p>
+      <h3>Where Commit time goes</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Workload</th><th>Commit at #892 baseline</th><th>Commit at 919a24e</th><th>Reads (link queries / node reads)</th></tr></thead>
+          <tbody>
+            <tr><td class="what">Create, 1 subject</td><td class="mono">478.9 ms</td><td class="mono">471.6 ms</td><td>261 / 128, unchanged</td></tr>
+            <tr><td class="what">Create, 8 subjects</td><td class="mono">765.1 ms</td><td class="mono">783.3 ms</td><td>268 / 128, unchanged</td></tr>
+            <tr><td class="what">New version</td><td>—</td><td class="mono">553.4 ms</td><td>299 / 161</td></tr>
+            <tr><td class="what">Graph-only</td><td>—</td><td class="mono">360.8 ms</td><td>245 / 126</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Host-command medians, 5 runs × 6 samples, from the PR #910 performance evidence. Validation is nearly all of an ordinary Commit; after #892, Pass 2 takes 19 ms for one new holon. Each update adds one <code>DescribedBy</code> and one <code>OwnedBy</code> read, about 7–8 ms.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Optimization</th><th>Status</th><th>Owner</th></tr></thead>
+          <tbody>
+            <tr><td class="what">O1</td><td>Candidate table</td><td><span class="pill s-done">Lifecycle part</span></td><td>#834; key and owner evidence: semantic key handoff</td></tr>
+            <tr><td class="what">O2</td><td>Owner-evidence reverse index</td><td><span class="pill s-done">Delivered</span></td><td>#888</td></tr>
+            <tr><td class="what">O3</td><td>Authored occurrence index</td><td><span class="pill s-proposed">Proposed</span></td><td>Relationship mutation consistency</td></tr>
+            <tr><td class="what">O4</td><td>Relationship facts on <code>PreparedRelationship</code></td><td><span class="pill s-done">First facts</span></td><td>#834; link metadata #897; rest relationship mutation consistency</td></tr>
+            <tr><td class="what">O5</td><td>Key-rule products</td><td><span class="pill s-proposed">Proposed</span></td><td>Semantic key handoff</td></tr>
+            <tr><td class="what">O6</td><td>Composition input provider</td><td><span class="pill s-proposed">Proposed</span></td><td>Semantic key handoff</td></tr>
+            <tr><td class="what">O7</td><td>Target table</td><td><span class="pill s-proposed">Proposed</span></td><td>Key inputs: semantic key; endpoints: relationship work</td></tr>
+            <tr><td class="what">O8</td><td>Per-governor vocabulary</td><td><span class="pill s-proposed">Untracked</span></td><td>When <code>assess_holon</code> changes</td></tr>
+            <tr><td class="what">O9</td><td>Persistence reuses same-Commit facts</td><td><span class="pill s-done">(a)–(c)</span></td><td>(a)–(c) #892; (d) one prepared plan: relationship mutation consistency with RC3</td></tr>
+            <tr><td class="what">O10</td><td>Navigation reads</td><td><span class="pill s-active">(a) open</span></td><td>(a) #903; (b) decide after measuring (a)</td></tr>
+            <tr><td class="what">O11</td><td>Space <code>Owns</code> reads</td><td><span class="pill s-done">(a)–(c)</span></td><td>(a)–(c) #892; (d) #903</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="principles">
+      <h2>Guardrails</h2>
+      <p>Checks for any change that adds or moves evidence. These come from the design spec unless marked.</p>
+      <ul class="plain">
+        <li><b>Named consumer.</b> Each prepared input has a consumer. Reaching a definition does not make it a preparation target.</li>
+        <li><b>Complete before evaluation.</b> Discovery finishes during construction; after it, no schema-side backend relationship queries.</li>
+        <li><b>Acquire fewer descriptors, not partial payloads.</b> Demand selects definitions; it never trims a descriptor's public payload.</li>
+        <li><b>Exact identities.</b> Products key by candidate, source, definition, lineage or key. A staged successor never substitutes for its saved predecessor.</li>
+        <li><b>Shared runtime owns acquisition.</b> Inheritance and reuse stay in the descriptor runtime.</li>
+        <li><b>Guards, not schedulers.</b> Usability is decided by interpretation guards over prepared facts.</li>
+        <li><b>No cross-assessment cache</b> beyond the registered shared products. The Lineage Registry is never an overlay for staged candidates.</li>
+        <li><b>Nothing survives a rollback.</b> Attempt-scoped evidence is rebuilt on resubmission. <span class="pill s-proposed">Restated from #834</span></li>
+        <li><b>Fail closed.</b> An active binding with no implementation, or a reached constraint with no evaluator, blocks. There is no advisory mode.</li>
+        <li><b>One algorithm per rule.</b> Commit and standalone paths share the composer and checks through input providers.</li>
+        <li><b>Every new product gets a demand event and a zero-read test.</b></li>
+      </ul>
+    </section>
+
+    <section id="decisions">
+      <h2>Decisions</h2>
+      <h3>Settled on December 14, 2026</h3>
+      <ol class="decisions">
+        <li><b>Proposed closeout direction (December 14).</b> Feature priorities drive remaining evaluators. The revised plan separates delivery-phase closeout from follow-on foundation discovery and activation; DevDocs #121 is not evidence that either is complete.</li>
+        <li><b>Gate 3: option A.</b> A static <code>map-schema</code> check verifies that each authored reference binds to exactly one definition within its Schema's transitive <code>DependsOn</code> closure. It selects no versions.</li>
+        <li><b>Loading.</b> File-based <code>load_with</code> is retired in favour of dependency-driven loads. A <code>DependsOn</code> target need not be in the loading Space; external references or local mirror holons can satisfy it.</li>
+        <li><b>Key policy record.</b> A report-only key audit replaces the recorded family-policy matrix.</li>
+      </ol>
+      <h3>Open</h3>
+      <ol class="decisions">
+        <li><b>Gate 5.</b> Configured key-rule assessment identity and the DS-KEY-003 route. The proposal (extend the staged-Rule pass, seed DS-KEY-007) moves to the semantic key handoff.</li>
+        <li><b>Package unit without manifests.</b> 358 generated instances have no <code>ComponentOf</code> or <code>RuleOf</code>, so dependency-driven loading needs an owner or another unit for them.</li>
+        <li><b>Retiring <code>versionedKey()</code>.</b> Keyless holons already get pool-local temporary IDs, and a transaction holds one candidate per source. Retirement goes with staged key-index coherence.</li>
+        <li><b>Where the occurrence index and prepared plan live.</b> Recommended: <code>holons_validation/src/assessment/</code>, with persistence receiving a projection.</li>
+        <li><b>Saved-type vocabulary checks (O10 (b)).</b> Decide after #903 is measured.</li>
+        <li><b>Owner completeness for subset assessments,</b> and whether the producer compose-and-set helper needs a per-transaction owner-evidence cache.</li>
+      </ol>
+    </section>
+
+    <section id="changelog">
+      <h2>Change log</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Change</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">2026-12-14</td><td>Rebased on map-holons <code>919a24e</code> as a reference snapshot. Added outcomes, the enforcement inventory, fixed checks and constraint coverage. Commit phases now include lifecycle admission and removal preparation from #834; the graph-only overlap check is retired. Delivery groups replaced by functional handoffs from the closeout replan. Optimizations condensed to a status table with #910 timings. Recorded the December 14 decisions.</td></tr>
+            <tr><td class="mono">2026-12-08</td><td>Re-evaluated against the PR #101 design and the November 16 capture. Added the delivery plan. O11 moved to #892 and #903. O1 and O4 started in #834. O3 moved to Capability 4.</td></tr>
+            <tr><td class="mono">2026-12-03</td><td>Corrected O9 against recorded Pass 2 metrics. Added O11 and the Commit time breakdown. Marked O2 delivered.</td></tr>
+            <tr><td class="mono">2026-12-02</td><td>First version: phases, identities, storage layers, evidence inventory, evidence spine, opportunities O1–O10, guardrails, open decisions.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>Historical snapshot at map-holons 919a24e. Consult the current design specification, foundation implementation plan and obligation status register for the revised model and delivery progress; this snapshot is not a live status inventory.</footer>
+  </main>
+</div>
+
+<script>
+{
+  const groups = document.querySelectorAll('.filters');
+  groups.forEach(function (group) {
+    const buttons = group.querySelectorAll('button');
+    const tableId = buttons[0] && buttons[0].getAttribute('data-target');
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    const storeKey = 'cva-filter-' + tableId;
+    function apply(filter) {
+      rows.forEach(function (row) { row.hidden = !(filter === 'all' || row.getAttribute('data-status') === filter); });
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === filter)); });
+      try { localStorage.setItem(storeKey, filter); } catch (e) {}
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-filter')); }); });
+    let saved = null;
+    try { saved = localStorage.getItem(storeKey); } catch (e) {}
+    if (saved && group.querySelector('button[data-filter="' + saved + '"]')) apply(saved);
+  });
+}
+</script>
+
+
+</body></html>

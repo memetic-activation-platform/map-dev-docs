@@ -169,6 +169,21 @@ inverses retain per-version evidence and paired occurrence identity. Fixed Linea
 share root membership across source versions; invalid removal/transfer is rejected by descriptor-level
 validation before writes. Genuine duplicate occurrences remain distinct from historical key rows.
 
+Directional occurrence identity uses the exact source anchor, relationship,
+binding-governed target anchor and optional OccurrenceId together. A Version-bound
+target anchor is exact; a Lineage-bound target anchor is the normalized lineage
+root. The discriminator is never a standalone identifier. Runtime selection of a
+new applicable version does not change a stored Lineage-bound occurrence's identity.
+Surviving discriminators persist through phase transfer, successor publication,
+position relabeling and retries; independent source clones allocate fresh ones.
+Version-bound inverse evidence distinguishes historical source versions by exact
+target. Approved fixed Lineage-bound inverses instead retain shared root membership
+under their required fixed-association contract. Forbidden association changes reject before
+writes without historical support scans; no generic mutable Lineage-inverse removal is authorized.
+Neither case requires global ID uniqueness or an extra aggregate identity payload. Handles and retained mutation
+anchors preserve authored binding/target scope rather than an ID-only lookup or
+only the currently selected runtime version.
+
 ### 5.1 Target-binding materialization
 
 OwnedBy/Owns, HasInterior/IsInteriorOf, ProfileOfSpace/HasSpaceProfile and DescribedBy/Instances
@@ -241,8 +256,32 @@ source ID, including copied relationships; it leaves predecessor relationships u
 Staging ancestry becomes a persisted Predecessor only for a published successor. The two
 outcomes are alternative dispositions of the same candidate, not coexisting sibling snapshots.
 
-Delivery status and temporary enforcement limits remain in the
-[Commit Validation Implementation Plan](../validation/commit-validation-impl-plan.md#required-implementation-boundary).
+The [Commit Validation closeout record](../validation/commit-validation-closeout.md#3-full-baseline-enforcement-inventory)
+preserves baseline enforcement and its limits. The
+[foundation plan](../validation/commit-validation-impl-plan.md) proposes shared validation PRs; the
+[status register](../validation/validation-obligation-status.md) tracks obligation progress for consuming deliveries.
+
+### Always On removal safety
+
+Every supported relationship removal must satisfy these operation-safety requirements, regardless
+of the activation of relationship conformance obligations. These are requirements on preparation
+and persistence, not new Rule holon types or an additional intent log.
+
+| Safety requirement | Required result before persistence |
+| --- | --- |
+| Exact removal identity | Identify the Space-qualified source, relationship direction, binding-governed target anchor and occurrence discriminator when needed. Follow the [removal identity contract](../type-system/relationship-constraints-design-spec.md#removal-identity-and-ambiguous-requests); refuse ambiguous or unsupported effects. |
+| Authoritative evidence and authority | Establish saved physical forward links, required paired effects and authority for the supported operation. Retain authored anchors and occurrence metadata; current navigation selection alone is insufficient evidence. |
+| Lifecycle legality | Satisfy fixed-membership and governing-descriptor-continuity checks under the existing governor. Reuse their results; a mutation cannot weaken its own governing policy. |
+| Correct paired effects | Respect each direction's binding, exact Version pairing and the permitted local or deferred cross-Space effect. Historical support scans cannot authorize forbidden fixed-association removal or reassignment. |
+| Atomic preparation and retry | Prepare the physical effects before the first write. Preserve the atomic outcome and retry contract below, including retained key evidence and refusal when required effects cannot be established. |
+
+Endpoint compatibility, collection policy and cardinality are separate conformance obligations.
+Their own policy and activation govern evaluation against the prospective result. A physically
+well-defined removal can still violate an Enabled minimum Constraint. Conversely, a Disabled
+Constraint does not permit ambiguous deletion, forbidden fixed-membership changes or writes
+outside the operation's authority. Safety does not require support for every mutation kind:
+refusal is the required outcome when an effect cannot be supported. Endpoint deletion remains
+separate.
 
 ### Removal effects and retained retry
 
@@ -289,6 +328,72 @@ collection snapshot. Rejected duplicate-source candidates do not overwrite one
 another, and a supported set-style no-op does not create removal work merely
 because a conservative summary carries a multiplicity warning. Endpoint retraction
 and deletion remain separate from these relationship-removal semantics.
+
+### 5.3 Incremental ordered graph persistence
+
+Core occurrence ordering is persisted on direct SmartLinks. Replacing position
+metadata does not create a membership or target holon successor. Numeric relabeling
+alone is representation maintenance, not an independent source-version trigger;
+semantic relationship changes continue to follow descriptor-backed IsDefinitional.
+
+For a non-definitional ordered relationship whose candidate remains graph-only,
+Commit prepares an occurrence-aware delta against the exact saved source rather
+than writing the complete runtime collection as newly numbered links. Its inputs
+are the final aligned member/occurrence-ID vectors, pending insertion/removal/move
+intent, and the authoritative saved basis associating each occurrence with its
+`SequencePosition` and physical `SmartLinkId`. The basis may be read during
+preparation; it does not require another parallel position vector in
+`HolonCollection` or occurrence metadata on target references.
+
+Pending intent is the source-owned
+[canonical relationship operation log](../architecture/holons-shared-objects-layer-design-spec.md#canonical-relationship-mutation-intent).
+It replaces independently maintained touched-name and target-delta trackers;
+net summaries and prepared storage plans are derived. Accepted operation order,
+assigned occurrence IDs and semantic basis survive transport and confirmed-abort
+resubmission in retained host pre-call work. Provisional guest effects are discarded
+after rollback. The ordered adapter owns no second log.
+
+Retain existing positions wherever the mutation permits. Insertions into an
+available gap create only the new directional link; a move into an available
+gap replaces only the moved occurrence's directional link. Removal deletes the
+identified occurrence's link without renumbering surviving neighbors.
+Membership changes still require the applicable inverse maintenance under
+Section 5; these write descriptions concern the declared direction.
+
+When spacing is exhausted, prepare a locally expanding redistribution under the
+[relationship renormalization contract](../type-system/relationship-constraints-design-spec.md#local-renormalization).
+Selection searches increasing existing-neighbor counts and uses the contract's
+replacement-count, spacing, and leftmost tie-breaks. A whole-collection capacity
+failure produces `SequencePositionCapacityExceeded` during preparation before
+the affected candidate's relationship writes; it is not a persistence retry
+that may be solved by repeatedly using the same exhausted numeric interval.
+Compare the prepared final state with the saved basis. Preserve physical links
+whose identity and authoritative content remain unchanged; replace only links
+whose authoritative content changes, and insert or delete genuinely added or
+removed occurrences. Replacements preserve `OccurrenceId`, use exact physical
+deletion plus insertion, and acquire new `SmartLinkId` values. Cache differences
+alone do not require replacement. A change only to declared-side position
+labels does not by itself require replacing an unchanged inverse realization.
+
+This policy avoids unnecessary replacements; it does not claim a globally
+optimal relabeling algorithm. Candidate-local intermediate edits need not be
+persisted as separate SmartLink changes. The prospective-bucket validation,
+write-authority, atomic-outcome, and conflict/retry contracts still apply.
+After a source-chain conflict, rebuild the prepared delta from a refreshed
+authoritative basis rather than retaining stale positions or physical link IDs.
+
+Conservative replay rejects unexplained membership or relative-order changes
+in a touched collection instead of silently rebasing the caller's intent.
+Numeric position relabeling alone is not a semantic conflict. A confirmed abort
+rolls back the entire local write set; resubmission rebuilds the delta from retained
+host intent and revalidates current evidence. An unknown outcome is fenced rather
+than replayed, and target equality cannot prove an earlier attempt succeeded.
+The normal prospective-bucket rules still validate the resulting workset.
+
+A version-producing candidate follows the existing new-source contract instead:
+it publishes outgoing relationships from the new source identity while retaining
+historical links on the predecessor. The graph-only write counts above are not
+a claim that a successor can reuse its predecessor's physical outgoing links.
 
 ## 6. Deferred cross-space inverse materialization
 

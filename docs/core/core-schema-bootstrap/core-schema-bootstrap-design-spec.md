@@ -3,8 +3,8 @@
 ## Purpose
 
 This specification defines how MAP provisions the Core Schema exactly once in
-the first cell of the first Space, and how that Space becomes the
-`CoreSchemaSpace` that stewards the resulting descriptor holons.
+the first cell of the first Space, and how that Space comes to steward the
+resulting descriptor holons.
 
 The Core Schema is a normal, self-describing holon graph. Bootstrap is the
 exceptional lifecycle by which that graph and its stewarding `HolonSpace` first
@@ -20,7 +20,7 @@ for the audited implementation gaps.
 
 This specification owns:
 
-- `CoreSchemaSpace` identity and role;
+- the first Space's identity and its Core Schema stewardship role;
 - first-space bootstrap authority and readiness;
 - the host-owned provisioning lifecycle;
 - recovery and retry requirements for incomplete provisioning; and
@@ -30,17 +30,24 @@ It does not define the Core Schema's declarations, generic loader behavior,
 transaction or Commit semantics, descriptor semantics, or storage-layer
 implementation.
 
-## CoreSchemaSpace
+## First Space and Core Schema stewardship
 
-`CoreSchemaSpace` is the Space that stewards the initial Core Schema graph.
-For the first cell that provisions MAP, it is also that cell's local
-`HolonSpace`. The identity is semantic, not merely an implementation alias for
-the `LocalHolonSpace` infrastructure anchor.
+The first Space is the `HolonSpace` that stewards the initial Core Schema
+graph. For the first cell that provisions MAP, it is also that cell's local
+`HolonSpace`. Stewardship is a role of that ordinary Space, not a separate
+holon, key or Space type.
 
-The bootstrap load set must create the `CoreSchemaSpace` holon with metadata
-that identifies this role, and must include the Core Schema holons it stewards.
-The relationship graph must include the authored `OwnedBy` facts from the
-schema holons to that staged `CoreSchemaSpace`.
+The Space follows the
+[stable Space contract](../architecture/holon-evolution-impl-plan.md#stable-space-and-spaceprofile-delivery-ownership):
+it is keyless (`Canonical.NoneRule`), non-versionable and free of domain
+properties. Its identity is its saved holon ID, discovered through the
+`LocalHolonSpace` infrastructure anchor. Optional descriptive state belongs to
+a `SpaceProfile`; bootstrap neither requires nor creates one.
+
+Provisioning stages the Space and designates it for the load. The bootstrap
+load set does not contain a Space holon and never refers to the Space by key.
+Every holon the load stages is owned by the designated Space through ordinary
+Home Space ownership, and the Space owns itself.
 
 ## Provisioning Lifecycle
 
@@ -60,14 +67,17 @@ belongs in `host/conductora/src/setup/core_schema_bootstrap.rs`.
 
 The service must:
 
-1. read the initialized `RuntimeState` and use its `RuntimeSession` to open a
-   dedicated bootstrap transaction;
-2. check the durable Core Schema bootstrap readiness predicate;
-3. only when bootstrap state is confirmed absent, read the dedicated bootstrap JSON inputs,
-   construct the existing `ContentSet`, and execute the existing
-   `TransactionAction::LoadHolons` path;
-4. verify readiness after Commit; and
-5. close or archive the bootstrap transaction before returning.
+1. read the initialized `RuntimeState` and use its `RuntimeSession` to discover
+   the persisted local Space designation;
+2. when a designation exists, adopt that Space and verify the supported Core
+   Schema identity without replaying the load;
+3. only when bootstrap state is confirmed absent, read the dedicated bootstrap
+   JSON inputs, construct the existing `ContentSet`, open a
+   `BootstrapProvisioning` transaction, stage and designate one keyless Space,
+   and execute the existing `TransactionAction::LoadHolons` path;
+4. require a `Complete` load and verify that the published Space was adopted;
+   and
+5. close or archive each transaction before returning.
 
 Any error must fail startup. Conductora must not create the UI window or emit
 `startup:ready` until the service returns successfully.
@@ -83,12 +93,12 @@ For this bootstrap lifecycle, first-space provisioning is a single-origin
 event. The Conductora installation that creates or opens the initial cell is
 the only permitted bootstrap actor, and it must serialize concurrent local
 calls to `ensure_core_schema_space`. No additional cell or host may begin
-normal MAP use until a ready `CoreSchemaSpace` exists.
+normal MAP use until a ready first Space exists.
 
 This is a deployment and startup-orchestration invariant, not a distributed
 claim encoded in the DHT. After a successful bootstrap, the fixed
 `LocalHolonSpace` infrastructure anchor is the durable discovery fact for the
-ready `CoreSchemaSpace`; it is not an exclusive lock or leader-election
+ready first Space; it is not an exclusive lock or leader-election
 mechanism. A process that observes an absent anchor may make a fresh bootstrap
 attempt only under the single-origin provisioning contract. It must fail closed
 rather than select an arbitrary candidate or replay the full load set if it
@@ -103,11 +113,14 @@ Incomplete or ambiguous state must fail closed without replaying the load set.
 For a confirmed-absent state, the host must:
 
 1. construct the dedicated Core Schema bootstrap load set;
-2. submit it through the ordinary loader and transaction path;
-3. allow staged key references to resolve the `CoreSchemaSpace` and Core
-   Schema graph together; and
-4. regard bootstrap as complete only after the transaction commits and the
-   readiness predicate succeeds.
+2. stage one keyless Space and designate it for the bootstrap transaction;
+3. submit the load set through the ordinary loader and transaction path, which
+   resolves Core Schema references by key and Space references through the
+   designation (the
+   [loading_space contextual target](../holon-data-loader-design-spec.md#contextual-target-loading_space)),
+   never by key; and
+4. regard bootstrap as complete only after the load commits and the host has
+   adopted the published Space.
 
 The loader stages the complete graph using ungoverned assembly so descriptors
 and their instances can be constructed together. Before any node is saved,
@@ -125,16 +138,17 @@ pre-persistence descriptor and relationship checks.
 
 The bootstrap load set is a generated, versioned Core Schema release bundle.
 `schema-src/**/*.tdl` remains the only editable schema source. In particular,
-`schema-src/core/core-schema-bootstrap.tdl` owns the `CoreSchemaSpace` holon
-and bootstrap ownership overlay; it is compiled with the Core corpus rather
-than hand-authored as loader JSON.
+`schema-src/core/core-schema-bootstrap.tdl` owns the versioned Core Schema
+holon; it is compiled with the Core corpus rather than hand-authored as loader
+JSON. It contains no Space holon and no ownership overlay.
 
 `map-schema` must generate a bootstrap bundle containing:
 
 - the selected Core JSON loader imports;
-- the generated bootstrap overlay; and
-- a manifest recording the Core Schema release identity, required stable keys,
-  selected imports, and their digests.
+- the generated bootstrap source; and
+- a manifest recording the Core Schema release identity and key, the selected
+  packages, the selected imports and their digests, and the required holons
+  with their stable keys and describing types.
 
 The generated bundle lives under `generated/core-schema-bootstrap/`. The
 Conductora build copies it to
@@ -150,28 +164,20 @@ bootstrap release implicit and could include unrelated generated files.
 ### Bootstrap graph contents
 
 One bootstrap transaction loads every import selected by the Core release
-manifest and the generated bootstrap overlay. The graph contains the Core
-Schema holon, its descriptors, value/property/relationship types, rules,
-constraints, and every other holon emitted by that manifest.
+manifest. The graph contains the Core Schema holon, its descriptors,
+value/property/relationship types, rules, constraints, and every other holon
+emitted by that manifest.
 
-The overlay stages one normal `HolonSpace.HolonType` instance:
-
-```text
-key: MAP.CoreSchemaSpace
-HolonSpaceName: MAP.CoreSchemaSpace
-DisplayName: MAP Core Schema Space
-Description: The stewarding HolonSpace for the initial MAP Core Schema release.
-DescribedBy: HolonSpace.HolonType
-```
-
-`HolonSpace.HolonType` must declare `HolonSpaceName`, `DisplayName`, and
-`Description` as required instance properties. Its `InstanceKeyRule` is the
-configured `HolonSpaceNameRule`, an ordinary instance described by
-`FormatRule.KeyRuleType` with key `HolonSpaceNameRule.FormatRule`, template `{0}`, and the single
-ordered `HolonSpaceName.PropertyType` parameter.
+The Space itself is staged by provisioning before the load, as an empty
+keyless candidate. Once the load has staged `HolonSpace.HolonType`, the loader
+attaches it as the Space's `DescribedBy` and authors the Space's
+`AvailableSchemas` from the `Schema` holons of this manifest-selected load,
+before the built-in Commit. The Space has no key and no domain properties.
+`HolonSpace.HolonType` selects `Canonical.NoneRule` and sets
+`InstanceVersioningAllowed false`: a Space never gains a successor version.
 
 Every persisted `HolonSpace` is a DHT anchor and is non-deletable. This is a
-general descriptor-driven policy, not a CoreSchemaSpace exception:
+general descriptor-driven policy, not a bootstrap exception:
 `InstanceDeletionAllowed.PropertyType` is a required Boolean property with
 `DefaultValue true` in `MetaHolonType.MetaTypeDescriptor`'s
 `InstanceProperties`, and `HolonSpace.HolonType` explicitly sets it to
@@ -188,28 +194,23 @@ at deletion time is an error, not an implicit permission. A subtype of
 `HolonSpace.HolonType` therefore cannot make its instances deletable.
 
 Every holon emitted by the Core release manifest, including the versioned Core
-Schema holon, has a declared `OwnedBy -> MAP.CoreSchemaSpace` relationship.
-Ordinary Commit materializes the corresponding `Owns` inverses. The
-`CoreSchemaSpace` itself declares `OwnedBy -> MAP.CoreSchemaSpace`. Its
-corresponding self `Owns` occurrence is the canonical root marker for the
-first Space; it preserves the inherited exactly-one ownership contract without
-requiring a schema exception.
+Schema holon, is owned by the designated Space: staging establishes its
+`OwnedBy` relationship through ordinary Home Space ownership, not through
+authored loader facts. Ordinary Commit materializes the corresponding `Owns`
+inverses. The Space is likewise `OwnedBy` itself. Its self `Owns` occurrence is
+the canonical root marker for the first Space; it preserves the inherited
+exactly-one ownership contract without requiring a schema exception.
 
 `OwnedBy` expresses stewardship and membership, not an ancestry tree.
 Implementations must not recursively follow it as a containment hierarchy.
 `GetAllHolons` resolves the current space, traverses `Owns`, and excludes that
 root reference itself from the returned collection.
 
-The Reference/descriptor runtime accepts a configured key-rule holon as an
-`InstanceKeyRule` target, classifies it through its `DescribedBy` descriptor,
-and evaluates `FormatRule` from its `TemplateString` and ordered
-`TemplateParameters`. This is the contract governing `HolonSpaceNameRule`.
-
 ### Discovery for later cells
 
 The fixed `LocalHolonSpace` infrastructure path and link are the sole locator
-for a cell's local `HolonSpace`, including the initial CoreSchemaSpace. No
-CoreSchemaSpace-specific anchor is introduced.
+for a cell's local `HolonSpace`, including the first Space. No
+Core-Schema-specific anchor is introduced.
 
 Lookup must read all `LocalHolonSpace` links at the fixed path, retain only
 targets that resolve to lineage-root `HolonNode` records, and require exactly
@@ -217,23 +218,35 @@ one valid candidate. Zero candidates means absent; more than one is ambiguous
 and fails closed. Timestamp ordering or “newest link wins” is not a selection
 policy.
 
-Core bootstrap readiness applies the CoreSchemaSpace identity and release
-manifest checks to that candidate. Ordinary later Spaces use the same locator
-without requiring their local space to be CoreSchemaSpace. Additional cells
+Core bootstrap readiness applies the stewardship and release manifest checks
+to that candidate. Ordinary later Spaces use the same locator without
+requiring their local Space to steward the Core Schema. Additional cells
 discover the anchor only; they do not invoke guest-side create-or-ensure
 behavior.
 
 ### Current-space injection
 
 The initial bootstrap transaction is the sole exception to the requirement
-that a transaction begin with a persisted local-space ID: CoreSchemaSpace does
+that a transaction begin with a persisted local-space ID: the first Space does
 not exist before this transaction stages it. Conductora creates this as an
 explicit `BootstrapProvisioning` transaction mode.
 
+The transaction records its staged Space as a designation by temporary ID,
+resolved through that transaction's Nursery. The runtime space manager and the
+session's local-space field remain saved-only; the staged designation travels
+to the guest in a separate session field, accepted only for
+`BootstrapProvisioning`. Guest ingress restores the Nursery and verifies that
+the designated candidate exists and is a first-publication `HolonSpace`
+candidate. One transaction-level resolver serves Home Space ownership, the
+Space's self-ownership, `loading_space` and the `Owns` key index. While the
+designated Space has no saved identity, saved-key lookups return no lineage
+roots before any storage read.
+
 Only `BootstrapProvisioning` may perform mutation across the host-to-guest
-boundary without a local-space ID. Guest ingress creates an unbound context
-for that mode and must not invoke `ensure_local_holon_space`; the mode is
-restricted to the bootstrap loader, Commit, and fixed infrastructure-anchor flow.
+boundary without a local-space ID. Guest ingress binds only the staged
+designation for that mode and never creates or ensures a Space on its own; the
+mode is restricted to the bootstrap loader, Commit, and fixed
+infrastructure-anchor flow.
 
 Before selecting Provision versus Open, a dedicated empty local-space discovery
 request may cross the same Dance ingress without an adopted Space ID. It runs
@@ -243,9 +256,11 @@ unreadable state. An absent designation accompanied by authored application
 state is incomplete/legacy provisioning, not permission to create a replacement.
 This is an infrastructure discovery exception, not another mutation ingress.
 
-After Commit, Conductora discovers and verifies the persisted CoreSchemaSpace,
-then calls the existing `HolonSpaceBehavior::set_space_holon_id` on the shared
-`RuntimeSession` space manager. Every later transaction inherits that ID. The
+The guest writes the fixed `LocalHolonSpace` anchor after the inner Commit
+succeeds, within the same outer load call, so a failure aborts both. The host
+adopts the saved Space ID into the shared `RuntimeSession` space manager only
+after accepting a valid `Complete` response that identifies the published
+version of its designated candidate. Every later transaction inherits that ID. The
 existing session envelope carries it as a persisted smart reference and guest
 context initialization binds it before any staging begins.
 
@@ -258,8 +273,8 @@ guest-side creation is not a fallback behavior.
 Conductora owns an explicit in-process bootstrap gate with the phases
 `Bootstrapping`, `Ready`, and `Failed`. It transitions to `Ready` only after
 the bootstrap transaction has committed, the manifest-based readiness predicate
-has succeeded, and the verified `CoreSchemaSpace` reference has been injected
-into the shared runtime session.
+has succeeded, and the verified first Space has been adopted into the shared
+runtime session.
 
 `SetupManager::create_window` and the `startup:ready` event remain downstream
 of that transition. In addition, each normal Conductora command ingress must
@@ -283,9 +298,10 @@ Only `core_schema_bootstrap::ensure_core_schema_space` may create a
 constructs its host-to-guest envelope.
 
 The mode authorizes only the exceptional work needed for first-space
-provisioning: beginning without a current-space ID, loading the packaged
-manifest-verified bootstrap bundle, and writing the fixed `LocalHolonSpace`
-anchor after the bootstrap graph commits. It does not grant a general-purpose
+provisioning: beginning without a current-space ID, staging and designating
+one keyless Space, loading the packaged manifest-verified bootstrap bundle, and
+writing the fixed `LocalHolonSpace` anchor after the bootstrap graph commits.
+It does not grant a general-purpose
 bootstrap API to a caller.
 
 Ordinary `TransactionAction::LoadHolons` remains the generic import operation.
@@ -302,7 +318,7 @@ The bootstrap design requires a durable readiness predicate that distinguishes:
 - incomplete: a candidate anchor or partial bootstrap graph exists but does
   not satisfy the bootstrap graph requirements, including a partial graph
   whose anchor was never written; and
-- ready: the stewarding `CoreSchemaSpace`, Core Schema graph, and required
+- ready: the stewarding first Space, Core Schema graph, and required
   relationships are present and usable.
 
 An absent anchor alone does not establish an absent bootstrap state. If the
@@ -313,20 +329,20 @@ set. Multiple candidate anchors are ambiguous and likewise fail closed.
 Readiness is manifest-based. It is satisfied only when:
 
 1. the fixed `LocalHolonSpace` anchor resolves unambiguously to one
-   lineage-root `CoreSchemaSpace`;
-2. that holon has the bootstrap release's canonical key and
-   `DescribedBy -> HolonSpace.HolonType` relationship;
+   lineage-root `HolonSpace`;
+2. that Space is keyless, has `DescribedBy -> HolonSpace.HolonType`, and owns
+   itself;
 3. every required holon in the versioned Core bootstrap manifest is persisted
    and resolvable by its stable key;
-4. every required holon has its expected `DescribedBy` relationship and its
-   declared `OwnedBy -> CoreSchemaSpace` relationship;
-5. the corresponding `CoreSchemaSpace -> Owns` inverses are materialized; and
+4. every required holon has its expected `DescribedBy` relationship and is
+   `OwnedBy` that Space;
+5. the corresponding `Owns` inverses of that Space are materialized; and
 6. the manifest's Core Schema identity and version match the bootstrap release
    expected by the runtime.
 
 The manifest is a complete minimum set, not an exact equality requirement on
 the `Owns` collection. A later, separately governed schema evolution may add
-owned holons without making an otherwise valid `CoreSchemaSpace` incomplete.
+owned holons without making an otherwise valid first Space incomplete.
 
 A failed or interrupted attempt must be safe to detect, and must not silently
 select an arbitrary candidate when multiple bootstrap anchors exist.
@@ -341,17 +357,24 @@ Bootstrap uses a fail-closed, classification-based recovery policy:
   previous process interruption;
 - an absent state permits one fresh ordinary bootstrap transaction during that
   startup;
-- a loader or transport error, or a Commit response whose
-  `CommitRequestStatus` is not complete, fails startup; and
+- a loader or transport error, or a load whose Commit status is not
+  `Complete`, fails startup;
+- a confirmed abort writes nothing durable, including the anchor; the same
+  prepared input and designated candidate may be resubmitted explicitly, and
+  a later startup observes an absent state;
+- an unknown outcome fences the bootstrap transaction and fails startup closed;
+  and
 - incomplete or ambiguous durable state on a later startup fails startup and
   requires an explicit recovery action.
 
 The service must inspect the loader and Commit response; absence of a Rust
 error alone does not prove bootstrap success. It must archive the bootstrap
-transaction and retain diagnostic context for every failed attempt. It must not
-blindly replay the bootstrap load from incomplete state, because current Commit
-behavior can persist pass-one holons before a pass-two relationship failure
-marks the result incomplete.
+transaction and retain diagnostic context for every failed attempt.
+[Atomic Commit](../transactions/transactions-design-spec.md#commit-outcomes-and-resubmission)
+publishes the Space, graph and anchor in one outer call or none of them, so a
+single attempt cannot leave a partial graph. Durable state that is nonetheless
+partial, such as state written by an earlier build or an unknown outcome, is
+never repaired by replaying the load set.
 
 ### Schema evolution
 
@@ -361,7 +384,7 @@ the ready candidate has the bootstrap bundle's expected manifest identity. It
 may load the packaged bundle once only for a truly absent first-space state.
 A ready candidate for a different release, an incomplete state, or ambiguity
 is a typed compatibility or recovery failure, not permission to rerun
-bootstrap, append a release, or replace the anchored `CoreSchemaSpace`.
+bootstrap, append a release, or replace the anchored Space.
 
 Core Schema evolution requires a distinct, explicitly authorized migration
 lifecycle with declared source and target versions, compatibility checks, a
@@ -377,19 +400,19 @@ would be represented by a local mirror in the receiving space. Mirror
 resolution and cloning remain unspecified. A foreign local ID must not be
 interpreted as a receiving-space identity.
 
-Additional cells in the first Space discover and reuse its ready
-`CoreSchemaSpace`; they do not reload the Core Schema.
+Additional cells in the first Space discover and reuse that ready Space; they
+do not reload the Core Schema.
 
 New Spaces are created from existing Spaces that already know their applicable
 schemas. The eventual spawning contract is a `SchemaStewardSet`: it identifies the steward and requires a designed, space-qualified resolution
-mechanism for a reference to the ready `CoreSchemaSpace` with a compatible versioned
+mechanism for a reference to the ready Space stewarding a compatible versioned
 Core Schema identity and, for every selected non-Core schema, a persisted
 reference to that schema's stewarding `HolonSpace`, versioned `Schema` holon,
 and resolution access route or trust channel. The selected schemas include
 their direct `DependsOn` dependency closure.
 
-For eventual later-space provisioning, the CoreSchemaSpace reference is the
-minimum required schema source. A new Space is intended to reuse that established Core steward and must not load a second
+For eventual later-space provisioning, the reference to the Core Schema
+steward is the minimum required schema source. A new Space is intended to reuse that established Core steward and must not load a second
 local Core Schema merely because it creates a local `HolonSpace`. The spawn
 command, transport representation, trust provisioning, and selection policy
 for optional schemas are downstream work; this specification does not impose a

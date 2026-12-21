@@ -49,9 +49,12 @@ nav:
 
   - MAP Architecture:
       - Architecture Overview: architecture/arch-overview.md
+      - Stable Descriptors and Contextual Contracts: architecture/stable-descriptors-and-contextual-contracts.md
       - Deployment Architecture: architecture/deployment-arch.md
       - Holon Layered Representation Design Spec: architecture/holon-layered-representation-design-spec.md
       - Holons Shared Objects Layer Design Spec: architecture/holons-shared-objects-layer-design-spec.md
+      - Proxy Holon Design Baseline: core-runtime/proxy-holon-design-spec.md
+      - Relationship Collections Implementation Plan: architecture/relationship-collections-impl-plan.md
       - Internationalization Design Spec: architecture/i18n-design-spec.md
       - Tiered AI Trust Model in the MAP: architecture/ai-architecture/3-tiered-ai-assistant-model.md
       - Knowledge Evolution Architecture: architecture/knowledge-evolution-architecture.md
@@ -65,6 +68,7 @@ nav:
   - Agent Spaces:
       - Agent Spaces Design Specification: agent-spaces/agent-spaces-design-spec.md
       - Agent Spaces Implementation Plan: agent-spaces/agent-spaces-impl-plan.md
+      - Q4 2026 Delivery Closeout: agent-spaces/agent-spaces-q4-2026-closeout.md
       - Agent Spaces Architecture: agent-spaces/agent-space-arch.md
       - Type Activation Specification: agent-spaces/type-activation-spec.md
       - Trust Channel Design Spec: agent-spaces/trust-channel-design-spec.md
@@ -93,6 +97,8 @@ nav:
     - Value Constraints Design Spec: type-system/value-constraints-design-spec.md
     - Positional String Template Spec: type-system/positional-string-template-spec.md
     - Relationship Constraints Design Spec: type-system/relationship-constraints-design-spec.md
+    - Participation Pattern Concept: type-system/participation-pattern-concept.md
+    - Command Affordance Bindings Concept: type-system/command-affordance-bindings-concept.md
     - Extension Schema Design (WIP): type-system/extension-schema-design.md
     - Schema Ripple Design Spec: type-system/schema-ripple-design-spec.md
     - Type Definition Language (TDL): type-system/tdl/tdl-spec.md
@@ -145,7 +151,10 @@ nav:
         - Query Planner Compatibility: map-queries/declarative-query/query-planner-algebra.md
         - OpenCypher Operator Inventory (Reference): map-queries/declarative-query/cypher-operator-inventory.md
 
+    - Q4 2026 Delivery Closeout: map-queries/queries-q4-2026-closeout.md
+    - Q4 Infographic Archive: map-queries/evidence/2026-q4/README.md
     - Query Implementation Plan: map-queries/queries-impl-plan.md
+    - Historical Implementation Plan (December 19): map-queries/queries-impl-plan-history-2026-12-19.md
   - Validation:
       - Validation Architecture: validation/validation-arch.md
       - Commit Validation Design Spec: validation/commit-validation-design-spec.md
@@ -153,7 +162,9 @@ nav:
       - Peer Validation Language (PVL) Design Spec: validation/pvl-design-spec.md
       - Dependency Gravity: validation/dependency-gravity.md
       - First-Class Definitional Constraints Documentation Plan: validation/definitional-constraints-docs-impl-plan.md
+      - Commit Validation Delivery Closeout: validation/commit-validation-closeout.md
       - Commit Validation Implementation Plan: validation/commit-validation-impl-plan.md
+      - Validation Obligation Status: validation/validation-obligation-status.md
       - PVL Implementation Plan: validation/pvl-impl-plan.md
 
   - Holon Loader Spec: holon-data-loader-design-spec.md
@@ -174,6 +185,7 @@ nav:
           - Shared Foundation and Planning:
               - DAHN Architecture: hx/dahn-arch.md
               - DAHN Design Spec: hx/dahn-design-spec.md
+              - Visualizer Hierarchy Illustrated Guide: hx/visualizer-hierarchy-guide.md
               - DAHN Launch Experience: hx/dahn-launch-experience-design-spec.md
               - DAHN Foundation Roadmap: hx/dahn-implementation-plan.md
               - Documentation Refactor Plan: hx/dahn-docs-refactor-impl-plan.md

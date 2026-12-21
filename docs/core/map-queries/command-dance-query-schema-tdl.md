@@ -14,7 +14,7 @@ which depends on both the Dance layer and this Query Schema.
 
 The blocks below characterize the intended TDL 2.0 package design. Executable
 capabilities and remaining delivery gaps are recorded in the
-[implementation plan](queries-impl-plan.md#current-delivery-checkpoint--2026-11-04);
+[implementation plan](queries-impl-plan.md#delivered-baseline);
 the loadable source above defines the declarations delivered in code.
 
 The current design separates reusable query definition from runtime execution.
