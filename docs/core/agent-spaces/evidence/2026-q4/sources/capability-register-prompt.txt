@@ -1,0 +1,31 @@
+Use case: infographic-diagram.
+Create a polished publication-quality landscape delivery-status dashboard in the established MAP infographic style: white background, dark navy bold sans-serif typography, thin navy rounded panel outlines, pale mint, lavender and blue panel fills, crisp structured table, highly legible large text. Aspect approximately 3:2. A visually appealing technical status infographic with all words accurate. It must distinguish DESIGN MATURITY from ACTUAL RUNTIME DELIVERY. These are independent assessments; an approved design does not imply implementation.
+
+Exact title: "AgentSpaces — Design & Delivery"
+Subtitle: "Cumulative progress • December 20, 2026"
+Short explanatory line: "Design maturity and runtime delivery are assessed separately."
+
+Layout: full-width clear table with columns "CAPABILITY", "DESIGN", "RUNTIME DELIVERY", "DELIVERED / REMAINING". Capability width 25%, design 17%, runtime 18%, notes 40%. Group rows into three softly tinted rounded panels or one table with three group-header bands. Maintain precise alignment, consistent row heights, breathing room. Use text as well as colors for every status.
+Design badges pale blue navy text. Runtime "Delivered foundation" green with check, "Partial delivery" amber with half-filled circle, "Not yet delivered" pale gray-blue with open circle. Never put a green check in the design column. Legend below subtitle: blue "Design"; green "Delivered foundation"; amber "Partial delivery"; gray "Not yet delivered".
+
+Group 1 heading "FIRST PERSONAL SPACE — FOUNDATIONS AND LIFECYCLE" with six rows, exact content:
+1 Capability "Agent schema & imports"; Design "Established"; Runtime "Delivered foundation"; Notes "Minimal Agent / BioSocialAgent / PersonAgent schema and interior relationships. PR #871"
+2 Capability "Stable Space & Commit safety"; Design "Established"; Runtime "Delivered foundation"; Notes "Stable identity, profile schema and atomic outcomes. Profile UI remains separate. PR #910"
+3 Capability "Constitution, Open & Navigator"; Design "Established"; Runtime "Partial delivery"; Notes "Packaged engineering flow delivered; full AS2 acceptance open. PRs #878, #880 • Issue #870"
+4 Capability "Lifecycle authorization"; Design "Bounded contract set"; Runtime "Partial delivery"; Notes "Admission checks exist; full CS-L1 assurance remains open. Issue #872"
+5 Capability "Keyless PersonAgent"; Design "Established"; Runtime "Not yet delivered"; Notes "NoneRule policy accepted; creation still uses a name-derived key."
+6 Capability "Sovereign continuity & navigation"; Design "Established"; Runtime "Partial delivery"; Notes "Safety and resolution foundations delivered; hybrid activation and full acceptance open. #904, #910 • #897, #898"
+
+Group 2 heading "PERSONAL EXPERIENCE — AGENTSPACES / DAHN INTEGRATION" with one row:
+7 Capability "Personal Usages & selection (AS3–AS5)"; Design "Core contracts set"; Runtime "Partial delivery"; Notes "Agent-owned access and retained selection exist; full milestone acceptance and profiling remain open. PR #880"
+
+Group 3 heading "SOCIAL AND MULTI-SPACE CAPABILITIES" with three rows:
+8 Capability "Independent Spaces (AS6)"; Design "Direction set; gates open"; Runtime "Not yet delivered"; Notes "Incremental provisioning, CoreSchema access and routing planned; no second semantic Space established."
+9 Capability "Personas & participation (AS7)"; Design "Concepts set; gates open"; Runtime "Not yet delivered"; Notes "Contextual identity, privacy and shared-participation contracts need further design."
+10 Capability "Collectives & Agreements (AS8)"; Design "Concepts set; gates open"; Runtime "Not yet delivered"; Notes "Collective sovereignty, eligibility and governance remain future capabilities."
+
+Bottom prominent navy statement: "Designed does not mean delivered. Delivered foundations do not mean lifecycle completion."
+Footer smaller but legible, two lines: "Cumulative delivery includes work before Q4. No overall completion percentage." / "Evidence: Agent Spaces plan (Dec 18), DAHN reconciliation and source review • No new runtime acceptance tests."
+Optional small note within footer: "TechnicalAgent / SoftwareAgent taxonomy remains conceptual."
+
+Important factual limits: no fabricated metrics, no total/percent completion, no claiming full AS2 or CS-L1 delivery, no claiming personal configuration wholly absent. Partial delivery means implementation exists with unresolved integration/acceptance. Independent Spaces are later delivery; shared-context aspect is not a second Space. Do not introduce unrelated sections, large icons, bar charts or decorative illustrations. All 10 rows and their separate design/runtime assessments must be present. Prioritize readable words and row alignment over visual ornament.
