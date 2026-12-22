@@ -8,6 +8,33 @@ Navigator is paused.** It served as a useful DAHN exploration vehicle and helped
 establish a reusable foundation. Its complex use of real estate has not shown
 enough promise to continue that experience. Preserve the foundation and findings.
 
+## Terms and concepts
+
+![DAHN — how the terms connect](evidence/2026-q4/dahn-terms-and-concepts-v2.png)
+
+[Download PNG](evidence/2026-q4/dahn-terms-and-concepts-v2.png) ·
+[Design grounding and generation prompt](evidence/2026-q4/dahn-terms-and-concepts-v2-notes.md).
+
+The MDS defines a guaranteed token vocabulary; a Theme supplies its values, and
+Visualizers declare the tokens they consume. VisualizerKind describes the
+semantic shape each presentation handles; the Slot and candidate kinds must
+agree. Slots provide independently substitutable composition boundaries. Binding,
+occurrence, Operator, preference and configuration remain distinct concepts. This illustration explains design concepts,
+not the completion of their implementation.
+
+## Selection and recursive composition
+
+![DAHN — select, compose, realize](evidence/2026-q4/dahn-selection-and-composition.png)
+
+[Download PNG](evidence/2026-q4/dahn-selection-and-composition.png) ·
+[Algorithm grounding and prompt set](evidence/2026-q4/dahn-selection-and-composition-notes.md).
+
+The shared Rust service reuses an established decision when it covers the
+request; new or explicitly reconsidered scopes use the selection policy and
+eligibility checks. Selected owners recursively demand their active child Slots.
+Host/client realization then verifies, loads and mounts the resulting
+implementations. This is the target-design algorithm, not a delivery-status claim.
+
 ## Delivery by component
 
 ![DAHN completion by component — Q4 closeout](evidence/2026-q4/component-completion-dashboard.png)

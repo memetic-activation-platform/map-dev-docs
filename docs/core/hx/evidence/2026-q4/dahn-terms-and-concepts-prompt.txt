@@ -1,0 +1,37 @@
+Create a polished technical terms-and-concepts infographic titled “DAHN — HOW THE TERMS CONNECT”, subtitle “Shared vocabulary • compatible presentation • recursive composition”. It is a conceptual design explanation, not a delivery dashboard. Landscape 3:2, high resolution, generous whitespace, excellent spelling and readable typography. Visual style: MAP track-closeout educational infographic: warm ivory/white paper background, dark navy serif display headings, refined serif/sans body, teal and pale aqua vocabulary panels, amber contract panels, cool blue composition panels, restrained violet accents, thin rounded borders, crisp arrowheads and clearly labeled connectors. Elegant editorial technical diagram with small restrained illustrative token swatches and nested component icons; no photorealism, no decorative 3D objects. Match the visual language of a rigorous published systems infographic. Do not draw a dashboard, percentages, timelines, code listings or algorithm flowchart.
+
+Use two large, clearly separated sections. Keep all concepts legible and connect them with purposeful, non-crossing arrows. The text below is the semantic specification; compact supporting text is allowed but do not invent relationships.
+
+SECTION 1 heading: “1 · A SHARED PRESENTATION LANGUAGE”
+Top central card: “META DESIGN SYSTEM (MDS)” and “Versioned contract defining a guaranteed token vocabulary”.
+Connected vocabulary strip: “DESIGN TOKENS” with definition “Named, typed presentation decisions”. Four example chips: “Surface · Color”, “Text · Color”, “Focus · Color”, “Space · Dimension”. Show arrow FROM MDS TO this token set labeled “DefinesDesignToken”. Tokens are reusable semantic roles, not CSS properties, not literal values, and not owned exclusively by one MDS. A tiny note may say “The same token can belong to multiple MDS vocabularies.”
+Below, two balanced cards:
+Left card “THEME” with “Complete typed values for exactly one MDS”. Connect Theme TO MDS with label “ForMetaDesignSystem”. Show clearly illustrative value assignments for ALL FOUR tokens: “Surface = ivory”, “Text = navy”, “Focus = violet”, “Space = 8 px”. Label their connection to token vocabulary “one value for every defined token”. A valid Theme covers every token in its MDS exactly once, and no other tokens.
+Right card “VISUALIZER” with “A semantic MAP Holon describing a presentation capability”. Show a smaller dependency set “Requires: Surface, Text”. Connect FROM Visualizer TO the token vocabulary with label “ConsumesDesignToken”. Supporting text: “Declares token dependencies, not an MDS identity”. Do NOT draw a direct MDS-ownership relationship to a Visualizer.
+A clean compatibility statement connecting the two: “Visualizer required tokens ⊆ MDS vocabulary”. In plain language underneath: “Themes provide values; Visualizers consume those values through the shared vocabulary.” The selected Theme establishes the effective MDS. Token compatibility is a necessary check, not the entire selection policy.
+
+SECTION 2 heading: “2 · SLOTS MAKE COMPOSITION SUBSTITUTABLE”
+A single clear horizontal composition chain with arrows:
+“DANCER” —“defines”→ “SLOT” —“fulfilled by a selected”→ “VISUALIZER” —“may define”→ “CHILD SLOT” —“fulfilled by”→ “VISUALIZER”.
+Use visible nesting or component-boundary outlines so recursive composition is understandable. No claim that child declarations automatically activate or that every Visualizer must have children.
+Under the SLOT card, a concise contract panel:
+“SLOT — owner-defined composition boundary”
+“Role • accepted Visualizer types • subject binding • context”
+“Owner controls the contract, not the child’s internals.”
+Under the selected VISUALIZER card:
+“VISUALIZER — owns its presentation and internal composition”
+“Semantic identity is separate from executable implementation.”
+A small precise worked example with clearly differentiated labels:
+“Slot accepts: NodeVisualizer”
+“Candidate applies to: Book”
+“Bound subject: a Book Holon”
+These express different axes: the Slot accepts a kind/type of Visualizer, while the candidate’s applicability concerns its subject. Do not collapse Book and NodeVisualizer into the same type or say the Slot accepts Book as a Visualizer type.
+A compact selector callout, not an algorithm:
+“DAHN SELECTOR (RUST)”
+“Combines Slot contract, bound subject, Theme/MDS compatibility and selection policy.”
+The selector selects the semantic Visualizer; it does not construct the executable UI. No ranking tiers, retry loops, runtime artifact-readiness gates or implementation roadmap claims.
+
+Bottom takeaway ribbon: “Shared vocabulary enables coherent styling. Slots enable independently replaceable presentations.”
+Small footer: “DAHN design concepts · Design specification §§11, 14, 45 · Not a delivery-status claim”.
+
+QUALITY CONSTRAINTS: All arrows must have unambiguous direction and labels. Avoid repeated definitions. Do not imply that an MDS owns tokens, chooses a concrete Visualizer or supplies token values. Do not imply that Theme selects the concrete Visualizer or owns its semantics. Do not imply that Slots are merely rectangles. Do not insert Property Visualizer intermediary, CSS-owned semantic identity, Space Navigator geometry, or an Arcos delivery claim. Make this a cohesive infographic rather than a wall of text.

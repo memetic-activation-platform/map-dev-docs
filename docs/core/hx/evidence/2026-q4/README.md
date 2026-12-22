@@ -7,12 +7,30 @@ Assessment: **December 21, 2026**. Cumulative delivery includes earlier quarters
 These documentation artifacts live in map-dev-docs at
 `docs/core/hx/evidence/2026-q4/`. See the [published closeout page](../../dahn-q4-2026-closeout.md)
 and [implementation roadmap](../../dahn-implementation-plan.md).
-The current percentage dashboard and both companion PNGs are preserved here.
+The percentage dashboard, foundation/Arcos, terms/concepts and algorithm
+infographics, and earlier qualitative dashboard are preserved here.
 Source/test evidence links point to the audited map-holons commit rather than
 assuming local implementation files reside in this repository. Runtime fixture
 replay still requires the sibling implementation checkout; see its own README.
 Original verification results and dated hashes are historical evidence; moving
 this archive adds no implementation delivery or test result.
+
+## Terms and concepts infographic
+
+[DAHN — how the terms connect, revision 2 (PNG)](dahn-terms-and-concepts-v2.png) explains MDS,
+Design Tokens, Themes, the seven Visualizer kinds, Slots and recursive
+composition, plus Subject, Operator, Binding, Occurrence, Preference and Usage.
+See [revision 2 design notes](dahn-terms-and-concepts-v2-notes.md) and the
+[exact built-in edit prompt](dahn-terms-and-concepts-v2-prompt.txt). The original
+draft is preserved. These are design concepts rather than delivery status.
+
+## Selection and composition algorithm infographic
+
+[DAHN — select, compose, realize (PNG)](dahn-selection-and-composition.png) is the
+companion algorithm view: demand, retained-decision reuse, eligible choice under
+personal/default/discovery precedence, recursive active-child resolution and
+separate runtime realization. [Design notes and exact prompt set](dahn-selection-and-composition-notes.md)
+record its target-design scope and control-flow review.
 
 ## Q4 focus closed out; Q1 starts with Arcos on MAP
 
