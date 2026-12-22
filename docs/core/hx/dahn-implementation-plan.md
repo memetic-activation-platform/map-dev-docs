@@ -42,13 +42,14 @@ superseded discovery/readiness and default-Usage bullets are excluded under the
 later selection/realization and sparse-personal-state decisions. No overall
 completion percentage or effort estimate is inferred from this inventory.
 
-The local audit, dashboard and supporting evidence are maintained in the
-`map-holons` checkout under `work/visualizations/dahn-q4-2026/`, particularly
-`component-completion-assessment.md`, `design-reconciliation.md` and
-`verification-gap-resolution.md`. The full criterion inventory is a bounded
-historical-plan assessment, not an exhaustive acceptance register for the later
-DAHN target. Its verification limits remain attached to the evidence; recording
-this closeout is not a new runtime acceptance run.
+The [Q4 closeout page](dahn-q4-2026-closeout.md) presents the dashboard and
+foundation/Arcos infographic. The [criterion assessment](evidence/2026-q4/component-completion-assessment.md),
+[design reconciliation](evidence/2026-q4/design-reconciliation.md),
+[verification results](evidence/2026-q4/verification-gap-resolution.md) and their
+supporting assets are archived in this repository under `docs/core/hx/evidence/2026-q4/`.
+The inventory is a bounded historical-plan assessment, not an exhaustive acceptance
+register for the later DAHN target. Its verification limits remain attached to
+the evidence; recording this closeout is not a new runtime acceptance run.
 
 ### Q1 2027: Arcos on MAP pilot
 
