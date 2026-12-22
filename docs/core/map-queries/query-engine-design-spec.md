@@ -384,31 +384,32 @@ remaining operands. For fixed execution arity, its canonical forms are:
 
 | Execution arity | Canonical predicate content |
 | --- | --- |
-| Unary | (property_name, operator) |
-| Binary | (property_name, operator, operand_value) |
-| Ternary | (property_name, operator, operand_value_1, operand_value_2) |
+| Unary | (property_selector, operator) |
+| Binary | (property_selector, operator, operand_value) |
+| Ternary | (property_selector, operator, operand_value_1, operand_value_2) |
 
-The uniform model is (property_name, operator, ordered_authored_operands), with
+The uniform model is (property_selector, operator, ordered_authored_operands), with
 exactly arity minus one authored operands for a fixed-arity operator. The ordered
 sequence is extensible; it is not an exhaustive enum of supported arities. Each
 position has the type and semantic role prescribed by the operator's operand
 specification. Ergonomic constructors may accept different representations of
 property and operator selectors, but must produce this same canonical holonic
 representation. A supplied PropertyDescriptor guides construction; the definition
-retains PropertyName for resolution against the execution ElementType.
+retains the selector's PropertyName for resolution against the execution
+ElementType.
 
 A single filter specification is a ComparisonPredicate, not a second FilterSpec.
 The following declared members realize that semantic model:
 
 | Member | Contract |
 | --- | --- |
-| `PropertyName` | One required string-valued property selector, using the existing name-selection contract. No path syntax, computed expression, or Search-specific selector. |
+| `Selector` | Exactly one relationship to a `PropertySelector`, whose required string `PropertyName` names one property using the existing name-selection contract. No path syntax, computed expression, or Search-specific selector. See the [Property Selector Schema](command-dance-query-schema-tdl.md#property-selector-schema). |
 | `Operator` | Exactly one relationship to an `OperatorType` descriptor. The selected descriptor must be effectively afforded by the resolved property's ValueType. |
 | `Operands` | An ordered relationship to authored operand-value holons. Each carries a typed literal value; its position corresponds to the operator's authored-operand specification. Zero, one, or multiple operands are permitted as required by that operator. |
 
-On a correlated binding collection, a leaf may also carry an optional
-`SourceBindingName` that resolves `PropertyName` on a bound variable's declared
-type. The
+On a correlated binding collection, a leaf's selector may also carry an
+optional `SourceBindingName` that resolves its `PropertyName` on a bound
+variable's declared type. The
 [correlated query composition specification](correlated-query-composition-design-spec.md#qualified-predicate-leaves-and-ordering-specifications)
 defines that qualifier. A leaf validated without a binding schema rejects it, so
 no other consumer of the shared model is affected.
@@ -694,9 +695,10 @@ Provide an explicit validate operation taking the predicate and declared
 ElementType. It performs no candidate iteration or candidate-property reads.
 For each comparison leaf it must:
 
-1. Validate structural shape and supported Predicate capability, including a
-   present string PropertyName, exactly one Operator, and an ordered operand list.
-2. Resolve PropertyName on ElementType's effective available property surface,
+1. Validate structural shape and supported Predicate capability, including
+   exactly one Selector with a present string PropertyName, exactly one
+   Operator, and an ordered operand list.
+2. Resolve the selector's PropertyName on ElementType's effective available property surface,
    including inherited declarations, through shared descriptor facilities. An
    unavailable selector is an error. Retain its ValueType and requiredness.
 3. Validate the subject-type requirement of the selected operator through shared
@@ -906,6 +908,7 @@ nonempty sequence of fields.
 | --- | --- | --- | --- |
 | Project.ProjectionSpecification -> ProjectionSpecification | 1..1 | ProjectionSpecificationFor | 0..* |
 | ProjectionSpecification.ProjectionFields -> ProjectionField | ordered 1..* | ProjectionFieldOf | 1..1 |
+| ProjectionField.Selector -> PropertySelector | 1..1 | SelectorForProjectionFields | 0..* |
 
 Several Project definitions may reuse a specification. Each field belongs to one
 specification; share a specification rather than sharing its individual fields.
@@ -913,15 +916,15 @@ These are definition relationships, not links to execution-generated descriptors
 
 | ProjectionField member | Declaration | Meaning |
 | --- | --- | --- |
-| PropertyName | Required string | Source member selected through the declared source type's effective surface. Reuses Query's existing PropertyName declaration. |
+| Selector | Exactly one PropertySelector | Source member selected through the declared source type's effective surface, by the selector's required PropertyName. |
 | OutputName | Optional string, no descriptor default | An explicit output name; absence uses the resolved source property's member name. |
 | OutputIsRequired | Optional Boolean, no descriptor default | An explicit output-requiredness override; absence uses the selected source property's requiredness. Explicit false is not absence. |
-| SourceBindingName | Optional string, binding-source extension | Selects a bound variable under the correlated-composition contract. |
 
-Single-source projection uses no SourceBindingName. The binding-source extension
-requires it on every field and rejects mixed qualified/unqualified fields, as
-defined by correlated composition. Its presence does not independently enable
-that extension in a runtime that has not implemented it.
+Single-source projection uses unqualified selectors. The binding-source extension
+requires a qualified selector on every field and rejects mixed
+qualified/unqualified fields, as defined by correlated composition. A qualified
+selector does not independently enable that extension in a runtime that has not
+implemented it.
 
 Output names are property member names. An explicit name must be nonempty and
 satisfy the ordinary local TypeName rules. Absence, not an empty string, selects
@@ -941,7 +944,7 @@ relationship-valued fields are deferred.
 Assume Book declares required Title and optional Subtitle, neither with a
 default. A specification has these fields in order:
 
-| Field | PropertyName | OutputName | OutputIsRequired |
+| Field | Selector PropertyName | OutputName | OutputIsRequired |
 | --- | --- | --- | --- |
 | F1 | Title | BookTitle | false |
 | F2 | Subtitle | absent | absent |
@@ -1152,7 +1155,7 @@ BookTitle under the output contract rather than implicitly using the old Title.
 
 #### Binding-source extension
 
-The binding-source form uses SourceBindingName on fields under the
+The binding-source form uses qualified field selectors under the
 [correlated-composition contract](correlated-query-composition-design-spec.md#project-binding-source-form).
 It shares this output-descriptor and requiredness model. Project ends binding scope.
 
@@ -1172,7 +1175,7 @@ Each `OrderBySpec` is a holon with concrete members:
 
 | Member | Contract |
 | --- | --- |
-| `PropertyName` | Required string-valued InstanceProperty with no default. Names one property on the input collection's declared ElementType surface. No path syntax or computed expression. |
+| `Selector` | Exactly one relationship to a `PropertySelector`, whose required string `PropertyName` names one property on the input collection's declared ElementType surface. No path syntax or computed expression. Qualification follows the [correlated composition specification](correlated-query-composition-design-spec.md#qualified-predicate-leaves-and-ordering-specifications). |
 | `SortDirection` | Required InstanceProperty with enum variants `Ascending` and `Descending`; default `Ascending`. |
 | `NullPlacement` | Required InstanceProperty with enum variants `Missing-First` and `Missing-Last`; default `Missing-Last`, independent of direction. |
 
@@ -1206,14 +1209,15 @@ commit requirements for populated required properties.
 
 Execution reads the attached specs without mutating them. It records status,
 input, and results in separate execution records. Zero or more than five specs,
-missing or non-string PropertyName values, invalid enum values, or required values
+a spec without exactly one Selector, missing or non-string selector PropertyName
+values, invalid enum values, or required values
 unresolved after read-only effective-value resolution are contract errors. Validate spec
 shape even for empty input collections.
 
 #### Comparison and missing values
 
-Read PropertyName from each spec and resolve it against the input collection's
-declared ElementType. Its effective PropertyDescriptor fixes requiredness and
+Read each spec's selector and resolve its PropertyName against the input
+collection's declared ElementType. Its effective PropertyDescriptor fixes requiredness and
 ValueType for every occurrence, including subtype instances. Validate the query
 specifications and supported comparison domains before reading members. Execution
 checks required presence and usable runtime representation for each accessed key,
