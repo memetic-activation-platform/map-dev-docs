@@ -1,0 +1,60 @@
+{
+  "title": "Knowledge Evolution Architecture",
+  "subtitle": "Cumulative delivery status · December solstice 2026",
+  "assessment_date": "2026-12-20",
+  "implementation_commit": "d7bc24d2c34fe4ce39b565b5405275ed5895d0d7",
+  "design_commit": "f12031809f86e43cd779fc39fc6251d5d7a8cb6f",
+  "baseline_url": "https://github.com/memetic-activation-platform/map-dev-docs/blob/9fe65733f82483172a871074516b9dd9cec1cd45/docs/core/architecture/evidence/2026-q4/kea-cumulative-delivery-baseline.md",
+  "method": "Qualitative capability groups, not equal-sized work units. No overall completion percentage. Delivered means cumulative delivery within each stated boundary, including earlier quarters. Partial substrate does not establish the broader planned capability.",
+  "groups": [
+    {
+      "id": "foundations", "title": "Delivered foundations", "status": "DELIVERED", "summary": "Independent evolution is operational",
+      "items": [
+        {"title": "Native version identity", "detail": "Root-addressed versions; exact and batch reads.", "evidence": "SL2 · PR #611", "prs": [611]},
+        {"title": "Succession & branching", "detail": "Concurrent versions coexist; ancestry is preserved.", "evidence": "PR #611 · Commit lineage tests", "prs": [611]},
+        {"title": "Ownership & historical access", "detail": "Space-scoped discovery; native retraction retains history.", "evidence": "PR #687", "prs": [687]},
+        {"title": "Explicit LatestSettled", "detail": "Common-ancestry selection; absence and failure stay distinct.", "evidence": "IE1/IE2 foundation · PR #904", "prs": [904]},
+        {"title": "Standalone LineageReference", "detail": "Explicit resolution returns a pinned exact version.", "evidence": "IE1/IE2 foundation · PR #904", "prs": [904]},
+        {"title": "Resolution registry & transport", "detail": "Freshness, reuse, targeted invalidation and owner isolation.", "evidence": "PR #904", "prs": [904]},
+        {"title": "Safe atomic publication", "detail": "Atomic Commit/LoadHolons and lifecycle safeguards.", "evidence": "Shared prerequisite · PR #910", "prs": [910]}
+      ],
+      "boundary": "Explicit resolution supports unaffiliated lineages. Ordinary navigation activation remains separate."
+    },
+    {
+      "id": "integration", "title": "Remaining integration", "status": "PARTIAL / PENDING", "summary": "Connect the foundation to ordinary use",
+      "items": [
+        {"title": "Hybrid metadata & persistence", "detail": "Complete compact direction, binding and lineage-root facts with matching schema artifacts.", "evidence": "IE3 / IE5 · Issue #897", "issues": [897]},
+        {"title": "Effective relationship navigation", "detail": "Activate Lineage-forward selection and hybrid inverse projection; separate stored and resolved reads.", "evidence": "IE2–IE5 · Issue #898", "issues": [898]},
+        {"title": "Query & saved-key consumers", "detail": "Resolve lineages before matching selected-version keys and producing ordinary discovery results.", "evidence": "IE4 · Issue #898", "issues": [898]},
+        {"title": "Cache coherence & activation", "detail": "Integrate membership invalidation, consumer transport and the coordinated schema/runtime cutover.", "evidence": "IE4 / IE5 · Issues #897 / #898", "issues": [897, 898]}
+      ],
+      "boundary": "Prerequisites #834 and #896 are delivered. General prospective cardinality remains with Capability 4; production profile flows retain their gate."
+    },
+    {
+      "id": "planned", "title": "Broader planned capabilities", "status": "PLANNED", "summary": "Extend evolution to stewarded knowledge",
+      "items": [
+        {"title": "Coordinated EU evolution", "detail": "Persisted affiliation, configurations and utilization integration.", "evidence": "Selection boundary exists; EU feature remains planned"},
+        {"title": "Knowledge artifact composition", "detail": "Stewardship anchors and exact, nested working compositions.", "evidence": "KEA-02 · Existing schema substrate"},
+        {"title": "Merge authoring & reconciliation", "detail": "Multi-parent authoring, semantic merging and explicit conflict resolution.", "evidence": "KEA-03 · DAG/storage substrate exists"},
+        {"title": "Publication & release governance", "detail": "Adoptable compositions, release approval, channels and provenance.", "evidence": "KEA-04 · Atomic publication exists"},
+        {"title": "Compatibility & evolution analysis", "detail": "Impact, migration and dependent-relative compatibility evidence.", "evidence": "KEA-05"},
+        {"title": "Dependency & adoption workflows", "detail": "Discover releases; explicitly adopt into new dependent versions.", "evidence": "KEA-06 · Schema dependency substrate exists"},
+        {"title": "Knowledge mappings & commoning", "detail": "Versioned correspondences, transformations and negotiated meaning.", "evidence": "KEA-07"}
+      ],
+      "boundary": "Reusable substrate is recognized here; it does not establish delivery of these broader capabilities."
+    }
+  ],
+  "milestones": [
+    {"date": "JUL 2026", "title": "Native version persistence", "evidence": "PR #611", "pr": 611},
+    {"date": "SEP 2026", "title": "Ownership & native retraction", "evidence": "PR #687", "pr": 687},
+    {"date": "DEC 10", "title": "Resolution foundation", "evidence": "PR #904", "pr": 904},
+    {"date": "DEC 14", "title": "Atomic Commit & lifecycle safety", "evidence": "PR #910", "pr": 910}
+  ],
+  "limits": [
+    "Evidence review as of December 20, 2026; no fresh test run or production-deployment claim.",
+    "Normal staging/Commit still authors one predecessor; multi-parent storage support is not merge authoring.",
+    "Ordinary saved-key lookup still selects active heads; LatestSettled consumer cutover remains pending.",
+    "Permitted graph-only relationship changes remain supported; exact version identity alone does not establish reproducible releases.",
+    "Groups overlap in dependencies and are not an exhaustive obligation register or effort estimate."
+  ]
+}

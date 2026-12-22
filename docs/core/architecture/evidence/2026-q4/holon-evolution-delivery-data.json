@@ -1,0 +1,72 @@
+{
+  "title": "Holon Evolution delivery",
+  "assessment_date": "2026-12-20",
+  "implementation_commit": "d7bc24d2c34fe4ce39b565b5405275ed5895d0d7",
+  "design_commit": "f12031809f86e43cd779fc39fc6251d5d7a8cb6f",
+  "plan_path": "docs/core/architecture/holon-evolution-impl-plan.md",
+  "plan_section": "Delivery increments",
+  "counting_method": "One equal-weight unit per named plan increment IE1–IE5. Full delivery earns completion credit; partial delivery earns zero completion credit. Shared prerequisite work units are a separate selected inventory, not additional increments. Counts describe named-unit completion, not effort, total KEA capability completion, or production readiness.",
+  "increments": [
+    {
+      "id": "IE1", "group": "resolution", "status": "full",
+      "title": "LatestSettled & independent registry",
+      "detail": "#904 · resolver, affiliation boundary and registry",
+      "plan_scope": "Standalone LatestSettled resolver, root-only immutable affiliation and basic independent registry; native evidence, absence/error distinction, invalidation and concurrent safety.",
+      "assessment": "Delivered by #896/#904 within the explicitly supported unaffiliated native/client scope. Full persisted EU affiliation/configuration materialization is outside this foundation slice.",
+      "prs": [904], "issues": [896], "plan_lines": [295]
+    },
+    {
+      "id": "IE2", "group": "resolution", "status": "full",
+      "title": "Standalone LineageReference",
+      "detail": "#904 · explicit resolution returns pinned exact references",
+      "plan_scope": "Derive a standalone lineage capability from an exact reference, retain Space/access context, inspect authoritative eligibility and explicitly resolve while preserving exact reads.",
+      "assessment": "Delivered by #896/#904. Ordinary root-addressed inverse navigation and consumer activation are not credited as part of this explicit-reference foundation.",
+      "prs": [904], "issues": [896], "plan_lines": [296]
+    },
+    {
+      "id": "IE3", "group": "integration", "status": "partial",
+      "title": "Hybrid metadata & inverse projection",
+      "detail": "#897 / #898 · compact metadata and adapter pending",
+      "plan_scope": "Compact SmartLink metadata and hybrid inverse projection, metadata agreement, raw evidence/provenance and correctly selected collections.",
+      "assessment": "Existing binding-aware persistence, root memberships and delivered safety/fact-reuse prerequisites provide substrate. Compact navigation metadata, generic hybrid projection and coordinated handoff remain incomplete.",
+      "prs": [687, 905, 910], "issues": [897, 898], "plan_lines": [297]
+    },
+    {
+      "id": "IE4", "group": "integration", "status": "partial",
+      "title": "Query/key & host–guest integration",
+      "detail": "#898 · explicit resolver transport exists; consumers pending",
+      "plan_scope": "Bulk/query and host/guest integration, ownership discovery, selected-version saved-key matching, freshness and integrated cold/warm cost evidence.",
+      "assessment": "Explicit resolver transport, registry coherence and measured carrier costs are delivered. Ordinary query/key/navigation coverage, membership-cache integration and selected-record-key matching remain incomplete. Main still calls get_lineage_heads_by_key for ordinary saved-key lookup.",
+      "prs": [687, 904], "issues": [898], "plan_lines": [298]
+    },
+    {
+      "id": "IE5", "group": "integration", "status": "partial",
+      "title": "Hybrid declarations & coordinated activation",
+      "detail": "#897 / #898 · declaration changes exist; cutover pending",
+      "plan_scope": "Reconcile canonical/generated/package declarations and consumers; activate descriptor constraints, compact tags and runtime navigation together.",
+      "assessment": "Lifecycle schema and selected binding corrections were delivered by #910. Matching compact tags, remaining hybrid declarations and consumer activation are not complete.",
+      "prs": [910], "issues": [897, 898], "plan_lines": [299]
+    }
+  ],
+  "prerequisites": [
+    {"id": "834", "status": "full", "title": "Atomic Commit & lifecycle safety", "detail": "PR #910 · merged December 14", "prs": [910], "plan_section": "Stable Space and SpaceProfile delivery ownership"},
+    {"id": "892", "status": "full", "title": "Commit persistence fact reuse", "detail": "PR #905 · merged December 10", "prs": [905], "plan_section": "Commit persistence fact reuse: #892 → #897"}
+  ],
+  "cards": [
+    {"title": "Resolution foundations", "inventory": "increments", "group": "resolution", "scope": "IE1–IE2 · explicit unaffiliated resolution", "evidence": "Delivered through #896 / PR #904"},
+    {"title": "Navigation & activation", "inventory": "increments", "group": "integration", "scope": "IE3–IE5 · coordinated integration", "evidence": "Partial foundations; #897 / #898 remain open"},
+    {"title": "Selected prerequisites", "inventory": "prerequisites", "scope": "#834 / #892 · shared enabling work", "evidence": "Delivered through PRs #910 / #905"}
+  ],
+  "activation": {"label": "Ordinary lineage-aware navigation", "status": "Pending · #898"},
+  "limits": [
+    "The five increment rows are the plan's named units, not a count of individual implementation requirements or an effort estimate.",
+    "The two prerequisite units are tracked separately and are not an exhaustive dependency list; they are not added to the IE1–IE5 denominator.",
+    "IE1/IE2 foundation delivery is within the supported unaffiliated scope; this does not claim delivered EU schema/configuration materialization.",
+    "IE3–IE5 have delivered substrate but are not complete; partial earns zero completion credit without implying zero implementation.",
+    "This is cumulative delivery through December 20, including earlier quarters, not a claim of delivery only during Q4.",
+    "The existing revision 0.21 design and its retraction/settlement semantics remain the closeout baseline. No proposed design change is included.",
+    "General prospective cardinality and production SpaceProfile enablement retain their separate Capability 4/navigation gates.",
+    "Issue/PR state was checked against GitHub; implementation main matches the inspected origin/main. Historical validation evidence is carried forward; no fresh runtime tests were run.",
+    "The plan's opening planned/no-delivery statement is stale; classifications use code and merged delivery evidence rather than that header."
+  ]
+}

@@ -1,0 +1,113 @@
+Use case: infographic-diagram.
+Create a NEW portrait Part 3 infographic for the KEA series. The supplied image is a STYLE REFERENCE ONLY: match its warm ivory/dark teal editorial style, clean sans-serif text, rounded panels, ample readable spacing, green delivered-foundation badges and violet planned-capability badges. Do NOT reuse its example domain nouns or its structure literally. Do not edit Parts 1 or 2. High resolution, portrait approximately 3:4.
+
+The user's CENTRAL conceptual model is:
+EVOLUTIONARY UNIT → RELEASE VERSION Rx → RELEASE MANIFEST → EXACT VERSIONS OF EXACT HOLONS.
+Make this the organizing lens for merge/reconciliation, publication/release and compatibility analysis. Use generic holon identities A, B and C, not domain examples. Do not introduce working-composition/configuration identifiers W1/W2 or E1/E2 in this graphic. The manifest tells us which version of which holon comprises a particular EU release.
+
+EYEBROW: "KEA · Part 3 · From competing changes to an exact EU release"
+TITLE: "Reconcile holons. Assess changes. Release an exact manifest."
+SUBTITLE: "KEA-03 merge & reconciliation · KEA-04 publication & release · KEA-05 compatibility analysis"
+Visible status: "TARGET CAPABILITIES / PLANNED"
+
+TOP CONCEPT STRIP, three concise distinct definitions:
+"Evolutionary Unit: coarse-grained versioning and adoption."
+"Release version Rx: one identified, immutable EU release."
+"Release manifest: the exact holon versions making up that release."
+A clear sentence: "The EU release version and its member holon versions are different identities."
+
+There are THREE connected teaching sections. Readable labeled connections matter more than extra decoration.
+
+SECTION 1, full width:
+"KEA-03 · Reconcile competing holon changes" with violet badge "PLANNED AUTHORING".
+LEFT graph, exact:
+A3 as common base → A4a above and A4b below.
+A4a and A4b each have a dashed violet arrow into ONE dashed violet A5 node.
+The arrows from A3 into A4a/A4b are solid. All arrows point earlier → successor.
+Label A3 "common base". Label A5 "proposed reconciled version".
+Caption: "A5 acknowledges both predecessor histories."
+RIGHT mutable-candidate workflow:
+"Compare base and branches" → "Combine compatible changes" → "Resolve conflicts" → "Stage candidate A5".
+Short notes:
+"Compare properties and authoritative declared state."
+"Derive inverse projections; do not merge them independently."
+"Candidate state remains fluid until Commit."
+A small qualification: "Storage/resolver support for multi-parent ancestry exists; normal merge authoring remains planned."
+Do not equate a merge base with LatestSettled. Do not introduce any retraction-policy change.
+
+SECTION 2:
+"KEA-05 · Compare release manifests and assess impact"
+Violet badge "PLANNED ANALYSIS".
+Place TWO large simple readable manifest tables side by side:
+LEFT title: "Existing EU release Rx"
+Subheading: "Release manifest"
+Rows, exact:
+"Holon A | A3"
+"Holon B | B7"
+"Holon C | C2"
+RIGHT title: "Proposed EU release Ry"
+Subheading: "Candidate manifest"
+Rows, exact:
+"Holon A | A5"
+"Holon B | B7"
+"Holon C | C2"
+Highlight ONLY the changed A row in the candidate manifest. B7 and C2 are unchanged. Explicit tiny legend: "A3 → A5 changes; B7 and C2 stay pinned."
+This is ONE continuing EU with two release versions, not two different EUs.
+Below the tables show an analysis area fed by the comparison, with TWO lenses:
+"Intrinsic compatibility" / "Impact of the artifact's changes"
+"Dependent-relative compatibility" / "Impact on a particular consumer's requirements"
+Output labels:
+"Change classification • compatibility evidence • migration guidance"
+Short note: "Evidence informs release and adoption decisions; it does not automatically approve a release."
+Do not show universal pass/fail icons or say compatibility has one answer for every dependent.
+The candidate manifest is proposed until the new holon versions and release are finalized; do not label it an already approved release.
+
+SECTION 3:
+"KEA-04 · Publish versions; approve an EU release"
+Show the target workflow:
+"Stage and assess candidate" → "Atomic Commit" → "Published exact holon versions".
+Label ONLY the existing atomic-local-Commit primitive in green: "DELIVERED PRIMITIVE".
+Then a continuation:
+"Finalize release manifest" → "Steward approval" → a DISTINCT "EU release Ry" object.
+Under the Ry object, show a compact final manifest with exact rows:
+"Holon A: A5"
+"Holon B: B7"
+"Holon C: C2"
+Label the final Ry release object and its approval region with violet "PLANNED RELEASE WORKFLOW".
+A labeled connection FROM section 2's analysis/evidence area to the "Steward approval" decision says "informs approval". Avoid routing through text.
+Important caption: "Publication commits holon versions. Release approves an exact manifested set."
+Another caption: "Rx and its manifest remain unchanged."
+Make clear existing Atomic Commit is delivered, but the multi-parent authoring and complete EU release workflow shown here are planned.
+No automatic release numbering or mandatory SemVer; Rx and Ry are illustrative release identifiers.
+An endpoint label: "Ry becomes available for explicit pull-based adoption."
+Small preserved-dependent note: "Consumers using Rx stay on Rx until they adopt a new release."
+
+MAIN TAKEAWAY BAND:
+"Reconciliation produces candidate holon versions."
+"Compatibility analysis assesses the proposed release."
+"Stewardship approves the release and its exact manifest."
+These three statements should visually form one coherent explanation, not three unrelated lists.
+
+BOTTOM DELIVERY STRIP:
+Heading: "DELIVERED FOUNDATIONS SUPPORTING KEA-03–05"
+Three green compact items:
+"Exact versions, lineage ancestry, branching and historical access"
+"Explicit LatestSettled selection and resolution registry"
+"Staged editing, existing validation checks and atomic local Commit"
+Then one violet status line:
+"PLANNED: normal multi-parent authoring, EU release manifests/governance and KEA compatibility analysis."
+Small note: "Delivered primitives do not establish the complete coordinated workflow."
+Footer: "Target concepts; detailed representation remains to be specified. No design change is introduced."
+Source: "KEA §§9, 12–14 · Holon Evolution and cumulative delivery baseline · December 20, 2026"
+
+ACCURACY INVARIANTS:
+- A/B/C identify which holons; A3/A5/B7/C2 identify their exact versions.
+- Rx and Ry identify releases of the SAME EU. These release identifiers are not holon A's version numbers.
+- Rx manifest is A3, B7, C2. Candidate/final Ry manifest is A5, B7, C2.
+- A5 has both A4a and A4b as predecessors. New release Ry does not alter Rx or its manifest.
+- No domain-example labels from earlier drafts. No working-composition/configuration identifiers to distract from release/manifest semantics.
+- Keep mutable staged candidate, published exact member versions, candidate manifest and approved EU release distinct.
+- Existing validation is not the whole planned compatibility analysis or future release-wide assessment.
+- Analysis informs approval; it does not create or authorize releases automatically.
+- No automatic propagation to dependents, no historical overwrites, no new retraction rule, no completion percentage, no all-capabilities-delivered claim.
+- Use legible wording and exact table entries. Increase vertical space rather than reducing text to tiny type.

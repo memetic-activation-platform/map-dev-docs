@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1820" viewBox="0 0 2400 1820" role="img" aria-labelledby="title desc">
+<title id="title">Holon Evolution delivery, December 20, 2026</title>
+<desc id="desc">IE1 and IE2 are delivered in the supported unaffiliated scope. IE3, IE4 and IE5 are partial. Two of five named increments are complete, 40 percent. Selected prerequisites 834 and 892 are separately delivered. Partial delivery earns no completion credit. Ordinary navigation activation remains pending.</desc>
+<rect width="2400" height="1820" fill="white"/>
+<text x="72" y="75.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">MAP / HOLON EVOLUTION DELIVERY</text>
+<text x="72" y="183.84" font-family="Arial, sans-serif" font-size="76" font-weight="400" fill="#172e3a">Holon Evolution delivery</text>
+<text x="72" y="246.04" font-family="Arial, sans-serif" font-size="31" font-weight="400" fill="#566b7c">Cumulative review: December 20, 2026 · Equal weight per named unit · Partial delivery earns no completion credit</text>
+<rect x="72.0" y="300" width="730.6666666666666" height="425" rx="25" fill="#f0f4f7"/>
+<text x="107.0" y="369.92" font-family="Arial, sans-serif" font-size="38" font-weight="400" fill="#172e3a">Resolution foundations</text>
+<text x="107.0" y="501.4" font-family="Arial, sans-serif" font-size="110" font-weight="400" fill="#172e3a">100.0%</text>
+<text x="107.0" y="571.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">2 of 2 increments fully delivered</text>
+<rect x="107.0" y="608" width="660.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="107.0" y="608" width="660.6666666666666" height="23" rx="0" fill="#167e72"/>
+<text x="107.0" y="672.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">2 delivered · 0 partial · 0 missing</text>
+<text x="78.0" y="772.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">IE1–IE2 · explicit unaffiliated resolution</text>
+<text x="78.0" y="809.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Delivered through #896 / PR #904</text>
+<rect x="834.6666666666666" y="300" width="730.6666666666666" height="425" rx="25" fill="#f0f4f7"/>
+<text x="869.6666666666666" y="369.92" font-family="Arial, sans-serif" font-size="38" font-weight="400" fill="#172e3a">Navigation &amp; activation</text>
+<text x="869.6666666666666" y="501.4" font-family="Arial, sans-serif" font-size="110" font-weight="400" fill="#172e3a">0.0%</text>
+<text x="869.6666666666666" y="571.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">0 of 3 increments fully delivered</text>
+<rect x="869.6666666666666" y="608" width="660.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="869.6666666666666" y="608" width="660.6666666666666" height="23" rx="0" fill="#c18b30"/>
+<text x="869.6666666666666" y="672.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">0 delivered · 3 partial · 0 missing</text>
+<text x="840.6666666666666" y="772.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">IE3–IE5 · coordinated integration</text>
+<text x="840.6666666666666" y="809.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Partial foundations; #897 / #898 remain open</text>
+<rect x="1597.3333333333333" y="300" width="730.6666666666666" height="425" rx="25" fill="#f0f4f7"/>
+<text x="1632.3333333333333" y="369.92" font-family="Arial, sans-serif" font-size="38" font-weight="400" fill="#172e3a">Selected prerequisites</text>
+<text x="1632.3333333333333" y="501.4" font-family="Arial, sans-serif" font-size="110" font-weight="400" fill="#172e3a">100.0%</text>
+<text x="1632.3333333333333" y="571.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">2 of 2 work units fully delivered</text>
+<rect x="1632.3333333333333" y="608" width="660.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="1632.3333333333333" y="608" width="660.6666666666666" height="23" rx="0" fill="#167e72"/>
+<text x="1632.3333333333333" y="672.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">2 delivered · 0 partial · 0 missing</text>
+<text x="1603.3333333333333" y="772.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#834 / #892 · shared enabling work</text>
+<text x="1603.3333333333333" y="809.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Delivered through PRs #910 / #905</text>
+<text x="72" y="897.72" font-family="Arial, sans-serif" font-size="33" font-weight="400" fill="#172e3a">Named delivery increments complete</text>
+<rect x="1070" y="874" width="755" height="24" rx="0" fill="#dce5eb"/>
+<rect x="1070" y="874" width="302.0" height="24" rx="0" fill="#167e72"/>
+<rect x="1372.0" y="874" width="453.0" height="24" rx="0" fill="#c18b30"/>
+<text x="1900" y="898.12" font-family="Arial, sans-serif" font-size="43" font-weight="400" fill="#172e3a">2 / 5 · 40.0%</text>
+<text x="72" y="950.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#566b7c">IE1–IE5 only · Prerequisites are separate · Named-unit completion is not effort or total KEA completion</text>
+<text x="72" y="1050.32" font-family="Arial, sans-serif" font-size="48" font-weight="400" fill="#172e3a">Foundation ≠ integration ≠ activation</text>
+<rect x="72" y="1110" width="8" height="52" rx="3" fill="#167e72"/>
+<text x="104" y="1131.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE1  LatestSettled &amp; independent registry</text>
+<text x="1130" y="1131.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#904 · resolver, affiliation boundary and registry</text>
+<a href="https://github.com/evomimic/map-holons/issues/896">
+<text x="2180" y="1131.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#167e72">Delivered</text>
+</a>
+<rect x="72" y="1199" width="8" height="52" rx="3" fill="#167e72"/>
+<text x="104" y="1220.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE2  Standalone LineageReference</text>
+<text x="1130" y="1220.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#904 · explicit resolution returns pinned exact references</text>
+<a href="https://github.com/evomimic/map-holons/issues/896">
+<text x="2180" y="1220.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#167e72">Delivered</text>
+</a>
+<rect x="72" y="1288" width="8" height="52" rx="3" fill="#c18b30"/>
+<text x="104" y="1309.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE3  Hybrid metadata &amp; inverse projection</text>
+<text x="1130" y="1309.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#897 / #898 · compact metadata and adapter pending</text>
+<a href="https://github.com/evomimic/map-holons/issues/897">
+<text x="2180" y="1309.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#986813">Partial</text>
+</a>
+<rect x="72" y="1377" width="8" height="52" rx="3" fill="#c18b30"/>
+<text x="104" y="1398.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE4  Query/key &amp; host–guest integration</text>
+<text x="1130" y="1398.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#898 · explicit resolver transport exists; consumers pending</text>
+<a href="https://github.com/evomimic/map-holons/issues/898">
+<text x="2180" y="1398.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#986813">Partial</text>
+</a>
+<rect x="72" y="1466" width="8" height="52" rx="3" fill="#c18b30"/>
+<text x="104" y="1487.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE5  Hybrid declarations &amp; coordinated activation</text>
+<text x="1130" y="1487.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#897 / #898 · declaration changes exist; cutover pending</text>
+<a href="https://github.com/evomimic/map-holons/issues/897">
+<text x="2180" y="1487.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#986813">Partial</text>
+</a>
+<text x="72" y="1610.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">Ordinary lineage-aware navigation</text>
+<text x="1130" y="1610.88" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#986813">Pending · #898</text>
+<text x="72" y="1688.84" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#566b7c">Source: Holon Evolution Implementation Plan · IE1–IE5 · PRs #904, #905, #910 · Runtime: d7bc24d2</text>
+<text x="72" y="1731.84" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#566b7c">Supported unaffiliated scope · Selected prerequisites are not an exhaustive dependency list · No new runtime test run</text>
+<text x="72" y="1774.84" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#566b7c">Existing design baseline retained · Broader EU/release/adoption capabilities are outside these increment percentages</text>
+</svg>

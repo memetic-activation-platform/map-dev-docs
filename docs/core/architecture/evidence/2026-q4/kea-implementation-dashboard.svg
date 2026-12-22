@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2540" viewBox="0 0 2400 2540" role="img" aria-labelledby="title desc">
+<title id="title">KEA implementation — Holon Evolution delivery in context</title>
+<desc id="desc">The quantified track is KEA-01 Holon Evolution: IE1 and IE2 delivered, IE3 through IE5 partial, 2 of 5 increments complete. Two selected prerequisites are separately delivered. Broader coordinated knowledge evolution capabilities KEA-02 through KEA-07 remain planned, with publication substrate delivered. There is no overall KEA completion percentage.</desc>
+<rect width="2400" height="2540" fill="white"/>
+<text x="72" y="75.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">MAP / KNOWLEDGE EVOLUTION ARCHITECTURE</text>
+<text x="72" y="182.2" font-family="Arial, sans-serif" font-size="80" font-weight="400" fill="#172e3a">KEA implementation</text>
+<text x="72" y="245.2" font-family="Arial, sans-serif" font-size="30" font-weight="400" fill="#566b7c">Cumulative Q4 closeout · December 20, 2026 · From individual holons to coordinated knowledge evolution</text>
+<rect x="72" y="290" width="2256" height="143" rx="20" fill="#f0f4f7"/>
+<rect x="72" y="290" width="9" height="143" rx="3" fill="#167e72"/>
+<text x="105" y="346.92" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#172e3a">KEA-01 / Holon Evolution</text>
+<text x="105" y="395.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">Independent versioning and resolution</text>
+<text x="1110" y="338.52" font-family="Arial, sans-serif" font-size="28" font-weight="700" fill="#172e3a">The percentages below measure this implementation plan only.</text>
+<text x="1110" y="385.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#566b7c">Coordinated Evolutionary Units, knowledge artifacts, releases and pull-based adoption extend</text>
+<text x="1110" y="421.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#566b7c">beyond this plan.</text>
+<rect x="72.0" y="480" width="730.6666666666666" height="425" rx="25" fill="#f0f4f7"/>
+<text x="107.0" y="549.92" font-family="Arial, sans-serif" font-size="38" font-weight="400" fill="#172e3a">Resolution foundations</text>
+<text x="107.0" y="681.4" font-family="Arial, sans-serif" font-size="110" font-weight="400" fill="#172e3a">100.0%</text>
+<text x="107.0" y="751.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">2 of 2 increments fully delivered</text>
+<rect x="107.0" y="788" width="660.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="107.0" y="788" width="660.6666666666666" height="23" rx="0" fill="#167e72"/>
+<text x="107.0" y="852.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">2 delivered · 0 partial · 0 missing</text>
+<text x="78.0" y="952.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">IE1–IE2 · explicit unaffiliated resolution</text>
+<text x="78.0" y="989.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Delivered through #896 / PR #904</text>
+<rect x="834.6666666666666" y="480" width="730.6666666666666" height="425" rx="25" fill="#f0f4f7"/>
+<text x="869.6666666666666" y="549.92" font-family="Arial, sans-serif" font-size="38" font-weight="400" fill="#172e3a">Navigation &amp; activation</text>
+<text x="869.6666666666666" y="681.4" font-family="Arial, sans-serif" font-size="110" font-weight="400" fill="#172e3a">0.0%</text>
+<text x="869.6666666666666" y="751.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">0 of 3 increments fully delivered</text>
+<rect x="869.6666666666666" y="788" width="660.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="869.6666666666666" y="788" width="660.6666666666666" height="23" rx="0" fill="#c18b30"/>
+<text x="869.6666666666666" y="852.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">0 delivered · 3 partial · 0 missing</text>
+<text x="840.6666666666666" y="952.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">IE3–IE5 · coordinated integration</text>
+<text x="840.6666666666666" y="989.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Partial foundations; #897 / #898 remain open</text>
+<rect x="1597.3333333333333" y="480" width="730.6666666666666" height="425" rx="25" fill="#f0f4f7"/>
+<text x="1632.3333333333333" y="549.92" font-family="Arial, sans-serif" font-size="38" font-weight="400" fill="#172e3a">Selected prerequisites</text>
+<text x="1632.3333333333333" y="681.4" font-family="Arial, sans-serif" font-size="110" font-weight="400" fill="#172e3a">100.0%</text>
+<text x="1632.3333333333333" y="751.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">2 of 2 work units fully delivered</text>
+<rect x="1632.3333333333333" y="788" width="660.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="1632.3333333333333" y="788" width="660.6666666666666" height="23" rx="0" fill="#167e72"/>
+<text x="1632.3333333333333" y="852.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">2 delivered · 0 partial · 0 missing</text>
+<text x="1603.3333333333333" y="952.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#834 / #892 · shared enabling work</text>
+<text x="1603.3333333333333" y="989.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Delivered through PRs #910 / #905</text>
+<text x="72" y="1077.72" font-family="Arial, sans-serif" font-size="33" font-weight="400" fill="#172e3a">Holon Evolution increments complete</text>
+<rect x="1070" y="1054" width="755" height="24" rx="0" fill="#dce5eb"/>
+<rect x="1070" y="1054" width="302.0" height="24" rx="0" fill="#167e72"/>
+<rect x="1372.0" y="1054" width="453.0" height="24" rx="0" fill="#c18b30"/>
+<text x="1900" y="1078.12" font-family="Arial, sans-serif" font-size="43" font-weight="400" fill="#172e3a">2 / 5 · 40.0%</text>
+<text x="72" y="1130.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#566b7c">IE1–IE5 only · Not effort-weighted · Prerequisites are separate · No overall KEA completion percentage</text>
+<text x="72" y="1225.28" font-family="Arial, sans-serif" font-size="42" font-weight="400" fill="#172e3a">Explicit resolution is delivered; ordinary navigation integration remains incomplete.</text>
+<rect x="72" y="1290" width="8" height="52" rx="3" fill="#167e72"/>
+<text x="104" y="1311.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE1  LatestSettled &amp; independent registry</text>
+<text x="1130" y="1311.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#904 · resolver, affiliation boundary and registry</text>
+<a href="https://github.com/evomimic/map-holons/issues/896">
+<text x="2180" y="1311.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#167e72">Delivered</text>
+</a>
+<rect x="72" y="1379" width="8" height="52" rx="3" fill="#167e72"/>
+<text x="104" y="1400.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE2  Standalone LineageReference</text>
+<text x="1130" y="1400.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#904 · explicit resolution returns pinned exact references</text>
+<a href="https://github.com/evomimic/map-holons/issues/896">
+<text x="2180" y="1400.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#167e72">Delivered</text>
+</a>
+<rect x="72" y="1468" width="8" height="52" rx="3" fill="#c18b30"/>
+<text x="104" y="1489.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE3  Hybrid metadata &amp; inverse projection</text>
+<text x="1130" y="1489.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#897 / #898 · compact metadata and adapter pending</text>
+<a href="https://github.com/evomimic/map-holons/issues/897">
+<text x="2180" y="1489.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#986813">Partial</text>
+</a>
+<rect x="72" y="1557" width="8" height="52" rx="3" fill="#c18b30"/>
+<text x="104" y="1578.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE4  Query/key &amp; host–guest integration</text>
+<text x="1130" y="1578.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#898 · explicit resolver transport exists; consumers pending</text>
+<a href="https://github.com/evomimic/map-holons/issues/898">
+<text x="2180" y="1578.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#986813">Partial</text>
+</a>
+<rect x="72" y="1646" width="8" height="52" rx="3" fill="#c18b30"/>
+<text x="104" y="1667.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">IE5  Hybrid declarations &amp; coordinated activation</text>
+<text x="1130" y="1667.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">#897 / #898 · declaration changes exist; cutover pending</text>
+<a href="https://github.com/evomimic/map-holons/issues/897">
+<text x="2180" y="1667.04" font-family="Arial, sans-serif" font-size="31" font-weight="700" fill="#986813">Partial</text>
+</a>
+<text x="72" y="1790.88" font-family="Arial, sans-serif" font-size="32" font-weight="400" fill="#172e3a">Ordinary lineage-aware navigation</text>
+<text x="1130" y="1790.88" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#986813">Pending · #898</text>
+<text x="72" y="1907.8" font-family="Arial, sans-serif" font-size="45" font-weight="400" fill="#172e3a">Beyond Holon Evolution: coordinated knowledge evolution</text>
+<text x="72" y="1953.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">EU configuration materialization and the broader capabilities below remain planned; reusable substrate already exists.</text>
+<rect x="72.0" y="1993" width="730.6666666666666" height="146" rx="15" fill="#f3f0f6"/>
+<text x="95.0" y="2037.36" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#65527d">KEA-02  Knowledge artifact composition</text>
+<text x="95.0" y="2081.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">Stewardship anchors, exact working compositions and</text>
+<text x="95.0" y="2117.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">nested artifacts.</text>
+<rect x="834.6666666666666" y="1993" width="730.6666666666666" height="146" rx="15" fill="#f3f0f6"/>
+<text x="857.6666666666666" y="2037.36" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#65527d">KEA-03  Merge &amp; reconciliation</text>
+<text x="857.6666666666666" y="2081.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">Multi-parent authoring, content merging and</text>
+<text x="857.6666666666666" y="2117.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">conflict-resolution tools.</text>
+<rect x="1597.3333333333333" y="1993" width="730.6666666666666" height="146" rx="15" fill="#f3f0f6"/>
+<text x="1620.3333333333333" y="2037.36" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#65527d">KEA-04  Publication &amp; release</text>
+<text x="1620.3333333333333" y="2081.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">Atomic publication exists; artifact release governance</text>
+<text x="1620.3333333333333" y="2117.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">remains planned.</text>
+<rect x="72.0" y="2161" width="730.6666666666666" height="146" rx="15" fill="#f3f0f6"/>
+<text x="95.0" y="2205.36" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#65527d">KEA-05  Compatibility &amp; evolution analysis</text>
+<text x="95.0" y="2249.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">Change impact, migrations and dependent-relative</text>
+<text x="95.0" y="2285.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">compatibility.</text>
+<rect x="834.6666666666666" y="2161" width="730.6666666666666" height="146" rx="15" fill="#f3f0f6"/>
+<text x="857.6666666666666" y="2205.36" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#65527d">KEA-06  Dependency &amp; adoption</text>
+<text x="857.6666666666666" y="2249.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">Explicit pull-based adoption into new dependent</text>
+<text x="857.6666666666666" y="2285.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">versions.</text>
+<rect x="1597.3333333333333" y="2161" width="730.6666666666666" height="146" rx="15" fill="#f3f0f6"/>
+<text x="1620.3333333333333" y="2205.36" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#65527d">KEA-07  Knowledge mappings &amp; commoning</text>
+<text x="1620.3333333333333" y="2249.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">Versioned correspondences between independently</text>
+<text x="1620.3333333333333" y="2285.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#172e3a">evolving meanings.</text>
+<text x="72" y="2372.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#566b7c">Broader KEA capabilities are outside the five-increment denominator; family labels do not prescribe a delivery sequence.</text>
+<text x="72" y="2431.84" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#566b7c">Sources: KEA framework §17 · Holon Evolution Implementation Plan · PRs #904 / #905 / #910 · map-holons d7bc24d2</text>
+<text x="72" y="2481.84" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#566b7c">Supported unaffiliated resolution scope · Existing design retained · Historical verification evidence; no new runtime test run</text>
+</svg>
