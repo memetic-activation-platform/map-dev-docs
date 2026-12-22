@@ -17,12 +17,13 @@ this archive adds no implementation delivery or test result.
 
 ## Terms and concepts infographic
 
-[DAHN — how the terms connect, revision 2 (PNG)](dahn-terms-and-concepts-v2.png) explains MDS,
+[DAHN — how the terms connect, revision 3 (PNG)](dahn-terms-and-concepts-v3.png) explains MDS,
 Design Tokens, Themes, the seven Visualizer kinds, Slots and recursive
 composition, plus Subject, Operator, Binding, Occurrence, Preference and Usage.
-See [revision 2 design notes](dahn-terms-and-concepts-v2-notes.md) and the
-[exact built-in edit prompt](dahn-terms-and-concepts-v2-prompt.txt). The original
-draft is preserved. These are design concepts rather than delivery status.
+Revision 3 adds Human Agent–Selector authority and governed salience/affinity
+feedback and opens Section 4 of the design. See the
+[design notes and exact prompt set](dahn-terms-and-concepts-v3-notes.md).
+Earlier revisions are preserved. These are design concepts rather than delivery status.
 
 ## Selection and composition algorithm infographic
 

@@ -1,4 +1,4 @@
-# DAHN Design Specification v2.23
+# DAHN Design Specification v2.24
 
 ## Status
 
@@ -9,6 +9,15 @@ This version re-baselines the DAHN design around the architecture that has emerg
 It supersedes the Phase-0-specific visualizer selection, canvas, affordance hierarchy, and dynamic-loading models in v1.4 while preserving still-valid MAP/DAHN boundary decisions.
 
 ## Change Log
+
+### v2.24
+
+- introduces Section 4 with a concept map connecting presentation vocabulary,
+  recursive composition, Human Agent agency and governed adaptive feedback;
+- aligns the overview's kind, Operator, binding, occurrence, preference and Usage
+  vocabulary with the detailed contracts;
+- adds cross-references and clarifies that feedback informs default preparation
+  and requested reconsideration without silently replacing established presentations.
 
 ### v2.23
 
@@ -435,19 +444,31 @@ Compression, overflow, scanning, maximization, and other projection changes do n
 
 # 4. Design Concept
 
+![DAHN concepts: shared presentation vocabulary, Visualizer kinds, recursive composition, Human Agent agency, Rust selection, and salience/affinity feedback.](evidence/2026-q4/dahn-terms-and-concepts-v3.png)
+
+[Open the full-size concept map](evidence/2026-q4/dahn-terms-and-concepts-v3.png).
+The figure summarizes the intended design; the linked contracts below define its
+precise semantics.
+
 DAHN realizes experiences through recursive, contract-based composition rather
 than through a centrally prescribed presentation hierarchy.
 
 > **DAHN specifies the grammar of composition. Visualizers specify the grammar
 > of experience.**
 
-![DAHN composition, data coupling, and agent-driven selection](../media/dahn-composition-authority.svg)
+### Vocabulary at a glance
 
-This diagram is illustrative. Every demanded slot is resolved under DAHN selection authority, including by established binding reuse;
-subject applicability, accepted types, context and policy jointly constrain that
-selection. VisualizerUsage records agent-relative use/configuration, not slot
-fulfillment or a running occurrence’s state. Exact holonic participation and
-presentation-action representation remain open.
+| Concept | Meaning and detailed authority |
+| --- | --- |
+| **DesignToken, MetaDesignSystem (MDS), Theme** | A token is a named, typed presentation role. An MDS defines a guaranteed token vocabulary; a Theme supplies exactly one typed value for every token in its one MDS, and no others. A Visualizer consumes tokens rather than depending on an MDS identity; its required set must be a subset of the effective MDS vocabulary. See [§45](#45-design-tokens-meta-design-systems-and-theme-ownership). |
+| **Visualizer and implementation** | A Visualizer is a semantic MAP Holon describing a presentation capability; its executable implementation is a separate realization. See [§9](#9-visualizer-model) and [selection versus realization](#selection-and-executable-realization). |
+| **VisualizerKind** | Canvas, Node, Collection, Structure, PropertyMap, Value and Action classify invariant semantic subject shapes, independently of layout. The Slot's required kind and the Visualizer's governing kind must agree; accepted types, applicability and other contracts still apply. This vocabulary is distinct from the descriptor kernel's TypeKind. See [§10](#10-visualizerkind). |
+| **VisualizerSlot and subject** | An owner-defined substitution boundary specifies a role, required kind, accepted Visualizer types, required participation, subject binding and context. The subject is the semantic input presented at that boundary. See [§11](#11-visualizerslot) and [§4.4](#44-subjects-and-map-data). |
+| **Visualizer Operator** | A schema-described callable contract: a Slot requires Operators, a candidate offers them, and its materialized implementation exposes the corresponding callable bindings. See [Operators and Operations](#visualizer-operators-and-operations). |
+| **Binding and occurrence** | A binding associates the actual Slot/subject/context with the selected Visualizer and effective configuration. An occurrence is a live presentation with independent interaction state. Compatible binding reuse does not merge occurrences or require fresh discovery. See [§14.5](#145-recursive-selection) and [state ownership](#1453-matching-context-and-state-ownership). |
+| **VisualizerPreference and VisualizerUsage** | A preference remembers a Visualizer choice; an optional Usage retains personal configuration. Neither is a live occurrence, and the selected Visualizer fulfills the Slot. Automatic defaults require no durable Usage. See [§11.1](#111-visualizerusage) and [general preferences](#general-visualizerpreference). |
+| **Human Agent and DAHN Selector** | The Agent controls choices, configuration and adaptive settings. The Rust-owned Selection Service resolves compatible choices or reuses established answers under those settings and the applicable contracts. See [§4.5](#45-selector-functions), [§4.6](#46-agent-agency-and-personalization) and [§14](#14-dahn-visualizer-selection-service). |
+| **Salience and affinity** | Salience expresses contextual importance; affinity expresses meaningful association or preference. Permitted interaction evidence can inform defaults and agent-requested reconsideration. Collective signals remain advisory and governed by contribution settings; feedback does not silently replace an established presentation. See [§4.8](#48-adaptive-human-experience) and [interaction reporting](#148-adaptive-interaction-reporting). |
 
 ## 4.1 Experience Composition and Data Coupling
 
@@ -464,6 +485,16 @@ over different subjects. A Path Inspector, for example, may realize rooted
 navigation over any compatible Holon; Space Navigator is responsible for
 binding its rooted-navigation role specifically to the local `HolonSpace`.
 
+![DAHN composition, data coupling, and agent-driven selection](../media/dahn-composition-authority.svg)
+
+This focused diagram illustrates experience/data coupling and distributed design
+authority. Every demanded Slot resolves under the shared Selection Service,
+including through established binding reuse. Subject applicability, accepted
+types, context and policy jointly constrain that resolution. A personal Usage
+retains configuration; it neither fulfills the Slot nor represents an occurrence.
+The [Slot](#11-visualizerslot) and [Operator](#visualizer-operators-and-operations)
+contracts define participation in detail.
+
 ## 4.2 VisualizerSlots as Composition Boundaries
 
 A `VisualizerSlot` is a point of substitutability in the compositional
@@ -476,6 +507,12 @@ A slot:
 - binds the subject or subjects to be visualized;
 - carries applicable context, constraints, and configuration inputs; and
 - establishes an interaction point with a DAHN Selector Function.
+
+The Slot declares a required [VisualizerKind](#10-visualizerkind); accepted
+Visualizer types refine participation within that kind. Required/offered
+[Operators](#visualizer-operators-and-operations) state callable participation
+obligations. Kind agreement or a matching type name alone does not establish
+fulfillment of the complete contract.
 
 The owner of a slot is authoritative over the requirements at that boundary,
 but not over the internal experiential grammar of the Visualizer selected to
@@ -570,31 +607,22 @@ provides the broader motivation; staged delivery does not defer the target rule.
 
 Conceptually:
 
-    Visualizer
-        |
-        | defines child
-        v
-    VisualizerSlot
-        |
-        | specifies
-        v
-    VisualizerSlot Contract
-        ^
-        | fulfills
-        |
-    Visualizer
-        ^
-        | optionally personalized through
-        |
-    VisualizerUsage
-        ^
-        | belongs to
-        |
-    Agent
+    Composition owner (Dancer or Visualizer)
+        -> VisualizerSlot: subject + required contract
+            -> selected Visualizer: fulfills the contract
+                -> optional child VisualizerSlots
 
-A Visualizer fulfills a VisualizerSlot contract. `VisualizerUsage` does not
-fulfill the slot; it records retained personal choice/configuration for a
-Visualizer that does. Automatic default rendering requires no personal Usage.
+A Visualizer fulfills a VisualizerSlot contract. A `VisualizerPreference`
+remembers a choice of Visualizer and may refer to a `VisualizerUsage` for retained
+personal configuration. The Usage does not fulfill the Slot or represent a live
+occurrence. Automatic default rendering requires no durable personal Usage.
+See [§11.1](#111-visualizerusage).
+
+The selected semantic Visualizer, its executable implementation, the binding and
+the resulting live occurrence have distinct identities and responsibilities.
+Sharing a compatible binding or configuration does not share an occurrence's
+navigation, focus, editing or expansion state. See [matching context and state
+ownership](#1453-matching-context-and-state-ownership).
 
 A Visualizer can therefore simultaneously:
 
@@ -629,13 +657,16 @@ Every VisualizerSlot establishes a selection boundary. That boundary may be
 satisfied by reuse of a valid prepared binding; it does not require fresh
 candidate discovery for each occurrence.
 
-Initial rendering aims to reduce both selection cost and selection count. Rust
-first resolves indexed personal choices and established compatible bindings;
-only unresolved contexts require candidate discovery and selection. Eligibility
-validation, personal configuration resolution, implementation materialization,
-and occurrence creation/mounting remain separate operations. Combining requests
-into fewer SDK calls or saving personal state in background batches does not by
-itself eliminate candidate search or ranking.
+Ordinary presentation reuses an established answer covering its request under
+[§14.5](#145-recursive-selection). New demand outside that scope or agent-requested
+reconsideration resolves personal choice, compatible defaults and, where needed,
+localized discovery under the [selection policy](#1452-reuse-and-personal-preference).
+The shared Rust authority owns this resolution throughout recursive composition.
+
+Eligibility validation, personal configuration resolution, implementation
+materialization and live occurrence creation/mounting remain distinct operations.
+Reducing SDK calls or batching personal saves does not by itself eliminate
+candidate search or ranking. Established-decision reuse does.
 
 A DAHN Selector Function resolves that boundary by authorizing an available
 Visualizer that fulfills the slot contract and is applicable to the bound
@@ -647,9 +678,9 @@ Selection may consider, among other inputs:
 - subject identity, type, and topology;
 - available Visualizers and their declared applicability;
 - agent preferences;
-- prior VisualizerUsage;
+- effective configuration, including an optional VisualizerUsage;
 - environment and form factor;
-- theme and Meta-Design-System compatibility;
+- [Theme/MDS token compatibility](#452-meta-design-system-contract);
 - security and execution constraints.
 
 The Selector determines **which** Visualizer fulfills the role. The selected
@@ -664,16 +695,22 @@ An agent may:
 
 - establish preferences that influence selection;
 - configure a selected Visualizer through its `VisualizerUsage`;
-- override a Selector choice and choose another conforming Visualizer;
+- explicitly choose another conforming Visualizer through the Selection Service;
 - save configurations or presets; and
 - provide usage history from which subsequent preferences may be derived.
 
-`VisualizerUsage` records this agent-relative relationship with a Visualizer,
-including selection, configuration, state, and outcomes as appropriate.
+A [VisualizerPreference](#general-visualizerpreference) records remembered
+choice; an optional [VisualizerUsage](#111-visualizerusage) retains personal
+configuration. Live presentation state belongs to the occurrence. Temporary
+choices, durable preferences, pins and inferred interaction evidence retain
+their distinct scope, lifecycle and authority.
 
-Prior usage may influence subsequent selection both for the individual agent
-and, subject to applicable governance and privacy constraints, through
-aggregate preferences derived across agents.
+Permitted interaction evidence may inform later personal selection and, under
+applicable contribution settings and Agent Space governance, aggregate signals
+across agents. Configuration storage alone does not establish consent to
+collective contribution. The [adaptive policy](#48-adaptive-human-experience)
+and [interaction reporting](#148-adaptive-interaction-reporting) contracts govern
+how evidence is interpreted and used.
 
 ## 4.7 Recursive Composition and Distributed Design Authority
 
@@ -710,6 +747,14 @@ This yields the central authority rule:
 ---
 
 ## 4.8 Adaptive Human Experience
+
+The opening concept map's feedback path connects meaningful interaction evidence
+to the Rust-owned policy that informs default preparation and agent-requested
+reconsideration. It does not authorize automatic replacement of an established
+presentation, waive eligibility or a protected choice, or turn learned association
+evidence into an authored semantic relationship. The distinctions below govern
+that path; [interaction reporting](#148-adaptive-interaction-reporting) defines
+the shared evidence boundary.
 
 ### Dimensions and evolving context
 

@@ -10,17 +10,19 @@ enough promise to continue that experience. Preserve the foundation and findings
 
 ## Terms and concepts
 
-![DAHN — how the terms connect](evidence/2026-q4/dahn-terms-and-concepts-v2.png)
+![DAHN — how the terms connect](evidence/2026-q4/dahn-terms-and-concepts-v3.png)
 
-[Download PNG](evidence/2026-q4/dahn-terms-and-concepts-v2.png) ·
-[Design grounding and generation prompt](evidence/2026-q4/dahn-terms-and-concepts-v2-notes.md).
+[Download PNG](evidence/2026-q4/dahn-terms-and-concepts-v3.png) ·
+[Design grounding and generation prompt](evidence/2026-q4/dahn-terms-and-concepts-v3-notes.md).
 
 The MDS defines a guaranteed token vocabulary; a Theme supplies its values, and
 Visualizers declare the tokens they consume. VisualizerKind describes the
 semantic shape each presentation handles; the Slot and candidate kinds must
 agree. Slots provide independently substitutable composition boundaries. Binding,
-occurrence, Operator, preference and configuration remain distinct concepts. This illustration explains design concepts,
-not the completion of their implementation.
+occurrence, Operator, preference and configuration remain distinct concepts.
+Human Agent choices and governed salience/affinity feedback inform the Selector;
+feedback does not silently replace an established presentation. This illustration
+explains design concepts, not the completion of their implementation.
 
 ## Selection and recursive composition
 
