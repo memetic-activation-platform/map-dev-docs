@@ -1,0 +1,5 @@
+Make ONE SMALL CONTROL-FLOW FIX to this infographic. Preserve every existing box, all text, all current arrows, layout, color, typography and dimensions exactly as far as possible.
+
+The violet “Reuse captured binding — no re-ranking” box in the upper-right of Band 1 currently has no outgoing connection. ADD a single clearly directed violet connector FROM that reuse box TO the “RETAINED BINDING” box at the right of Band 2. Route it down the far right margin inside the diagram frame, with its arrowhead entering the top or upper-right of RETAINED BINDING. Label the connector “reuse” if helpful, but avoid clutter. This must show that both reuse and a newly eligible choice reach the same retained binding output and proceed to recursive composition.
+
+Do not change or remove the existing green “Eligible choice” success path, the two terminal red STOP boxes, the RETAINED BINDING → Selected Visualizer connection, the A child-request continuation connectors, or the binding-results handoff to realization. Do not connect any error or deferred branch to a success path. This is only a small missing reuse connector, not a redesign.

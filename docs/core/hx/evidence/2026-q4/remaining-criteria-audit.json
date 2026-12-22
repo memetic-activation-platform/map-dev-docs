@@ -1,0 +1,1758 @@
+{
+  "date": "2026-12-21",
+  "scope": "All 106 previously unverified criteria; no re-audit of inherited baseline-met criteria is implied.",
+  "method": "Each requirement is classified against its own statement. A concrete shared-runtime semantic/ownership predicate can be met before its Navigator control exists. A criterion requiring an editor, gesture, state presentation or Dancer action is not completed merely because an SDK operation exists. Negative constraints on absent workflows are not passed vacuously.",
+  "local_commit": "bdad4e15aa4733ac57a2ae642b7107d787bbc15a",
+  "verification": {
+    "web": {
+      "files_passed": 73,
+      "files_skipped": 1,
+      "tests_passed": 569,
+      "tests_skipped": 1,
+      "seconds": 18.3,
+      "boundary": "Local jsdom and packaged Visualizer artifacts"
+    },
+    "sdk": {
+      "files_passed": 30,
+      "tests_passed": 424,
+      "seconds": 0.414,
+      "boundary": "SDK command/transport/contract tests with fixtures and mocks"
+    },
+    "runtime": "Bundled arm64 Node; system default is x64 and installed esbuild is darwin-arm64. No dependency changes.",
+    "native": "Rust production and existing unit-test sources inspected; no fresh Rust build or conductor run. No comprehensive main-branch test run."
+  },
+  "source_manifest": "remaining-criteria-source-manifest.json",
+  "criteria": [
+    {
+      "id": "SN-21-AC1",
+      "slice": "21",
+      "text": "Generic Node presentation does not assume descriptor declaration order is always presentation order.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "The Node classifier explicitly preserves descriptor order. No separate property/rail/tab/action presentation-ranking policy is supplied to the generic Node.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/composition.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-21-AC2",
+      "slice": "21",
+      "text": "Rust can return explicit ordering.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Rust returns composition/binding arrays and exposes salience-override relationships, but these are not an implemented explicit adaptive presentation-order result for the listed Node regions.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/composition.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-21-AC3",
+      "slice": "21",
+      "text": "TypeScript respects that ordering.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "TypeScript preserves supplied composition and descriptor order; an independent Rust-authored presentation-order contract is not integrated.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/composition.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-22-AC1",
+      "slice": "22",
+      "text": "UI reorders without waiting for an IPC round trip.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No interactive local reorder handler is exposed for properties, collection tabs or singular rail entries. Table column sorting is a different operation.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-22-AC2",
+      "slice": "22",
+      "text": "A semantic adaptive event reaches Rust.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Successful Visualizer-use/choice reporting reaches Rust, but there is no reorder gesture producer or corresponding Node-order reporting path.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-22-AC3",
+      "slice": "22",
+      "text": "Local visual state reflects the person's choice.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no agent-driven ordering interaction whose new property/tab/rail order is retained locally.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-22-AC4",
+      "slice": "22",
+      "text": "Presentation code does not implement aggregate salience itself.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The active presentation path delegates semantic Visualizer choice/use to Rust. No aggregate-salience scorer is implemented in TypeScript; the semantic/presentation boundary is respected. This does not establish collective learning.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-24-AC1",
+      "slice": "24",
+      "text": "Edit is a state transition, not navigation.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "The active Node path is read-only and has no Edit state transition; inspection and navigation are not an editor.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-24-AC2",
+      "slice": "24",
+      "text": "Staged semantic state remains Rust-owned.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Writable SDK handles delegate mutations to MAP commands; TransactionContext/Nursery own staged semantic state in Rust. The missing Node editor does not move ownership into TypeScript.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-24-AC3",
+      "slice": "24",
+      "text": "Eligible scalar properties can be changed.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "SDK property writes and staged versions exist and are boundary-tested, but eligible-property scalar editors are not wired into the selected Node.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-24-AC4",
+      "slice": "24",
+      "text": "Read-only properties remain read-only.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "The current view is read-only, but selective enforcement while other eligible properties are editable is not implemented. Universal read-only rendering is not the complete editor criterion.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-24-AC5",
+      "slice": "24",
+      "text": "Navigation still works while editing.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No active Node editing state exists in which navigation-during-edit can be demonstrated.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-24-AC6",
+      "slice": "24",
+      "text": "Compression does not discard staged state.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Navigation/compression preserve occurrence identity and do not own or clear Rust staged pools. Edit-state/input preservation through compression is not integrated.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-25-AC1",
+      "slice": "25",
+      "text": "Transaction state is not inferred separately by each Node.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Nodes receive a bound transaction and share transaction-scoped SemanticWork; they do not independently infer or own semantic transaction state. Dancer transaction-status presentation remains absent.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-25-AC2",
+      "slice": "25",
+      "text": "Editing one holon causes Space Navigator transaction state to update.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no Node edit producer and corresponding Navigator transaction-status update.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-25-AC3",
+      "slice": "25",
+      "text": "Space Navigator Action Bar is the owner of transaction-scoped controls.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "The Dancer owns an action host and shared browsing transaction, but transaction-scoped Commit/Undo/Redo controls are not mounted there.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-25-AC5",
+      "slice": "25",
+      "text": "Transaction presentation is rendered through Dancer-scoped Action Visualizers rather than Canvas-specific button implementations.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "The current Dancer actions are exploration/information and appearance-save feedback; there is no transaction-status presentation through Dancer-scoped Action Visualizers.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-26-AC1",
+      "slice": "26",
+      "text": "One completed scalar edit can become one Undo step.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "ExecutionPolicy.snapshot_after and Rust ExperienceUnit snapshots support command-level undo boundaries; no completed scalar-edit UI closes one meaningful Undo step.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/request-context.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/request-context.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-26-AC2",
+      "slice": "26",
+      "text": "TypeScript determines the UX boundary.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "The request-options capability is exposed, but no Node edit lifecycle chooses the promised scalar-edit completion boundary.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/request-context.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/request-context.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-26-AC3",
+      "slice": "26",
+      "text": "Rust stores/restores semantic snapshot state.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "ClientSession and SessionReceptor persist and restore semantic snapshots in Rust. Existing Rust undo_restores_prior_state/redo_after_undo test sources assert staged-count restoration.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/request-context.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/request-context.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-26-AC4",
+      "slice": "26",
+      "text": "TypeScript does not maintain an independent semantic command history.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "TypeScript transaction builders delegate Undo/Redo to Rust and keep no separate semantic command-history implementation.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/request-context.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/request-context.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-27-AC1",
+      "slice": "27",
+      "text": "Undo affects staged MAP state, not merely UI control state.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The implemented UndoLast runtime command restores the Rust transaction workset, not just DOM state. The runtime test source undo_restores_prior_state verifies staged-count restoration; the SDK command transport test passes. Navigator activation is still missing.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/commands/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-27-AC2",
+      "slice": "27",
+      "text": "Affected Node occurrences refresh from restored semantic state.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "SemanticWork invalidation can refresh all subscribed presentations, but no Navigator Undo action invokes restoration and then coordinates visible-occurrence refresh.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/commands/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-27-AC3",
+      "slice": "27",
+      "text": "Navigation geometry remains intact.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Navigation geometry is separately owned and tested; the full Undo-to-refresh interaction has not been integrated with that geometry.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/commands/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-27-AC4",
+      "slice": "27",
+      "text": "Undo is not repeated in Node Action Bars.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The implemented Node ActionBars expose local presentation controls and supported holon Dances, with no repeated Undo control. The absent Dancer Undo action is not credited here.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/commands/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-28-AC1",
+      "slice": "28",
+      "text": "Undo followed by Redo restores the semantic staged state.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The Rust runtime has RedoLast and a redo_after_undo regression source restoring two staged objects after Undo. The SDK serializes RedoLast; a Navigator Redo control is separate missing work.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/commands/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-28-AC2",
+      "slice": "28",
+      "text": "Redo uses the Space Navigator Action Bar.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "Space Navigator has no Redo control in its action surface.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/commands/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-28-AC3",
+      "slice": "28",
+      "text": "TypeScript does not reconstruct Redo locally.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The TypeScript redoLast builder sends a transaction command and decodes the runtime result; semantic restoration is not reconstructed locally.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/internal/commands/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/commands/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-29-AC1",
+      "slice": "29",
+      "text": "Commit is not tied to one Node Visualizer.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Commit is a transaction-owned operation in MapTransaction and RuntimeSession, not an operation owned by one Node Visualizer.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-29-AC2",
+      "slice": "29",
+      "text": "One edited holon can be successfully committed.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Staged updates and transaction Commit exist at the SDK/runtime boundary; a Node editor plus Navigator Commit interaction for an edited existing holon is not delivered.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-29-AC3",
+      "slice": "29",
+      "text": "Failed Commit does not discard staged state.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Current main retains host work for rejection/verified abort/uncertainty under its differentiated lifecycle. This audit does not establish a generic Navigator failed-Commit interaction, recovery presentation and preservation across all outcomes.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-29-AC4",
+      "slice": "29",
+      "text": "Successful Commit refreshes committed values.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Invalidation/subscription machinery exists, and the loader refreshes after publication. Generic Navigator Commit-to-value refresh across edited Nodes is not wired.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-29-AC5",
+      "slice": "29",
+      "text": "Continuous preservation remains distinct from explicit Commit.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Per-command recovery persistence/checkpointing is a separate Rust session operation from explicit transaction Commit. The implemented code does not equate the two.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/holons_client/src/client_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-30-AC1",
+      "slice": "30",
+      "text": "A and B can both be staged concurrently.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "One Rust transaction Nursery holds multiple staged holons. Existing runtime test sources stage A and B together, and SDK staging calls retain the same transaction identity; two visible editors remain missing.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-30-AC2",
+      "slice": "30",
+      "text": "There is still one Space Navigator transaction Commit.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no Space Navigator transaction Commit action to coordinate multiple edited Nodes.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-30-AC3",
+      "slice": "30",
+      "text": "Undo/Redo operate on the shared transaction history.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Undo/Redo address one transaction/session history and restore its complete semantic snapshot, rather than per-Node command histories.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-30-AC4",
+      "slice": "30",
+      "text": "Navigation away from A does not discard A's staged changes.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Navigation and closure release presentation, not its borrowed semantic owner. Passing closure tests retain external staged/Undo state and assert no Commit/abandon/Undo mutation is called.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-30-AC5",
+      "slice": "30",
+      "text": "TypeScript does not create independent transaction contexts per Node.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Ordinary Node realizations use their supplied shared transaction. Optional presentation witnesses carry type metadata only and do not create independent semantic edit contexts per Node.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-31-AC1",
+      "slice": "31",
+      "text": "Full transaction validates together.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Commit collects the complete live staged workset and passes its candidates together to validate_commit_candidates_with_profile before persistence. Current main guest code retains whole-workset assessment; no new native/conductor run is claimed.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/main/happ/crates/holons_guest/src/guest_shared_objects/commit_functions.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-31-AC2",
+      "slice": "31",
+      "text": "Successful Commit refreshes all affected visible occurrences.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Transaction-scoped invalidation and retained projections support refresh, but all edited Navigator occurrences are not connected to a delivered multi-holon Commit workflow.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/main/happ/crates/holons_guest/src/guest_shared_objects/commit_functions.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-31-AC3",
+      "slice": "31",
+      "text": "Failure leaves the shared staged transaction intact.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Atomic outcome/workset retention exists on current main, but failed shared-transaction editing and its live Navigator feedback are not verified here as an integrated experience.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/main/happ/crates/holons_guest/src/guest_shared_objects/commit_functions.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-31-AC4",
+      "slice": "31",
+      "text": "Transaction status clears only after successful completion according to MAP semantics.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Runtime lifecycle distinguishes completion, rejection, abort and uncertainty; there is no Navigator transaction-status surface whose clearing behavior is complete.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/main/happ/crates/holons_guest/src/guest_shared_objects/commit_functions.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-32-AC1",
+      "slice": "32",
+      "text": "TypeScript does not create independent staged semantic copies.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Occurrences use bound SDK handles and the shared Rust semantic owner. The separate composition witness carries type metadata without copying subject values or memberships.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-32-AC2",
+      "slice": "32",
+      "text": "Visible occurrences cannot silently diverge semantically.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Occurrences share semantic references and invalidation subscriptions, but edited-value refresh across all occurrences is not integrated; shared identity alone does not prove absence of stale rendering.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-32-AC3",
+      "slice": "32",
+      "text": "Refresh after edit/Undo/Redo/Commit keeps occurrences coherent.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "The invalidation machinery exists, but there is no complete edit/Undo/Redo/Commit event path invoking it for every affected Node.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-32-AC4",
+      "slice": "32",
+      "text": "Occurrence-specific presentation state remains independent.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Path occurrences have distinct IDs, local visual state and retained topology, even when they inspect the same semantic subject. The passing navigation/choice suites preserve occurrence-local state independently.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/composition-subject.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-33-AC1",
+      "slice": "33",
+      "text": "Clone has a distinct semantic identity.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Rust clone/stage-new-from-clone creates a new transient/staged identity, replaces the key, resets original identity and clears predecessor. SDK clone/stage tests preserve the returned distinct handle.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-33-AC2",
+      "slice": "33",
+      "text": "No clone-specific editor is introduced.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No delivered Navigator Clone action/editor exists. The absence of a clone-only form is not credited as a completed generic clone editing workflow.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-33-AC3",
+      "slice": "33",
+      "text": "Clone source does not automatically become navigation provenance.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No Clone-to-Navigator interaction establishes the navigation provenance rule. Rust version lineage and clone ancestry are not substitutes for presentation provenance.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-33-AC4",
+      "slice": "33",
+      "text": "Space Navigator transaction Commit publishes the clone.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No Navigator Clone action plus transaction Commit publishes a clone through the planned interaction.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-34-AC1",
+      "slice": "34",
+      "text": "Creation is descriptor-driven.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "New/staged holons can receive a descriptor through the public SDK, but there is no concrete-type-driven Navigator creation action or interaction.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-34-AC2",
+      "slice": "34",
+      "text": "No type-specific creation form is required.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No generic creation workflow is delivered; having no creation form does not establish a working descriptor-driven form.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-34-AC3",
+      "slice": "34",
+      "text": "New holon can coexist with other staged changes.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "New holons are staged into the same transaction Nursery as existing work. SDK transaction tests and the multi-stage runtime test sources demonstrate shared staged populations.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-34-AC4",
+      "slice": "34",
+      "text": "Space Navigator Commit publishes it.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "Space Navigator has no creation action or transaction Commit control for publishing the new instance.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/transaction.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/nursery.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/tests.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-35-AC1",
+      "slice": "35",
+      "text": "Delete does not immediately bypass the active transaction.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No Stage Delete action is implemented in the Navigator. The SDK deleteHolon command and mutation facade service call are not proof of a staged-deletion editing workflow.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-35-AC2",
+      "slice": "35",
+      "text": "Historical erasure is not implied.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "MAP lifecycle/versioning and deletion-policy guards exist; the proposed Navigator staged-delete interaction and its history semantics are not presented.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-35-AC3",
+      "slice": "35",
+      "text": "Deletion can coexist with other staged changes.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No staged-delete state is integrated with the Navigator shared-edit workset; a delete API alone does not demonstrate coexistence with edited Nodes.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-35-AC4",
+      "slice": "35",
+      "text": "Commit publishes deletion according to MAP semantics.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No Navigator Commit publishes a staged deletion through the planned action.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-35-AC5",
+      "slice": "35",
+      "text": "Undo can restore staged state before Commit where supported by existing transaction semantics.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No staged-delete/Undo interaction is delivered. Generic snapshot support alone does not prove deletion restoration.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-36-AC1",
+      "slice": "36",
+      "text": "No separate array-editing form exists.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no delivered array-editing interaction. The lack of a separate array form is not credited as an implemented generic editor.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-36-AC2",
+      "slice": "36",
+      "text": "Mutation updates Rust-owned staged state.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Array values use the same bound writable-holon/property command path as other BaseValues; mutations are routed into Rust-owned state, with no parallel TypeScript semantic store.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-36-AC3",
+      "slice": "36",
+      "text": "Undo/Redo covers array changes.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Rust snapshots and array mutation transport exist, but no array-edit/Undo/Redo presentation workflow is integrated.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-36-AC4",
+      "slice": "36",
+      "text": "Compression preserves staged presentation state.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Compression retains mounted presentation and semantic ownership; there is no active array-editor input state to preserve and recover.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-36-AC5",
+      "slice": "36",
+      "text": "Space Navigator Commit publishes changes.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No Navigator array editor plus transaction Commit publishes the edits.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-37-AC1",
+      "slice": "37",
+      "text": "A valid target can be selected generically.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "The generic relationship-target picker is absent. Collection inspection/navigation is not target selection for mutation.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-37-AC2",
+      "slice": "37",
+      "text": "Selection returns semantic holon reference.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Collection and navigation interactions already carry semantic HolonReferences, but no target-picker confirmation returns a selected mutation target.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-37-AC3",
+      "slice": "37",
+      "text": "Selector is reusable by singular and plural relationship editing.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no target-selection interaction reused by singular and plural relationship editors.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-37-AC4",
+      "slice": "37",
+      "text": "Target-selection UI does not own relationship mutation semantics.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No target-selection UI is delivered, so its mutation-ownership contract cannot be completed merely by absence.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-38-AC1",
+      "slice": "38",
+      "text": "Relationship membership edits source holon staged state.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Bound source-reference add/remove relationship operations update source staged relationship state through Rust; the SDK forwards source and target handles rather than maintaining a local membership store.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/staged_reference.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-38-AC2",
+      "slice": "38",
+      "text": "Target properties are not implicitly edited.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The relationship membership command is separate from target-property mutation: it carries relationship name and related references, not target property writes. Inverse-link bookkeeping is not target-property editing.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/staged_reference.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-38-AC3",
+      "slice": "38",
+      "text": "Undo/Redo covers membership changes.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Relationship mutation and Rust transaction snapshots exist, but no Navigator membership editor closes edit boundaries and wires Undo/Redo presentation.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/staged_reference.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-38-AC4",
+      "slice": "38",
+      "text": "Space Navigator Commit publishes changes.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No Navigator relationship editor plus shared transaction Commit interaction is implemented.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/writable_holon.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/reference_layer/staged_reference.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/session_receptor/src/session_receptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-39-AC1",
+      "slice": "39",
+      "text": "Relationship remains structurally singular.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Descriptor-driven singular classification and cardinality metadata exist, but no singular relationship editor establishes structural-singularity preservation through changes.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-39-AC2",
+      "slice": "39",
+      "text": "Empty state remains represented.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Read-only navigation preserves explicit empty relationship availability; empty-state behavior inside an active relationship editor is not implemented.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-39-AC3",
+      "slice": "39",
+      "text": "Target editing is distinct from target-holon editing.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Membership mutation and property mutation are separate SDK operations, but no target-change UI presents that distinction.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-39-AC4",
+      "slice": "39",
+      "text": "Undo/Redo works.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Rust Undo/Redo machinery exists, but a single-valued membership editing interaction is not integrated with it.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-39-AC5",
+      "slice": "39",
+      "text": "Space Navigator Commit publishes the change.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No Navigator singular relationship editor plus transaction Commit publishes a change.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/references.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/tests/sdk/references.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/runtime_session.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-43-AC1",
+      "slice": "43",
+      "text": "Behavior is consistent with the finalized design specification.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "The active action host enables only LoadHolons. There is no generic scalar-result or no-result presentation route to assess against the proposed contract.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/conductora/resources/dahn-visualizers/scalar-value.js",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-43-AC2",
+      "slice": "43",
+      "text": "Neither result form requires a parallel visual architecture.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Reusable Value/Node presentation and ordinary action feedback are implemented, but neither general scalar-result nor no-result dispatch is integrated. Reusable primitives are credited as substrate, not full completion.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/conductora/resources/dahn-visualizers/scalar-value.js",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/realize-node.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-44-AC1",
+      "slice": "44",
+      "text": "Immediate action order changes locally.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No agent-facing Node-action reordering gesture changes order immediately. PresentActions accepting an ordered list is not a reorder interaction.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/conductora/resources/dahn-visualizers/actions.js",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/subject-actions.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-44-AC2",
+      "slice": "44",
+      "text": "Adaptive meaning is persisted through Rust boundary.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Rust-owned action-salience override relationships and generic successful-use reporting exist; no reorder semantic event is emitted and persisted from a Node action gesture.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/conductora/resources/dahn-visualizers/actions.js",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/subject-actions.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-44-AC3",
+      "slice": "44",
+      "text": "Action behavior remains unchanged by presentation order.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The active generic ActionBar binds each handler to action identity and its captured activation, independently of supplied display order. Rerendering/reordering the supplied action list preserves semantic activation authority.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/conductora/resources/dahn-visualizers/actions.js",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/subject-actions.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-45-AC2",
+      "slice": "45",
+      "text": "User customization changes presentation rather than transaction semantics.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "The Dancer owns presentation actions and separate semantic transactions; no action-order/prominence customization controls are implemented to demonstrate the full criterion.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-45-AC3",
+      "slice": "45",
+      "text": "Adaptive signals cross the normal Rust boundary.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Visualizer choice/use reports cross the Rust boundary, but no Navigator action-personalization event producer is connected.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/successful-visualizer-use.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-46-AC1",
+      "slice": "46",
+      "text": "Candidate population is not a centralized MAP-team registry.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The implemented semantic candidate population comes from descriptor HasApplicableVisualizer relationships, not a centralized TypeScript/MAP-team selection registry. Bundled artifact availability is separate from semantic candidate authority; federated traversal is still missing.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/composition.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-46-AC2",
+      "slice": "46",
+      "text": "Accessible Commons are resolved through MAP semantics.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No accessible-Commons traversal over applicable Space relationships is integrated. Local descriptor candidate enumeration does not establish federated Commons discovery.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/composition.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-46-AC3",
+      "slice": "46",
+      "text": "TypeScript does not retrieve the full ecosystem simply to make selection decisions.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Discovery/selection runs under Rust authority and the TypeScript experience receives the scoped result projection. The UI does not download the ecosystem to select a winner; the materialized module cache is not a selector.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/composition.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-49-AC1",
+      "slice": "49",
+      "text": "Aggregate state influences a selection/order result.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No aggregate collective signal influences the current candidate selection or Node ordering path. Personal preference reuse does not satisfy collective aggregation.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-49-AC2",
+      "slice": "49",
+      "text": "Personal and collective inputs remain distinguishable.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Personal Usage/preferences have explicit ownership, but a governed collective evidence input and combination path are not implemented.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-49-AC3",
+      "slice": "49",
+      "text": "The scoring model is testable and documented.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no implemented collective scoring model with its own behavioral tests; existing candidate eligibility tests are not scoring-model tests.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-50-AC1",
+      "slice": "50",
+      "text": "Selector behavior changes predictably with policy.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No familiarity/novelty, personal/collective weighting or maturity/randomness controls alter an explore/exploit policy.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-50-AC2",
+      "slice": "50",
+      "text": "Policy remains Rust-side.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Current candidate eligibility and deterministic selection policy live in Rust, but an explore/exploit policy contract is not implemented.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-50-AC3",
+      "slice": "50",
+      "text": "Individual visualizers do not implement explore/exploit logic.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No delivered exploration algorithm exists at either owner. Absence of an algorithm in individual Visualizers is not credited as a completed delegated explore/exploit capability.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/selection_metadata.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/contract.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/dahn/usage.rs"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-51-AC1",
+      "slice": "51",
+      "text": "Compression never conceals the existence of staged work.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "Compressed Path occurrences have no staged-work/deletion indicator driven by live editing state; compression geometry alone does not expose staged work.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-51-AC2",
+      "slice": "51",
+      "text": "Indicator is driven from authoritative transaction/staged context.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no staged-state indicator binding to authoritative transaction/staged context.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-51-AC3",
+      "slice": "51",
+      "text": "Expansion restores editable presentation.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Restore retains occurrence presentation/semantic identity, but no editable Node state or edit input is reinstated. The known Restore conformance gap remains separately recorded.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-52-AC1",
+      "slice": "52",
+      "text": "Closing presentation does not silently abandon staged semantic state.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Branch/root closure releases presentation and explicitly avoids semantic Commit/abandon/Undo/Redo. The passing test retains external Nursery, Undo history and participation state unchanged.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-52-AC2",
+      "slice": "52",
+      "text": "Remaining provenance stays coherent.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "Passing branch/collection closure tests retain the other branches and their actual source provenance; shared semantic subjects are distinguished by occurrence identity.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-52-AC3",
+      "slice": "52",
+      "text": "Path Inspector reclaims branch layout space within its parent grant.",
+      "previous_status": "unverified",
+      "status": "met",
+      "basis": "The passing closure test verifies released lineage bands and a reduced navigation surface width while keeping the parent host/context and view scale usable.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-53-AC1",
+      "slice": "53",
+      "text": "User-facing semantics are explicit.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no agent-facing Navigator transaction-abandon/revert action or declared interaction semantics. Closing presentation is deliberately a different operation.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-53-AC2",
+      "slice": "53",
+      "text": "Staged work is never silently lost.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Current closure keeps staged semantic work intact, but no transaction-abandon interaction demonstrates intentional-loss confirmation/preservation semantics.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-53-AC3",
+      "slice": "53",
+      "text": "Canvas and visible occurrences refresh coherently.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Shared invalidation and refresh infrastructure exists; it is not connected to a delivered abandon/revert operation across Canvas and visible Nodes.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-53-AC4",
+      "slice": "53",
+      "text": "Behavior is testable across multiple staged holons.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Multi-occurrence and shared transaction tests exist, but no multi-holon abandon/revert acceptance flow is implemented.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/space-navigator-experience.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/semantic-work.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-54-AC1",
+      "slice": "54",
+      "text": "Deleted state remains semantically clear.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "There is no selected Node deleted/staged-deleted presentation state or action-driven transition.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-54-AC2",
+      "slice": "54",
+      "text": "Provenance can remain coherent.",
+      "previous_status": "unverified",
+      "status": "partial",
+      "basis": "Occurrence provenance is retained across normal presentation operations; deletion-specific lineage/remaining-path presentation is not established.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    },
+    {
+      "id": "SN-54-AC3",
+      "slice": "54",
+      "text": "History is not confused with physical erasure.",
+      "previous_status": "unverified",
+      "status": "unmet",
+      "basis": "No deleted-state human experience distinguishes history/version retention from physical erasure. Backend lifecycle policy alone does not supply that presentation.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/visualizers.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/contracts/path-navigation.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.ts"
+      ],
+      "evidence_class": "remaining-criteria source audit; fresh web/SDK suites; native Rust test sources inspected only"
+    }
+  ],
+  "summary": {
+    "unmet": 38,
+    "partial": 39,
+    "met": 29
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-21",
+  "local_commit": "bdad4e15aa4733ac57a2ae642b7107d787bbc15a",
+  "repository": "evomimic/map-holons",
+  "remote_ref": "main at audit time",
+  "files": [
+    {
+      "path": "host/crates/holons_client/src/dahn/dahn_materializer.rs",
+      "local_blob": "b8927b06d6bff2f8287a0fa3c2cb30450d7872fc",
+      "remote_blob": "b8927b06d6bff2f8287a0fa3c2cb30450d7872fc",
+      "identical": true
+    },
+    {
+      "path": "host/crates/holons_client/src/dahn/dancer_package_catalog.rs",
+      "local_blob": "2f66e74718476c828744c9704971563363027c4c",
+      "remote_blob": "2f66e74718476c828744c9704971563363027c4c",
+      "identical": true
+    },
+    {
+      "path": "host/crates/dahn_selection/src/selection.rs",
+      "local_blob": "d1ceefb0a38497c2f674284287f2c4bc66e88b44",
+      "remote_blob": "d1ceefb0a38497c2f674284287f2c4bc66e88b44",
+      "identical": true
+    },
+    {
+      "path": "host/crates/map_commands_runtime/src/application_launch.rs",
+      "local_blob": "6862511d244f31731af158235822fc51b2cb9e71",
+      "remote_blob": "6862511d244f31731af158235822fc51b2cb9e71",
+      "identical": true
+    },
+    {
+      "path": "host/conductora/src/setup/application_launcher.rs",
+      "local_blob": "439393a225b5489e1c6f6efae52aab72fb3742b4",
+      "remote_blob": "439393a225b5489e1c6f6efae52aab72fb3742b4",
+      "identical": true
+    },
+    {
+      "path": "host/conductora/src/setup/app_builder.rs",
+      "local_blob": "efc2092081732d2c848ce0710593efc0ea35be56",
+      "remote_blob": "efc2092081732d2c848ce0710593efc0ea35be56",
+      "identical": true
+    },
+    {
+      "path": "host/conductora/src/setup/core_schema_bootstrap.rs",
+      "local_blob": "9d562072bdaf64175817da331045c23026f49b8a",
+      "remote_blob": "463bfb9b37eeaf69e1b145c3ca9cea739549e0a5",
+      "identical": false
+    },
+    {
+      "path": "host/conductora/resources/core-schema-bootstrap/manifest.json",
+      "local_blob": "c45581e89f652f261b966958ae742d3194685627",
+      "remote_blob": "16973f2e21c110a4e693410a6062f79af6b13997",
+      "identical": false
+    },
+    {
+      "path": "host/ui/src/app/components/canvas-host/canvas-host.component.ts",
+      "local_blob": "7d3f7a91ee6e07c2ab20633c6d4741820099ea9c",
+      "remote_blob": "7d3f7a91ee6e07c2ab20633c6d4741820099ea9c",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/app/services/application-session.service.ts",
+      "local_blob": "39ba5c959e1903fa2dbec98fb6fa3e786d6b9c94",
+      "remote_blob": "39ba5c959e1903fa2dbec98fb6fa3e786d6b9c94",
+      "identical": true
+    },
+    {
+      "path": "host/crates/welcome/public/welcome.js",
+      "local_blob": "4500c27bd00310e96a8e22b8aa0f20dd46c55ff7",
+      "remote_blob": "c24304e22dc99e7b68eaf775dbd7bc774ec19e9b",
+      "identical": false
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/collection-activation.ts",
+      "local_blob": "74b69ada56ff76c3e1c621b1fa408a2ea9b483e8",
+      "remote_blob": "74b69ada56ff76c3e1c621b1fa408a2ea9b483e8",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/materialized-visualizer-runtime.ts",
+      "local_blob": "097b083fc15864c7b43dea0fbdb5467a6591d422",
+      "remote_blob": "097b083fc15864c7b43dea0fbdb5467a6591d422",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/map-adapter/sdk-visualizer-materializer.ts",
+      "local_blob": "c190cc301556bae9547eadaff240f1be2c37ac91",
+      "remote_blob": "c190cc301556bae9547eadaff240f1be2c37ac91",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/discovery-explorer.ts",
+      "local_blob": "6b710f6a1aca3a3ad22a5455bb97a849c8e2a392",
+      "remote_blob": "6b710f6a1aca3a3ad22a5455bb97a849c8e2a392",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/visualizer-information-region.ts",
+      "local_blob": "9682882f250f51d39b1d18c93dafc95f70a0449c",
+      "remote_blob": "9682882f250f51d39b1d18c93dafc95f70a0449c",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/column-value-visualizers.ts",
+      "local_blob": "6a380b9be65caed840600f929fb8caa3a13b45fd",
+      "remote_blob": "6a380b9be65caed840600f929fb8caa3a13b45fd",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/themes/theme.ts",
+      "local_blob": "e3194ac21276682a721980502d54f1ae12b10792",
+      "remote_blob": "e3194ac21276682a721980502d54f1ae12b10792",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/context/single-context-host.ts",
+      "local_blob": "fc377886c4e68e865e2fae42242bc72d9b8ae603",
+      "remote_blob": "fc377886c4e68e865e2fae42242bc72d9b8ae603",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/canvas/dom-canvas.ts",
+      "local_blob": "ad28668acc04bb4a5dc757f9bca411a862c2ab4b",
+      "remote_blob": "ad28668acc04bb4a5dc757f9bca411a862c2ab4b",
+      "identical": true
+    },
+    {
+      "path": "shared_crates/holons_core/src/dahn/preferences.rs",
+      "local_blob": "73c3a160f754ab36a23d0070e2651d5f44fde92d",
+      "remote_blob": "22dbb0a49fb05030363f0f3d7a389d511ac0a078",
+      "identical": false
+    },
+    {
+      "path": "shared_crates/holons_core/src/dahn/composition.rs",
+      "local_blob": "54872fcb0781c4f0894090d79eebcfe6a5d2ed7d",
+      "remote_blob": "54872fcb0781c4f0894090d79eebcfe6a5d2ed7d",
+      "identical": true
+    },
+    {
+      "path": "schema-src/dahn/schema.tdl",
+      "local_blob": "045d80801c2d3babc961098723ec0cbfd03fb129",
+      "remote_blob": "a701ae1821cf7a6528436859054f8f3825560517",
+      "identical": false
+    },
+    {
+      "path": "house-troupe/space-navigator/schema/schema.tdl",
+      "local_blob": "1e96df2f7c5bf58fb523e70e69f2dc450789e421",
+      "remote_blob": "0ab929d7c922d8fc9421a11a04c714cd6eeda93a",
+      "identical": false
+    },
+    {
+      "path": "host/conductora/resources/dahn-visualizers/table-collection.js",
+      "local_blob": "084e8065694ac223606d0c9591530944dfc1cb97",
+      "remote_blob": "fbcb46e55e41abea499e1e4042a1e0795571d72e",
+      "identical": false
+    },
+    {
+      "path": "host/conductora/resources/dahn-visualizers/visualizer-inspector.js",
+      "local_blob": "98c13ca502c66061d0bd550a19f2db6e93bfa280",
+      "remote_blob": "375efda66f1b7c26bcb52849b1d8fc1e23f8acb9",
+      "identical": false
+    }
+  ],
+  "notes": [
+    "Build/test evidence is from the local checkout; current-main differences were reviewed without replacing this checkout.",
+    "Current main differs in keyless Space/bootstrap/profile representation, preference inverse target binding/lifecycle filtering and title formatting. It does not add the missing NGC narrative or array-property activation.",
+    "Schema checks run against local authored source; current-main source differences are explicitly recorded, not represented as freshly validated/compiled main."
+  ]
+}

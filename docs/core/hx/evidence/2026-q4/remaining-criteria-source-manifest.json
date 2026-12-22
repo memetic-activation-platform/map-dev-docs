@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-21",
+  "repository": "evomimic/map-holons",
+  "local_commit": "bdad4e15aa4733ac57a2ae642b7107d787bbc15a",
+  "remote_ref": "main default branch at audit time",
+  "files": [
+    {
+      "path": "host/ui/src/dahn/runtime/node-actions.ts",
+      "local_blob": "9fd72b8c8d1841247248a48b1fc7ad301a57a882",
+      "remote_blob": "9fd72b8c8d1841247248a48b1fc7ad301a57a882",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/path-navigator.ts",
+      "local_blob": "50084ed493c2e3952626d7e33f44147e467f62ef",
+      "remote_blob": "50084ed493c2e3952626d7e33f44147e467f62ef",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/space-navigator-experience.ts",
+      "local_blob": "2769b68cb5d4aedf019c5d90cf927c2a069c160a",
+      "remote_blob": "da2bda745dae354381f6e08f638d3ad3d8f82f4a",
+      "identical": false
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/semantic-work.ts",
+      "local_blob": "574d0a89c0a534d4e5dac986bfa40070cc8f0f74",
+      "remote_blob": "574d0a89c0a534d4e5dac986bfa40070cc8f0f74",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/realize-node.ts",
+      "local_blob": "472cb583598d2041d535568fde0a0ee7c922a1fc",
+      "remote_blob": "b13994684b607c773c3a0433df00a4dbb83ffda3",
+      "identical": false
+    },
+    {
+      "path": "host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+      "local_blob": "29b12d951f63e1077ce68879a2d9cdc88cc24678",
+      "remote_blob": "29b12d951f63e1077ce68879a2d9cdc88cc24678",
+      "identical": true
+    },
+    {
+      "path": "shared_crates/holons_core/src/dahn/usage.rs",
+      "local_blob": "0586d46bd3a8cf32932ff9956932934cce879c47",
+      "remote_blob": "0586d46bd3a8cf32932ff9956932934cce879c47",
+      "identical": true
+    },
+    {
+      "path": "shared_crates/holons_core/src/dahn/candidates.rs",
+      "local_blob": "060c7e85e05f116c844b85231a57ceadbc937af1",
+      "remote_blob": "060c7e85e05f116c844b85231a57ceadbc937af1",
+      "identical": true
+    },
+    {
+      "path": "host/map-sdk/src/sdk/transaction.ts",
+      "local_blob": "a7880b1b5fac12685be89a76beb457d496a0e330",
+      "remote_blob": "92d9a707c3d4229818616c83c749f845eea9b4ee",
+      "identical": false
+    },
+    {
+      "path": "host/map-sdk/src/sdk/references.ts",
+      "local_blob": "dc5c272074f033b2d887a5374f55e117b938dc3b",
+      "remote_blob": "dc5c272074f033b2d887a5374f55e117b938dc3b",
+      "identical": true
+    },
+    {
+      "path": "host/crates/map_commands_runtime/src/runtime_session.rs",
+      "local_blob": "203bbc4fdf9e9823bbc128e29549a75c2c53456b",
+      "remote_blob": "4aa20897615200921501c2fdb8daf0129521a0d6",
+      "identical": false
+    },
+    {
+      "path": "host/ui/src/dahn/contracts/visualizers.ts",
+      "local_blob": "01952cd55f73fe48e42ee42f3b3f720f1aaee33e",
+      "remote_blob": "01952cd55f73fe48e42ee42f3b3f720f1aaee33e",
+      "identical": true
+    },
+    {
+      "path": "shared_crates/holons_core/src/core_shared_objects/transactions/transaction_context.rs",
+      "local_blob": "7a7d499186005297c68b9a0245be5f3c9fa6c70c",
+      "remote_blob": "39750a1e9d93f4550816dfd60688668bfc9e12ab",
+      "identical": false
+    },
+    {
+      "path": "shared_crates/holons_core/src/core_shared_objects/transactions/mutation_facade.rs",
+      "local_blob": "e6e6d932a7d89c3651b3965aaf5d83dba7300392",
+      "remote_blob": "79d2706aa8a6a0ff5865cb66026df8924be56276",
+      "identical": false
+    },
+    {
+      "path": "host/crates/map_commands_runtime/src/transaction_handler.rs",
+      "local_blob": "b6765abf3fbae681c817963f423d68d38dd9283c",
+      "remote_blob": "f732f51c735478660a4746f48efd01786bd9304a",
+      "identical": false
+    },
+    {
+      "path": "happ/crates/holons_guest/src/guest_shared_objects/commit_functions.rs",
+      "local_blob": "e319884ecac375cbc4d66515e9aa2b10690d68b7",
+      "remote_blob": "40591876c0f4437663d1fb68b1bd9d4db8101246",
+      "identical": false
+    }
+  ],
+  "notes": [
+    "Fresh tests ran against the local checkout; no source checkout was changed.",
+    "Main differs in root labels, keyless Node titles and verified-abort loader resubmission; those changes do not introduce the missing Navigator editing or adaptation workflows.",
+    "Current main Commit context and guest commit source were also inspected: workset assessment precedes writes and current atomic/outcome semantics supersede old Incomplete commentary. Tests here do not establish fresh native/conductor verification."
+  ]
+}
