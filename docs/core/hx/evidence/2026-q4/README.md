@@ -99,8 +99,12 @@ reviewed. The design reconciliation supersedes two partial classifications; the 
 
 [PNG dashboard](component-completion-dashboard.png) ·
 [SVG](component-completion-dashboard.svg) ·
-[HTML with expandable criteria](component-completion-dashboard.html) ·
+[HTML dashboard](component-completion-dashboard.html) ·
 [Full criterion inventory](component-completion-assessment.md).
+
+The PNG, SVG and HTML dashboard show the nine component cards and one brief
+scoring note. Detailed evidence, verification and Q1 direction remain in the
+linked assessment and closeout documents.
 
 Percentages count completed authored acceptance criteria within each component.
 A completed criterion earns credit even inside an unfinished slice; partial

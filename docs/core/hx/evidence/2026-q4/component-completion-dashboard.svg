@@ -1,102 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2540" viewBox="0 0 2400 2540" role="img" aria-labelledby="title desc"><title id="title">DAHN completion by component</title><desc id="desc">Completion percentages calculated from authored acceptance criteria. Completed criteria within partial slices receive credit; partial criteria earn no completion point. Supporting inventory gives scope and evidence limitations.</desc><rect width="2400" height="2540" fill="white"/>
-<text x="72" y="75.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#566b7c">MAP / DAHN DELIVERY</text>
-<text x="72" y="180.51999999999998" font-family="Arial,sans-serif" font-size="78" font-weight="400" fill="#172e3a">DAHN completion by component</text>
-<text x="72" y="248.04" font-family="Arial,sans-serif" font-size="31" font-weight="400" fill="#566b7c">Q4 focus closed out · December 21, 2026 · Cumulative delivery</text>
-<text x="72" y="313.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#566b7c">Acceptance criteria · Equal weight per criterion · Completed criteria within partial slices receive credit</text>
-<rect x="72.0" y="378" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="102.0" y="435.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Runtime &amp; Theme foundation</text>
-<text x="102.0" y="587.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">87.1%</text>
-<text x="102.0" y="656.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">27 of 31 criteria met</text>
-<rect x="102.0" y="688" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="102.0" y="688" width="584.1290322580645" height="23" rx="0" fill="#167e72"/>
-<rect x="686.1290322580645" y="688" width="86.53763440860214" height="23" rx="0" fill="#c18b30"/>
-<text x="102.0" y="753.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">27 met · 4 partial · 0 open</text>
-<text x="102.0" y="802.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Runtime delivered; implementation mapping and Canvas</text>
-<text x="102.0" y="834.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">gaps</text>
-<rect x="834.6666666666666" y="378" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="864.6666666666666" y="435.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Canvas &amp; initial inspection</text>
-<text x="864.6666666666666" y="587.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">79.5%</text>
-<text x="864.6666666666666" y="656.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">35 of 44 criteria met</text>
-<rect x="864.6666666666666" y="688" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="864.6666666666666" y="688" width="533.4848484848485" height="23" rx="0" fill="#167e72"/>
-<rect x="1398.151515151515" y="688" width="91.45454545454545" height="23" rx="0" fill="#c18b30"/>
-<text x="864.6666666666666" y="753.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">35 met · 6 partial · 3 open</text>
-<text x="864.6666666666666" y="802.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Inspection delivered; launch narrative and access gaps</text>
-<rect x="1597.3333333333333" y="378" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="1627.3333333333333" y="435.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Navigation &amp; view context</text>
-<text x="1627.3333333333333" y="587.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">95.9%</text>
-<text x="1627.3333333333333" y="656.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">70 of 73 criteria met</text>
-<rect x="1627.3333333333333" y="688" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="1627.3333333333333" y="688" width="643.1050228310502" height="23" rx="0" fill="#167e72"/>
-<rect x="2270.4383561643835" y="688" width="27.561643835616437" height="23" rx="0" fill="#c18b30"/>
-<text x="1627.3333333333333" y="753.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">70 met · 3 partial · 0 open</text>
-<text x="1627.3333333333333" y="802.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Exploration delivered; current Navigator investment paused</text>
-<rect x="72.0" y="890" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="102.0" y="947.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Collection refinement</text>
-<text x="102.0" y="1099.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">75.0%</text>
-<text x="102.0" y="1168.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">9 of 12 criteria met</text>
-<rect x="102.0" y="1200" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="102.0" y="1200" width="503.0" height="23" rx="0" fill="#167e72"/>
-<text x="102.0" y="1265.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">9 met · 0 partial · 3 open</text>
-<text x="102.0" y="1314.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Sorting delivered; column filtering outstanding</text>
-<rect x="834.6666666666666" y="890" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="864.6666666666666" y="947.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Ordering, inspection &amp; choice</text>
-<text x="864.6666666666666" y="1099.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">85.4%</text>
-<text x="864.6666666666666" y="1168.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">35 of 41 criteria met</text>
-<rect x="864.6666666666666" y="1200" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="864.6666666666666" y="1200" width="572.520325203252" height="23" rx="0" fill="#167e72"/>
-<rect x="1437.1869918699185" y="1200" width="49.073170731707314" height="23" rx="0" fill="#c18b30"/>
-<text x="864.6666666666666" y="1265.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">35 met · 3 partial · 3 open</text>
-<text x="864.6666666666666" y="1296.64" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#566b7c">4 superseded criteria excluded</text>
-<text x="864.6666666666666" y="1326.8" font-family="Arial,sans-serif" font-size="20" font-weight="400" fill="#566b7c">Sorting and choice delivered; obsolete discovery criteria excluded</text>
-<rect x="1597.3333333333333" y="890" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="1627.3333333333333" y="947.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Editing &amp; transactions</text>
-<text x="1627.3333333333333" y="1099.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">32.4%</text>
-<text x="1627.3333333333333" y="1168.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">23 of 71 criteria met</text>
-<rect x="1627.3333333333333" y="1200" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="1627.3333333333333" y="1200" width="217.25821596244128" height="23" rx="0" fill="#167e72"/>
-<rect x="1844.5915492957745" y="1200" width="236.150234741784" height="23" rx="0" fill="#c18b30"/>
-<text x="1627.3333333333333" y="1265.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">23 met · 25 partial · 23 open</text>
-<text x="1627.3333333333333" y="1314.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Rust semantics delivered; Navigator editors and controls</text>
-<text x="1627.3333333333333" y="1346.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">remain</text>
-<rect x="72.0" y="1402" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="102.0" y="1459.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Dance presentation &amp; loading</text>
-<text x="102.0" y="1611.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">46.2%</text>
-<text x="102.0" y="1680.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">6 of 13 criteria met</text>
-<rect x="102.0" y="1712" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="102.0" y="1712" width="309.53846153846155" height="23" rx="0" fill="#167e72"/>
-<rect x="411.53846153846155" y="1712" width="257.9487179487179" height="23" rx="0" fill="#c18b30"/>
-<text x="102.0" y="1777.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">6 met · 5 partial · 2 open</text>
-<text x="102.0" y="1826.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">LoadHolons credits completed action and result criteria</text>
-<rect x="834.6666666666666" y="1402" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="864.6666666666666" y="1459.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Action preferences &amp; Commons</text>
-<text x="864.6666666666666" y="1611.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">47.6%</text>
-<text x="864.6666666666666" y="1680.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">10 of 21 criteria met</text>
-<rect x="864.6666666666666" y="1712" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="864.6666666666666" y="1712" width="319.36507936507934" height="23" rx="0" fill="#167e72"/>
-<rect x="1184.031746031746" y="1712" width="159.68253968253967" height="23" rx="0" fill="#c18b30"/>
-<text x="864.6666666666666" y="1777.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">10 met · 5 partial · 6 open</text>
-<text x="864.6666666666666" y="1826.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Local semantic discovery delivered; federated Commons</text>
-<text x="864.6666666666666" y="1858.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">remains</text>
-<rect x="1597.3333333333333" y="1402" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
-<text x="1627.3333333333333" y="1459.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Transaction-aware hardening</text>
-<text x="1627.3333333333333" y="1611.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">23.1%</text>
-<text x="1627.3333333333333" y="1680.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">3 of 13 criteria met</text>
-<rect x="1627.3333333333333" y="1712" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
-<rect x="1627.3333333333333" y="1712" width="154.76923076923077" height="23" rx="0" fill="#167e72"/>
-<rect x="1782.102564102564" y="1712" width="257.9487179487179" height="23" rx="0" fill="#c18b30"/>
-<text x="1627.3333333333333" y="1777.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">3 met · 5 partial · 5 open</text>
-<text x="1627.3333333333333" y="1826.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Closure safety delivered; editing/deletion indicators remain</text>
-<text x="72" y="1973.92" font-family="Arial,sans-serif" font-size="38" font-weight="700" fill="#172e3a">DAHN foundation delivered · Current Space Navigator investment paused</text>
-<text x="72" y="2048.52" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#167e72">Q4 closeout</text>
-<text x="600" y="2046.84" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#566b7c">Current Space Navigator investment paused. Retain the delivered DAHN foundation and the exploration findings.</text>
-<text x="72" y="2126.52" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#172e3a">Q1 pilot</text>
-<text x="600" y="2124.84" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#566b7c">Arcos on MAP: collection visualizers with item / Holon Inspector side-peek views.</text>
-<text x="72" y="2204.52" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#172e3a">Infrastructure</text>
-<text x="600" y="2202.84" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#566b7c">Pilot evidence determines which MAP gaps or bugs hamper adoption and warrant focused work.</text>
-<text x="72" y="2282.52" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#172e3a">Further DAHN</text>
-<text x="600" y="2280.84" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#566b7c">Harvest and adapt useful Arcos visualizers as pilot experience establishes what is needed.</text>
-<rect x="72" y="2358" width="2256" height="74" rx="16" fill="#f3f0f6"/>
-<text x="101" y="2407.4" font-family="Arial,sans-serif" font-size="35" font-weight="700" fill="#65527d">Q1 2027 · Arcos on MAP pilot → Learn from use → Shape DAHN</text>
-<text x="72" y="2483.84" font-family="Arial,sans-serif" font-size="26" font-weight="400" fill="#566b7c">Historical delivery scores retained · Remaining gaps are not Q1 commitments · No combined percentage</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1680" viewBox="0 0 2400 1680" role="img" aria-labelledby="title desc"><title id="title">DAHN completion by component</title><desc id="desc">Completion percentages calculated from authored acceptance criteria. Completed criteria within partial slices receive credit; partial criteria earn no completion point. Supporting inventory gives scope and evidence limitations.</desc><rect width="2400" height="1680" fill="white"/>
+<rect x="72.0" y="56" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="102.0" y="113.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Runtime &amp; Theme foundation</text>
+<text x="102.0" y="265.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">87.1%</text>
+<text x="102.0" y="334.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">27 of 31 criteria met</text>
+<rect x="102.0" y="366" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="102.0" y="366" width="584.1290322580645" height="23" rx="0" fill="#167e72"/>
+<rect x="686.1290322580645" y="366" width="86.53763440860214" height="23" rx="0" fill="#c18b30"/>
+<text x="102.0" y="431.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">27 met · 4 partial · 0 open</text>
+<text x="102.0" y="480.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Runtime delivered; implementation mapping and Canvas</text>
+<text x="102.0" y="512.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">gaps</text>
+<rect x="834.6666666666666" y="56" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="864.6666666666666" y="113.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Canvas &amp; initial inspection</text>
+<text x="864.6666666666666" y="265.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">79.5%</text>
+<text x="864.6666666666666" y="334.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">35 of 44 criteria met</text>
+<rect x="864.6666666666666" y="366" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="864.6666666666666" y="366" width="533.4848484848485" height="23" rx="0" fill="#167e72"/>
+<rect x="1398.151515151515" y="366" width="91.45454545454545" height="23" rx="0" fill="#c18b30"/>
+<text x="864.6666666666666" y="431.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">35 met · 6 partial · 3 open</text>
+<text x="864.6666666666666" y="480.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Inspection delivered; launch narrative and access gaps</text>
+<rect x="1597.3333333333333" y="56" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="1627.3333333333333" y="113.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Navigation &amp; view context</text>
+<text x="1627.3333333333333" y="265.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">95.9%</text>
+<text x="1627.3333333333333" y="334.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">70 of 73 criteria met</text>
+<rect x="1627.3333333333333" y="366" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="1627.3333333333333" y="366" width="643.1050228310502" height="23" rx="0" fill="#167e72"/>
+<rect x="2270.4383561643835" y="366" width="27.561643835616437" height="23" rx="0" fill="#c18b30"/>
+<text x="1627.3333333333333" y="431.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">70 met · 3 partial · 0 open</text>
+<text x="1627.3333333333333" y="480.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Exploration delivered; current Navigator investment paused</text>
+<rect x="72.0" y="568" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="102.0" y="625.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Collection refinement</text>
+<text x="102.0" y="777.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">75.0%</text>
+<text x="102.0" y="846.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">9 of 12 criteria met</text>
+<rect x="102.0" y="878" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="102.0" y="878" width="503.0" height="23" rx="0" fill="#167e72"/>
+<text x="102.0" y="943.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">9 met · 0 partial · 3 open</text>
+<text x="102.0" y="992.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Sorting delivered; column filtering outstanding</text>
+<rect x="834.6666666666666" y="568" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="864.6666666666666" y="625.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Ordering, inspection &amp; choice</text>
+<text x="864.6666666666666" y="777.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">85.4%</text>
+<text x="864.6666666666666" y="846.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">35 of 41 criteria met</text>
+<rect x="864.6666666666666" y="878" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="864.6666666666666" y="878" width="572.520325203252" height="23" rx="0" fill="#167e72"/>
+<rect x="1437.1869918699185" y="878" width="49.073170731707314" height="23" rx="0" fill="#c18b30"/>
+<text x="864.6666666666666" y="943.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">35 met · 3 partial · 3 open</text>
+<text x="864.6666666666666" y="974.64" font-family="Arial,sans-serif" font-size="21" font-weight="400" fill="#566b7c">4 superseded criteria excluded</text>
+<text x="864.6666666666666" y="1004.8" font-family="Arial,sans-serif" font-size="20" font-weight="400" fill="#566b7c">Sorting and choice delivered; obsolete discovery criteria excluded</text>
+<rect x="1597.3333333333333" y="568" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="1627.3333333333333" y="625.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Editing &amp; transactions</text>
+<text x="1627.3333333333333" y="777.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">32.4%</text>
+<text x="1627.3333333333333" y="846.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">23 of 71 criteria met</text>
+<rect x="1627.3333333333333" y="878" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="1627.3333333333333" y="878" width="217.25821596244128" height="23" rx="0" fill="#167e72"/>
+<rect x="1844.5915492957745" y="878" width="236.150234741784" height="23" rx="0" fill="#c18b30"/>
+<text x="1627.3333333333333" y="943.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">23 met · 25 partial · 23 open</text>
+<text x="1627.3333333333333" y="992.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Rust semantics delivered; Navigator editors and controls</text>
+<text x="1627.3333333333333" y="1024.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">remain</text>
+<rect x="72.0" y="1080" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="102.0" y="1137.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Dance presentation &amp; loading</text>
+<text x="102.0" y="1289.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">46.2%</text>
+<text x="102.0" y="1358.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">6 of 13 criteria met</text>
+<rect x="102.0" y="1390" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="102.0" y="1390" width="309.53846153846155" height="23" rx="0" fill="#167e72"/>
+<rect x="411.53846153846155" y="1390" width="257.9487179487179" height="23" rx="0" fill="#c18b30"/>
+<text x="102.0" y="1455.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">6 met · 5 partial · 2 open</text>
+<text x="102.0" y="1504.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">LoadHolons credits completed action and result criteria</text>
+<rect x="834.6666666666666" y="1080" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="864.6666666666666" y="1137.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Action preferences &amp; Commons</text>
+<text x="864.6666666666666" y="1289.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">47.6%</text>
+<text x="864.6666666666666" y="1358.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">10 of 21 criteria met</text>
+<rect x="864.6666666666666" y="1390" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="864.6666666666666" y="1390" width="319.36507936507934" height="23" rx="0" fill="#167e72"/>
+<rect x="1184.031746031746" y="1390" width="159.68253968253967" height="23" rx="0" fill="#c18b30"/>
+<text x="864.6666666666666" y="1455.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">10 met · 5 partial · 6 open</text>
+<text x="864.6666666666666" y="1504.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Local semantic discovery delivered; federated Commons</text>
+<text x="864.6666666666666" y="1536.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">remains</text>
+<rect x="1597.3333333333333" y="1080" width="730.6666666666666" height="478" rx="24" fill="#f0f4f7"/>
+<text x="1627.3333333333333" y="1137.56" font-family="Arial,sans-serif" font-size="34" font-weight="400" fill="#172e3a">Transaction-aware hardening</text>
+<text x="1627.3333333333333" y="1289.0" font-family="Arial,sans-serif" font-size="100" font-weight="400" fill="#172e3a">23.1%</text>
+<text x="1627.3333333333333" y="1358.52" font-family="Arial,sans-serif" font-size="28" font-weight="400" fill="#172e3a">3 of 13 criteria met</text>
+<rect x="1627.3333333333333" y="1390" width="670.6666666666666" height="23" rx="0" fill="#dce5eb"/>
+<rect x="1627.3333333333333" y="1390" width="154.76923076923077" height="23" rx="0" fill="#167e72"/>
+<rect x="1782.102564102564" y="1390" width="257.9487179487179" height="23" rx="0" fill="#c18b30"/>
+<text x="1627.3333333333333" y="1455.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#172e3a">3 met · 5 partial · 5 open</text>
+<text x="1627.3333333333333" y="1504.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Closure safety delivered; editing/deletion indicators remain</text>
+<text x="72" y="1625.0" font-family="Arial,sans-serif" font-size="25" font-weight="400" fill="#566b7c">Q4 2026 DAHN closeout · Fully met / active acceptance criteria · Partial criteria earn no credit · Superseded criteria excluded</text>
 </svg>

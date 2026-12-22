@@ -43,7 +43,7 @@ implementations. This is the target-design algorithm, not a delivery-status clai
 
 [Download PNG](evidence/2026-q4/component-completion-dashboard.png) ·
 [Scalable SVG](evidence/2026-q4/component-completion-dashboard.svg) ·
-[Interactive criterion inventory](evidence/2026-q4/component-completion-dashboard.html) ·
+[HTML dashboard](evidence/2026-q4/component-completion-dashboard.html) ·
 [Full assessment and source links](evidence/2026-q4/component-completion-assessment.md).
 
 Percentages count fully met authored acceptance criteria within each component.
