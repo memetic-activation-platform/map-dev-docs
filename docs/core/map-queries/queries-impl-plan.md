@@ -14,6 +14,17 @@ Authority: [engine semantics](query-engine-design-spec.md),
 [storage boundary](storage-grounded-query-architecture.md).
 Loadable sources remain in `map-holons/schema-src/`.
 
+## Separate Query Refactor plan
+
+The [QRF design](refactor/map-queries-design-spec.md) and
+[QRF01–QRF08 plan](refactor/map-queries-impl-plan.md) own the proposed refactor
+contracts and delivery sequence. This plan continues to record the pre-refactor
+baseline and remaining capabilities. Its C2 selector/C3 projection/C4 distinctness
+identifiers are not renamed by QRF. Ground overlapping work against one selected
+target and count the delta once; do not implement competing selector models or
+silently cancel existing work. The refactor plan retains the Holon Evolution
+handoff and explicitly gates unresolved identity/compatibility decisions.
+
 ## Delivered baseline
 
 **Core query runtime — foundation delivered: 6 of 6 foundational slices complete.**

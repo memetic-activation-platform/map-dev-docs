@@ -22,6 +22,16 @@ The long-term intent is to support four related layers:
 4. distributed, multi-space query execution over MAP's topology of nested
    belonging
 
+## Query Refactor target design
+
+The [refactor design specification](refactor/map-queries-design-spec.md) and
+[QRF implementation plan](refactor/map-queries-impl-plan.md) describe the separate
+Q1 target and its delivery path. They own refactor semantics and sequencing;
+the existing engine/correlated/schema specifications continue to govern the
+pre-refactor design. Neither document implies that its target is delivered.
+Binding identity, compatibility and other representation gates are explicit in
+the QRF plan. The Q4 record and existing status-independent diagrams stay intact.
+
 ## Delivery and next work
 
 **Core query runtime — foundation delivered:** QRY0–QRY2 and QRY4a–c are

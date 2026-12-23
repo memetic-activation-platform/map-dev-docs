@@ -1,0 +1,342 @@
+# MAP Queries — Refactor Implementation Plan
+
+Status: refactor plan, December 23, 2026. QRF01 establishes this documentation
+area; no refactor runtime delivery is claimed. The
+[refactor design specification](map-queries-design-spec.md) owns semantics.
+This plan owns implementation sequencing, gates, estimates and evidence.
+
+Tracking: [parent #133](https://github.com/memetic-activation-platform/map-dev-docs/issues/133)
+and [QRF01 #140](https://github.com/memetic-activation-platform/map-dev-docs/issues/140).
+The [pre-refactor plan](../queries-impl-plan.md) and
+[Q4 record](../queries-q4-2026-closeout.md) retain their existing responsibilities.
+
+## Authority and baseline
+
+The separate refactor directory prevents intended new semantics from being
+mistaken for implemented behavior. Existing engine/correlated/schema specs
+continue to govern the pre-refactor model. Do not amend their semantics merely
+because this target exists.
+
+Grounding baseline:
+
+| Repository | Inspected baseline | Meaning |
+| --- | --- | --- |
+| Runtime | [d7bc24d](https://github.com/evomimic/map-holons/commit/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7) | Query TDL, binding/selector/projection/executor/adapter source and existing test expectations; no new runtime audit. |
+| DevDocs | [c284e26](https://github.com/memetic-activation-platform/map-dev-docs/commit/c284e2656512967b7e16ae1f468ee6ab3f440356) | Includes accepted PropertySelector design; its runtime refactor is still queued. |
+| Decision input | [Issue #133](https://github.com/memetic-activation-platform/map-dev-docs/issues/133) and comments | Provenance for semantic direction and estimate revisions; this specification/plan supersede it as refactor authority when merged. |
+
+Re-ground against the then-current source when authoring each implementation
+issue. A source file matching the baseline does not prove every combination is
+tested; implementation claims require their own evidence.
+
+The [overall roadmap](https://github.com/memetic-activation-platform/map-dev-docs/blob/main/docs/roadmap/desc-driven-impl-plan.md) warns of stale
+historical Query wave/type names. QRF01–QRF08 are this refactor's sequence, not
+renumberings of QRY/F/C capability identifiers.
+
+## First-release scope
+
+Included:
+
+- Stable versioned public BindingIds and the chosen persistent declaration/
+  identity surface, using existing MAP services; no runtime-generated logical ids.
+- Fixed BindingRecord/BindingEntry/BindingSchema model, optional names, useful
+  defaults, unique explicit aliases and ambiguity-on-use.
+- Shared PropertySelector evolution; Input, binding-producing SeedHolons,
+  association-preserving Expand; retained/materialized/mixed Project; match Distinct.
+- Executor-memory intermediate state, whole-query diagnostics, generated-schema
+  artifact ownership, dedicated QueryResult and direct/QueryDance result parity.
+- Known in-repository consumer/fixture migration, explicit version recognition,
+  and representative allocation/retention and result-boundary measurements.
+
+Not included:
+
+- Automatic query-fork/revision/fragment-remapping tools, automatic legacy
+  conversion, installation-wide data migration or indefinite dual execution.
+- General persistent plan catalogs, optimizer/compiler, replay/parameter binding,
+  distribution, optional matches, joins, aggregation or value-based Distinct.
+- A new generic identity/evolution service, row stream, transport envelope,
+  observability framework or per-step trace feature.
+- Zero-binding/repeated-binding Project outputs, multiple materialized output
+  groups or arbitrary computed expressions.
+
+Stable identity/copying semantics are included; general tools to perform those
+transformations automatically are deferred. Unsupported copy/import operations
+must not silently reuse independent identities.
+
+The compatibility assumption behind the small first release is to migrate
+known authors/fixtures and clearly reject unsupported old definitions. This is
+**not yet an accepted migration policy**. Gate D6 must select it or re-estimate
+the required compatibility before affected implementation proceeds.
+
+## Design closure and readiness gates
+
+The design document records the agreed semantic direction without inventing
+canonical declarations for unsettled choices. Landing QRF01 does not mark every
+dependent unit ready. Close gates through design review in these docs; do not
+delegate them as undisclosed implementation choices.
+
+| Gate | State at this checkpoint | Required decision/evidence | Blocks |
+| --- | --- | --- | --- |
+| D1 Binding identity | Open | Value versus binding-declaration holon; exact/lineage/version identity, ownership and persistent public/copy mapping. Existing MAP references must support the selected representation. | QRF02 and identity-dependent work. |
+| D2 Selector contract | Open representation; semantic name rules recorded | Final shared PropertySelector encoding; mutually exclusive or consistent id/name forms, single-binding shorthand and target-local context. | QRF02/QRF04/QRF05. |
+| D3 Source contract | Open | Supplied-input canonical name/root rules and explicit imported-match restrictions. | QRF04. |
+| D4 Project representation | Open | Ordered retain/materialize declarations and wrapper reuse; retain stated first-release exclusions. | QRF05. |
+| D5 Generated artifacts | Open | Success/failure diagnostic attachment, provenance and lifetime without QueryExpressionExecution. | QRF03/QRF05. |
+| D6 Legacy policy | Open; rejection-based scope is an estimate assumption | Version discrimination, conversion/rejection, any error-precedence guarantee, actual known-consumer inventory. | Public semantics in QRF02–QRF07. |
+| D7 Result declarations | Semantic pair/return direction recorded; schema/API shape open | Canonical relationships/inverses and handle ownership, success publication and invocation access after failures/pre-allocation errors. | QRF03. |
+
+Do not block unrelated documentation clarification on all gates, but no runtime
+issue is ready while a gate affecting its behavior is open. If a decision
+requires new scope, append a dated estimate adjustment and split oversized PRs.
+QRF01's carried-forward estimate is not permission to implement runtime code.
+
+## Consolidated PR sequence
+
+All point values are **Planned**, not Defined estimates or delivered actuals.
+The repository rubric is 1/2/3/5/8; every proposed unit is below the user's
+13-point maximum. A unit exceeding its bounded scope must be split/re-estimated,
+not forced into its original score.
+
+| Unit | Deliverable | Points | Dependencies | Status |
+| --- | --- | ---: | --- | --- |
+| QRF01 | Refactor spec/plan and design/compatibility closure | 3 | — | Documentation established here; gates remain visible for review. |
+| QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D1/D2/D6 open. |
+| QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D5/D6/D7 open. |
+| QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2/D3/D6 open. |
+| QRF05 | Unified retained/materialized/mixed Project | 8 | QRF02–QRF04 | Planned; D2/D4/D5/D6 open. |
+| QRF06 | Complete-assignment Distinct | 3 | QRF02, QRF04–QRF05 | Planned. |
+| QRF07 | Known-consumer cutover and obsolete-path removal | 3 | QRF04–QRF06 | Planned; D6 open. |
+| QRF08 | Allocation, retention and boundary-cost evidence | 2 | QRF07; capture baseline earlier | Planned. |
+| **Total** | | **40 provisional** | | |
+
+### QRF01 — authoritative documentation and closure (3)
+
+Derive a coherent semantic specification and this plan from the discussion;
+reconcile current authority, navigation and overlap. Keep accepted behavior
+separate from unresolved decisions. No Rust/TypeScript, executable TDL, generated
+imports or test-code changes.
+
+Evidence: Core site build, rendered local links/images/anchors, arithmetic,
+unchanged existing specs/Q4 artifacts and preservation of unrelated staged HTML.
+
+After the documentation PR merges, reduce #133 to an authoritative-links/tracking
+index, preserving decision/impact comments and historical estimate provenance.
+Do not prematurely replace its body with links to files absent from main.
+The parent update is a post-merge completion action for #140.
+
+Re-estimate if closure needs new subsystem research or cannot remain a coherent
+documentation PR. Unresolved gates remain blocking; no behavior is invented to
+make the issue appear complete.
+
+### QRF02 — binding identity, names and PropertySelector (8)
+
+One TDL/canonical-name/constructor/resolver migration introduces the selected
+logical declaration/identity representation and adapts fixed record/schema
+helpers. Optional VariableName must agree with the schema; resolve useful
+defaults, explicit alias uniqueness and ambiguity on use.
+
+Implement the accepted PropertySelector abstraction with BindingId/name
+resolution in the same pass. Its predicate/order/projection owners change once.
+Projection field selector shape is established before all Project execution
+forms are implemented.
+
+Evidence: persisted logical declarations, repeat invocation and public identity
+invariants; schema/entry shape, malformed and optional names, duplicate aliases,
+effective-name ambiguity and empty input; existing scalar selector behavior
+through declared types.
+
+Re-estimate if generic identity/evolution services are needed, PropertySelector
+has already landed, or cross-variable/computed selectors enter scope.
+
+### QRF03 — execution state and QueryResult (8)
+
+Reuse QueryCore's lifecycle, Next walk and errors while moving step state into
+memory. Retain whole-query diagnostics and implement the selected generated
+artifact attachment/lifetime. Fix exact definition cycle identity if the
+existing correction has not landed independently.
+
+Introduce required QueryResult collection/schema links and direct result handle,
+then adapt QueryDance response validation/body in the same PR. Preserve explicit
+invocation access for failures, including the distinction between allocated
+invocations and pre-allocation validation errors.
+
+Establish final result/frame assertions early, using bounded constructed match
+inputs before every graph source/operator is migrated. Incomplete new-algebra
+paths reject explicitly; version staging must not expose a supposedly complete
+second public engine. Old definitions are never silently reinterpreted.
+
+Evidence: empty/nonempty success, same result object on both routes, required
+schema, no successful partial result, failure-expression context, no mandatory
+step holons, transaction-bound lifetime and generated-artifact failures.
+
+Re-estimate if generic Dance/transport or debugger/audit facilities are needed.
+
+### QRF04 — sources and association-preserving expansion (5)
+
+Adapt Bind enumeration into the chosen explicit input source, wrap seeded
+candidates and evolve ExtendBindings into Expand. Reuse acquisition, declared/
+inverse relationship resolution, target predicates and original references.
+Do not create an interim result carrier.
+
+Evidence: source restrictions, duplicates/order, typed empty candidates,
+declared/inverse navigation, target-local predicates, no-match drops versus
+operational failures, and actual source-to-QueryResult parity on both routes.
+
+Re-estimate if storage access paths, ownership discovery or Holon Evolution
+implementation are necessary. Coordinate through their owning plan instead.
+
+### QRF05 — one Project (8)
+
+Implement one ordered output specification for retained, materialized and mixed
+outputs. Reuse projection's existing descriptor contract builder and requiredness/
+absence/materialization machinery; add bound-source reads through shared selectors
+and final match record/schema assembly.
+
+Evidence: retained-only, materialized-only and mixed outputs; empties and known
+output types; exact original references versus fresh output identities; generated
+schema ownership/failure retention; optional names and malformed output specs;
+no implicit deduplication or single-binding unwrapping.
+
+Re-estimate for arbitrary computation, zero/repeated binding outputs, multiple
+materialized output groups or a new descriptor lifecycle service.
+
+### QRF06 — complete-assignment Distinct (3)
+
+Reuse reference Eq/Hash and first-survivor mechanics with complete ordered
+assignment keys and schema validation. No separate DistinctBindings surface is
+introduced; do not treat the undelivered old C4 as reusable executable behavior.
+
+Evidence: separate equal-assignment wrappers collapse, different book assignments
+survive until projection removes book context, repeated wrapper references,
+first reference/order, malformed schema/records and equal-valued fresh outputs.
+
+Re-estimate for value equality, subset-key keep-full-record behavior or aggregation.
+
+### QRF07 — known-consumer cutover (3)
+
+Migrate remaining known callers, final response/ElementType assertions and
+authoring/version boundaries. Remove temporary old paths according to D6.
+Each originating code PR already owns its affected fixtures; this is integrated
+cutover evidence, not another blanket fixture rewrite.
+
+Evidence: main example counts 2 -> 4 -> 4 -> 3 -> 3 -> 3; author/city
+Project/Distinct branch 3 -> 3 -> 2; cross-operation error/empty/identity cases;
+clear unsupported-version diagnostics.
+
+Re-estimate for an installation-wide inventory, automatic saved-definition
+conversion or required continued legacy execution.
+
+### QRF08 — measurements and release gate (2)
+
+Capture the old pinned baseline before removing the old paths. Compare ordinary
+one-hop, fan-out, repeated-source, wide-binding, empty and Project/Distinct
+workloads using existing fixtures where possible.
+
+Measure constructed/retained wrapper and schema holons, peak transaction state,
+record decoding and descriptor access, boundary bytes where applicable, and
+cold/warm elapsed time. Count matches separately from DHT reads. No speedup is
+assumed from fewer operation names.
+
+QRF07 code activation does not waive this final release gate. A budget failure
+requires a scoped corrective issue/estimate rather than hidden unbounded
+optimization in this measurement PR.
+
+## Reuse and overlap
+
+| Current substrate/work | Refactor responsibility |
+| --- | --- |
+| bindings.rs Bind/ExtendBindings and fixed records | Adapt identity/record helpers in QRF02; reuse enumeration/traversal in QRF04. |
+| selector.rs and accepted PropertySelector design | One shared QRF02 migration; scalar predicate/order behavior is not rewritten. |
+| projection.rs output contracts/materializer | Reuse in QRF05; bound-source reads and mixed match outputs are genuine additions. |
+| distinct.rs first-survivor Eq/Hash | Reuse mechanics in QRF06; assignment-key semantics are new. |
+| QueryCore and QueryDance | Adapt together in QRF03; do not construct another permanent executor. |
+| Existing query test executor/fixtures | Evolve expected shape with the originating PR, then verify composed cutover in QRF07. |
+| Old C2 selector/C3 projection/C4 distinctness queue | Retain identifiers. If QRF is selected for implementation, ground the corresponding delta here without charging the same behavior twice or silently cancelling old issues. |
+| Holon Evolution integration | [Owning plan](../../architecture/holon-evolution-impl-plan.md#delivery-increments) still owns IE2/IE3/IE4 boundaries, saved-key selection and shared freshness; QRF does not introduce another resolver. |
+
+Ordinary unqualified selectors currently target domain members or BindingRecord's
+own inherited surface; binding-aware selection must not accidentally change that
+meaning without version selection. QueryDance today returns a collection and
+the runner consumes its execution object; these are real migration boundaries,
+not just type-name changes.
+
+## Estimates, exclusions and adjustments
+
+The estimate history is preserved in discussion rather than rewritten:
+
+| Estimate checkpoint | Meaning |
+| --- | --- |
+| 93 points | Original 20-PR draft; overestimated reuse/transition passes and included extra tools. |
+| 60 points | Comparable-scope recalibration against existing implementation. |
+| 44 points | Bounded first release after deferring two 8-point toolkits. |
+| 40 points | Consolidated sequence; two provisional 2-point savings from shared binding/selector and execution/result migrations. |
+
+Retain 44 if consolidation savings fail concrete diff/test grounding; do not
+force delivery into 40. Adding both deferred tools gives 56 provisionally at
+the consolidated baseline, or re-ground if overlap/scope changes.
+
+| Deferred tool | Planned points | Boundary |
+| --- | ---: | --- |
+| Automatic query-fork/revision/fragment remapping | 8 | Public lifecycle semantics remain required, but the general tooling is not first-release functionality. |
+| Automatic supported-legacy-definition converter | 8 | First-release rejection-based policy needs D6 acceptance; production rollout/rollback and indefinite dual execution are not priced here. |
+
+These are relative PR-effort estimates, not days, schedules or delivered actuals.
+If selected reference semantics require a new identity system, callers require
+new transport, legacy failure-order guarantees need another evaluator, or
+performance budgets fail, re-ground and append dated adjustments.
+
+No standalone C3/C4 or PropertySelector estimate is added to QRF; those deltas
+are included once. The old Q4 40-point track baseline is historical context,
+not a target used to force this estimate.
+
+## Verification strategy
+
+Use existing semantic query units for combinations and existing fixture-authoring/
+direct/Dance Sweettest seams for selected real boundaries. Shared runtime is
+guest/WASM-reachable; native-only checks are insufficient. Follow the current
+repository instructions for schema generation/reference verification, relevant
+host/guest checks and fresh conductor artifacts.
+
+Keep tests attached to each bounded implementation change. Do not build another
+harness, scan entire stores as reassurance, or claim a green aggregate exercised
+an otherwise skipped semantic matrix. Substrate/integrity evidence belongs at
+the appropriate conductor boundary.
+
+Verify:
+
+- Required binding/result schemas even when no member exists.
+- Declared types, reference identity/context, duplicates/order, optional-name
+  consistency, ambiguity and versioned public identities.
+- Successful-result publication versus retained generated artifacts on failure.
+- Legacy target-only expansion and container Distinct counterexamples; source
+  scope and error precedence are not proved by matching successful sample output.
+- No invocation state on definitions, no mandatory per-step holons and no
+  serialization of bound runtime references.
+- Explicit output conversion and query-local retention budgets.
+
+Documentation validation for QRF01 does not constitute runtime/conductor or
+performance evidence.
+
+## Provenance and parent issue handoff
+
+The following are historical inputs. The refactor specification and this plan
+become the authoritative documents when merged; comments preserve discussion,
+not competing live contracts.
+
+- [Image provenance](images/README.md).
+- [Design discussion and decisions](https://github.com/memetic-activation-platform/map-dev-docs/issues/133).
+- [Repository-grounded impact analysis](https://github.com/memetic-activation-platform/map-dev-docs/issues/133#issuecomment-7932781826).
+- [Dedicated QueryResult and deferred step-holon decision](https://github.com/memetic-activation-platform/map-dev-docs/issues/133#issuecomment-7955808000).
+- [Consolidated estimate and workplan](https://github.com/memetic-activation-platform/map-dev-docs/issues/133#issuecomment-7998478616).
+- [QRF01 enhancement](https://github.com/memetic-activation-platform/map-dev-docs/issues/140).
+
+Older discussion uses SlotId and per-step result-schema relationships. The target
+uses BindingId to avoid DAHN Visualizer Slot ambiguity and carries intermediate
+schemas in executor memory. Preserve that history without copying contradictory
+proposals into normative text.
+
+After merge, the parent issue should retain a concise purpose, these document
+links, QRF tracking, gate status and provenance links. Do not delete decision or
+impact comments. Implementation status remains in the plan, not in the design
+specification or the immutable Q4 closeout.
+

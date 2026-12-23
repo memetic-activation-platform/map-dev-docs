@@ -151,6 +151,9 @@ nav:
         - Query Planner Compatibility: map-queries/declarative-query/query-planner-algebra.md
         - OpenCypher Operator Inventory (Reference): map-queries/declarative-query/cypher-operator-inventory.md
 
+    - Query Refactor (Q1 target):
+        - Refactor Design Specification: map-queries/refactor/map-queries-design-spec.md
+        - QRF Implementation Plan: map-queries/refactor/map-queries-impl-plan.md
     - Q4 2026 Delivery Closeout: map-queries/queries-q4-2026-closeout.md
     - Q4 Infographic Archive: map-queries/evidence/2026-q4/README.md
     - Query Implementation Plan: map-queries/queries-impl-plan.md
