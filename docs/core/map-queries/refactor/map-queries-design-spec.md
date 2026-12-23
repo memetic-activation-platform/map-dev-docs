@@ -31,8 +31,9 @@ one original holon reference to every logical binding declared by the applicable
 BindingSchema. Transformations preserve the HolonCollection carrier: its members
 are references to BindingRecord holons, never raw tuples.
 
-- BindingId identifies a logical component, independently of names, positions,
-  expression identities and the domain holon assigned to it.
+- BindingId is a required relationship to a QueryBinding declaration holon,
+  identifying the logical component independently of names, positions, execution
+  records and the domain holon assigned to it.
 - Every record has exactly one entry per declared binding, in schema order;
   every entry has exactly one BoundHolon reference.
 - Domain holons are not copied or mutated by binding, traversal or projection
@@ -53,10 +54,10 @@ every predicate in the query.
 
 ![Proposed query definitions, invocation routes, QueryResult and holonic binding model.](images/query-algebra-q1-2027-model.png)
 
-The image is explanatory. Its namespace/local-id notation illustrates one
-candidate BindingId representation; it does not settle value versus
-binding-declaration-holon identity. Its Input name and new relationship labels
-are conceptual pending the decisions below. The written contracts govern.
+The image is explanatory. QueryBinding declarations use the normal mutable
+transient/staged lifecycle; Version target binding is a descriptor contract, not
+a requirement to persist plans. Input and new relationship labels are conceptual
+pending the remaining decisions. The written contracts govern.
 
 ### Reusable definition and continuation
 
@@ -78,7 +79,7 @@ physical plans may introduce the same logical bindings in a different order.
 | HolonCollection | CollectionMembers | Ordered BindingRecord references; zero or more occurrences. |
 | HolonCollection | ElementType | BindingRecord for match transformations. |
 | BindingRecord | Bindings | Ordered BindingEntry references; one per schema binding. |
-| BindingEntry | BindingId | Required logical identity, with representation still to be selected. |
+| BindingEntry | BindingId | Exactly one QueryBinding reference; TargetBinding = Version. |
 | BindingEntry | VariableName | Optional readable effective name, consistent with the schema. |
 | BindingEntry | BoundHolon | Exactly one original bound reference. |
 
@@ -99,12 +100,13 @@ bindings. Its BindingVariables relationship references BindingVariable holons.
 
 | BindingVariable member | Meaning |
 | --- | --- |
-| BindingId | Required identity of the logical component represented by this schema entry. |
+| BindingId | Required relationship to the same QueryBinding represented by this schema entry; TargetBinding = Version. |
 | VariableType | Required declared HolonType, resolved through normal descriptor services. |
 | DefaultName | Useful contextual name derived during construction when available. |
 | Alias | Optional explicit authored name. |
 
-These are conceptual fields until the schema representation is selected.
+BindingId is a relationship, not a property-value token. Remaining authored
+name/selector declaration details are specified with the selector representation.
 Runtime BindingVariable holon identity is not BindingId. A new schema can
 represent an existing logical binding without changing its identity.
 
@@ -115,48 +117,85 @@ derive or preserve it; QueryResult exposes the final pair.
 
 ## Binding identity and lifecycle
 
-### Public output contract
+### QueryBinding declarations
 
-Exposed output BindingIds are a versioned public contract. They are stable
-within a published query revision, and compatible successor revisions preserve
-identities for unchanged logical components. An alias change alone does not
-change BindingId. Replacing the represented component requires a fresh identity
-and an explicit compatibility decision.
+QueryBinding is an ordinary described holon declaring one logical query-result
+component. The logical Query owns its binding declarations; execution plans and
+introducing expressions reference them rather than minting plan-specific logical
+identities. A plan is not required to be persisted or represented by new plan
+holons in this refactor.
 
-Callers can address exposed bindings by identity. Dynamic consumers discover
-the available identities, declared types and names through the returned
-BindingSchema; they do not assume a particular output position.
+BindingId is a relationship to QueryBinding, not a separately allocated string,
+UUID, namespace/local token or registry entry. BindingEntry and BindingVariable
+refer to the same declaration for a component. An expression declaring an output
+binding and a selector identifying it also use normal holon references. The
+schema declaration names/inverses for introducing expressions remain to be
+reconciled with their selector/output-item representation; that is not a choice
+between identity systems.
 
-### Persistence, copying and plan rewrites
+QueryBinding declarations belong to the reusable definition graph and use the
+normal transient/staged lifecycle. They are mutable before Commit, just like the
+surrounding definitions; no committed version exists merely because they are
+referenced. Runtime BindingSchema/BindingVariable/BindingRecord/BindingEntry
+holons are separate invocation state. Do not clone or mutate the definition to
+record execution, and do not promise snapshot isolation for concurrent definition
+mutation. Definition changes must remain coherent before execution.
 
-The logical identity is persisted with reusable binding declarations or their
-introducing definitions. Runtime invocations use it unchanged; they do not mint
-new logical identities per execution.
+### Descriptor target binding
 
-| Action | Identity invariant |
+Relationships whose targets identify QueryBinding declarations use
+**TargetBinding = Version** in their descriptor contract. This includes direct
+BindingId relationships and definition/selector references to those declarations.
+For transient/staged targets, this preserves the explicit authored references;
+it does not freeze a mutable holon, force a Commit or create a version.
+
+If a definition is eventually committed, ordinary MAP Commit/reference rules
+supply the version and Version-bound forward reads retain that exact target.
+This refactor does not implement persisted plans, automatic lineage selection,
+a query-specific version service, or a cross-version declaration registry. It
+does not change target-binding rules for BoundHolon domain assignments.
+
+These rules use the existing [relationship target-binding contract](../../type-system/relationship-constraints-design-spec.md#target-binding)
+and [authored transient/staged reference semantics](../../architecture/holon-evolution-design-spec.md#71-forward-navigation).
+The latter document's navigation rules govern even if an anchor name changes;
+no query-local substitute is introduced.
+
+### Public identity contract
+
+Exposed BindingIds identify the QueryBinding holons in the definition being used.
+Repeat execution and equivalent plan arrangements preserve those references and
+logical components under normal MAP reference-lifecycle rules. Aliases and result
+positions do not determine identity. Dynamic callers discover identities, types
+and names through QueryResult.BindingSchema.
+
+The earlier versioned-public-contract direction is conditional on saving query
+definitions: if committed revisions are introduced later, compatible revisions
+must preserve unchanged logical components or provide an explicit compatibility
+mapping. This is not a requirement for a new public revision mechanism, immutable
+pre-Commit definitions, or automatic identity translation across reference phases
+in the present refactor. Bound runtime references are not serializable public
+identifier tokens.
+
+### Reuse, editing and future copying
+
+| Action | Required behavior |
 | --- | --- |
-| Repeat execution | Preserve logical BindingIds; allocate isolated runtime state. |
-| Execution-plan copy | Preserve the represented logical BindingIds. |
-| Independent editable fork | Allocate independent identities and consistently remap every declaration/reference and exposed output contract. |
-| Compatible successor revision | Preserve unchanged components; allocate identities for introduced/replaced components. Never recycle retired identities for unrelated components. |
-| Repeated fragment insertion | Use distinct mappings unless sharing a binding is explicit. |
-| Plan rewrite | Preserve surviving logical identities despite different production order; update positions and resolved indexes. |
-| Internal planning temporary | Remain distinct from public logical bindings and never silently enter the output contract. |
+| Repeat execution | Reference the same QueryBinding declarations; create separate invocation state. |
+| Reorder an equivalent plan | Retain declarations for surviving logical components; update resolved schema positions. |
+| Edit a transient/staged definition | Normal mutable holon behavior; revalidate coherent types/selectors before use. Do not treat a name or contract edit as automatic version creation. |
+| Replace a logical component | Use a distinct declaration rather than silently reusing another component's identity. |
+| Independent query fork or repeated fragment insertion | Do not accidentally share independently editable declarations; use explicit mapping if such authoring operations are supported. General copy/remapping tools remain deferred. |
+| Commit a definition in later work | Apply normal MAP Commit and descriptor Version-binding rules; no plan-persistence capability is implied here. |
 
-Types, aliases, equal assigned references, runtime temporary ids, abbreviated
-diagnostic strings and position are not substitutes for identity.
+For example b1=book, b2=author and b3=city name QueryBinding declaration holons,
+not encoded ids. Book-first introduction b1/b2/b3 and equivalent author-first
+introduction b2/b3/b1 can reference the same declarations. Scope, multiplicity,
+ordering and access/error equivalence still need proof; shared identity alone
+does not establish an optimization.
 
-A book-first plan can introduce b1/b2/b3, while an equivalent author-first plan
-introduces b2/b3/b1. If b1 means book, b2 author and b3 city in the logical query,
-those meanings survive either production order. Equivalence still requires the
-same candidate scope, order/multiplicity requirements and observable semantics;
-an identity mapping does not itself prove a rewrite correct.
-
-The value representation and exact/lineage policy for persistent binding
-declarations remain unresolved. A version-specific address must not
-accidentally invalidate the promised public stability across compatible
-revisions. Contract preservation does not imply that automatic graph-copy,
-fragment-remapping or plan-management tools already exist.
+Types, names, positions, assigned domain references and abbreviated diagnostic
+strings do not replace QueryBinding identity. Normal holon/reference machinery
+owns identity; there is no parallel query token registry.
 
 ## Naming and schema consistency
 
@@ -445,8 +484,8 @@ Domain references:
 | Bob | Rome | 2,800,000 |
 | Clara | Lyon | 500,000 |
 
-Notation b1/b2/b3/b4 denotes logical BindingIds, not their final physical
-representation. Rows below are assignments represented by BindingEntry holons;
+Notation b1/b2/b3/b4 denotes references to QueryBinding declaration holons,
+not synthetic identifier-property values. Rows below are assignments represented by BindingEntry holons;
 record labels identify illustrative wrapper references.
 
 ### Input books
@@ -600,12 +639,12 @@ does not automatically provide general saved-query migration or replay.
 
 ## Unresolved representation decisions
 
-These are genuine open decisions, not defaults for an implementer to choose
-silently. The semantic invariants above constrain either outcome.
+QueryBinding holons, normal transient/staged mutation and descriptor Version
+binding are resolved above. The following remain genuine open decisions, not
+defaults for an implementer to choose silently.
 
 | Decision | Alternatives and required outcome |
 | --- | --- |
-| Binding identity representation | Opaque persisted values versus references to logical binding-declaration holons. Define ownership, exact/lineage/version policy, copying and public compatibility without a new ad-hoc identity system. |
 | Selector encoding | Extend the existing PropertySelector abstraction with identity/name qualification; decide exactly-one choice, conflicting qualifiers and any single-binding shorthand. |
 | Source declaration | Set the supplied-input canonical name/root restrictions and explicitly disallow or define imported match schemas. |
 | Project representation | Define ordered retain/materialize item declarations and wrapper reuse; preserve the stated first-release exclusions. |
@@ -618,4 +657,3 @@ Distinct, general expression computations, persistent plan catalogs, declarative
 compilation, distributed execution and invocation-parameter replay. These
 capabilities require their own contracts rather than being consequences of
 fewer operator names.
-

@@ -22,6 +22,7 @@ Grounding baseline:
 | Repository | Inspected baseline | Meaning |
 | --- | --- | --- |
 | Runtime | [d7bc24d](https://github.com/evomimic/map-holons/commit/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7) | Query TDL, binding/selector/projection/executor/adapter source and existing test expectations; no new runtime audit. |
+| Runtime follow-up | [87fa2ef / PR #919](https://github.com/evomimic/map-holons/pull/919) | Exact-definition cycle guard delivered after the original grounding; do not count #909 again as QRF03 work. |
 | DevDocs | [c284e26](https://github.com/memetic-activation-platform/map-dev-docs/commit/c284e2656512967b7e16ae1f468ee6ab3f440356) | Includes accepted PropertySelector design; its runtime refactor is still queued. |
 | Decision input | [Issue #133](https://github.com/memetic-activation-platform/map-dev-docs/issues/133) and comments | Provenance for semantic direction and estimate revisions; this specification/plan supersede it as refactor authority when merged. |
 
@@ -37,8 +38,9 @@ renumberings of QRY/F/C capability identifiers.
 
 Included:
 
-- Stable versioned public BindingIds and the chosen persistent declaration/
-  identity surface, using existing MAP services; no runtime-generated logical ids.
+- QueryBinding declaration holons and BindingId relationships under the normal
+  transient/staged lifecycle, with descriptor TargetBinding = Version. No separate
+  token registry, persisted-plan requirement or query-specific version service.
 - Fixed BindingRecord/BindingEntry/BindingSchema model, optional names, useful
   defaults, unique explicit aliases and ambiguity-on-use.
 - Shared PropertySelector evolution; Input, binding-producing SeedHolons,
@@ -59,9 +61,10 @@ Not included:
 - Zero-binding/repeated-binding Project outputs, multiple materialized output
   groups or arbitrary computed expressions.
 
-Stable identity/copying semantics are included; general tools to perform those
-transformations automatically are deferred. Unsupported copy/import operations
-must not silently reuse independent identities.
+Identity within the definition in use and safe declaration reuse are included.
+Persisted plans, cross-committed-revision compatibility services and general
+copy/remapping tools are deferred. Unsupported copy/import operations must not
+silently reuse independently editable declarations.
 
 The compatibility assumption behind the small first release is to migrate
 known authors/fixtures and clearly reject unsupported old definitions. This is
@@ -77,7 +80,7 @@ delegate them as undisclosed implementation choices.
 
 | Gate | State at this checkpoint | Required decision/evidence | Blocks |
 | --- | --- | --- | --- |
-| D1 Binding identity | Open | Value versus binding-declaration holon; exact/lineage/version identity, ownership and persistent public/copy mapping. Existing MAP references must support the selected representation. | QRF02 and identity-dependent work. |
+| D1 Binding identity | Resolved December 23 | QueryBinding holons owned by the logical query; BindingId references use normal transient/staged mutation and descriptor TargetBinding = Version. No forced persistence or new version machinery; see the design identity contract. | No longer a design blocker; QRF02 must implement the declared relationship model. |
 | D2 Selector contract | Open representation; semantic name rules recorded | Final shared PropertySelector encoding; mutually exclusive or consistent id/name forms, single-binding shorthand and target-local context. | QRF02/QRF04/QRF05. |
 | D3 Source contract | Open | Supplied-input canonical name/root rules and explicit imported-match restrictions. | QRF04. |
 | D4 Project representation | Open | Ordered retain/materialize declarations and wrapper reuse; retain stated first-release exclusions. | QRF05. |
@@ -100,7 +103,7 @@ not forced into its original score.
 | Unit | Deliverable | Points | Dependencies | Status |
 | --- | --- | ---: | --- | --- |
 | QRF01 | Refactor spec/plan and design/compatibility closure | 3 | — | Documentation established here; gates remain visible for review. |
-| QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D1/D2/D6 open. |
+| QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D2/D6 open; D1 resolved. |
 | QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D5/D6/D7 open. |
 | QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2/D3/D6 open. |
 | QRF05 | Unified retained/materialized/mixed Project | 8 | QRF02–QRF04 | Planned; D2/D4/D5/D6 open. |
@@ -130,9 +133,10 @@ make the issue appear complete.
 
 ### QRF02 — binding identity, names and PropertySelector (8)
 
-One TDL/canonical-name/constructor/resolver migration introduces the selected
-logical declaration/identity representation and adapts fixed record/schema
-helpers. Optional VariableName must agree with the schema; resolve useful
+One TDL/canonical-name/constructor/resolver migration introduces QueryBinding
+holons and required Version-bound BindingId relationships and adapts fixed
+record/schema helpers. These are normal transient/staged declarations, not a
+new persistence/versioning subsystem. Optional VariableName must agree with the schema; resolve useful
 defaults, explicit alias uniqueness and ambiguity on use.
 
 Implement the accepted PropertySelector abstraction with BindingId/name
@@ -140,8 +144,9 @@ resolution in the same pass. Its predicate/order/projection owners change once.
 Projection field selector shape is established before all Project execution
 forms are implemented.
 
-Evidence: persisted logical declarations, repeat invocation and public identity
-invariants; schema/entry shape, malformed and optional names, duplicate aliases,
+Evidence: transient/staged declaration mutation, authored reference identity,
+Version target-binding metadata without requiring Commit, repeat invocation and
+definition-local public identity invariants; schema/entry shape, malformed and optional names, duplicate aliases,
 effective-name ambiguity and empty input; existing scalar selector behavior
 through declared types.
 
@@ -152,8 +157,9 @@ has already landed, or cross-variable/computed selectors enter scope.
 
 Reuse QueryCore's lifecycle, Next walk and errors while moving step state into
 memory. Retain whole-query diagnostics and implement the selected generated
-artifact attachment/lifetime. Fix exact definition cycle identity if the
-existing correction has not landed independently.
+artifact attachment/lifetime. Runtime PR #919 has independently delivered the
+#909 exact-definition cycle guard; reuse it rather than count that correction
+as QRF work.
 
 Introduce required QueryResult collection/schema links and direct result handle,
 then adapt QueryDance response validation/body in the same PR. Preserve explicit
@@ -306,7 +312,7 @@ Verify:
 
 - Required binding/result schemas even when no member exists.
 - Declared types, reference identity/context, duplicates/order, optional-name
-  consistency, ambiguity and versioned public identities.
+  consistency, ambiguity and public declaration identity in the definition used.
 - Successful-result publication versus retained generated artifacts on failure.
 - Legacy target-only expansion and container Distinct counterexamples; source
   scope and error precedence are not proved by matching successful sample output.
@@ -340,3 +346,16 @@ links, QRF tracking, gate status and provenance links. Do not delete decision or
 impact comments. Implementation status remains in the plan, not in the design
 specification or the immutable Q4 closeout.
 
+
+### December 23 adjustment — QueryBinding lifecycle
+
+D1 is resolved: use QueryBinding holons and normal reference/lifecycle rules;
+specify Version target binding for declaration references in descriptors. Earlier
+language about a chosen persistent identity surface did not authorize persisted
+plans, a new namespace/token registry, or committed-revision machinery. Those
+are not first-release requirements. The public identity contract applies to the
+definition being used; cross-committed-revision compatibility is conditional on
+future persistence work. QRF02 remains gated by D2/D6. The provisional total stays
+40; re-ground its delta against existing holonic infrastructure rather than add
+identity/persistence work back implicitly. #919 is delivered overlap, not new
+QRF03 work.

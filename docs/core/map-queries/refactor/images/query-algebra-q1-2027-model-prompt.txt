@@ -1,0 +1,22 @@
+Update this architectural infographic to reflect a resolved identity decision. Preserve all other bands, operations, return arrows, QueryResult, records/schemas, and execution-in-memory design. Keep the same crisp flat style and readable typography.
+
+In band1:
+- Query caption becomes "Reusable definition; owns QueryBinding declarations".
+- Replace the small namespace/local identity box under Query with a BLUE HOLON box titled "QueryBinding", caption "Logical component; mutable transient/staged holon".
+- Connect Query to QueryBinding with a labeled arrow "declares" if space permits.
+- Remove all text saying BindingId = query namespace + local identity or representation to settle.
+- Add a concise note: "BindingId → QueryBinding · TargetBinding = Version".
+- Add smaller "No persisted-plan requirement; no new versioning service".
+This diagram's date becomes December 23, 2026.
+
+In band4:
+- BindingEntry inside text: "BindingId → QueryBinding (required)" and "VariableName — optional".
+- BindingVariable inside text: "BindingId → QueryBinding (required)", "DefaultName — when useful", "Alias — optional, explicitly unique".
+- Replace the dotted correspondence label with "same QueryBinding declaration".
+- Keep BoundHolon arrow to domain/materialized holon distinct from BindingId references.
+The QueryBinding box in band1 represents the declaration type to which those BindingId relationships point; no custom identifier token property is implied.
+
+Footer becomes "QueryBinding declares the component. VariableName names it. BoundHolon supplies its value."
+Small explanatory line "Version binding is descriptor metadata; transient/staged targets remain authored and mutable until Commit."
+Do not suggest Version binding commits, freezes or persists a QueryBinding. Do not add QueryExpressionExecution.
+Preserve the diagram's other unresolved generated-schema diagnostic note and its proposed-Q1 status. If small extra height is needed, use it instead of crowding new text. All established graph arrows remain accurate.
