@@ -52,8 +52,15 @@ LastName constraint was removed; the request still always supplies LastName and
 omits blank optional form fields. The request boundary preserves explicitly supplied
 empty/whitespace strings. Exact tested working-tree provenance is runtime baseline
 `87fa2efff386f28f9005e4e377ab06dc51279356` plus implementation-patch SHA-256
-`213189d81fb76aa3ea17db887f450a69ce9acd9cf4f15cd0d09fa3d2b4f4d234`
+`24b67d054d8d505132f452651d485759b03c61dbaf119ef4f8a234c1d9b39c9b`
 (tracked implementation changes, excluding the pre-existing package-lock change).
+
+A subsequent full web run found one stale test expecting the former nonempty
+LastName restriction. That test was replaced with shipped-page cases for present
+empty/whitespace/padded LastName, blank optional-name omission and exact optional-name
+whitespace. The corrected full `npm run web:test` run passed 570 tests with one
+pre-existing skip, including all 47 packaged Welcome cases. The whole `npm test`
+pipeline was not rerun for this test-only correction.
 
 This is the bounded keyless correction. Full AS2, Client Security, historical
 sovereign validation, profile enablement and identical-version import reuse
