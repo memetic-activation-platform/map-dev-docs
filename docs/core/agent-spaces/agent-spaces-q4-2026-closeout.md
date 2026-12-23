@@ -32,14 +32,28 @@ regenerated. Earlier development environments are preserved and incompatible;
 no retained store is rekeyed, reset or migrated.
 
 Local verification passed: 912 core units, 108 host runtime units, 18 Welcome
-units, the schema suite, generated-schema/reference/round-trip verification,
-host/hApp checks, formatting, and the hApp build. The isolated native lifecycle
+units, the schema suite, 52 Sweettest library checks and 9 fixture-authoring
+checks, generated-schema/reference/round-trip verification, host/hApp checks,
+formatting, the hApp build and Welcome JavaScript syntax validation. The isolated native lifecycle
 test passed constitution, repeat-request refusal and two cold restarts with
 the same exact Agent/Space/author identities and no import replay. Its first
 sandboxed attempt was blocked by socket-binding permissions before provisioning;
 the successful run used normal host permissions and a disposable environment.
-Focused Agent Spaces persisted-name/version and fixture-authoring checks remain
-pending in this draft's initial verification record.
+The focused Agent Spaces integration case passed missing-LastName rejection,
+repair with a present empty string, fresh persisted empty/whitespace/padded-name
+reads, keyless successors with distinct exact version IDs and continuing lineage,
+and unchanged exact Home Space/interior association. It also retains repeat-create
+import rejection. The successful run used the repository's standard
+`MAP_SWEET_STARTUP_TIMEOUT_SECS=60` and normal host permissions; the upstream
+ten-second readiness attempt timed out before schema bootstrap.
+
+Welcome's names-only request remains unchanged. Its obsolete browser nonempty
+LastName constraint was removed; the request still always supplies LastName and
+omits blank optional form fields. The request boundary preserves explicitly supplied
+empty/whitespace strings. Exact tested working-tree provenance is runtime baseline
+`87fa2efff386f28f9005e4e377ab06dc51279356` plus implementation-patch SHA-256
+`213189d81fb76aa3ea17db887f450a69ce9acd9cf4f15cd0d09fa3d2b4f4d234`
+(tracked implementation changes, excluding the pre-existing package-lock change).
 
 This is the bounded keyless correction. Full AS2, Client Security, historical
 sovereign validation, profile enablement and identical-version import reuse
