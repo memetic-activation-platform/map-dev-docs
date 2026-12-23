@@ -15,6 +15,37 @@ This records the cumulative AgentSpaces checkpoint for [DevDocs #136](https://gi
 
 The December 18 plan reconciliation is the delivery starting point. This archive refreshes it with source and published merge evidence, especially the PersonAgent-owned personal-state and retained-selection implementation in DAHN. It is not a new conductor/security acceptance audit or performance experiment. Current-main evidence takes precedence over older branch/checkpoint reports.
 
+## December 23 keyless PersonAgent implementation checkpoint
+
+The implementation for [map-holons #917](https://github.com/evomimic/map-holons/issues/917)
+on `917-enhancement-agent-spaces-as2-keyless-personagent-creation`, based on runtime
+`87fa2efff386f28f9005e4e377ab06dc51279356`, applies the approved keyless policy
+through the existing producer and personal-constitution path. This companion
+documentation PR remains a draft pending runtime acceptance; it does not claim
+that the implementation is merged.
+
+PersonAgent selects `Canonical.NoneRule` in authored/generated/bootstrap/package
+artifacts. The producer creates no Key and preserves exact name values and
+optional-name absence. The packaged CoreSchema release advances to
+`MAP Core Schema-v0.0.13`; exact source dependencies, resources and digests are
+regenerated. Earlier development environments are preserved and incompatible;
+no retained store is rekeyed, reset or migrated.
+
+Local verification passed: 912 core units, 108 host runtime units, 18 Welcome
+units, the schema suite, generated-schema/reference/round-trip verification,
+host/hApp checks, formatting, and the hApp build. The isolated native lifecycle
+test passed constitution, repeat-request refusal and two cold restarts with
+the same exact Agent/Space/author identities and no import replay. Its first
+sandboxed attempt was blocked by socket-binding permissions before provisioning;
+the successful run used normal host permissions and a disposable environment.
+Focused Agent Spaces persisted-name/version and fixture-authoring checks remain
+pending in this draft's initial verification record.
+
+This is the bounded keyless correction. Full AS2, Client Security, historical
+sovereign validation, profile enablement and identical-version import reuse
+retain their existing owners and acceptance gates. The dated dashboard counts
+are unchanged. The forward plan contains remaining work only.
+
 ## What the architecture provides
 
 Agents act and participate; HolonSpaces provide environments. A committed BioSocialAgent has exactly one sovereign interior. Acquisition establishes the Agent's HasInterior relationship to an existing HolonSpace, preserving that Space's durable identity. The same Space can function as sovereign I-Space and shared We-Space. Dancers extend authorized agency through the shared runtime.
@@ -40,7 +71,7 @@ TechnicalAgent/SoftwareAgent classification is conceptual, not approved complete
 | AS-CAP-09 — Personas & shared participation (AS7) | Concepts set; gates open | Not yet delivered | Contextual identity, privacy and participation require further design. [Evidence 1](https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/agent-spaces/agent-spaces-design-spec.md) |
 | AS-CAP-10 — Collectives & Agreements (AS8) | Concepts set; gates open | Not yet delivered | Collective sovereignty, eligibility and governance remain future capabilities. [Evidence 1](https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/agent-spaces/agent-spaces-design-spec.md) |
 
-Schema/import delivery is bounded to the minimal ontology and then-supported loading path, not every later design decision. Stable-Space delivery covers shared safety mechanisms and profile schema, not full profile presentation or historical-sovereignty acceptance. The keyless PersonAgent target remains an actual delta: the inspected schema still selects PersonAgentName.FormatRule and its producer supplies a key. This does not reopen the approved NoneRule policy.
+Schema/import delivery is bounded to the minimal ontology and then-supported loading path, not every later design decision. Stable-Space delivery covers shared safety mechanisms and profile schema, not full profile presentation or historical-sovereignty acceptance. At the December 20 assessment baseline, keyless PersonAgent remained a delta: the inspected schema selected PersonAgentName.FormatRule and its producer supplied a key. The subsequent keyless implementation is recorded separately below; the approved NoneRule policy is unchanged.
 
 AS3–AS5 are **partial**, not wholly absent: schema and code contain UsageForAgent/HasPersonalVisualizerUsage, preference ownership checks, Agent-rooted access and retained selection. These mechanisms do not establish every isolation, restart, background persistence, scope or profiling acceptance criterion. The older plan baseline describing Visualizer-rooted access is historical and must not be used as the current work queue.
 
@@ -176,7 +207,7 @@ multi-space runtime selection.
 
 ## Remaining work and ownership
 
-1. **AS2 / #870:** reconcile keyless PersonAgent across authored/generated/package artifacts and producer/tests; finish currently valid Provision/constitution/Open/fresh-environment choices and supported lifecycle acceptance.
+1. **AS2 / #870:** finish currently valid Provision/constitution/Open/fresh-environment choices and supported lifecycle acceptance.
 2. **Client Security / #872:** finish supported admission, credential custody, principal binding, durable bootstrap-privilege retirement and authorized Open evidence. Existing packaged debug-profile flow is not full CS-L1 assurance.
 3. **Shared validation/evolution:** consume #910's safety and #904's resolution foundation; #897/#898 and shared validation retain coordinated hybrid activation, affected-endpoint and historical continuity acceptance. Preserve no-write rejection, known abort and non-retryable unknown-outcome behavior; general unknown-outcome recovery remains separately deferred.
 4. **AS3–AS5 / DAHN:** reuse delivered ownership, access and retained-selection code; close remaining key/scope isolation, background persistence, restart and measured-performance acceptance. Do not recreate shipped mechanisms or claim the whole milestone complete.

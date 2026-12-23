@@ -12,7 +12,7 @@ Start with supported first-space choices and the PersonAgent key-policy integrat
 
 | Work unit | Remaining action | Required handoff |
 | --- | --- | --- |
-| AS2 — First personal lifecycle | Reconcile keyless PersonAgent; finish supported Provision, constitution, compatible Open and explicit fresh-environment choices; verify the integrated lifecycle | Applicable Client Security, shared validation, reference and persistence contracts |
+| AS2 — First personal lifecycle | Finish supported Provision, constitution, compatible Open and explicit fresh-environment choices; verify the integrated lifecycle | Applicable Client Security, shared validation, reference and persistence contracts |
 | Client Security integration | Bind admission, credential custody, principal/author/executor authority, privilege retirement and authorized restart to actual lifecycle entrypoints | [CS-L1 #872](https://github.com/evomimic/map-holons/issues/872) and its finite AS2 operation inventory |
 | Sovereign continuity integration | Coordinate hybrid declarations/activation and verify affected-endpoint, inverse, cardinality and historical-continuity behavior | [#897](https://github.com/evomimic/map-holons/issues/897), [#898](https://github.com/evomimic/map-holons/issues/898), shared validation and reference owners |
 | AS3 — Personal-state persistence | Close ownership/context/key-isolation, background-save, transition and restart acceptance gaps | Authorized personal lifecycle and [DAHN personal-state contracts](../hx/dahn-design-spec.md#111-visualizerusage) |
@@ -38,13 +38,6 @@ AS labels identify work units, not new runtime types or a mandatory serial sched
 ## AS2 — Supported first-space provisioning, constitution, and Open
 
 Finish [#870](https://github.com/evomimic/map-holons/issues/870) against design §§5–6 and 11–13. Keep Upgrade, DHT migration and incompatible-Space rehabilitation outside this milestone.
-
-### Keyless PersonAgent integration
-
-1. Apply `Canonical.NoneRule` consistently to PersonAgent TDL, generated/package artifacts, staging and regression fixtures. Create no Key; preserve required LastName and optional-name absence.
-2. Remove producer assumptions that require a name-derived key or its configured FormatRule. Resolve the sovereign principal by the committed association and bound identities.
-3. Verify creation and Agent successors retain their intended Home Space and exact stable interior association. Keep name edits independent of durable identity.
-4. Handle retained incompatible development state explicitly without silent reset, replacement or migration. Shared key composition is not a prerequisite for keyless creation.
 
 ### Supported choices and operation boundaries
 
