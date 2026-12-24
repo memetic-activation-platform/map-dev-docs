@@ -86,7 +86,7 @@ delegate them as undisclosed implementation choices.
 | Gate | State at this checkpoint | Required decision/evidence | Blocks |
 | --- | --- | --- | --- |
 | D1 Binding identity | Resolved December 23 | QueryBinding holons owned by the logical query; BindingId references use normal transient/staged mutation and descriptor TargetBinding = Version. No forced persistence or new version machinery; see the design identity contract. | No longer a design blocker; QRF02 must implement the declared relationship model. |
-| D2 Selector contract | Resolved December 24 | Required PropertyName plus optional SourceBinding -> QueryBinding (0..1, Version-bound); remove SourceBindingName from selectors. No qualifier preserves member-local ElementType selection, including BindingRecord properties, with no singleton inference. Constructors expose declarations; any name convenience resolves at authoring time only. | No longer a design blocker; QRF02 implements the selector/authoring migration, reused by QRF04/QRF05. |
+| D2 Selector contract | Resolved December 24 | Required PropertyName plus optional SourceBinding -> QueryBinding (0..1, Version-bound); remove SourceBindingName from selectors. No qualifier preserves member-local ElementType selection, including BindingRecord properties, with no singleton inference. Binding-introducing operations create declarations automatically and return authoring handles; optional keyed name lookup obtains the same declaration at authoring time only. | No longer a design blocker; QRF02 implements the selector/authoring migration, reused by QRF04/QRF05. |
 | D3 Source contract | Resolved December 23 | Input and SeedHolons are root-only: Input requires one supplied ordinary collection; SeedHolons accepts none. Defer importing match collections and their schemas; reject supplied BindingRecord collections without inferring scope. | No longer a design blocker; QRF04 implements the source contract. |
 | D4 Project/Construct declarations | Operation split resolved December 23; declaration details open | Project selects/orders existing bindings; Construct creates one holon per record and appends one binding. Finalize ordered declaration relationships and property-field representation. Wrapper allocation/reuse is internal, preserving upstream state. | QRF05 until declaration details close. |
 | D5 Generated artifacts | Resolved December 23 | ExecutionInstance references completed generated Schemas; each Schema references its generating Construct expression. Attach on descriptor completion, including empty input; preserve through member/later failures. Normal transient transaction lifetime; no partial QueryResult or per-step execution holon. | No longer a design blocker; QRF03/QRF05 implement tracking/provenance. |
@@ -152,11 +152,13 @@ selection and declared-type validation, including empty input and BindingRecord'
 own inherited properties. Do not infer the sole binding or retain a second
 runtime name-resolution branch.
 
-Create/expose QueryBinding declarations in authoring constructors before
-building selectors; migrate string-taking qualified helpers and fixture builders
-to references/tokens. The caller audit below does not claim these references
-already exist. Optional name convenience is an authoring-only ordinary keyed
-lookup, with ambiguity checks, storing the resulting reference. Its predicate,
+Input/SeedHolons/Expand/Construct authoring operations automatically create and
+attach their QueryBinding declarations and return convenient output handles.
+Normal callers do not manually create declaration holons. Migrate string-taking
+qualified helpers and fixture builders to those handles/references/tokens. The
+caller audit below does not claim these references already exist. Optional name
+convenience uses existing keyed collections and ambiguity checks to obtain the
+same declaration, storing its reference rather than a selector name. Its predicate,
 order and construction owners change once. Construct field selector shape is
 established here before Construct execution; Project selects bindings directly.
 
@@ -164,7 +166,9 @@ Evidence: transient/staged declaration mutation, authored reference identity,
 Version target-binding metadata without requiring Commit, repeat invocation and
 definition-local public identity invariants; schema/entry shape, malformed and optional names, duplicate aliases,
 authoring-name ambiguity, alias-change stability, unnamed declaration selection,
-unknown/out-of-scope/wrong-kind source references and empty input; existing scalar selector behavior
+unknown/out-of-scope/wrong-kind source references and empty input; automatic
+one-declaration-per-introduction, handle reuse/name lookup without new identity,
+normal authoring without explicit declaration creation; existing scalar selector behavior
 through declared types.
 
 Re-estimate if generic identity/evolution services are needed, PropertySelector
@@ -519,9 +523,9 @@ Authoring audit against map-holons checkout 87fa2efff386f28f9005e4e377ab06dc5127
 
 | Inspected authoring surface | Current evidence | Refactor consequence |
 | --- | --- | --- |
-| `shared_crates/holons_core/src/query_layer/authoring.rs` | Qualified predicate helper takes a name and expected type; Bind/ExtendBindings constructors take names and return expression references. QueryBinding declarations do not exist yet. | Create/expose declaration references in constructors and accept them in qualified selector construction; do not claim a signature-only change with existing declaration handles. |
+| `shared_crates/holons_core/src/query_layer/authoring.rs` | Qualified predicate helper takes a name and expected type; Bind/ExtendBindings constructors take names and return expression references. QueryBinding declarations do not exist yet. | Automatically create/attach declarations in introducing constructors and return convenient handles; qualified selectors use their references. Do not claim these handles already exist. |
 | `tests/sweetests/tests/fixture_cases/query_f1_filter_fixture.rs` | PredicateAuthoring qualified_compare/selector_comparison take names; helpers already link predicates/operators/operands using TestReferences. | Add declaration tokens and link selector SourceBinding with the same ordinary relationship-building machinery. |
-| `tests/sweetests/tests/fixture_cases/query_c2_qualified_selectors_fixture.rs` and `query_c1_bindings_fixture.rs` | Fixtures assemble whole binding chains and retain expression TestReferences; qualified order/filter definitions carry name properties. | Author QueryBinding declarations first, retain their tokens, and thread them to expressions/selectors; update persisted test content as current fixtures, with no legacy converter. |
+| `tests/sweetests/tests/fixture_cases/query_c2_qualified_selectors_fixture.rs` and `query_c1_bindings_fixture.rs` | Fixtures assemble whole binding chains and retain expression TestReferences; qualified order/filter definitions carry name properties. | Introducing fixture helpers create declaration holons automatically and retain their tokens/handles for expressions/selectors; update saved test content as current fixtures, with no legacy converter. |
 | `tests/sweetests/tests/fixture_cases/query_qry4a_order_paginate_fixture.rs` | qualified_spec/spec_with_qualifier store SourceBindingName. | Accept declaration references; preserve unqualified record-Key ordering coverage. |
 | `tests/sweetests/tests/fixture_cases/query_qry4c_projection_fixture.rs` | ProjectionTypes.project accepts an optional source name for property fields. | Move construction semantics to Construct; field selectors reference declarations. Unqualified local property behavior remains explicit. |
 
@@ -537,3 +541,21 @@ QRF02 retains its provisional 8 points and the total 40; constructor/declaration
 threading is explicit included work, not assumed existing behavior. Re-estimate
 if concrete authoring migration exceeds that bound. Remaining design gates are
 D4 and canonical D7 declaration details.
+
+### December 24 adjustment — operation-owned declaration creation
+
+The authoring API owns QueryBinding creation: Input, SeedHolons, Expand and
+Construct automatically create/attach one declaration when their expression is
+authored, and return convenient handles exposing the declaration for later
+operations/selectors. Developers do not manually manage binding holons. Handles
+wrap ordinary definition references; they are not runtime values, new holon types
+or a new builder/registry framework. Reusing a handle does not introduce a binding.
+
+Optional name lookup uses existing keyed HolonCollections and collision checks
+to obtain the same declaration; stored selectors remain reference-only.
+Preserve optional aliases/default names and unqualified member-local selection.
+The spec's end-to-end authoring sketch makes this distinct from runtime schema
+and assignment creation. Implement the shared declaration/handle pattern in
+QRF02 and use it in QRF04/QRF05 operation constructors as they migrate. QRF02's
+8 points and the 40-point total remain provisional; re-ground actual constructor
+and fixture changes without silently adding a general fluent authoring system.

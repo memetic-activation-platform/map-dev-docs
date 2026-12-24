@@ -306,18 +306,69 @@ The executor resolves declarations to positions/property descriptors in its own
 state, without mutating reusable selectors. Record reads retain the existing
 schema-shape checks and original BoundHolon references.
 
-Authoring code creates or obtains QueryBinding declarations before linking
-selectors. Binding-introducing constructors expose their declaration references
-for subsequent expressions and selectors; declaration availability does not
-require execution or a runtime BindingSchema. A convenience helper may accept
-a useful name, resolve it once using existing collection lookup and the naming
-rules, and store only SourceBinding. Names remain optional and useful for
-inspection; unnamed bindings are fully selectable by reference.
+Binding-introducing authoring operations create their QueryBinding declarations
+automatically and return convenient handles for subsequent authoring. Developers
+express operations and refer to their outputs; they need not separately create,
+own or wire declaration holons. SourceBinding selectors store the declaration
+reference carried by the handle. No runtime BindingSchema or matched value is
+needed to build the definition.
+
+A convenience name lookup uses the existing keyed HolonCollection facilities
+and collision rules to return a handle to the same declaration. It does not
+create a declaration, new identity, parallel index or stored name-qualified
+selector. Names remain optional; unnamed outputs are fully usable by handle.
 
 SeedPredicate and ExpansionPredicate retain target-local candidate context.
 Shared scalar operators, LiteralOperand validation and AllOf/AnyOf/Not semantics
 retain their existing descriptor-backed behavior. A local candidate predicate
 does not gain access to unrelated match bindings by changing the carrier.
+
+## Query authoring handles
+
+Input, SeedHolons, Expand and Construct each introduce one logical binding.
+Constructing one of these operations automatically creates its QueryBinding,
+registers it under the logical Query's ownership and connects the introducing
+expression. The returned authoring handle exposes that output declaration and
+access to the expression as needed for composition. Merely obtaining or copying
+a handle, naming an output or looking it up again does not mint a declaration.
+Project selects existing declarations; Filter, OrderBy, Skip, Limit and Distinct
+do not introduce new bindings.
+
+Handles are ergonomic wrappers around ordinary references to definition holons,
+not another holon type, registry, execution object or collection of matched
+values. Their implementation may use the existing typed-reference conventions;
+no specific Rust fluent builder, tuple return or new framework is mandated.
+Low-level schema tooling may still construct holon graphs directly, but that is
+not the normal query-authoring responsibility.
+
+For example, illustrative authoring notation can express the whole query:
+
+```text
+books   = query.input(alias: "book")
+authors = query.expand(source: books, relationship: AuthoredBy, alias: "author")
+cities  = query.expand(source: authors, relationship: LivesIn, alias: "city")
+query.filter(cities.property(Population) > 1_000_000)
+query.project(books, authors, cities)
+```
+
+The supplied book collection belongs to invocation input, not to these reusable
+binding declarations. Aliases in this example are optional. Each introducing
+call returns a handle before execution; cities.property(Population) stores
+SourceBinding to the city declaration and PropertyName Population. It does not
+need a constructed City, BindingRecord or runtime BindingVariable.
+
+A developer revisiting a definition may obtain the same declaration through
+query.binding("city"), using ordinary keyed collection lookup. Accept exactly
+one effective-name match and reject unknown/ambiguous names; the resulting
+selector still stores only SourceBinding. Alias edits do not retarget stored
+selectors. Names and keys aid authoring/inspection, while references preserve
+the association in the authored graph.
+
+A declaration reference alone does not guarantee its eventual in-scope declared
+type. Helpers may accept available type context for early property/operator
+validation; execution still resolves against the actual BindingSchema, including
+on empty input. Automatic declaration creation does not infer types from rows,
+change operation semantics or introduce invocation-specific logical identities.
 
 ## Logical operations
 
