@@ -5,47 +5,33 @@ Commit guards described by the
 [Commit Validation Design Specification](commit-validation-design-spec.md). It references the
 specification for runtime contracts rather than restating them.
 
-The [delivery closeout record](commit-validation-closeout.md) owns baseline evidence and history.
-The [obligation status register](validation-obligation-status.md) tracks the complete obligation
-inventory, current enforcement and delivery evidence, including delivered obligations. The bundles
-below are candidates; owners and implementation issues are not yet assigned.
+The [delivery closeout record](commit-validation-closeout.md) preserves baseline evidence.
+The [obligation status register](validation-obligation-status.md) tracks enforcement and delivery.
 
 ## 1. Scope and sequence
 
-Complete the validation infrastructure and shared Always On guards in five incremental PRs.
-Each PR preserves existing enforced behavior and includes evidence for the public paths it
-changes. The historical starting gap is recorded in the
-[closeout algorithm inventory](commit-validation-closeout.md#appendix-b-algorithm-support-at-the-baseline),
-whose superseded proposal rows are annotated inline. Current scope and mechanisms are defined
-by the bundles below and the design spec, rather than the retired proposals.
+Deliver six incremental PRs. Preserve existing enforcement at each merge and verify the public
+paths each PR changes. The semantic work follows F1 → F4 → F2 → F3. Publication preflight can
+proceed independently. Start F5a early, for example while the F1 PR is under review.
 
 | Candidate PR | Enhancement | Dependency | Planned Dev Points |
 | --- | --- | --- | --- |
-| F1 | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
+| [F1 #916](https://github.com/evomimic/map-holons/issues/916) | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
 | F4 | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
 | F2 | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
 | F3 | Complete relationship subject and obligation discovery using that activation model | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
-| F5 | Preflight the complete node/SmartLink publication workset against PVL | Existing publication workset and atomic persistence boundary; independent of F2/F3 | 3 |
+| F5a | Preflight all proposed HolonNodes before the first write | Existing node preparation and PVL checks | 2 |
+| F5b | Complete preflight for all proposed local SmartLinks | F5a, coordinate compact metadata with [#897](https://github.com/evomimic/map-holons/issues/897) | 5 |
 
-**Total: 24 Planned Dev Points.** F1–F3 retain their candidate identifiers and estimates;
-F4 and F5 make previously implicit or separately tracked work explicit. The table follows
-execution dependencies rather than identifier order. F4 is the additional implementation work
-created by narrowing DS-CONTRACT-003 and DS-CONFORM-002. F5 closes an existing gap now explicitly
-classified as an Always On publication guard; classification alone does not deliver it.
+**Total: 28 Planned Dev Points.** Revisit estimates when grounding the remaining issues.
+F3 may need splitting if existing interfaces cannot supply the discovery facts. F5b includes
+preparing derived effects and preserving the validated inputs through publication.
 
-These estimates use the Planned rubric and assume reuse of existing descriptor, occurrence,
-reference and PVL machinery. F1 remains 3 because descriptor/conformance restructuring is scoped
-separately in F4. F4 is 5 for coordinated kernel-product, consumer and diagnostic changes; F2 is
-5 for persistent schema migration, exact-version activation, preparation and dispatch. F3 remains
-8 for uncertainty around inverse endpoints, empty collections and removal evidence. F5 is 3 if
-persistence can expose a complete prepared workset to existing pure PVL checks before writes.
-Re-estimate when implementation issues are grounded, if F4 needs new descriptor products or
-consumer APIs, or if F5 requires a new publication planner. Split F3 if existing interfaces cannot
-supply its discovery facts. No delivered actuals or historical baseline statuses are changed.
-
-PR boundaries may be refined when grounded against current code. Keep each independently
-reviewable and preserve baseline enforcement at every merge; no PR depends on delivering the
-remaining obligation evaluators.
+**Completing this plan does not establish readiness for long-running production lineages.**
+Before establishing those lineages, the release plan must [decide which obligations must be
+Enabled](validation-obligation-status.md#7-long-running-persistent-space-readiness) in the initial
+Core definitions. Existing lineages retain their exact governor and activation when successors
+of those definitions are published.
 
 ## 2. Candidate PRs
 
@@ -55,8 +41,9 @@ remaining obligation evaluators.
 
 ### 2.1 F1: Always On obligations
 
-**Change:** make Always On versus Switchable policy explicit independently of attachment and
-registration presence. Map the agreed catalog to existing intrinsic, registered or construction
+**Change:** classify every built-in Rule as Always On or Switchable with one exhaustive match
+independent of attachments and registrations. Keep intrinsic safeguards without Rule identities
+in their owning paths. Map the catalog to intrinsic checks, registered execution or construction
 guarantees, with stable attribution and no duplicate execution. Preserve lifecycle admission,
 fixed membership, governing-descriptor continuity and bounded removal-safety refusal. Keep
 DS-SCHEMA-001 Always On for the affected bounded Schema scope while independent member diagnostics
@@ -106,10 +93,8 @@ bootstrap and current enforcement. Verify explicit activation in every generated
 and reject missing state rather than fill it during assessment. Demonstrate that publishing an
 Enabled obligation and a descriptor successor leaves existing lineages on their original
 governor/activation, while new lineages using the new descriptor receive the new state. No new
-disabled-observation wire or SDK DTO is needed. Link the authored corpus values to the unresolved
-[persistent-space readiness decision](validation-obligation-status.md#7-long-running-persistent-space-readiness).
-The owning release plan chooses the required production Enabled set; F2 neither certifies
-production readiness nor migrates existing saved lineages.
+disabled-observation wire or SDK DTO is needed. Record the authored values for the release
+readiness decision in §1. F2 does not migrate existing lineages.
 
 ### 2.3 F3: Relationship subject and obligation discovery
 
@@ -171,20 +156,28 @@ DS-CONTRACT-003 or DS-CONFORM-002.
 
 ### 2.5 F5: Whole-workset PVL preflight
 
-**Change:** expose the exact proposed node and SmartLink publication workset to the existing pure
-PVL rules before the first write. Preserve the prepared write inputs through publication so the
-preflight and writer assess the same workset, including derived local relationship effects.
-Keep storage/Integrity defenses and atomic failure behavior. Report publication-integrity refusal
-through the existing PVL boundary rather than a new semantic DS-* finding. No PVL rule redesign,
-remote inverse publication or new mutation capability is included.
+Deliver this Always On publication guard in two issues. Reuse the existing
+[PVL rules](pvl-design-spec.md) and preserve the [publication boundary](commit-validation-design-spec.md#84-relationship-persistence-and-concurrency),
+storage and Integrity defenses, atomic rollback and candidate-specific PVL errors.
 
-**Design authority:** [persistence boundary](commit-validation-design-spec.md#84-relationship-persistence-and-concurrency)
-and [PVL rules and limits](pvl-design-spec.md).
+**F5a — HolonNodes.** Prepare all root and successor node models and validate their canonical
+serialization and properties before the first write. Publish those same models. Graph-only
+updates produce no node.
 
-**Evidence:** an invalid node or SmartLink anywhere in the prepared workset refuses before any
-write, including when all Switchable obligations are Disabled. Valid worksets still publish
-atomically; existing storage defenses remain. Verify that derived links are included and that
-publication cannot add unchecked writes after preflight.
+**F5b — SmartLinks.** Extend graph preparation into one Commit-local plan covering deletions,
+net additions, paired inverses and keyed `Owns` indexes. Account for shared memberships and
+deduplication before checking the proposed tags. Preflight their exact encoded bytes before
+any node or link write and reuse those bytes during publication.
+
+Preflight cannot evaluate the actual persisted identity of a new node. Local target hashes
+are carried outside the tag. Retain typed pending anchors until Pass 1 returns real identities,
+then verify the expected lineage facts before Pass 2. Coordinate [conditional root encoding](pvl-design-spec.md#831-required-target-lineage-root)
+with #897. A new root needs no explicit root bytes. A Version-bound successor needs its saved root.
+
+**Evidence:** a late invalid node (F5a) or derived tag (F5b) causes zero attempted creates,
+updates or link deletions, even with all Switchable obligations Disabled. Distinguish PVL
+refusal from codec packing errors and semantic findings. Verify bootstrap, corrected retry,
+atomic publication and that the writer cannot add unchecked effects.
 
 ## 3. Feature-driven enforcement
 
