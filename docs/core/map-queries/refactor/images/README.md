@@ -24,7 +24,10 @@ The current image shows:
 - A coordinated refactor with legacy support outside scope.
 
 Open markers remain for D2 selector declarations, D4 Project/Construct
-relationship declarations, and D7 QueryDance failure-time invocation access.
+relationship declarations, and D7 QueryDance failure-time invocation access as of image generation. The
+December 24 decision subsequently defers that access; the D7 image marker is
+not a remaining implementation gate. Canonical result/invocation relationship
+declarations remain open in the written specification.
 The image does not invent a failure response, error envelope, persisted-plan
 requirement, versioning service or per-expression execution holon.
 

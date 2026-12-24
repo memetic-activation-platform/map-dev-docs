@@ -60,8 +60,10 @@ a requirement to persist plans. Input is the supplied-collection source; new
 relationship labels remain subject to the remaining declaration decisions.
 The December 24 image reflects separate Project/Construct operations, root-only
 sources, create_execution/run, and generated-schema tracking. Its open markers
-identify remaining selector/operator declaration details and QueryDance failure
-access. Relationship labels are explanatory roles; the written contracts govern.
+identify remaining selector/operator declaration details. The image's D7
+failure-access marker predates the decision to defer that capability; it is no
+longer a refactor gate. Relationship labels are explanatory roles; the written
+contracts govern.
 
 ### Reusable definition and continuation
 
@@ -502,27 +504,32 @@ underlying collection still exists.
 
 #### Dance failure boundary
 
-The existing [Dance response/error contract](../../dances/dances-design-spec.md#57-abi-and-wire-boundary)
-returns Result<DanceResponseReference, HolonError>. ResponseBody and
-DanceDiagnostic relationships belong to successful responses; DanceDiagnostic
-is non-fatal. QueryDance preserves the engine's HolonError on failure. It does
-not manufacture a successful response containing an error, attach an
-ExecutionInstance to a non-existent failure response, or encode a bound runtime
-reference into an error message or a new error envelope.
+QueryDance follows the existing [Dance response/error contract](../../dances/dances-design-spec.md#57-abi-and-wire-boundary).
+At the DanceV2 execution seam a failure is Err(HolonError), with no successful
+response holon. Existing transport paths that wrap failures in DanceResponse
+preserve the mapped failure status, readable description and original
+HolonError, normally with ResponseBody::None and no descriptor. A response
+envelope can therefore exist without a successful response-body payload.
+DanceDiagnostic remains non-fatal and belongs to successful responses.
 
-The current QueryDance adapter creates and runs the execution internally. Its
-allocated ExecutionInstance may hold useful failure diagnostics and completed
-generated schemas, but their presence in transaction state alone does not give
-the Dance caller a reference. The existing response/error contract supplies no
-failure-time ExecutionInstance-reference channel. Direct-reference retention
-therefore does not by itself establish equivalent access through QueryDance.
+QueryDance introduces no special failure body, error envelope or invocation
+reference channel. It does not return QueryResult on failure or encode a bound
+ExecutionInstance reference into an error message. Existing transport-level
+error handling continues to apply; a local processing error annotating an
+already received response is distinct from query evaluation failure.
 
-How QueryDance callers obtain that reference remains an explicit open decision.
-Any invocation-side relationship or other access mechanism must be declared and
-grounded in the caller's retained invocation and boundary-state behavior; it
-must not be presented as an existing Dance facility or change HolonError
-propagation implicitly. Cross-boundary availability of generated transient
-state is not implied by a local holon relationship.
+Failure-time access to ExecutionInstance through QueryDance is deferred. The
+adapter may create an instance containing diagnostics and completed generated
+schemas before execution fails, but no caller-visible reference or cross-boundary
+transfer of that state is promised. Do not add a DanceInvocation relationship,
+change HolonError propagation or require generic Dance/transport changes to
+supply that access in this refactor.
+
+Direct callers can still retain the ExecutionInstance reference before run.
+The underlying execution and successful QueryResult contract are shared across
+both routes; identical failure-time diagnostic access is not required. A future
+Dance access facility needs its own justified contract, transaction-lifetime
+rules and boundary-state verification.
 
 BindingSchema is reached through QueryResult, including for empty results.
 It is not attached to HolonCollection or inferred from VariableName entries.
@@ -791,7 +798,7 @@ defaults for an implementer to choose silently.
 | --- | --- |
 | Selector encoding | Reference identity and keyed HolonCollection lookup are settled; finalize PropertySelector qualifier declarations, effective-name/key mapping, conflicting qualifiers and any single-binding shorthand without a parallel lookup mechanism. |
 | Project/Construct declarations | Project selects/orders existing bindings; Construct creates one holon and appends its binding. Finalize their ordered holonic declaration relationships and Construct field declarations; wrapper allocation stays internal. |
-| Result declarations | Direct create_execution then run and retained ExecutionInstance access are settled. Finalize canonical relationships/inverses and QueryDance failure-time invocation access; existing HolonError/success-response channels do not carry that reference. |
+| Result declarations | Direct create_execution/run and existing Dance failure behavior are settled; QueryDance failure-time ExecutionInstance access is deferred. Finalize canonical QueryResult/invocation relationship declarations and inverses without expanding the failure contract. |
 
 The target excludes optional matches, arbitrary joins, aggregation, value-based
 Distinct, general expression computations, persistent plan catalogs, declarative

@@ -91,7 +91,7 @@ delegate them as undisclosed implementation choices.
 | D4 Project/Construct declarations | Operation split resolved December 23; declaration details open | Project selects/orders existing bindings; Construct creates one holon per record and appends one binding. Finalize ordered declaration relationships and property-field representation. Wrapper allocation/reuse is internal, preserving upstream state. | QRF05 until declaration details close. |
 | D5 Generated artifacts | Resolved December 23 | ExecutionInstance references completed generated Schemas; each Schema references its generating Construct expression. Attach on descriptor completion, including empty input; preserve through member/later failures. Normal transient transaction lifetime; no partial QueryResult or per-step execution holon. | No longer a design blocker; QRF03/QRF05 implement tracking/provenance. |
 | D6 Migration scope | Resolved December 23 | Coordinated source/schema/caller and fixture refactor. Legacy support is out of scope for now; no mandatory compatibility inventory, converter, version dispatch or old error-order guarantee. Add support only for demonstrated requirements. | No longer a design blocker. |
-| D7 Result declarations | Direct create_execution/run resolved; Dance failure reference channel open | Create a Pending invocation without expression evaluation; retain its reference before run. Existing Dance failures propagate HolonError, while ResponseBody/Diagnostics apply to success. Finalize canonical relationships/inverses and explicit QueryDance failure-time access without inventing an error envelope or assuming transient boundary transfer. | QRF03. |
+| D7 Result declarations | Direct API and Dance failure policy resolved December 24; canonical declarations open | create_execution/run with direct retained-instance access. DanceV2 failures remain HolonError; existing failure envelopes normally have no body. Defer QueryDance failure-time ExecutionInstance access. Finalize canonical result/invocation relationship declarations and inverses. | QRF03 only for remaining declaration details, not deferred failure access. |
 
 Do not block unrelated documentation clarification on all gates, but no runtime
 issue is ready while a gate affecting its behavior is open. If a decision
@@ -176,11 +176,12 @@ and affected callers): invocation creation/validation produces Pending state,
 then run evaluates it. Preserve the ability to retain instance() as an ordinary
 holon reference before a consuming run. Introduce required QueryResult
 collection/schema links and direct result handle,
-then adapt QueryDance response validation/body in the same PR. Preserve explicit
-invocation access for failures, including the distinction between allocated
-invocations and pre-allocation validation errors. Dance failure access is not
-provided by successful ResponseBody or non-fatal DanceDiagnostic relationships;
-resolve its explicit invocation-reference mechanism before claiming parity.
+then adapt QueryDance success response validation/body in the same PR. Preserve
+direct retained-instance access, distinguishing allocated invocations from
+pre-allocation validation errors. QueryDance failures use existing HolonError/
+transport behavior; failure envelopes normally have no body. Failure-time access
+to ExecutionInstance through QueryDance is deferred. Do not require a new
+invocation relationship, error payload or transport-state transfer for it.
 
 Establish final result/frame assertions early, using bounded constructed match
 inputs before every graph source/operator is migrated. Incomplete new-algebra
@@ -189,7 +190,8 @@ with current callers and fixtures rather than expose a second public engine or
 build legacy version routing.
 
 Evidence: empty/nonempty success, same result object on both routes, required
-schema, no successful partial result, failure-expression context, no mandatory
+schema, no successful partial result, direct failure-expression context, existing
+Dance failure/error behavior without an ExecutionInstance access guarantee, no mandatory
 step holons, transaction-bound lifetime; completed schema links/provenance on
 empty input, member failures and later-expression failures; no completed-artifact
 claim for incomplete descriptor generation or reuse of an existing output type.
@@ -476,3 +478,21 @@ runtime handles in HolonError, or assume state transfer across host/guest simply
 because a local artifact exists. No runtime/TDL changes or transport redesign
 are implemented by this documentation update. The provisional total remains 40;
 re-estimate if closing D7 requires generic Dance or boundary changes.
+
+### December 24 adjustment — defer QueryDance failure-time instance access
+
+Keep QueryDance consistent with Dance failure behavior: DanceV2 returns
+HolonError; existing DanceResponse failure envelopes carry mapped status,
+description and original error, normally with body None and no descriptor.
+Grounding includes `dances/dance_response.rs::from_error`, guest
+`dances_guest/dancer.rs::process_dispatch_result` and the guest adapter's
+`create_error_response_envelope`; the wrapper does not imply a successful body.
+
+Defer QueryDance failure-time access to ExecutionInstance. Do not add a
+query-specific error envelope, failure response body, DanceInvocation link,
+generic transport changes or a diagnostic-access parity requirement. Direct
+callers retain their existing instance reference before run; generated-schema
+tracking still exists on the instance independently of access through Dance.
+D7 now tracks only canonical result/invocation relationship declarations and
+inverses. This supersedes the previous failure-access gate. The provisional
+estimate remains 40 points; no runtime implementation is part of this update.
