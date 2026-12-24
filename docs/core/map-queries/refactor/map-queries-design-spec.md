@@ -58,9 +58,10 @@ The image is explanatory. QueryBinding declarations use the normal mutable
 transient/staged lifecycle; Version target binding is a descriptor contract, not
 a requirement to persist plans. Input is the supplied-collection source; new
 relationship labels remain subject to the remaining declaration decisions.
-The image predates the separation of Project and Construct: any combined
-projection/materialization depiction is superseded by the operation contracts
-below. The written contracts govern.
+The December 24 image reflects separate Project/Construct operations, root-only
+sources, create_execution/run, and generated-schema tracking. Its open markers
+identify remaining selector/operator declaration details and QueryDance failure
+access. Relationship labels are explanatory roles; the written contracts govern.
 
 ### Reusable definition and continuation
 
