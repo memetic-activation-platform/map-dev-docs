@@ -10,9 +10,8 @@ The [obligation status register](validation-obligation-status.md) tracks enforce
 
 ## 1. Scope and sequence
 
-Deliver six incremental PRs. Preserve existing enforcement at each merge and verify the public
-paths each PR changes. The semantic work follows F1 → F4 → F2 → F3. Publication preflight can
-proceed independently. Start F5a early, for example while the F1 PR is under review.
+Deliver four incremental PRs in dependency order, F1 → F4 → F2 → F3. Preserve existing
+enforcement at each merge and verify the public paths each PR changes.
 
 | Candidate PR | Enhancement | Dependency | Planned Dev Points |
 | --- | --- | --- | --- |
@@ -20,12 +19,16 @@ proceed independently. Start F5a early, for example while the F1 PR is under rev
 | F4 | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
 | F2 | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
 | F3 | Complete relationship subject and obligation discovery using that activation model | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
-| F5a | Preflight all proposed HolonNodes before the first write | Existing node preparation and PVL checks | 2 |
-| F5b | Complete preflight for all proposed local SmartLinks | F5a, coordinate compact metadata with [#897](https://github.com/evomimic/map-holons/issues/897) | 5 |
 
-**Total: 28 Planned Dev Points.** Revisit estimates when grounding the remaining issues.
-F3 may need splitting if existing interfaces cannot supply the discovery facts. F5b includes
-preparing derived effects and preserving the validated inputs through publication.
+**Total: 21 Planned Dev Points.** Revisit estimates when grounding the remaining issues.
+F3 may need splitting if existing interfaces cannot supply the discovery facts.
+
+<a id="25-f5-whole-workset-pvl-preflight"></a>
+
+Keep per-operation PVL checks, Integrity enforcement and atomic abort with candidate attribution.
+Following the [#921 review](https://github.com/evomimic/map-holons/issues/921#issuecomment-8034340889),
+defer whole-workset PVL preflight outside this plan. Reconsider it if measured savings on failed
+Commits justify the cost to successful Commits and peak WASM memory.
 
 **Completing this plan does not establish readiness for long-running production lineages.**
 Before establishing those lineages, the release plan must [decide which obligations must be
@@ -154,37 +157,12 @@ and warm descriptor paths and preserve post-construction schema-read guarantees.
 that a structurally usable definition with a Disabled bound is not rejected indirectly by
 DS-CONTRACT-003 or DS-CONFORM-002.
 
-### 2.5 F5: Whole-workset PVL preflight
-
-Deliver this Always On publication guard in two issues. Reuse the existing
-[PVL rules](pvl-design-spec.md) and preserve the [publication boundary](commit-validation-design-spec.md#84-relationship-persistence-and-concurrency),
-storage and Integrity defenses, atomic rollback and candidate-specific PVL errors.
-
-**F5a — HolonNodes.** Prepare all root and successor node models and validate their canonical
-serialization and properties before the first write. Publish those same models. Graph-only
-updates produce no node.
-
-**F5b — SmartLinks.** Extend graph preparation into one Commit-local plan covering deletions,
-net additions, paired inverses and keyed `Owns` indexes. Account for shared memberships and
-deduplication before checking the proposed tags. Preflight their exact encoded bytes before
-any node or link write and reuse those bytes during publication.
-
-Preflight cannot evaluate the actual persisted identity of a new node. Local target hashes
-are carried outside the tag. Retain typed pending anchors until Pass 1 returns real identities,
-then verify the expected lineage facts before Pass 2. Coordinate [conditional root encoding](pvl-design-spec.md#831-required-target-lineage-root)
-with #897. A new root needs no explicit root bytes. A Version-bound successor needs its saved root.
-
-**Evidence:** a late invalid node (F5a) or derived tag (F5b) causes zero attempted creates,
-updates or link deletions, even with all Switchable obligations Disabled. Distinguish PVL
-refusal from codec packing errors and semantic findings. Verify bootstrap, corrected retry,
-atomic publication and that the writer cannot add unchecked effects.
-
 ## 3. Feature-driven enforcement
 
 Obligation-specific evaluators, specialized context and activation belong in the feature plans
 that need them. This plan defines no validation-track PR sequence for those obligations. The
 [status register](validation-obligation-status.md) provides the shared progress checklist and links
-to retained acceptance and consuming deliveries. F5 explicitly owns whole-workset PVL preflight.
+to retained acceptance and consuming deliveries.
 F1 preserves current supported removal-safety checks; expanding supported removal kinds, coordination or other operation-specific capabilities
 remains in the relevant operation/feature plans. Always On is an enforcement policy, not an
 instruction to add every operation's implementation to this validation plan. Their remaining work
