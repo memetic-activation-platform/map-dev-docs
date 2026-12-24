@@ -22,9 +22,76 @@ and in-process backend reset/reactivation. This supersedes the earlier environme
 restart exception: fresh-Space setup and saved-environment selection must retain the
 same native window and conferencing capture target. Previous automated checkpoints
 below are historical evidence for their stated revisions; they do not establish the
-new reset lifecycle. Implementation and new verification are in progress. Actual
+new reset lifecycle. Implementation and automated verification are recorded below; runtime review and manual capture acceptance remain open. Actual
 whole-application exit/relaunch still ends the window lifetime. Security, historical
 sovereignty and general unknown-outcome recovery gates remain open.
+
+## December 24 shared window and in-process reset implementation checkpoint
+
+The expanded #917 implementation is complete in the uncommitted working tree on
+`917-enhancement-agent-spaces-as2-keyless-personagent-creation`, based on runtime
+main `87fa2efff386f28f9005e4e377ab06dc51279356`. The full implementation patch,
+including new source files and staged/unstaged implementation changes relative to
+HEAD, excluding unrelated `work/` content and the existing package-lock diff,
+has SHA-256 `9400d5d1cecb4f0662fc2291f78f5fa2952f44581d3798d154eac2527eab9873`.
+This records a local implementation checkpoint; runtime acceptance and merge remain open.
+
+Conductora's shared native window service lazily creates one `map-shell` and
+serializes registry lookup, creation and fixed Welcome/Navigator surface requests
+on the UI thread. Repeated requests reuse the existing surface; content transitions
+retain the shell and retire only the previous child WebView. Separate capabilities
+and exact origin/window admission remain. The initial 1280×1040 window fits the
+work area once; later user placement is preserved.
+
+The packaged native-only conductor now has an explicit backend owner independent
+of the app/window lifetime. The generic Holochain plugin remains on the development
+path. Reset and saved-environment reactivation fence ingress, invalidate old
+observations, clear old session identities/selections, confirm native shutdown,
+select the independently retained environment and run the common startup pipeline.
+Neither operation requests application restart. The owned transition guard excludes
+concurrent launch/reset/environment changes until the asynchronous operation ends.
+
+Both active and archived staged/unknown work refuse switching. Uncertain backend
+launch/shutdown stays fenced; failures keep the shell and diagnostic state without
+silent fallback or retry. Late server observations and renderer status responses
+cannot restore old readiness. Unsupported environment mutations are disabled while
+inventory remains readable. Process-launch coordinator maintenance intent is consumed
+once and never carried into another environment. Nameless/keyless creation and the
+existing profile/custody/security gates remain unchanged; schema release stays v0.0.14.
+
+Verification passed: 110 runtime units, 17 Welcome units, 44 non-conductor Conductora
+checks (including actual mock-UI-thread concurrent requests and repeated surface
+transitions), full web tests (569 passed, one existing skip), host/hApp/WASM/web
+checks, formatting and the packaged macOS app build. The session-clearing case was
+strengthened to seed prior Agent/Space/Canvas/Dancer bindings through the normal
+launch-state API; its targeted rerun passed. The shipped-page rerun passed all 45
+cases after updating reset/reactivation help text. The bundle was rebuilt afterward.
+
+The real native reset/reactivation integration passed in 244.01 seconds on its final
+run (initial run: 175.20 seconds). Using the same backend owner and disposable stores,
+it refuses overlapping startup and invalid selection, creates a distinct fresh
+Agent/Space/author, then reopens the old environment with its exact identities and
+no import replay. It verifies absent names/Key, exact interior/Home Space bindings
+and one-time process intent across the replacements. Tests used normal host network
+permissions and the supported Holochain shutdown API. Window-management and real
+backend evidence are separate boundaries.
+
+Web/build commands used matching arm64 Node v24.22.3 and the established Angular
+SQLite cache settings. Rust 1.95 and hc 0.7.1 were selected from installed toolchains;
+the native test build used the bundle's 14.0 deployment target when matching the
+bundle environment. No dependencies were installed or lockfiles changed. Unrelated
+staged content and the pre-existing package-lock diff match their starting hashes;
+no staging/reset/commit commands were issued. No retained user Space was opened,
+reset, migrated or deleted for verification.
+
+**Remaining acceptance:** actual macOS native-window handle/bounds/fullscreen and
+live Zoom/Discord sharing through reset/reactivation and Navigator entry were not
+observed. Tauri mock-registry and renderer tests demonstrate ownership/transition
+behavior; they do not establish conference capture behavior. The full npm test
+pipeline was not rerun. Complete OS-process-equivalent resource teardown, full
+AS2/CS-L1, historical sovereignty and general host-crash/unknown-outcome recovery
+remain outside this checkpoint. The documentation PR stays draft; #917 and #870
+remain open.
 
 ## December 24 onboarding contract revision
 

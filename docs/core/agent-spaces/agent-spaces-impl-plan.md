@@ -41,23 +41,15 @@ Finish [#870](https://github.com/evomimic/map-holons/issues/870) against design 
 
 ### Nameless setup and native-window continuity
 
-Complete the expanded [map-holons #917](https://github.com/evomimic/map-holons/issues/917)
-against design §6.2. Introduce one shared native lazy window owner with serialized,
-idempotent creation and fixed Welcome/Navigator surfaces. Keep a Navigator-capable
-initial size fitted to the work area, isolated WebViews/capabilities and explicit Enter.
-
-Replace whole-process Space reset/reactivation with in-process backend transitions.
-Close ingress and invalidate old observations/session identities, confirm old
-conductor shutdown, select the retained environment and run the ordinary startup
-checks again. Preserve old stores and refuse pending/unknown work; failures keep the
-shell and diagnostic state without silent fallback or automatic retry.
-
-Verify concurrent window requests, repeated requests preserving user geometry, reset
-from a usable Space, failure isolation, stale status responses, blocked overlapping
-actions, fresh nameless setup and exact identity on reactivation. Capture actual macOS
-window identity/bounds/fullscreen evidence and live Zoom/Discord sharing through reset
-and Navigator entry; record unavailable manual evidence explicitly. Existing production
-and broader AS2/security gates stay open. The closeout owns historical evidence.
+Finish runtime review, integration and acceptance of
+[map-holons #917](https://github.com/evomimic/map-holons/issues/917) against design
+§6.2. Review the shared lazy shell and in-process backend lifecycle against the
+[recorded implementation and automated evidence](agent-spaces-q4-2026-closeout.md#december-24-shared-window-and-in-process-reset-implementation-checkpoint).
+Verify actual macOS native-window identity, bounds and fullscreen continuity,
+including live Zoom/Discord sharing through reset/reactivation and Navigator entry.
+Record unavailable manual evidence explicitly. Keep existing profile, production
+security and broader AS2 acceptance gates in force. Do not reschedule the completed
+implementation/regressions recorded in the closeout; profile editing remains separate.
 
 ### Supported choices and operation boundaries
 
