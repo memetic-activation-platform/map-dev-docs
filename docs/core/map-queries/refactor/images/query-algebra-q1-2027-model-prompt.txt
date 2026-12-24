@@ -1,0 +1,60 @@
+Edit the attached architectural infographic "MAP Query Algebra — Proposed Q1 Model" to reflect the agreed design as of December 24, 2026. Use the attached image as the edit target and style reference. Preserve its crisp flat vector-like style, white background, navy typography, pale cyan/lavender horizontal bands, sharp connectors and rounded boxes. No fuzzy textures, gradients, shadows, delivery percentages or delivery-status badges. Reflow and slightly enlarge canvas if needed for clean readable text. This is a proposed Q1 model, not delivered Q4 functionality.
+
+Keep five clearly labeled bands and the distinction between blue holon-type boxes and lavender engine/caller/adapter boxes. Relationships must have unmistakable arrowheads and labels. Reduce duplicated wording rather than crowd text.
+
+Title: "MAP Query Algebra — Proposed Q1 Model"
+Subtitle: "Reusable definitions • isolated execution • typed match results"
+Small date: "Design proposal · December 24, 2026 · not the delivered Q4 model"
+
+BAND 1 "DEFINE — reusable query intent"
+Retain Query → RootExpression → QueryExpression → Next → QueryExpression, and QuerySubTree subtype/ordered containment concept. Query owns QueryBinding declarations. QueryBinding is a normal mutable transient/staged holon. Identity note: "BindingId → QueryBinding · TargetBinding = Version". No namespace token/id registry, no forced persistence.
+Concrete forms must be ALL ten, arranged two rows if necessary:
+Input: "Supplied references; root only; introduce binding"
+SeedHolons: "Acquire graph candidates; root only; introduce binding"
+Expand: "Preserve assignments; append target binding"
+Filter: "Keep matching records"
+OrderBy: "Reorder records"
+Skip: "Omit prefix"
+Limit: "Keep bounded prefix"
+Project: "Select and order existing bindings"
+Construct: "Create holon; append new binding"
+Distinct: "Remove equal complete assignments"
+No Retain operation or two-mode Project. Sources note "Input requires supplied collection; SeedHolons accepts none. Match collection/schema import deferred."
+
+BAND 2 "CREATE & RUN — one engine, two routes"
+Show direct caller and Dance caller via DanceInvocation → QueryDance adapter → same Query engine.
+Direct route label "create_execution(...) → run()". A lavender engine box creates blue ExecutionInstance; label "create_execution: Pending; run: Running → Complete / Failed". Do not imply execution starts during creation; no optimize/prepare language.
+DanceInvocation AffordingHolon→HolonSpace, Request→QueryDanceRequest with RequestedQuery→Query and InitialInput→ordinary HolonCollection (Input only).
+ExecutionInstance records ExecutesQuery→Query, FocalSpace→HolonSpace, status and failure diagnostics.
+Small note "Direct caller retains instance() reference before run()."
+QueryDanceResponse ResponseBody→QueryResult exists SUCCESS ONLY. Direct run also returns QueryResult on success; do not draw engine-depends-on-Dance arrow.
+Compact orange dashed box, unambiguously OPEN: "QueryDance failure-time ExecutionInstance access: unresolved. HolonError propagates; no failure ResponseBody." Do NOT draw a settled DanceInvocation→ExecutionInstance link, do not invent error envelope. Do NOT imply DanceDiagnostic carries fatal failures.
+
+BAND 3 "RETURN — explicit result contract"
+ExecutionInstance → QueryResult link "success only · 0..1". QueryResult is a blue holon with required ResultCollection (1)→HolonCollection and BindingSchema (1)→BindingSchema.
+Collection ElementType→BindingRecord; ordered occurrences.
+Notes "Empty success: zero records + complete BindingSchema." "Failure: no QueryResult." "Schema is not attached to HolonCollection."
+
+BAND 4 "REPRESENT MATCHES — every record is a holon"
+Keep full DATA chain HolonCollection → CollectionMembers (ordered 0..*) → BindingRecord → Bindings (ordered 1 per schema binding) → BindingEntry → BoundHolon (1) → original or constructed Holon → DescribedBy → HolonType.
+BindingEntry required BindingId→QueryBinding and optional VariableName.
+SCHEMA chain BindingSchema → BindingVariables (ordered) → BindingVariable → VariableType→HolonType.
+BindingVariable required BindingId→same QueryBinding, DefaultName when useful, Alias optional explicitly unique. Same declaration correspondence between entries and variables, but distinguish from BoundHolon value.
+Naming strip "Alias otherwise useful DefaultName; no forced fallback." "Ambiguous effective names fail on use." "Selection uses HolonReferences and keyed HolonCollection lookup." Don't imply keys replace identity or solve ambiguity by picking first.
+Keep optional entry name consistent with schema.
+
+BAND 5 "PROJECT & CONSTRUCT — separate responsibilities"
+Example flow:
+Input [book] → Expand [book,author] → Expand [book,author,city] → Filter → Construct [book,author,city,summary] → Project [summary] → Distinct.
+Use clear tiny schema labels under operations if necessary.
+Project card: "Select/order existing bindings; preserve original references. No new domain holons."
+Construct card: "PropertySelectors supply fields. Resolve/generate output type once, even on empty input. Fresh holon per record; append binding."
+Distinct card: "Compare original references across all output bindings. Equal-valued fresh holons remain distinct."
+Bottom strip "Algebra remains closed over HolonCollections of BindingRecords. Wrapper allocation/reuse is internal."
+Executor internals smaller card: "Current expression and intermediate collection/schema pairs live in memory. No QueryExpressionExecution."
+GENERATED ARTIFACTS subsection visually separate from open issues: ExecutionInstance → GeneratedSchemas (0..*) → Schema → GeneratedByExpression (1) → Construct expression. These are ordinary HOLON relationships; no extra artifact wrapper, no step-execution holon. Note "Track completed schemas, including empty input and later failure; no partial QueryResult. Normal Schema component ownership and transaction lifetime." Schema generation failure does not claim a completed artifact; no need to fit that final sentence if overcrowded.
+Remove old OPEN generated-schema placement/lifetime note because settled.
+
+Footer "QueryBinding declares the component. BoundHolon supplies its value. Names are optional."
+Smaller footer "Normal transient/staged lifecycle; no persisted-plan requirement. Coordinated refactor; legacy support out of scope."
+Keep only concise unresolved markers for D2 selector declarations, D4 Project/Construct declarations and D7 Dance failure access; no claim all design gates closed. All named holon types accurately spelled. Do not include QueryExpressionExecution as a type box.
