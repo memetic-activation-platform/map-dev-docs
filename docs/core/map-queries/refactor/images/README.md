@@ -20,10 +20,12 @@ The current image shows:
   typed empty results.
 - Completed generated Schemas tracked from ExecutionInstance, with generating
   Construct provenance, including after later failure.
-- Existing reference/keyed collection lookup and optional naming rules.
+- Reference/keyed collection lookup and optional naming rules as of generation;
+  the later selector decision stores SourceBinding references only, with keyed
+  name lookup confined to authoring convenience.
 - A coordinated refactor with legacy support outside scope.
 
-Open markers remain for D2 selector declarations, D4 Project/Construct
+Markers reflect D2 selector declarations and D4 Project/Construct
 relationship declarations, and D7 QueryDance failure-time invocation access as of image generation. The
 December 24 decision subsequently defers that access; the D7 image marker is
 not a remaining implementation gate. Canonical result/invocation relationship
@@ -35,3 +37,8 @@ The original approved image is preserved in
 [asset commit 44c81ad](https://github.com/memetic-activation-platform/map-dev-docs/blob/44c81ad99cb6e77563d7d999a26880d1be0ffe99/docs/core/map-queries/proposals/issue-133/query-algebra-q1-2027-model.png).
 Prior revisions remain in Git history. Existing pre-refactor and Q4 images are
 unchanged.
+
+D2 was subsequently resolved: PropertySelector stores required PropertyName and
+optional SourceBinding -> QueryBinding, preserving unqualified member-local
+selection. Its image marker is no longer an open gate. No stored name-qualified
+selector or runtime name-lookup branch remains in the target design.

@@ -60,7 +60,8 @@ a requirement to persist plans. Input is the supplied-collection source; new
 relationship labels remain subject to the remaining declaration decisions.
 The December 24 image reflects separate Project/Construct operations, root-only
 sources, create_execution/run, and generated-schema tracking. Its open markers
-identify remaining selector/operator declaration details. The image's D7
+identify declaration details as of image generation. D2 is now resolved with
+reference-only SourceBinding qualification; named lookup is authoring-only. The image's D7
 failure-access marker predates the decision to defer that capability; it is no
 longer a refactor gate. Relationship labels are explanatory roles; the written
 contracts govern.
@@ -233,22 +234,25 @@ Explicit aliases must be valid and unique among explicit aliases in scope,
 whether or not they are used. Derived names may collide. An explicit alias has
 no precedence that hides another binding with the same effective name.
 
-A name-based selector must resolve to exactly one effective-name match:
+An authoring helper accepting a binding name must resolve exactly one
+effective-name match before storing the selector:
 
 - Zero matches is an unknown-name error.
 - Multiple matches is ambiguity.
-- A direct BindingId selector is not ambiguous merely because names collide.
+- Direct QueryBinding references remain unambiguous when names collide.
 
-Both errors are detected during definition resolution before reading records,
-including empty input. Tooling may flag collisions earlier, but a collision of
-derived names or an explicit name with another default need not invalidate a
-plan using only unambiguous identity selectors. Never choose the first match or
+Use existing keyed HolonCollection lookup where a unique key is available;
+validate name ambiguity rather than accept an arbitrary duplicate-key winner.
+No name-resolution service or runtime name-based selector is required. A
+collision of derived names or an alias with another default does not invalidate
+a definition whose selectors reference their declarations directly. Never
 silently add suffixes.
 
-For example, b1 with alias manager and b2 with default manager makes manager.Name
-ambiguous; (b1, Name) and (b2, Name) remain valid. Giving both bindings the explicit
-alias manager is invalid regardless of use. Existing case-sensitive/nonempty
-name rules apply when a name is present; absence is not an empty alias.
+For example, b1 with alias manager and b2 with default manager makes authoring
+lookup of manager ambiguous; selectors referencing b1 or b2 remain valid.
+Giving both the explicit alias manager is invalid regardless of use. Existing
+case-sensitive/nonempty name rules apply when a name is present; absence is not
+an empty alias. Changing an alias does not retarget an existing selector.
 
 ### Entry consistency
 
@@ -258,44 +262,57 @@ exactly match that BindingId's effective schema name. A present malformed or
 mismatched value is a record error, not an alternative alias.
 
 Constructed entries may copy the effective name for inspection. Name resolution
-always uses BindingSchema, not per-record scanning. Alias changes cannot mutate
+uses the applicable declaration/schema metadata during authoring, not per-record
+scanning. Execution resolves SourceBinding by declaration identity in the input
+BindingSchema, not by VariableName. Alias changes cannot mutate
 upstream records or definitions during execution; reuse/reconstruction must keep
 any populated names coherent. Names do not participate in assignment equality.
 
 ## Property selection and predicates
 
 Evolve the shared [PropertySelector design](../command-dance-query-schema-tdl.md#property-selector-schema)
-rather than define a separate selector vocabulary for each operation.
-ComparisonPredicate, OrderBySpec and Construct property fields
-reference selectors. A bound selector identifies a logical binding by BindingId
-or a resolvable name and a PropertyName.
+without introducing a separate selector type per operation. ComparisonPredicate,
+OrderBySpec and Construct property fields each reference exactly one selector.
+The owner/Selector pattern remains; the stored binding qualifier changes from
+SourceBindingName to a normal SourceBinding relationship.
 
-Binding selection uses existing MAP collection and reference behavior:
+| PropertySelector member | Contract |
+| --- | --- |
+| PropertyName | Required property-name string, no default; one property, not a path or computed expression. |
+| SourceBinding | Optional relationship, 0..1, to a QueryBinding declaration; TargetBinding = Version under normal reference/lifecycle rules. |
 
-- Identity selection uses a HolonReference to the QueryBinding declaration.
-  BindingId is that relationship, not a second identifier to resolve.
-- Named selection uses the existing keyed HolonCollection lookup over the
-  applicable schema bindings. Reuse the collection's existing key support;
-  do not introduce a query-specific registry, lookup service or parallel index.
-- Unnamed bindings remain accessible by reference. A collection key does not
-  replace binding identity or force a synthetic VariableName.
+SourceBindingName is not part of the refactored selector. There is no second
+name-qualified representation, id/name precedence rule, or runtime binding-name
+lookup path. PropertyName remains a name resolved against the selected declared
+type; it does not become a relationship to a PropertyType descriptor.
 
-The effective-name rules above govern which names are selectable. Validate
-explicit-alias uniqueness and detect ambiguous effective names before accepting
-named selection, including for empty results. Existing get_by_key returns one
-reference and does not itself establish uniqueness; an arbitrary duplicate-key
-winner must never become query semantics. Mapping Alias/DefaultName to the
-existing key contract remains part of the authored selector declaration below.
+With SourceBinding, resolve that exact QueryBinding against the input
+BindingSchema, then resolve PropertyName on its declared VariableType before
+reading records. The declaration must be in scope even on empty input. A
+reference to a BindingEntry, BindingVariable, unrelated declaration, or a
+binding removed by Project is invalid; do not substitute equal names or another
+declaration of the same type. Runtime subtypes do not widen the surface.
 
-Resolve binding to declared type, then property through the existing effective
-descriptor contract. Runtime subtypes do not widen the selectable surface.
-Resolved positions/descriptors remain execution state, not mutations of the
-reusable selector.
+Without SourceBinding, preserve member-local selection: resolve PropertyName on
+the input collection's declared ElementType. In the match algebra this is the
+BindingRecord's own effective surface, including inherited Key. An unqualified
+Name does not select a bound author's Name, even with only one binding; reject
+it if BindingRecord does not declare it. There is no singleton-binding inference.
+Existing candidate-local predicates retain their candidate element context;
+qualified selection requires an applicable input binding schema and supported
+owner context. No record-carrier or candidate-context reinterpretation is implied.
 
-The exact authored selector representation, handling of simultaneous id/name
-qualifiers and single-binding shorthand are unresolved. No implicit current
-binding is assumed. In particular, unqualified access must not silently switch
-between BindingRecord's inherited properties and bound domain properties.
+The executor resolves declarations to positions/property descriptors in its own
+state, without mutating reusable selectors. Record reads retain the existing
+schema-shape checks and original BoundHolon references.
+
+Authoring code creates or obtains QueryBinding declarations before linking
+selectors. Binding-introducing constructors expose their declaration references
+for subsequent expressions and selectors; declaration availability does not
+require execution or a runtime BindingSchema. A convenience helper may accept
+a useful name, resolve it once using existing collection lookup and the naming
+rules, and store only SourceBinding. Names remain optional and useful for
+inspection; unnamed bindings are fully selectable by reference.
 
 SeedPredicate and ExpansionPredicate retain target-local candidate context.
 Shared scalar operators, LiteralOperand validation and AllOf/AnyOf/Not semantics
@@ -788,7 +805,7 @@ does not automatically provide general saved-query migration or replay.
 ## Unresolved representation decisions
 
 QueryBinding holons, normal transient/staged mutation and descriptor Version
-binding, existing binding lookup mechanisms and root-only Input/SeedHolons
+binding, reference-only SourceBinding selectors and root-only Input/SeedHolons
 sources and generated-schema tracking on ExecutionInstance are resolved above.
 Imported match collections/schemas are deferred; legacy support is out of scope.
 The following remain genuine open decisions, not
@@ -796,7 +813,6 @@ defaults for an implementer to choose silently.
 
 | Decision | Alternatives and required outcome |
 | --- | --- |
-| Selector encoding | Reference identity and keyed HolonCollection lookup are settled; finalize PropertySelector qualifier declarations, effective-name/key mapping, conflicting qualifiers and any single-binding shorthand without a parallel lookup mechanism. |
 | Project/Construct declarations | Project selects/orders existing bindings; Construct creates one holon and appends its binding. Finalize their ordered holonic declaration relationships and Construct field declarations; wrapper allocation stays internal. |
 | Result declarations | Direct create_execution/run and existing Dance failure behavior are settled; QueryDance failure-time ExecutionInstance access is deferred. Finalize canonical QueryResult/invocation relationship declarations and inverses without expanding the failure contract. |
 
