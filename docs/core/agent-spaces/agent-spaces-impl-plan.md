@@ -41,15 +41,23 @@ Finish [#870](https://github.com/evomimic/map-holons/issues/870) against design 
 
 ### Nameless setup and native-window continuity
 
-Finish review, integration and acceptance of
-[map-holons #917](https://github.com/evomimic/map-holons/issues/917) against
-design §6.2's continuous first-space experience. Confirm the nameless setup,
-saved-association readiness, isolated IPC and restart evidence before acceptance.
-Verify actual native window identity, geometry and fullscreen continuity through
-Navigator entry, including live Zoom/Discord window capture; record unavailable
-manual evidence explicitly. Preserve the existing admission and broader AS2/security
-gates. PersonAgent profile editing remains a separate feature. The closeout owns
-the implementation checkpoint and automated verification record.
+Complete the expanded [map-holons #917](https://github.com/evomimic/map-holons/issues/917)
+against design §6.2. Introduce one shared native lazy window owner with serialized,
+idempotent creation and fixed Welcome/Navigator surfaces. Keep a Navigator-capable
+initial size fitted to the work area, isolated WebViews/capabilities and explicit Enter.
+
+Replace whole-process Space reset/reactivation with in-process backend transitions.
+Close ingress and invalidate old observations/session identities, confirm old
+conductor shutdown, select the retained environment and run the ordinary startup
+checks again. Preserve old stores and refuse pending/unknown work; failures keep the
+shell and diagnostic state without silent fallback or automatic retry.
+
+Verify concurrent window requests, repeated requests preserving user geometry, reset
+from a usable Space, failure isolation, stale status responses, blocked overlapping
+actions, fresh nameless setup and exact identity on reactivation. Capture actual macOS
+window identity/bounds/fullscreen evidence and live Zoom/Discord sharing through reset
+and Navigator entry; record unavailable manual evidence explicitly. Existing production
+and broader AS2/security gates stay open. The closeout owns historical evidence.
 
 ### Supported choices and operation boundaries
 

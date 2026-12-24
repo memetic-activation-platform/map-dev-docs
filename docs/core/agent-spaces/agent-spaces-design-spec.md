@@ -341,8 +341,27 @@ fullscreen state. Initial placement may fit the screen once; ordinary transition
 must not close, replace, hide/re-show or recenter the native window. Welcome and
 Navigator retain separate packaged WebViews and command capabilities inside this
 persistent shell; a content transition does not combine their privileges.
-Explicit application/environment restarts are distinct from ordinary transitions
-and necessarily create a new process/window. Window-based conferencing capture
+A shared native window service owns the shell lazily. Approved callers request
+Welcome or Navigator, not arbitrary windows, URLs or permissions. It serializes
+creation and surface transitions, reuses the one existing shell, fits its initial
+Navigator-capable size to the monitor once, and preserves subsequent user placement.
+Backend readiness and authorization remain prerequisites for operational entry;
+obtaining a window never grants authority.
+
+Reset and restart of a Space restarts the backend inside the running application.
+The native window remains alive and visible throughout. Close operational ingress,
+exclude overlapping launch/reset/environment requests, invalidate old readiness and
+in-flight observations, confirm old conductor shutdown, and then select and initialize
+the requested independently retained environment. Publish fresh readiness only after
+ordinary compatibility, schema/import and saved-association checks succeed. Retained
+or unknown work refuses switching. Failure retains both environments, keeps the shell
+available for diagnosis, and never silently retries, reconstitutes or falls back to
+an old session. Saved-environment reactivation uses the same in-process lifecycle and
+must reopen its own exact identities without replay. No runtime/session/credential
+or readiness evidence may leak between environments.
+
+Actual application quit, crash or explicit whole-process restart remains a separate
+lifecycle operation and necessarily ends the native window lifetime. Window-based conferencing capture
 must be verified manually with Zoom or Discord; shared title/position alone is
 not evidence of native-window continuity.
 

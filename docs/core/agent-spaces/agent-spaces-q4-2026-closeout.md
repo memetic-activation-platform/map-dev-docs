@@ -15,6 +15,17 @@ This records the cumulative AgentSpaces checkpoint for [DevDocs #136](https://gi
 
 The December 18 plan reconciliation is the delivery starting point. This archive refreshes it with source and published merge evidence, especially the PersonAgent-owned personal-state and retained-selection implementation in DAHN. It is not a new conductor/security acceptance audit or performance experiment. Current-main evidence takes precedence over older branch/checkpoint reports.
 
+## December 24 shared-shell and backend-reset scope revision
+
+The approved #917 scope now explicitly includes a shared lazy native window service
+and in-process backend reset/reactivation. This supersedes the earlier environment
+restart exception: fresh-Space setup and saved-environment selection must retain the
+same native window and conferencing capture target. Previous automated checkpoints
+below are historical evidence for their stated revisions; they do not establish the
+new reset lifecycle. Implementation and new verification are in progress. Actual
+whole-application exit/relaunch still ends the window lifetime. Security, historical
+sovereignty and general unknown-outcome recovery gates remain open.
+
 ## December 24 onboarding contract revision
 
 The approved #917 scope now removes the name-entry form and separate Make This
