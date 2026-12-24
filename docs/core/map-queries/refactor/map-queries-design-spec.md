@@ -37,7 +37,7 @@ are references to BindingRecord holons, never raw tuples.
 - Every record has exactly one entry per declared binding, in schema order;
   every entry has exactly one BoundHolon reference.
 - Domain holons are not copied or mutated by binding, traversal or projection
-  of existing bindings. Materialization explicitly creates new output holons.
+  of existing bindings. Construct explicitly creates new output holons.
 - Match occurrence and container identity are distinct from assignment equality.
   Duplicate occurrences survive unless an explicit operation removes them.
 - Declared types and names resolve before member evaluation, including empty
@@ -58,7 +58,9 @@ The image is explanatory. QueryBinding declarations use the normal mutable
 transient/staged lifecycle; Version target binding is a descriptor contract, not
 a requirement to persist plans. Input is the supplied-collection source; new
 relationship labels remain subject to the remaining declaration decisions.
-The written contracts govern.
+The image predates the separation of Project and Construct: any combined
+projection/materialization depiction is superseded by the operation contracts
+below. The written contracts govern.
 
 ### Reusable definition and continuation
 
@@ -261,7 +263,7 @@ any populated names coherent. Names do not participate in assignment equality.
 
 Evolve the shared [PropertySelector design](../command-dance-query-schema-tdl.md#property-selector-schema)
 rather than define a separate selector vocabulary for each operation.
-ComparisonPredicate, OrderBySpec and property-materializing Project fields
+ComparisonPredicate, OrderBySpec and Construct property fields
 reference selectors. A bound selector identifies a logical binding by BindingId
 or a resolvable name and a PropertyName.
 
@@ -360,38 +362,51 @@ bypasses definition validation.
 
 ### Project
 
-One Project specifies an ordered output structure whose items either retain
-existing bindings or introduce one materialized output binding. Only explicitly
-retained or introduced bindings survive.
+Project selects and orders existing bindings. Its ordered selection identifies
+QueryBinding declarations; no separate Retain operation or output-item mode is
+needed. Only selected bindings survive, preserving their BindingId, declared
+type, names and original BoundHolon references.
 
-**Retain:** preserve BindingId, declared type, names and original BoundHolon.
-Construct coherent output wrappers in the requested schema order. Removing or
-reordering bindings must not leave records shaped for their old schema.
-Projecting a single binding still yields BindingRecords, not a plain domain
-collection.
+Output BindingSchema order follows the selection, and every output record has
+matching entries in that order. Project creates no new domain holons or binding
+identities, reads no domain property values and never deduplicates implicitly.
+Selecting a single binding still yields BindingRecords, not a plain domain
+collection. Zero-binding outputs and repeated selection of a BindingId are
+outside the first-release shape.
 
-**Materialize:** resolve selected property contracts, create one fresh described
-output holon per input occurrence and bind its reference under a newly
-introduced BindingId. Preserve existing requiredness/absence, no implicit
-defaults, descriptor reuse/generation, transaction lifetime and access rules.
-The outer collection declares BindingRecord; the output BindingSchema declares
-the materialized holon's type; the holon itself is described by that output type.
+Record/entry wrapper allocation or safe reuse is internal to the executor, not
+an authoring option or promised wrapper identity. Reuse must preserve schema
+consistency and must not mutate upstream records or schemas visible elsewhere.
 
-**Mixed:** retain selected original bindings alongside the new materialized
-binding. The output holon does not inherit source navigation relationships or
-source identity. Later expansion can navigate a retained original reference or
-the materialized holon's own declared relationships.
+### Construct
 
-All forms preserve one output occurrence per input occurrence and never
-deduplicate implicitly. The output schema and any required materialized type
-contract resolve even on empty input. First-release shape excludes zero-binding
-outputs, repeated selection of a BindingId, multiple materialized output groups
-and dependencies between same-step computed outputs unless separately
-specified. Arbitrary computed expressions are not implied.
+Construct creates one fresh described holon per input occurrence and introduces
+one new binding to it. Each output record preserves all input assignments and
+appends the new binding. Its declaration identifies a new QueryBinding and an
+ordered set of output property fields whose values come from PropertySelectors
+on input bindings. Property selection supplies construction fields; it is not a
+separate collection-transforming operation.
 
-Safe no-op wrapper reuse remains a representation decision. Logical projection
-preserves assignments; it does not promise a new or retained wrapper identity
-except where an explicit operation contract requires one.
+Resolve or generate the described output type once per expression invocation,
+before evaluating records, including on empty input. Reuse existing descriptor
+contract construction, requiredness/absence, no implicit defaults, transaction
+lifetime and access rules. A generated output type is a transient described
+holon type; this does not require a distinct generated type per result member.
+Each constructed member holon is fresh, even when selected values are equal.
+The outer collection still declares BindingRecord; the extended BindingSchema
+declares the new binding's output type.
+
+Construct neither mutates original domain holons nor copies their identity or
+navigation relationships into the new holon. It preserves input occurrence
+order and multiplicity and never deduplicates implicitly. Arbitrary computed
+expressions, multiple output holons from one Construct, and dependencies on
+fields being constructed in the same step are outside the first-release shape.
+Field selectors resolve only against the input schema.
+
+Use Project after Construct to choose the public output: Project(summary)
+returns only the new binding; Project(author, summary) also exposes the original
+author. Both still return match collections. Selection and construction are
+separate author-visible semantics; callers never choose wrapper allocation.
 
 ### Distinct
 
@@ -577,37 +592,60 @@ with exactly the same three-binding schema and naming metadata:
 city.Population resolves to (b3, Population); b1 remains Book/book, b2
 Person/author and b3 City/city. The domain data is unchanged.
 
-### Materializing Project and Distinct
+### Construct, Project and Distinct
 
-Project introduces b4 AS result, retaining no earlier bindings, with fields
-BookTitle <- (b1, Title), AuthorName <- (b2, Name), CityName <- (b3, Name).
+Construct introduces b4 AS result with fields BookTitle <- (b1, Title),
+AuthorName <- (b2, Name), CityName <- (b3, Name). It preserves the input bindings.
 
-Output schema:
+Output schema after Construct:
+
+| BindingId | Declared type | DefaultName | Alias |
+| --- | --- | --- | --- |
+| b1 | Book | Book | book |
+| b2 | Person | AuthoredBy | author |
+| b3 | City | LivesIn | city |
+| b4 | BookAuthorCityResult | Useful output type name if available | result |
+
+BookAuthorCityResult is an illustrative described output type, not a required
+new canonical type. Its descriptor is resolved or generated once for the
+expression; the fresh output holons O1/O2/O3 carry these values:
+
+| Record | Assignments | Constructed holon properties |
+| --- | --- | --- |
+| R11 | b1 -> A, b2 -> Alice, b3 -> Paris, b4 -> O1 | BookTitle: A's title; AuthorName: Alice; CityName: Paris |
+| R12 | b1 -> A, b2 -> Bob, b3 -> Rome, b4 -> O2 | BookTitle: A's title; AuthorName: Bob; CityName: Rome |
+| R13 | b1 -> B, b2 -> Bob, b3 -> Rome, b4 -> O3 | BookTitle: B's title; AuthorName: Bob; CityName: Rome |
+
+Project([b4]) selects only the constructed result binding. Its output schema is:
 
 | BindingId | Declared type | DefaultName | Alias |
 | --- | --- | --- | --- |
 | b4 | BookAuthorCityResult | Useful output type name if available | result |
 
-BookAuthorCityResult is an illustrative described output type, not a required
-new canonical type. Output records and their fresh bound holons are:
+| Projected record | Assignment |
+| --- | --- |
+| P4 | b4 -> O1 |
+| P5 | b4 -> O2 |
+| P6 | b4 -> O3 |
 
-| Record | Assignment | Bound holon properties |
-| --- | --- | --- |
-| R11 | b4 -> O1 | BookTitle: A's title; AuthorName: Alice; CityName: Paris |
-| R12 | b4 -> O2 | BookTitle: A's title; AuthorName: Bob; CityName: Rome |
-| R13 | b4 -> O3 | BookTitle: B's title; AuthorName: Bob; CityName: Rome |
+P4/P5/P6 label coherent output records, without promising fresh wrapper
+identities. The original and constructed domain references are unchanged.
+Project([b2, b4]) would instead select author and result, in that order, without
+another construction or new binding identity.
 
-Distinct retains R11, R12 and R13 with the same b4 schema: O1/O2/O3 are distinct
+Distinct retains P4, P5 and P6 with the same b4 schema: O1/O2/O3 are distinct
 references. Even equal output property values would not make fresh references
-equal.
+equal. To deduplicate author/city assignments before construction, use the
+separate branch below, then Construct from those surviving assignments.
 
-The main path counts are 2 -> 4 -> 4 -> 3 -> 3 -> 3. Final QueryResult
-references this three-record collection and the one-binding b4 schema.
+The main path counts are 2 -> 4 -> 4 -> 3 -> 3 -> 3 -> 3 for Input, two
+Expands, Filter, Construct, Project and Distinct. Final QueryResult references
+this three-record collection and the one-binding b4 schema.
 
 ### Author/city branch
 
 A separate branch immediately after population Filter applies
-Project(retain: [b2, b3]). It deliberately discards book context.
+Project([b2, b3]). It deliberately discards book context.
 
 Output schema:
 
@@ -631,8 +669,8 @@ where unambiguous, or the bindings can be selected directly by identity. Entry
 VariableName may differ or be absent, but assignments and equality are unchanged.
 
 An empty input traverses the same schema-resolution rules and yields a final
-QueryResult with zero records and the appropriate output schema. Materializing
-Project still resolves its output type. A valid no-match traversal drops a record;
+QueryResult with zero records and the appropriate output schema. Construct
+still resolves its output type without creating member holons. A valid no-match traversal drops a record;
 retrieval, access, descriptor and malformed-record errors fail execution.
 
 ## Transition semantics
@@ -640,12 +678,12 @@ retrieval, access, descriptor and malformed-record errors fail execution.
 | Pre-refactor contract | Refactor contract and compatibility boundary |
 | --- | --- |
 | Bind introduces required variable name | Explicit supplied-input source introduces identity independently of optional naming. |
-| Expand returns plain targets | Retired; use association-preserving expansion plus retained-target Project, with explicit boundary conversion if old plain-reference output is required. |
+| Expand returns plain targets | Retired; use association-preserving expansion plus target-binding Project, with explicit boundary conversion if old plain-reference output is required. |
 | ExtendBindings | Renamed/evolved Expand; preserve traversal/association semantics while translating names to binding identities. |
 | SeedHolons returns domain references | Introduce the initial binding and match schema; remove redundant following Bind. |
 | DistinctBindings compares assignments | One match Distinct expresses complete-assignment equality. |
 | Distinct compares BindingRecord identities | Not equivalent to match Distinct; version/reject/lower explicitly. |
-| Project ends match scope with fresh domain outputs | New materialized bindings retain the match carrier and output schema, optionally alongside retained originals. |
+| Project ends match scope with fresh domain outputs | Move holon construction to Construct, which extends the match schema; follow with Project to select/order the desired existing bindings. Neither implicitly unwraps the carrier. |
 | Step execution holons hold intermediate schemas/results | Executor memory carries intermediate state; QueryResult exposes final data/schema. |
 | QueryDance body is a collection | Body becomes QueryResult; migrate response schemas and callers. |
 
@@ -674,7 +712,7 @@ defaults for an implementer to choose silently.
 | Decision | Alternatives and required outcome |
 | --- | --- |
 | Selector encoding | Reference identity and keyed HolonCollection lookup are settled; finalize PropertySelector qualifier declarations, effective-name/key mapping, conflicting qualifiers and any single-binding shorthand without a parallel lookup mechanism. |
-| Project representation | Define ordered retain/materialize item declarations and wrapper reuse; preserve the stated first-release exclusions. |
+| Project/Construct declarations | Project selects/orders existing bindings; Construct creates one holon and appends its binding. Finalize their ordered holonic declaration relationships and Construct field declarations; wrapper allocation stays internal. |
 | Generated artifacts | Decide attachment/provenance/lifetime for completed generated schema artifacts on success and failure without per-step holons. |
 | Legacy boundary | Choose version recognition, supported conversions/rejection and observable error compatibility; do not assume installation-wide migration. |
 | Result declarations | Finalize QueryResult/invocation/Dance relationship ownership, inverses, typed handles and failed-invocation access. |

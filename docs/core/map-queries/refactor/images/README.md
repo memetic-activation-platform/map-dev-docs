@@ -12,5 +12,7 @@ implementation claim. [Edit prompt](query-algebra-q1-2027-model-prompt.txt).
 
 The original approved image is preserved in
 [asset commit 44c81ad](https://github.com/memetic-activation-platform/map-dev-docs/blob/44c81ad99cb6e77563d7d999a26880d1be0ffe99/docs/core/map-queries/proposals/issue-133/query-algebra-q1-2027-model.png).
-Input and new relationship labels remain conceptual where their separate gates
-are open. Existing pre-refactor and Q4 images are unchanged.
+Input and SeedHolons are now agreed root-only sources. The image predates the
+Project/Construct split: its combined projection/materialization depiction is
+superseded by the written specification. Relationship declarations with open
+gates remain illustrative. Existing pre-refactor and Q4 images are unchanged.

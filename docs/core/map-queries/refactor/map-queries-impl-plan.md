@@ -44,7 +44,8 @@ Included:
 - Fixed BindingRecord/BindingEntry/BindingSchema model, optional names, useful
   defaults, unique explicit aliases and ambiguity-on-use.
 - Shared PropertySelector evolution; Input, binding-producing SeedHolons,
-  association-preserving Expand; retained/materialized/mixed Project; match Distinct.
+  association-preserving Expand; selecting/ordering Project and binding-introducing
+  Construct; match Distinct.
 - Executor-memory intermediate state, whole-query diagnostics, generated-schema
   artifact ownership, dedicated QueryResult and direct/QueryDance result parity.
 - Known in-repository consumer/fixture migration, explicit version recognition,
@@ -58,8 +59,8 @@ Not included:
   distribution, optional matches, joins, aggregation or value-based Distinct.
 - A new generic identity/evolution service, row stream, transport envelope,
   observability framework or per-step trace feature.
-- Zero-binding/repeated-binding Project outputs, multiple materialized output
-  groups or arbitrary computed expressions.
+- Zero-binding/repeated-binding Project outputs, multiple output holons per
+  Construct or arbitrary computed expressions.
 
 Identity within the definition in use and safe declaration reuse are included.
 Persisted plans, cross-committed-revision compatibility services and general
@@ -83,7 +84,7 @@ delegate them as undisclosed implementation choices.
 | D1 Binding identity | Resolved December 23 | QueryBinding holons owned by the logical query; BindingId references use normal transient/staged mutation and descriptor TargetBinding = Version. No forced persistence or new version machinery; see the design identity contract. | No longer a design blocker; QRF02 must implement the declared relationship model. |
 | D2 Selector contract | Existing lookup mechanism resolved December 23; declaration details open | Use HolonReferences and keyed HolonCollection lookup, with no query-specific registry/index. Finalize PropertySelector qualifiers, effective-name/key mapping, conflicting qualifiers and shorthand; preserve name validation and target-local context. | QRF02/QRF04/QRF05 until declaration details close. |
 | D3 Source contract | Resolved December 23 | Input and SeedHolons are root-only: Input requires one supplied ordinary collection; SeedHolons accepts none. Defer importing match collections and their schemas; reject supplied BindingRecord collections without inferring scope. | No longer a design blocker; QRF04 implements the source contract. |
-| D4 Project representation | Open | Ordered retain/materialize declarations and wrapper reuse; retain stated first-release exclusions. | QRF05. |
+| D4 Project/Construct declarations | Operation split resolved December 23; declaration details open | Project selects/orders existing bindings; Construct creates one holon per record and appends one binding. Finalize ordered declaration relationships and property-field representation. Wrapper allocation/reuse is internal, preserving upstream state. | QRF05 until declaration details close. |
 | D5 Generated artifacts | Open | Success/failure diagnostic attachment, provenance and lifetime without QueryExpressionExecution. | QRF03/QRF05. |
 | D6 Legacy policy | Open; rejection-based scope is an estimate assumption | Version discrimination, conversion/rejection, any error-precedence guarantee, actual known-consumer inventory. | Public semantics in QRF02–QRF07. |
 | D7 Result declarations | Semantic pair/return direction recorded; schema/API shape open | Canonical relationships/inverses and handle ownership, success publication and invocation access after failures/pre-allocation errors. | QRF03. |
@@ -106,7 +107,7 @@ not forced into its original score.
 | QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D2/D6 open; D1 resolved. |
 | QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D5/D6/D7 open. |
 | QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2/D6 open; D3 resolved. |
-| QRF05 | Unified retained/materialized/mixed Project | 8 | QRF02–QRF04 | Planned; D2/D4/D5/D6 open. |
+| QRF05 | Project selection and Construct materialization | 8 | QRF02–QRF04 | Planned; D2/D4/D5/D6 open. |
 | QRF06 | Complete-assignment Distinct | 3 | QRF02, QRF04–QRF05 | Planned. |
 | QRF07 | Known-consumer cutover and obsolete-path removal | 3 | QRF04–QRF06 | Planned; D6 open. |
 | QRF08 | Allocation, retention and boundary-cost evidence | 2 | QRF07; capture baseline earlier | Planned. |
@@ -144,9 +145,8 @@ HolonReferences and existing keyed HolonCollection lookup in the same pass.
 Reuse collection key support rather than build a query-specific resolver,
 registry or parallel index. Validate names before named lookup; the collection
 API alone does not reject ambiguous effective names. Its predicate/order/
-projection owners change once.
-Projection field selector shape is established before all Project execution
-forms are implemented.
+construction owners change once. Construct field selector shape is established
+before Construct execution is implemented; Project selects bindings directly.
 
 Evidence: transient/staged declaration mutation, authored reference identity,
 Version target-binding metadata without requiring Commit, repeat invocation and
@@ -198,20 +198,30 @@ operational failures, and actual source-to-QueryResult parity on both routes.
 Re-estimate if storage access paths, ownership discovery or Holon Evolution
 implementation are necessary. Coordinate through their owning plan instead.
 
-### QRF05 — one Project (8)
+### QRF05 — Project and Construct (8)
 
-Implement one ordered output specification for retained, materialized and mixed
-outputs. Reuse projection's existing descriptor contract builder and requiredness/
-absence/materialization machinery; add bound-source reads through shared selectors
-and final match record/schema assembly.
+Implement Project as an ordered selection of existing bindings and Construct as
+holon creation plus one appended binding, preserving all input assignments.
+Reuse projection.rs's descriptor contract builder and requiredness/absence/
+materialization machinery for Construct; add bound-source reads through shared
+PropertySelectors. Project and Construct both assemble coherent match records
+and schemas. Output-only and combined original/constructed results are sequences
+of these operations, not modes of Project.
 
-Evidence: retained-only, materialized-only and mixed outputs; empties and known
-output types; exact original references versus fresh output identities; generated
-schema ownership/failure retention; optional names and malformed output specs;
-no implicit deduplication or single-binding unwrapping.
+Evidence: Project subsets/reordering, Construct's preserved input assignments
+and appended binding, Construct followed by Project for summary-only or combined
+outputs; empty input with resolved schemas/types; exact original references
+versus fresh constructed identities; descriptor resolution/generation once per
+expression invocation; generated-artifact ownership/failure retention; optional
+names and malformed declarations; no implicit deduplication or unwrapping.
+Wrapper reuse must not mutate visible upstream state and is not caller-selectable.
 
+The 8-point estimate remains provisional: two dispatch/schema declarations
+replace the former combined operator's output modes, while existing materializer
+reuse remains. Re-ground the concrete delta before implementation; split or
+re-estimate if the additional operator plumbing exceeds this increment.
 Re-estimate for arbitrary computation, zero/repeated binding outputs, multiple
-materialized output groups or a new descriptor lifecycle service.
+holons per Construct or a new descriptor lifecycle service.
 
 ### QRF06 — complete-assignment Distinct (3)
 
@@ -232,7 +242,8 @@ authoring/version boundaries. Remove temporary old paths according to D6.
 Each originating code PR already owns its affected fixtures; this is integrated
 cutover evidence, not another blanket fixture rewrite.
 
-Evidence: main example counts 2 -> 4 -> 4 -> 3 -> 3 -> 3; author/city
+Evidence: main example counts 2 -> 4 -> 4 -> 3 -> 3 -> 3 -> 3
+(Input, Expand, Expand, Filter, Construct, Project, Distinct); author/city
 Project/Distinct branch 3 -> 3 -> 2; cross-operation error/empty/identity cases;
 clear unsupported-version diagnostics.
 
@@ -260,7 +271,7 @@ optimization in this measurement PR.
 | --- | --- |
 | bindings.rs Bind/ExtendBindings and fixed records | Adapt identity/record helpers in QRF02; reuse enumeration/traversal in QRF04. |
 | selector.rs and accepted PropertySelector design | One shared QRF02 migration; scalar predicate/order behavior is not rewritten. |
-| projection.rs output contracts/materializer | Reuse in QRF05; bound-source reads and mixed match outputs are genuine additions. |
+| projection.rs output contracts/materializer | Reuse in QRF05; reuse materialization in Construct; bound-source reads, appended bindings and selection-only Project are genuine additions. |
 | distinct.rs first-survivor Eq/Hash | Reuse mechanics in QRF06; assignment-key semantics are new. |
 | QueryCore and QueryDance | Adapt together in QRF03; do not construct another permanent executor. |
 | Existing query test executor/fixtures | Evolve expected shape with the originating PR, then verify composed cutover in QRF07. |
@@ -383,3 +394,14 @@ an initial binding with a schema even on empty results. Importing match
 collections and their BindingSchemas is deferred, with explicit rejection
 rather than scope inference. QRF04 remains gated by D2/D6. The provisional
 total remains 40 points.
+
+### December 23 adjustment — separate Project and Construct
+
+Project selects/orders existing bindings. Construct creates one fresh described
+holon per input occurrence, preserves input assignments and appends its binding.
+A following Project chooses summary-only or combined outputs. This supersedes
+the earlier one-Project/two-form decision without changing closed match carriers.
+D4 now tracks concrete holonic declarations, not an author-selectable wrapper
+policy. The model image predates this split; its caption and asset notes flag
+the superseded panel. QRF05 stays provisionally 8 and the total 40, subject to
+re-grounding the two operators' plumbing and shared materializer reuse.
