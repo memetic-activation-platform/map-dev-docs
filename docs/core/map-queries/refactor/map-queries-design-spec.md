@@ -327,7 +327,9 @@ does not gain access to unrelated match bindings by changing the carrier.
 
 For the full author → execute → inspect-results flow, see the
 [developer-experience walkthrough](query-developer-experience.md). The contracts
-below govern its illustrative authoring notation.
+below govern its examples. The [target Rust API](query-rust-api.md) declares the
+exact helper signatures used by the walkthrough; it remains proposed API until
+implemented.
 
 Input, SeedHolons, Expand and Construct each introduce one logical binding.
 Constructing one of these operations automatically creates its QueryBinding,
@@ -341,28 +343,32 @@ do not introduce new bindings.
 Handles are ergonomic wrappers around ordinary references to definition holons,
 not another holon type, registry, execution object or collection of matched
 values. Their implementation may use the existing typed-reference conventions;
-no specific Rust fluent builder, tuple return or new framework is mandated.
+the [target Rust helper API](query-rust-api.md) specifies the concrete example
+contract without a fluent builder framework.
 Low-level schema tooling may still construct holon graphs directly, but that is
 not the normal query-authoring responsibility.
 
-For example, illustrative authoring notation can express the whole query:
+The following compact notation explains the operation flow; it is not Rust API
+syntax. The [walkthrough](query-developer-experience.md#author-the-reusable-definition)
+uses the exact declared Rust calls for this flow:
 
 ```text
-books   = query.input(alias: "book")
-authors = query.expand(source: books, relationship: AuthoredBy, alias: "author")
-cities  = query.expand(source: authors, relationship: LivesIn, alias: "city")
-query.filter(cities.property(Population) > 1_000_000)
-query.project(books, authors, cities)
+Input [book]
+  → Expand AuthoredBy [book, author]
+  → Expand LivesIn [book, author, city]
+  → Filter city Population > 1,000,000
+  → Project [book, author, city]
 ```
 
 The supplied book collection belongs to invocation input, not to these reusable
 binding declarations. Aliases in this example are optional. Each introducing
-call returns a handle before execution; cities.property(Population) stores
+call returns a handle before execution; new_property_selector with the city
+handle and PropertyName Population stores
 SourceBinding to the city declaration and PropertyName Population. It does not
 need a constructed City, BindingRecord or runtime BindingVariable.
 
 A developer revisiting a definition may obtain the same declaration through
-query.binding("city"), using ordinary keyed collection lookup. Accept exactly
+authoring::find_binding(&query, "city"), using ordinary keyed collection lookup. Accept exactly
 one effective-name match and reject unknown/ambiguous names; the resulting
 selector still stores only SourceBinding. Alias edits do not retarget stored
 selectors. Names and keys aid authoring/inspection, while references preserve
@@ -553,9 +559,9 @@ successful result publication.
 Direct execution separates invocation creation from evaluation:
 
 ```text
-execution = query.create_execution(context, focal_space, input, ...)
-instance = execution.instance()  // retain the ordinary holon reference
-result = execution.run()
+let execution = query.create_execution(&context, focal_space, input, Vec::new())?;
+let instance: HolonReference = execution.instance().clone().into();
+let result = execution.run();
 ```
 
 create_execution validates the supplied invocation contract and allocates a

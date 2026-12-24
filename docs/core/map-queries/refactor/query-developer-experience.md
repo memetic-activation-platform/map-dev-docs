@@ -3,9 +3,10 @@
 This walkthrough describes the proposed Q1 query-refactor developer experience.
 The [design specification](map-queries-design-spec.md) is authoritative; the
 [implementation plan](map-queries-impl-plan.md) tracks delivery. The examples are
-illustrative pseudocode, not executable Rust, shipped methods or a commitment
-to a particular fluent builder. They show the responsibilities and reference
-flow that concrete helpers must support.
+Rust snippets against the explicit [target Rust API](query-rust-api.md). That
+catalog fixes the calls made here; it is proposed API to implement, not a claim
+that these helpers are already shipped. Only application setup and presentation
+are omitted. No undeclared fluent-query or property-expression syntax is used.
 
 ## The example and output contract
 
@@ -33,16 +34,49 @@ the city population condition.
 Choose an imperative path: books, then authors, then cities, then the filter.
 Automatic declarative compilation/optimization is a separate future capability.
 
-```text
-query = new_query()
-books   = query.input(alias: "book")
-authors = query.expand(source: books, relationship: AuthoredBy, alias: "author")
-cities  = query.expand(source: authors, relationship: LivesIn, alias: "city")
-query.filter(cities.property(Population) > 1_000_000)
-query.project(books, authors, cities)
+The snippets assume an enclosing function returning Result<_, HolonError> and
+these imports. context is an Arc<TransactionContext>; city_type is the declared
+City HolonDescriptor and integer_type the population operand's ValueDescriptor,
+obtained through the application's existing schema/descriptor access. They are
+inputs to this example, not new lookup APIs.
+
+```rust
+use base_types::{BaseValue, MapInteger};
+use core_types::HolonError;
+use type_names::CoreOperatorTypeName;
+use holons_core::query_layer::authoring;
+use holons_core::query_layer::query_core::{
+    FocalSpaceReference, HolonCollectionReference,
+};
+use holons_core::reference_layer::{HolonReference, ReadableHolon};
 ```
 
-The notation appends expressions in the written order. Each introducing call
+```rust
+let mut query = authoring::new_query(&context)?;
+let books = authoring::append_input(&context, &mut query, Some("book"))?;
+let authors = authoring::append_expand(
+    &context, &mut query, &books, "AuthoredBy", Some("author"), None,
+)?;
+let cities = authoring::append_expand(
+    &context, &mut query, &authors, "LivesIn", Some("city"), None,
+)?;
+let population = authoring::new_property_selector(
+    &context, Some(&cities), "Population",
+)?;
+let threshold = authoring::new_literal_operand(
+    &context, &integer_type, BaseValue::IntegerValue(MapInteger(1_000_000)),
+)?;
+let predicate = authoring::new_comparison_predicate(
+    &context, population.into(), &city_type,
+    CoreOperatorTypeName::GreaterThanOperator, vec![threshold.into()],
+)?;
+authoring::append_filter(&context, &mut query, predicate.into())?;
+authoring::append_project(
+    &context, &mut query, &[books.clone(), authors.clone(), cities.clone()],
+)?;
+```
+
+The notation appends expressions in the written order. Each binding-introducing append call
 creates its expression and one QueryBinding declaration automatically. Query
 owns those declarations; you do not create binding holons separately. The
 returned handles let later operations reference the introduced components:
@@ -58,11 +92,11 @@ The handles refer to declarations, not result collections or actual books,
 authors or cities. Copying a handle creates no new declaration. Filter and
 Project introduce none.
 
-The property expression creates a PropertySelector with PropertyName Population
+new_property_selector creates a PropertySelector with PropertyName Population
 and SourceBinding referencing b3. The comparison also authors the appropriate
 operator and typed literal operand under the existing predicate contract.
-Concrete helper signatures may need type context to guide authoring; execution
-still validates the actual declared input types before member reads.
+The helper receives city_type explicitly for early property/operator validation;
+execution still validates the actual declared input types before member reads.
 
 The definition contains no invocation-specific BindingRecords, BindingSchema or
 saved book input collection. The supplied collection enters when you create an
@@ -74,9 +108,11 @@ Aliases are optional. Omit them and the same handle-based expressions still
 work. Constructors derive useful default names when possible, without forced
 fallback names. A UI or developer revisiting a definition may use:
 
-```text
-cities = query.binding("city")
-population = cities.property(Population)
+```rust
+let same_cities = authoring::find_binding(&query, "city")?;
+let population = authoring::new_property_selector(
+    &context, Some(&same_cities), "Population",
+)?;
 ```
 
 This authoring lookup uses existing keyed HolonCollections and returns a handle
@@ -85,24 +121,26 @@ lookup does not choose an arbitrary duplicate-key winner. The selector stores
 the resolved reference, so an alias edit does not retarget it.
 
 Without SourceBinding, a selector remains member-local. On the match collection,
-bare Key refers to BindingRecord's own Key, not a book's Key. Bare Population
-does not mean cities.property(Population), even when only one binding exists.
+a PropertySelector created with source None and PropertyName Key selects
+BindingRecord's own Key, not a book's Key. Population with source None does not
+select the city, even when only one binding exists.
 Use handles to select bound properties. Candidate-local seed/expansion predicates
 retain their candidate context.
 
 ## Create and run an invocation
 
-Assume context is your active transaction, focalSpace is the local HolonSpace,
-and selectedBooks is the typed collection of original A/B references.
+Assume focal_space is a FocalSpaceReference for the local HolonSpace and
+selected_books is a HolonCollectionReference for the original A/B collection.
+Their existing new(HolonReference) constructors validate the reference kinds.
+The final Vec::new() is the unchanged invocation-parameter argument; parameter
+binding is deferred, so this vector is empty. It is not the QueryBinding list.
 
-```text
-execution = query.create_execution(
-  context: context,
-  focal_space: focalSpace,
-  input: selectedBooks
-)
-instance = execution.instance()   // retain an ordinary holon reference
-outcome = execution.run()
+```rust
+let execution = query.create_execution(
+    &context, focal_space.clone(), Some(selected_books.clone()), Vec::new(),
+)?;
+let instance: HolonReference = execution.instance().clone().into();
+let outcome = execution.run();
 ```
 
 create_execution validates the invocation contract and creates a Pending
@@ -131,15 +169,22 @@ it does not imply persisted step-execution holons or an inspectable step trace.
 
 ## Inspect the successful QueryResult
 
-On success, outcome contains a QueryResult reference. Follow its two required
-relationships using ordinary reference/collection access or equivalent typed
-helpers. The following is conceptual traversal notation:
+On success, outcome contains a QueryResult reference. Use the declared typed result accessors to follow its two required
+relationships, then existing ordinary relationship access for schema variables:
 
-```text
-result     = successful_value(outcome)
-collection = result.related_one(ResultCollection)
-schema     = result.related_one(BindingSchema)
-variables  = schema.related_ordered(BindingVariables)
+```rust
+let result = match outcome {
+    Ok(result) => result,
+    Err(error) => {
+        let status = instance.property_value("ExecutionStatus")?;
+        eprintln!("Query failed ({status:?}): {error}");
+        return Err(error);
+    }
+};
+let collection = result.collection()?;
+let schema = result.binding_schema()?;
+let variables = schema.related_holons("BindingVariables")?
+    .read()?.get_members().clone();
 ```
 
 The collection declares ElementType BindingRecord. The execution-local schema
@@ -164,18 +209,23 @@ VariableName is optional inspection metadata, not the identity or schema source.
 
 A schema-aware consumer can conceptually perform:
 
-```text
-for record in collection.members():
-  assignments = read_assignments(record, schema)
-  book = assignments[books.declaration_reference()]
-  author = assignments[authors.declaration_reference()]
-  city = assignments[cities.declaration_reference()]
-  display(book.property(Title), author.property(Name), city.property(Name))
+```rust
+for record in collection.members()? {
+    let book = result.bound_holon(&record, &books)?;
+    let author = result.bound_holon(&record, &authors)?;
+    let city = result.bound_holon(&record, &cities)?;
+    println!("{:?} / {:?} / {:?}",
+        book.property_value("Title")?,
+        author.property_value("Name")?,
+        city.property_value("Name")?,
+    );
+}
 ```
 
-read_assignments denotes the existing record-shape validation and reference
-reads, not a new required public map API. A malformed entry or missing required
-reference is an error. BoundHolon supplies original references, preserving
+bound_holon is explicitly declared in the target API as a thin result-schema/
+record validation helper. It selects by the handle's QueryBinding reference and
+returns the original BoundHolon. A malformed entry or missing required reference
+is an error. BoundHolon supplies original references, preserving
 identity, access context and navigation; values are not reconstructed from keys.
 A generic consumer without authoring handles can inspect the schema's BindingId
 references and type/name metadata to decide what to display.
@@ -192,9 +242,11 @@ not modifications to a query while it is executing.
 
 ### Original authors and cities, once per association
 
-```text
-query.project(authors, cities)
-query.distinct()
+```rust
+authoring::append_project(
+    &context, &mut query, &[authors.clone(), cities.clone()],
+)?;
+authoring::append_distinct(&context, &mut query)?;
 ```
 
 Project removes book context and leaves three records with schema [b2, b3].
@@ -206,24 +258,34 @@ distinct. Record-wrapper identity does not determine assignment equality.
 
 Continue the author/city tail above with:
 
-```text
-summaries = query.construct(
-  alias: "summary",
-  fields: [
-    AuthorName     <- authors.property(Name),
-    CityName       <- cities.property(Name),
-    CityPopulation <- cities.property(Population)
-  ]
-)
-query.project(summaries)
+```rust
+let mut fields = Vec::new();
+for (binding, property_name, output_name) in [
+    (&authors, "Name", "AuthorName"),
+    (&cities, "Name", "CityName"),
+    (&cities, "Population", "CityPopulation"),
+] {
+    let selector = authoring::new_property_selector(
+        &context, Some(binding), property_name,
+    )?;
+    let field = authoring::new_projection_field(
+        &context, selector.into(), Some(output_name), None,
+    )?;
+    fields.push(field.into());
+}
+let specification = authoring::new_projection_specification(&context, fields)?;
+let summaries = authoring::append_construct(
+    &context, &mut query, specification.into(), Some("summary"),
+)?;
+authoring::append_project(&context, &mut query, &[summaries.clone()])?;
 ```
 
 Construct automatically creates b4 and its authoring handle. During execution
 it resolves or generates the output type once, creates one fresh summary holon
 per input record and extends the schema from [b2, b3] to [b2, b3, b4]. The final
 Project selects [b4], leaving two BindingRecords bound to two summary holons.
-Project(authors, summaries) would instead expose [b2, b4], combining original
-authors with constructed summaries. The author never chooses wrapper allocation.
+Passing &[authors.clone(), summaries.clone()] to append_project would instead
+expose [b2, b4], combining original authors with constructed summaries. The author never chooses wrapper allocation.
 
 Constructing before deduplication creates a fresh summary per occurrence;
 Distinct after Project(summaries) will not merge equal-valued fresh holons.
@@ -258,10 +320,10 @@ QueryDance using the existing Dance builders/conventions:
 
 | Member | Example |
 | --- | --- |
-| AffordingHolon | focalSpace |
+| AffordingHolon | focal_space.as_holon_reference() |
 | Request | QueryDanceRequest holon |
-| Request.RequestedQuery | The authored Query reference. |
-| Request.InitialInput | selectedBooks for this Input-root query; omit for SeedHolons. |
+| Request.RequestedQuery | query.as_holon_reference() |
+| Request.InitialInput | selected_books.as_holon_reference() for Input; omit for SeedHolons. |
 
 A successful QueryDanceResponse's ResponseBody references the engine's
 QueryResult. Follow ResultCollection and BindingSchema exactly as above; the

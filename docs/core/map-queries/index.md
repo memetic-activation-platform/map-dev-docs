@@ -26,7 +26,7 @@ The long-term intent is to support four related layers:
 
 The [query developer-experience walkthrough](refactor/query-developer-experience.md)
 follows a book/author/city query from authoring through execution and result
-inspection, with illustrative target API notation.
+inspection, using the explicitly declared [target Rust API](refactor/query-rust-api.md).
 
 The [refactor design specification](refactor/map-queries-design-spec.md) and
 [QRF implementation plan](refactor/map-queries-impl-plan.md) describe the separate

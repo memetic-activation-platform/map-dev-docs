@@ -569,3 +569,22 @@ inspection, Project/Distinct/Construct output choices, empty/failure semantics,
 repeat execution and the existing QueryDance boundary. Examples are explicitly
 illustrative target notation, not executable Rust or another framework/API scope.
 No new design gate or runtime implementation is introduced; provisional total 40.
+
+### December 24 adjustment — concrete Rust calls in DX examples
+
+Add the [target Rust API catalog](query-rust-api.md) and replace invented fluent
+calls and conceptual result-access functions in the DX guide with those exact
+names, argument/ownership forms and return types. Reuse the existing authoring
+module, context-bearing constructors, typed query references, literal helpers,
+normal relationship reads and consuming run. New binding/result wrappers remain
+thin references. The catalog is a concrete contract proposal for implementation,
+not a claim the current runtime compiles these target snippets today.
+
+QRF02 owns declaration handles, selector/predicate helpers and shared append
+composition; QRF03 owns QueryResult accessors/inspection and create_execution;
+QRF04/QRF05 implement their operation-specific append helpers. Concrete Rust
+signatures do not resolve all D4/D7 schema relationship declarations. Re-ground
+these explicit deltas before code implementation; 40 remains provisional and
+is not validated by writing signatures. No general fluent framework, new runtime
+record carrier, or Dance failure payload is added. Earlier illustrative-DX
+notes are superseded by the exact API catalog for walkthrough calls.
