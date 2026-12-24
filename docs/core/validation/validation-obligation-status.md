@@ -280,7 +280,7 @@ values; consuming feature plans still deliver evaluators, context and activation
 ## 8. Always On routing evidence (F1)
 
 **Status: implemented at map-holons `45e4e0bc`, in review in
-[PR #920](https://github.com/evomimic/map-holons/pull/920).** Reviewed December 23, 2026. When the PR
+[PR #920](https://github.com/evomimic/map-holons/pull/920).** Reviewed December 24, 2026. When the PR
 merges, record the merge revision here and mark F1 Delivered in [section 1](#1-foundation-progress).
 
 One exhaustive `enforcement_policy` match classifies the 34 rules in the built-in Commit vocabulary:
@@ -296,7 +296,14 @@ compatible binding is used, additional ones do not repeat the check, and an unbo
 
 ### Always On Rules
 
-Test names refer to `shared_crates/holons_validation/src/tests`.
+Test names refer to
+[`shared_crates/holons_validation/src/tests`](https://github.com/evomimic/map-holons/tree/45e4e0bcc712d1708242c3b5f5c18637158de50c/shared_crates/holons_validation/src/tests).
+The policy and execution routes are recorded in
+[`policy.rs`](https://github.com/evomimic/map-holons/blob/45e4e0bcc712d1708242c3b5f5c18637158de50c/shared_crates/holons_validation/src/policy.rs),
+[`dispatch.rs`](https://github.com/evomimic/map-holons/blob/45e4e0bcc712d1708242c3b5f5c18637158de50c/shared_crates/holons_validation/src/dispatch.rs)
+and
+[`assessment/subjects.rs`](https://github.com/evomimic/map-holons/blob/45e4e0bcc712d1708242c3b5f5c18637158de50c/shared_crates/holons_validation/src/assessment/subjects.rs)
+at that exact revision.
 
 | Rules | Mechanism | Evidence | Remaining work |
 | --- | --- | --- | --- |
@@ -332,6 +339,14 @@ F1 leaves these paths unchanged. They run without a Rule binding, registration o
 | Supported relationship removals | Guest `commit_functions/removals.rs` | Relationship-removal sweetest fixture | Broader removal kinds remain with their operation plans |
 | Per-operation publication integrity | Guest storage `preflight_holon_node` and `prepare_validated_smartlink_tag`, independent Integrity checks | Existing `pvl_validation_tests.rs`, `commit_conflict_tests.rs` and `commit_atomic_rollback_tests.rs` | Existing enforcement predates F1 |
 
-At `45e4e0bc`, the `holons_validation` unit tests and WASM check passed. The full sweetest suite
-(including strict bootstrap), `sweet:rejection-writes` and `sweet:scalar-audit` also passed during
-PR preparation.
+### Verification record
+
+The reviewed implementation is map-holons
+[`45e4e0bcc712d1708242c3b5f5c18637158de50c`](https://github.com/evomimic/map-holons/commit/45e4e0bcc712d1708242c3b5f5c18637158de50c).
+This evidence records F1 implementation readiness; it does not mark the unmerged change Delivered.
+
+| Evidence source | Checks | Result |
+| --- | --- | --- |
+| [Latest-head CI run 51517325538](https://github.com/evomimic/map-holons/actions/runs/51517325538), checked December 24, 2026 | `light`, `heavy (storage)`, `heavy (commit)`, `heavy (rest)`, `fmt`, `ci_pass` | All passed on the reviewed revision; `dance` was skipped |
+| [PR #920 preparation report](https://github.com/evomimic/map-holons/pull/920) | `holons_validation` unit tests (223 passed), `npm run check -w map-happ` (WASM), `npm run fmt:check`, full sweetest suite including strict bootstrap, `sweet:rejection-writes`, `sweet:scalar-audit`, `test:unit` | Reported passed by the PR author |
+| Maintainer manual verification supplied during the December 24, 2026 review of PR #920 | `build:happ`, `build:host`, `npm test`, `npm start` | Maintainer reported successful happ/host builds and nominal test/start behavior; these commands were not rerun during the review |
