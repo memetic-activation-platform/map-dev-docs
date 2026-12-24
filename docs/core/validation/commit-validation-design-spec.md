@@ -1185,7 +1185,9 @@ Registrations can serve Always On and Switchable obligations. They contain imple
 subject/family compatibility and preparation demand, not activation state. An entry without a
 compatible implementation cannot satisfy an obligation requiring evaluation. Disabled obligation
 definitions can exist before entries are authored; the explicit schema value supplies the skip
-decision, not the absence of an entry.
+decision, not the absence of an entry. A registration can also record `GuaranteedByConstruction`.
+That entry describes the guarantee and is not required to establish it. An `implementation` of
+`None` means only that no implementation is available.
 
 Exact bound references establish which Rule or Constraint version is being assessed. A matching
 key selects code only; it proves neither definition identity nor authority. The concrete type
@@ -1742,8 +1744,12 @@ pub enum ConstraintEvaluationOutcome {
 }
 
 pub enum RuleImplementation {
+    /// Satisfied by construction; no evaluator or dispatch.
+    GuaranteedByConstruction,
     Subject(StaticRuleHandler),
     DescriptorProduct,
+    /// Attributes populated property-name collisions found by the contract vocabulary guard.
+    ContractGuard,
     SchemaAggregate(StaticRuleHandler),
 }
 ```
