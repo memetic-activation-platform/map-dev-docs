@@ -425,7 +425,7 @@ Materialized outputs with equal property values but fresh references remain
 different assignments. Scalar/value equality, aggregation and arbitrary
 comparison keys are separate capabilities.
 
-Ordinary reference collections at explicit legacy/interoperability boundaries
+Ordinary reference collections at explicit interoperability boundaries
 retain reference-identity distinctness. They are not an implicit alternative
 carrier for new-algebra transformations.
 
@@ -462,7 +462,7 @@ These are logical relationship roles pending canonical declarations/inverses.
 QueryResult is a dedicated described holon, not a step-execution record. It
 references the same final collection/schema objects without copying them.
 Bare ExecutionResult-to-collection access is not an independent target result
-contract; any old accessor is explicitly versioned compatibility.
+contract; existing callers/accessors are updated to the QueryResult contract.
 
 Empty success has zero collection members, ElementType BindingRecord and a
 complete final BindingSchema. A missing schema on a successful new-algebra
@@ -703,27 +703,37 @@ retrieval, access, descriptor and malformed-record errors fail execution.
 
 ## Transition semantics
 
-| Pre-refactor contract | Refactor contract and compatibility boundary |
+| Pre-refactor contract | Coordinated refactor change |
 | --- | --- |
 | Bind introduces required variable name | Explicit supplied-input source introduces identity independently of optional naming. |
 | Expand returns plain targets | Retired; use association-preserving expansion plus target-binding Project, with explicit boundary conversion if old plain-reference output is required. |
 | ExtendBindings | Renamed/evolved Expand; preserve traversal/association semantics while translating names to binding identities. |
 | SeedHolons returns domain references | Introduce the initial binding and match schema; remove redundant following Bind. |
 | DistinctBindings compares assignments | One match Distinct expresses complete-assignment equality. |
-| Distinct compares BindingRecord identities | Not equivalent to match Distinct; version/reject/lower explicitly. |
+| Distinct compares BindingRecord identities | Update call sites and assertions to complete-assignment equality; this is a deliberate semantic change, not an automatic equivalence. |
 | Project ends match scope with fresh domain outputs | Move holon construction to Construct, which extends the match schema; follow with Project to select/order the desired existing bindings. Neither implicitly unwraps the carrier. |
 | Step execution holons hold intermediate schemas/results | Executor memory carries intermediate state; QueryResult exposes final data/schema. |
 | QueryDance body is a collection | Body becomes QueryResult; migrate response schemas and callers. |
 
-Do not reinterpret old definitions based only on an unchanged operation name.
-The schema/descriptor version discriminator and handling of old persisted
-definitions must be selected explicitly.
+The transition is a coordinated source/schema/caller refactor. Retire the
+current target-only Expand implementation and rename/evolve ExtendBindings as
+Expand. Update operation signatures, authored definitions, constructors, schema
+declarations, fixtures and result consumers together. A retained operation name
+does not make its old argument or output contract valid.
 
-Successful output equivalence alone is insufficient for a legacy adapter.
-The old target-only Expand gathers sources' targets before evaluating its
-attachment, whereas association-preserving traversal evaluates candidates within
-each input record. A later traversal error versus an earlier predicate error can
-change error precedence. Compatibility policy must address this observation.
+Where a former target-only Expand caller needs only its targets, select the
+target binding with Project. If an external boundary still requires a plain
+reference collection, explicitly adapt the selected binding at that boundary.
+Verify association preservation, output schema, duplicates and downstream
+Distinct behavior; signature changes alone do not establish equivalence.
+
+Legacy support is outside the current refactor scope. There is no requirement
+to execute old query contracts, add a version-dispatch/rejection subsystem,
+convert saved definitions automatically, retain two engines, or preserve legacy
+error ordering. Current code and authored definitions migrate together. Any
+future compatibility support requires a demonstrated need and a separately
+scoped contract; it is not an implied consequence of ordinary descriptor
+versioning or of the identity lifecycle above.
 
 The new algebra does not need an Extract operation merely to return one binding.
 Plain-reference conversion is an explicit interoperability boundary. Conversion
@@ -734,7 +744,7 @@ does not automatically provide general saved-query migration or replay.
 QueryBinding holons, normal transient/staged mutation and descriptor Version
 binding, existing binding lookup mechanisms and root-only Input/SeedHolons
 sources and generated-schema tracking on ExecutionInstance are resolved above.
-Imported match collections/schemas are deferred.
+Imported match collections/schemas are deferred; legacy support is out of scope.
 The following remain genuine open decisions, not
 defaults for an implementer to choose silently.
 
@@ -742,7 +752,6 @@ defaults for an implementer to choose silently.
 | --- | --- |
 | Selector encoding | Reference identity and keyed HolonCollection lookup are settled; finalize PropertySelector qualifier declarations, effective-name/key mapping, conflicting qualifiers and any single-binding shorthand without a parallel lookup mechanism. |
 | Project/Construct declarations | Project selects/orders existing bindings; Construct creates one holon and appends its binding. Finalize their ordered holonic declaration relationships and Construct field declarations; wrapper allocation stays internal. |
-| Legacy boundary | Choose version recognition, supported conversions/rejection and observable error compatibility; do not assume installation-wide migration. |
 | Result declarations | Finalize QueryResult/invocation/Dance relationship ownership, inverses, typed handles and failed-invocation access. |
 
 The target excludes optional matches, arbitrary joins, aggregation, value-based

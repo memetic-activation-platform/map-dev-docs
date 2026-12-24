@@ -48,13 +48,15 @@ Included:
   Construct; match Distinct.
 - Executor-memory intermediate state, whole-query diagnostics, generated-schema
   artifact ownership, dedicated QueryResult and direct/QueryDance result parity.
-- Known in-repository consumer/fixture migration, explicit version recognition,
-  and representative allocation/retention and result-boundary measurements.
+- Coordinated source/schema/caller and authored-definition/fixture migration,
+  plus representative allocation/retention and result-boundary measurements.
 
 Not included:
 
-- Automatic query-fork/revision/fragment-remapping tools, automatic legacy
-  conversion, installation-wide data migration or indefinite dual execution.
+- Legacy support, including version-based execution dispatch/rejection machinery,
+  automatic saved-definition conversion, installation-wide data migration or
+  continued execution of old query contracts.
+- Automatic query-fork/revision/fragment-remapping tools.
 - General persistent plan catalogs, optimizer/compiler, replay/parameter binding,
   distribution, optional matches, joins, aggregation or value-based Distinct.
 - A new generic identity/evolution service, row stream, transport envelope,
@@ -67,10 +69,12 @@ Persisted plans, cross-committed-revision compatibility services and general
 copy/remapping tools are deferred. Unsupported copy/import operations must not
 silently reuse independently editable declarations.
 
-The compatibility assumption behind the small first release is to migrate
-known authors/fixtures and clearly reject unsupported old definitions. This is
-**not yet an accepted migration policy**. Gate D6 must select it or re-estimate
-the required compatibility before affected implementation proceeds.
+This is a coordinated source/schema/caller refactor. Update current callers,
+authored definitions and fixtures with the operation contracts. Legacy support
+can be ignored for this refactor: no compatibility inventory or legacy policy
+is a prerequisite to implementation. Ordinary validation of the new contract
+still applies. Add compatibility work only for a demonstrated requirement,
+with separately grounded scope and estimates.
 
 ## Design closure and readiness gates
 
@@ -86,7 +90,7 @@ delegate them as undisclosed implementation choices.
 | D3 Source contract | Resolved December 23 | Input and SeedHolons are root-only: Input requires one supplied ordinary collection; SeedHolons accepts none. Defer importing match collections and their schemas; reject supplied BindingRecord collections without inferring scope. | No longer a design blocker; QRF04 implements the source contract. |
 | D4 Project/Construct declarations | Operation split resolved December 23; declaration details open | Project selects/orders existing bindings; Construct creates one holon per record and appends one binding. Finalize ordered declaration relationships and property-field representation. Wrapper allocation/reuse is internal, preserving upstream state. | QRF05 until declaration details close. |
 | D5 Generated artifacts | Resolved December 23 | ExecutionInstance references completed generated Schemas; each Schema references its generating Construct expression. Attach on descriptor completion, including empty input; preserve through member/later failures. Normal transient transaction lifetime; no partial QueryResult or per-step execution holon. | No longer a design blocker; QRF03/QRF05 implement tracking/provenance. |
-| D6 Legacy policy | Open; rejection-based scope is an estimate assumption | Version discrimination, conversion/rejection, any error-precedence guarantee, actual known-consumer inventory. | Public semantics in QRF02–QRF07. |
+| D6 Migration scope | Resolved December 23 | Coordinated source/schema/caller and fixture refactor. Legacy support is out of scope for now; no mandatory compatibility inventory, converter, version dispatch or old error-order guarantee. Add support only for demonstrated requirements. | No longer a design blocker. |
 | D7 Result declarations | Semantic pair/return direction recorded; schema/API shape open | Canonical relationships/inverses and handle ownership, success publication and invocation access after failures/pre-allocation errors. | QRF03. |
 
 Do not block unrelated documentation clarification on all gates, but no runtime
@@ -104,12 +108,12 @@ not forced into its original score.
 | Unit | Deliverable | Points | Dependencies | Status |
 | --- | --- | ---: | --- | --- |
 | QRF01 | Refactor spec/plan and design/compatibility closure | 3 | — | Documentation established here; gates remain visible for review. |
-| QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D2/D6 open; D1 resolved. |
-| QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D6/D7 open; D5 resolved. |
-| QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2/D6 open; D3 resolved. |
-| QRF05 | Project selection and Construct materialization | 8 | QRF02–QRF04 | Planned; D2/D4/D6 open; D5 resolved. |
+| QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D2 open; D1/D6 resolved. |
+| QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D7 open; D5/D6 resolved. |
+| QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2 open; D3/D6 resolved. |
+| QRF05 | Project selection and Construct materialization | 8 | QRF02–QRF04 | Planned; D2/D4 open; D5/D6 resolved. |
 | QRF06 | Complete-assignment Distinct | 3 | QRF02, QRF04–QRF05 | Planned. |
-| QRF07 | Known-consumer cutover and obsolete-path removal | 3 | QRF04–QRF06 | Planned; D6 open. |
+| QRF07 | Known-consumer cutover and obsolete-path removal | 3 | QRF04–QRF06 | Planned; coordinated caller/schema cutover; D6 resolved. |
 | QRF08 | Allocation, retention and boundary-cost evidence | 2 | QRF07; capture baseline earlier | Planned. |
 | **Total** | | **40 provisional** | | |
 
@@ -174,8 +178,9 @@ invocations and pre-allocation validation errors.
 
 Establish final result/frame assertions early, using bounded constructed match
 inputs before every graph source/operator is migrated. Incomplete new-algebra
-paths reject explicitly; version staging must not expose a supposedly complete
-second public engine. Old definitions are never silently reinterpreted.
+paths reject explicitly while under development. Coordinate contract changes
+with current callers and fixtures rather than expose a second public engine or
+build legacy version routing.
 
 Evidence: empty/nonempty success, same result object on both routes, required
 schema, no successful partial result, failure-expression context, no mandatory
@@ -243,14 +248,17 @@ Re-estimate for value equality, subset-key keep-full-record behavior or aggregat
 ### QRF07 — known-consumer cutover (3)
 
 Migrate remaining known callers, final response/ElementType assertions and
-authoring/version boundaries. Remove temporary old paths according to D6.
+authored definitions and schema constructors. Retire target-only Expand and
+rename/evolve ExtendBindings as Expand; remove obsolete operations and temporary
+paths as their callers migrate. Legacy support is not part of this increment.
 Each originating code PR already owns its affected fixtures; this is integrated
 cutover evidence, not another blanket fixture rewrite.
 
 Evidence: main example counts 2 -> 4 -> 4 -> 3 -> 3 -> 3 -> 3
 (Input, Expand, Expand, Filter, Construct, Project, Distinct); author/city
 Project/Distinct branch 3 -> 3 -> 2; cross-operation error/empty/identity cases;
-clear unsupported-version diagnostics.
+updated call signatures, schema declarations and result consumers; no old
+operation implementations accidentally retained as a compatibility engine.
 
 Re-estimate for an installation-wide inventory, automatic saved-definition
 conversion or required continued legacy execution.
@@ -284,8 +292,8 @@ optimization in this measurement PR.
 | Holon Evolution integration | [Owning plan](../../architecture/holon-evolution-impl-plan.md#delivery-increments) still owns IE2/IE3/IE4 boundaries, saved-key selection and shared freshness; QRF does not introduce another resolver. |
 
 Ordinary unqualified selectors currently target domain members or BindingRecord's
-own inherited surface; binding-aware selection must not accidentally change that
-meaning without version selection. QueryDance today returns a collection and
+own inherited surface; update affected callers and assertions explicitly when
+introducing binding-aware selection. QueryDance today returns a collection and
 the runner consumes its execution object; these are real migration boundaries,
 not just type-name changes.
 
@@ -307,7 +315,7 @@ the consolidated baseline, or re-ground if overlap/scope changes.
 | Deferred tool | Planned points | Boundary |
 | --- | ---: | --- |
 | Automatic query-fork/revision/fragment remapping | 8 | Public lifecycle semantics remain required, but the general tooling is not first-release functionality. |
-| Automatic supported-legacy-definition converter | 8 | First-release rejection-based policy needs D6 acceptance; production rollout/rollback and indefinite dual execution are not priced here. |
+| Automatic supported-legacy-definition converter | 8 (historical option only) | Legacy support is out of scope. Re-ground only if a demonstrated requirement arises; this is not an outstanding refactor gate. |
 
 These are relative PR-effort estimates, not days, schedules or delivered actuals.
 If selected reference semantics require a new identity system, callers require
@@ -337,7 +345,7 @@ Verify:
 - Declared types, reference identity/context, duplicates/order, optional-name
   consistency, ambiguity and public declaration identity in the definition used.
 - Successful-result publication versus retained generated artifacts on failure.
-- Legacy target-only expansion and container Distinct counterexamples; source
+- Former target-only expansion and container Distinct behavior changes; source
   scope and error precedence are not proved by matching successful sample output.
 - No invocation state on definitions, no mandatory per-step holons and no
   serialization of bound runtime references.
@@ -369,6 +377,10 @@ links, QRF tracking, gate status and provenance links. Do not delete decision or
 impact comments. Implementation status remains in the plan, not in the design
 specification or the immutable Q4 closeout.
 
+
+The dated adjustments below record decisions at each checkpoint. Later entries
+supersede earlier gate status and migration assumptions; the current gate table
+and PR sequence above govern readiness.
 
 ### December 23 adjustment — QueryBinding lifecycle
 
@@ -420,3 +432,17 @@ or later execution failure. Normal Schema component ownership and transient
 transaction lifetime apply; no new execution-record type, persistence machinery
 or partial QueryResult is introduced. QRF03 remains gated by D6/D7 and QRF05 by
 D2/D4/D6. The provisional total remains 40 points.
+
+### December 23 adjustment — coordinated refactor, no legacy support
+
+D6 is resolved. Retire target-only Expand, rename/evolve ExtendBindings as
+Expand, and coordinate source, schema, caller, authored-definition and fixture
+changes. Check output shape, associations, duplicate handling and downstream
+Distinct; migrate plain-reference consumers explicitly where still required.
+For now ignore legacy support: no compatibility inventory, legacy rejection/
+version-dispatch subsystem, automatic converter, dual execution or old failure-
+order guarantee is required. Such work needs a demonstrated requirement and a
+separate scope decision. This supersedes earlier rejection-based migration
+assumptions and D6 blockers. QRF02/QRF04 remain gated by D2, QRF03 by D7 and
+QRF05 by D2/D4. The provisional total remains 40 points; removing speculative
+legacy requirements does not constitute a new grounded estimate.
