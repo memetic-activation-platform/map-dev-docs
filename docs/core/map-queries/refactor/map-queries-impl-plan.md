@@ -82,7 +82,7 @@ delegate them as undisclosed implementation choices.
 | --- | --- | --- | --- |
 | D1 Binding identity | Resolved December 23 | QueryBinding holons owned by the logical query; BindingId references use normal transient/staged mutation and descriptor TargetBinding = Version. No forced persistence or new version machinery; see the design identity contract. | No longer a design blocker; QRF02 must implement the declared relationship model. |
 | D2 Selector contract | Existing lookup mechanism resolved December 23; declaration details open | Use HolonReferences and keyed HolonCollection lookup, with no query-specific registry/index. Finalize PropertySelector qualifiers, effective-name/key mapping, conflicting qualifiers and shorthand; preserve name validation and target-local context. | QRF02/QRF04/QRF05 until declaration details close. |
-| D3 Source contract | Open | Supplied-input canonical name/root rules and explicit imported-match restrictions. | QRF04. |
+| D3 Source contract | Resolved December 23 | Input and SeedHolons are root-only: Input requires one supplied ordinary collection; SeedHolons accepts none. Defer importing match collections and their schemas; reject supplied BindingRecord collections without inferring scope. | No longer a design blocker; QRF04 implements the source contract. |
 | D4 Project representation | Open | Ordered retain/materialize declarations and wrapper reuse; retain stated first-release exclusions. | QRF05. |
 | D5 Generated artifacts | Open | Success/failure diagnostic attachment, provenance and lifetime without QueryExpressionExecution. | QRF03/QRF05. |
 | D6 Legacy policy | Open; rejection-based scope is an estimate assumption | Version discrimination, conversion/rejection, any error-precedence guarantee, actual known-consumer inventory. | Public semantics in QRF02–QRF07. |
@@ -105,7 +105,7 @@ not forced into its original score.
 | QRF01 | Refactor spec/plan and design/compatibility closure | 3 | — | Documentation established here; gates remain visible for review. |
 | QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D2/D6 open; D1 resolved. |
 | QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D5/D6/D7 open. |
-| QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2/D3/D6 open. |
+| QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2/D6 open; D3 resolved. |
 | QRF05 | Unified retained/materialized/mixed Project | 8 | QRF02–QRF04 | Planned; D2/D4/D5/D6 open. |
 | QRF06 | Complete-assignment Distinct | 3 | QRF02, QRF04–QRF05 | Planned. |
 | QRF07 | Known-consumer cutover and obsolete-path removal | 3 | QRF04–QRF06 | Planned; D6 open. |
@@ -183,12 +183,15 @@ Re-estimate if generic Dance/transport or debugger/audit facilities are needed.
 
 ### QRF04 — sources and association-preserving expansion (5)
 
-Adapt Bind enumeration into the chosen explicit input source, wrap seeded
-candidates and evolve ExtendBindings into Expand. Reuse acquisition, declared/
+Adapt Bind enumeration into root-only Input, wrap root-only SeedHolons
+candidates and evolve ExtendBindings into Expand. Input requires one supplied
+ordinary collection; SeedHolons rejects supplied input. Reject either source
+as a successor and defer importing BindingRecord collections/their schemas. Reuse acquisition, declared/
 inverse relationship resolution, target predicates and original references.
 Do not create an interim result carrier.
 
-Evidence: source restrictions, duplicates/order, typed empty candidates,
+Evidence: root-only placement and supplied-input validation, rejected imported
+match collections (including typed empty collections), duplicates/order, typed empty candidates,
 declared/inverse navigation, target-local predicates, no-match drops versus
 operational failures, and actual source-to-QueryResult parity on both routes.
 
@@ -371,3 +374,12 @@ D2 now tracks only the remaining qualifier declarations and effective-name/key
 mapping; no new lookup subsystem is authorized. Alias uniqueness and ambiguity
 on use remain required, including on empty input. QRF02 remains gated by those
 D2 declaration details and D6. The provisional total remains 40 points.
+
+### December 23 adjustment — root-only sources
+
+D3 is resolved: Input enumerates a supplied ordinary collection; SeedHolons
+acquires candidates from the focal HolonSpace. Both are root-only and introduce
+an initial binding with a schema even on empty results. Importing match
+collections and their BindingSchemas is deferred, with explicit rejection
+rather than scope inference. QRF04 remains gated by D2/D6. The provisional
+total remains 40 points.

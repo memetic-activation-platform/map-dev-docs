@@ -56,8 +56,9 @@ every predicate in the query.
 
 The image is explanatory. QueryBinding declarations use the normal mutable
 transient/staged lifecycle; Version target binding is a descriptor contract, not
-a requirement to persist plans. Input and new relationship labels are conceptual
-pending the remaining decisions. The written contracts govern.
+a requirement to persist plans. Input is the supplied-collection source; new
+relationship labels remain subject to the remaining declaration decisions.
+The written contracts govern.
 
 ### Reusable definition and continuation
 
@@ -300,27 +301,35 @@ does not gain access to unrelated match bindings by changing the carrier.
 
 ### Input
 
-Input is the provisional name for explicitly enumerating a supplied ordinary
-HolonCollectionReference. It introduces one logical binding typed by the input
-ElementType and creates one record per occurrence, preserving order, duplicates
-and original references. Empty input still has a resolved schema.
+Input is the root-only source for explicitly enumerating a caller-supplied
+ordinary HolonCollectionReference. It requires exactly one supplied collection,
+introduces one logical binding typed by the input ElementType and creates one
+BindingRecord per occurrence, preserving order, duplicates and original
+references. Empty input still has a resolved BindingSchema.
 
-This is distinct from graph candidate acquisition and from assigning an alias.
-Imported match records do not import a scope implicitly. The canonical name,
-root/successor restrictions and explicit imported-scope policy remain decisions;
-no general list/scalar unnest operation is implied.
+Input cannot appear as a Next successor or consume a predecessor's match
+collection. It enumerates supplied references rather than acquiring candidates
+from the graph or merely assigning an alias. No general list/scalar unnest
+operation is implied.
+
+Importing an existing match collection and its BindingSchema is deferred.
+Caller-supplied BindingRecord collections are rejected, including empty ones
+identified by their declared ElementType; do not infer or import their bindings,
+wrap them as opaque domain members, or accept a separately supplied match schema.
+Supporting scope import requires a separate explicit contract.
 
 ### SeedHolons
 
-SeedHolons acquires candidates using the existing focal HolonSpace and descriptor/
-storage contracts, and introduces its own initial logical binding. A separate
-Bind is unnecessary. Its output is a match collection with a schema known even
-when no candidates qualify.
+SeedHolons is the root-only source that acquires candidates using the existing
+focal HolonSpace and descriptor/storage contracts. It accepts no caller-supplied
+input collection and cannot appear as a Next successor. It introduces its own
+initial logical binding, so a separate Bind is unnecessary. Its output is a
+match collection with a schema known even when no candidates qualify.
 
-Retain source/root restrictions and candidate-local seed predicate behavior.
-Candidate-type resolution precedes member reads. Owning-space discovery,
-lineage selection and freshness remain governed by their existing shared
-authorities, not by a new query-local resolver.
+Both source/input compatibility and candidate-type resolution are validated
+before reading members. Retain candidate-local seed predicate behavior.
+Owning-space discovery, lineage selection and freshness remain governed by
+their existing shared authorities, not by a new query-local resolver.
 
 ### Expand
 
@@ -657,13 +666,14 @@ does not automatically provide general saved-query migration or replay.
 ## Unresolved representation decisions
 
 QueryBinding holons, normal transient/staged mutation and descriptor Version
-binding are resolved above. The following remain genuine open decisions, not
+binding, existing binding lookup mechanisms and root-only Input/SeedHolons
+sources are resolved above. Imported match collections/schemas are deferred.
+The following remain genuine open decisions, not
 defaults for an implementer to choose silently.
 
 | Decision | Alternatives and required outcome |
 | --- | --- |
 | Selector encoding | Reference identity and keyed HolonCollection lookup are settled; finalize PropertySelector qualifier declarations, effective-name/key mapping, conflicting qualifiers and any single-binding shorthand without a parallel lookup mechanism. |
-| Source declaration | Set the supplied-input canonical name/root restrictions and explicitly disallow or define imported match schemas. |
 | Project representation | Define ordered retain/materialize item declarations and wrapper reuse; preserve the stated first-release exclusions. |
 | Generated artifacts | Decide attachment/provenance/lifetime for completed generated schema artifacts on success and failure without per-step holons. |
 | Legacy boundary | Choose version recognition, supported conversions/rejection and observable error compatibility; do not assume installation-wide migration. |
