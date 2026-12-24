@@ -559,3 +559,13 @@ and assignment creation. Implement the shared declaration/handle pattern in
 QRF02 and use it in QRF04/QRF05 operation constructors as they migrate. QRF02's
 8 points and the 40-point total remain provisional; re-ground actual constructor
 and fixture changes without silently adding a general fluent authoring system.
+
+### December 24 adjustment — end-to-end developer walkthrough
+
+Add the [query developer-experience guide](query-developer-experience.md), linked
+from the spec, query index and Core navigation. It connects automatic declaration
+creation/authoring handles to invocation creation/run, schema-aware result
+inspection, Project/Distinct/Construct output choices, empty/failure semantics,
+repeat execution and the existing QueryDance boundary. Examples are explicitly
+illustrative target notation, not executable Rust or another framework/API scope.
+No new design gate or runtime implementation is introduced; provisional total 40.

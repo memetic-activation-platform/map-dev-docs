@@ -24,6 +24,10 @@ The long-term intent is to support four related layers:
 
 ## Query Refactor target design
 
+The [query developer-experience walkthrough](refactor/query-developer-experience.md)
+follows a book/author/city query from authoring through execution and result
+inspection, with illustrative target API notation.
+
 The [refactor design specification](refactor/map-queries-design-spec.md) and
 [QRF implementation plan](refactor/map-queries-impl-plan.md) describe the separate
 Q1 target and its delivery path. They own refactor semantics and sequencing;

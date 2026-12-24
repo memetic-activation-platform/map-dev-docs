@@ -153,6 +153,7 @@ nav:
 
     - Query Refactor (Q1 target):
         - Refactor Design Specification: map-queries/refactor/map-queries-design-spec.md
+        - Query Developer Experience: map-queries/refactor/query-developer-experience.md
         - QRF Implementation Plan: map-queries/refactor/map-queries-impl-plan.md
     - Q4 2026 Delivery Closeout: map-queries/queries-q4-2026-closeout.md
     - Q4 Infographic Archive: map-queries/evidence/2026-q4/README.md

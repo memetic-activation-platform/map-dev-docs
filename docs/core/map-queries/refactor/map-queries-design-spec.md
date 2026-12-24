@@ -325,6 +325,10 @@ does not gain access to unrelated match bindings by changing the carrier.
 
 ## Query authoring handles
 
+For the full author → execute → inspect-results flow, see the
+[developer-experience walkthrough](query-developer-experience.md). The contracts
+below govern its illustrative authoring notation.
+
 Input, SeedHolons, Expand and Construct each introduce one logical binding.
 Constructing one of these operations automatically creates its QueryBinding,
 registers it under the logical Query's ownership and connects the introducing
