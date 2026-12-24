@@ -475,15 +475,53 @@ successful result publication.
 
 ### Direct Query and QueryDance
 
-Direct execution returns a bound typed QueryResult reference on success or an
-error. Invocation-handle access remains available for status/diagnostics when
-allocation occurred. Direct callers do not import Dance types.
+Direct execution separates invocation creation from evaluation:
+
+```text
+execution = query.create_execution(context, focal_space, input, ...)
+instance = execution.instance()  // retain the ordinary holon reference
+result = execution.run()
+```
+
+create_execution validates the supplied invocation contract and allocates a
+Pending ExecutionInstance without evaluating query expressions. It creates one
+invocation, not an optimized or compiled reusable plan. run starts evaluation,
+moves the instance to Running and then Complete or Failed, and returns a bound
+typed QueryResult reference on success or HolonError on failure. The separately
+retained ExecutionInstance reference remains inspectable after either outcome,
+within the normal transaction lifetime, even if run consumes its Rust execution
+handle. Creation errors before allocation have no ExecutionInstance. Direct
+callers do not import Dance types.
 
 QueryDance remains an adapter to the same engine. QueryDanceResponse.ResponseBody
 references the engine-produced QueryResult holon. It does not infer a schema,
 copy the result or execute a different query. This changes the old
 collection-shaped response; it is not wire-compatible merely because the
 underlying collection still exists.
+
+#### Dance failure boundary
+
+The existing [Dance response/error contract](../../dances/dances-design-spec.md#57-abi-and-wire-boundary)
+returns Result<DanceResponseReference, HolonError>. ResponseBody and
+DanceDiagnostic relationships belong to successful responses; DanceDiagnostic
+is non-fatal. QueryDance preserves the engine's HolonError on failure. It does
+not manufacture a successful response containing an error, attach an
+ExecutionInstance to a non-existent failure response, or encode a bound runtime
+reference into an error message or a new error envelope.
+
+The current QueryDance adapter creates and runs the execution internally. Its
+allocated ExecutionInstance may hold useful failure diagnostics and completed
+generated schemas, but their presence in transaction state alone does not give
+the Dance caller a reference. The existing response/error contract supplies no
+failure-time ExecutionInstance-reference channel. Direct-reference retention
+therefore does not by itself establish equivalent access through QueryDance.
+
+How QueryDance callers obtain that reference remains an explicit open decision.
+Any invocation-side relationship or other access mechanism must be declared and
+grounded in the caller's retained invocation and boundary-state behavior; it
+must not be presented as an existing Dance facility or change HolonError
+propagation implicitly. Cross-boundary availability of generated transient
+state is not implied by a local holon relationship.
 
 BindingSchema is reached through QueryResult, including for empty results.
 It is not attached to HolonCollection or inferred from VariableName entries.
@@ -752,7 +790,7 @@ defaults for an implementer to choose silently.
 | --- | --- |
 | Selector encoding | Reference identity and keyed HolonCollection lookup are settled; finalize PropertySelector qualifier declarations, effective-name/key mapping, conflicting qualifiers and any single-binding shorthand without a parallel lookup mechanism. |
 | Project/Construct declarations | Project selects/orders existing bindings; Construct creates one holon and appends its binding. Finalize their ordered holonic declaration relationships and Construct field declarations; wrapper allocation stays internal. |
-| Result declarations | Finalize QueryResult/invocation/Dance relationship ownership, inverses, typed handles and failed-invocation access. |
+| Result declarations | Direct create_execution then run and retained ExecutionInstance access are settled. Finalize canonical relationships/inverses and QueryDance failure-time invocation access; existing HolonError/success-response channels do not carry that reference. |
 
 The target excludes optional matches, arbitrary joins, aggregation, value-based
 Distinct, general expression computations, persistent plan catalogs, declarative
