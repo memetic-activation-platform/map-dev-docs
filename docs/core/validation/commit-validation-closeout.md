@@ -20,6 +20,16 @@ historical record about registration-owned state, constraint-type-wide enablemen
 reporting is superseded by the [current activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract).
 The recorded baseline inventory is unchanged; transferred semantic enforcement requirements remain.
 
+**Publication-integrity clarification (December 24, 2026):** the
+[#921 architectural review](https://github.com/evomimic/map-holons/issues/921#issuecomment-8034340889)
+and [follow-up disposition](https://github.com/evomimic/map-holons/issues/921#issuecomment-8039404281)
+withdraw whole-workset PVL preflight as a foundation completion requirement. Mandatory per-operation
+PVL, independent Integrity validation and atomic abort remain required. Earlier references to
+checking every proposed write before the first write are superseded by this decision, not delivered
+by a new implementation. The baseline inventory remains historical; see the current
+[persistence requirements](#c7-persistence-integrity-and-entry-points) and
+[status register](validation-obligation-status.md#4-built-in-and-persistence-obligations).
+
 Detailed delivery task lists and measurements remain in the pinned
 [plan v3](https://github.com/memetic-activation-platform/map-dev-docs/blob/d03fd803a2d379e6668b3934f81c9b79dd1a60a1/docs/core/validation/commit-validation-impl-plan.md).
 
@@ -198,7 +208,7 @@ semantic obligation of that operation has been implemented.
 Notes:
 
 1. Storage checks each node or SmartLink as it is written. These checks are separate from the
-   unfinished Commit step that would check the complete write set before the first write.
+   historical whole-workset preflight proposal, withdrawn from foundation completion on December 24.
    Storage refusal aborts the outer Commit call, preventing partial publication.
 2. Integrity validates descriptor-independent storage facts. It does not resolve schema
    descriptors or enforce `Allow` / `Block` / `Cascade`. Coordinator preflight reuses shared pure
@@ -501,11 +511,12 @@ Notes:
    These checks do not walk relationship collections. The shared execution path serves multiple
    obligations; it has no single policy of its own. Each obligation keeps its own enforcement
    assignment and activation, independently of this common mechanism.
-6. Storage already performs defensive PVL checks during persistence; a failure aborts the whole
-   call. The missing step is checking the complete proposed write set before starting writes;
-   see [persistence-boundary hardening](#c7-persistence-integrity-and-entry-points). The target
-   preflight policy is Always On; that does not claim delivery at the baseline or replace
-   storage/Integrity defenses.
+6. This row records the historical whole-workset preflight proposal, not the per-operation PVL
+   checks already performed by storage. A PVL failure aborts the whole call. The December 24, 2026
+   decision withdrew whole-workset preflight from foundation completion; the historical No/No
+   values do not imply that per-operation PVL is missing. See the current
+   [persistence requirements](#c7-persistence-integrity-and-entry-points). No baseline delivery
+   status is changed by this clarification.
 7. The versioning-permission, fixed-membership and governor-continuity checks are **Always On**.
    They always enforce the applicable schema policy, rather than always denying versioning or
    fixing every membership. They can use intrinsic or registered implementations. This current
@@ -616,7 +627,8 @@ implementation evidence is recorded.
 | Always On / Switchable describes enforcement policy; implementation lookup remains separate, including intrinsic, registered and construction mechanisms | 2026-12-17 | [Design spec terminology](commit-validation-design-spec.md#terminology) |
 | Enabled/Disabled persists on each exact Rule or configured Constraint; sharing an evaluator does not couple instance activation | 2026-12-17 | [Activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract) |
 | Disabled Switchable obligations are ignored, with no observation, count or response metadata | 2026-12-17 | [Assessment results](commit-validation-design-spec.md#81-findings-and-assessment-results) |
-| F4 makes descriptor/conformance separation explicit; F5 adds whole-workset PVL preflight; five candidate PRs total 24 Planned Dev Points | 2026-12-17 | [Forward plan](commit-validation-impl-plan.md#1-scope-and-sequence) |
+| **Partly superseded December 24:** F4 makes descriptor/conformance separation explicit; F5 adds whole-workset PVL preflight; five candidate PRs total 24 Planned Dev Points | 2026-12-17 | [Forward plan](commit-validation-impl-plan.md#1-scope-and-sequence) |
+| Withdraw F5 whole-workset node/SmartLink preflight from foundation completion; retain it as a measurement-driven optimization. Per-operation PVL, Integrity and atomic abort remain mandatory. Four active candidates total 21 Planned Dev Points; no new runtime implementation is claimed. | 2026-12-24 | [#921 review](https://github.com/evomimic/map-holons/issues/921#issuecomment-8034340889); [follow-up disposition](https://github.com/evomimic/map-holons/issues/921#issuecomment-8039404281); [F5 disposition](commit-validation-impl-plan.md#25-f5-whole-workset-pvl-preflight) |
 | Source-binding package: a holon's explicit `ComponentOf`/`RuleOf` owner, otherwise its declaring file's Schema. This replaces the interim manifest-import-package unit. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); TDL specification §6 ([DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123)) |
 | `Predecessor` is ancestry recorded by infrastructure, not an authored key reference. TDL rejects authoring it, and the static and runtime ([#836](https://github.com/evomimic/map-holons/issues/836)) dependency checks exclude it. Authored Schema-release ancestry is deferred to schema-evolution design. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); TDL specification §6 ([DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123)) |
 | Static source verification analyzes the repository corpus as one compilation. Keys are unique across that corpus, which is stricter than the per-closure uniqueness in Schema Design §9.6. `DependsOn` cycles are reported statically, ahead of runtime DS-SCHEMA-001. | 2026-12-17 | [dependency requirements](#c3-source-binding-and-dependencies); [#914](https://github.com/evomimic/map-holons/issues/914); Schema Design §9.6 and §14 ([DevDocs #123](https://github.com/memetic-activation-platform/map-dev-docs/pull/123)) |
@@ -687,7 +699,7 @@ and [forward plan](commit-validation-impl-plan.md) govern current scope.
 | Registrations | Partial | Static lookup exists. Earlier registration-state/placeholders proposal superseded: author activation on exact Rule/configured Constraint versions and keep lookup separate. |
 | Input preparation | Partial | Shared descriptor and value preparation exists; enabled-only demand and specialized prospective relationship inputs remain |
 | Invocation | Partial | Existing subject and aggregate routes run; key and relationship feature enforcement remains incomplete |
-| Results and persistence | Partial | Findings, rejection and atomic outcomes exist; complete pre-write PVL and bypass work remain. Disabled metadata proposal superseded: no observation or response work is required. |
+| Results and persistence | Partial | Findings, rejection and atomic outcomes exist; bypass work remains. Whole-workset preflight was withdrawn December 24; existing per-operation PVL remains mandatory. Disabled metadata proposal superseded: no observation or response work is required. |
 
 ### Subject discovery
 
@@ -791,8 +803,9 @@ Explicitly Disabled obligations skip lookup; Always On or Enabled obligations re
 evaluation block on missing/incompatible implementations or required context. Preserve baseline
 enforcement, single evaluation/reporting, cold/warm descriptor behavior and the post-construction
 zero-read contract. Strict bootstrap succeeds with explicitly authored activation values and
-unfinished Switchable obligations Disabled. F4 proves structural/applicability separation; F5
-proves pre-write PVL coverage. None substitutes for feature-specific enforcement evidence below.
+unfinished Switchable obligations Disabled. F4 proves structural/applicability separation.
+Existing per-operation PVL and atomic abort remain required; the December 24 F5 disposition
+does not require zero write attempts. None substitutes for feature-specific enforcement evidence below.
 
 <a id="74-key-authoring-and-enforcement-obligations"></a>
 
@@ -1094,15 +1107,16 @@ remote inverse realization leaves a local Commit complete.
 
 ### C.7 Persistence integrity and entry points
 
-These gaps affect publication integrity and whether all writes go through Commit. They remain
-explicit even if no domain feature naturally drives them. Choose their priority and release
-requirements directly, and assign an owner and tracking issue when committing to delivery.
-Delivery-phase closeout neither completes nor schedules this work. Atomic rollback already protects
-against partial publication; it does not provide the pre-write checks or remove the bypasses below.
+**December 24, 2026 disposition:** whole-workset PVL preflight is an optional optimization,
+not an outstanding correctness requirement. This supersedes the earlier zero-attempt requirement
+without changing baseline implementation history. Existing per-operation PVL and atomic rollback
+already protect publication integrity. Remaining entry-point restrictions still need explicit
+priority, an accountable owner and a tracking issue when scheduled.
 
-- Run the existing PVL node and SmartLink tag checks over the exact publication workset before the
-  first write, using the prepared plan. Refuse the whole Commit and project the refusal without a
-  `DS-*` finding. PVL stays descriptor-independent; storage keeps its defensive checks.
+- Preserve coordinator PVL checks before each HolonNode or SmartLink write and independent
+  Integrity validation. PVL stays descriptor-independent. Publication-integrity failures retain
+  structured errors and candidate attribution, escape the enclosing zome call, and remain
+  distinguishable from semantic `DS-*` rejection.
 - Internalize `holon_storage_persist`, `smartlink_put` and `smartlink_delete`, or restrict them to
   Commit execution.
 - Holon deletion retains the separate obligations and design decisions in the
@@ -1110,12 +1124,16 @@ against partial publication; it does not provide the pre-write checks or remove 
   Unknown-outcome recovery also remains separately deferred.
 
 **Retained acceptance.** Multi-candidate worksets with a later PVL failure (a string within its
-grapheme bound but over the byte ceiling, an oversized node, an oversized SmartLink tag) write
-nothing, and the response distinguishes the refusal from semantic rejection.
+grapheme bound but over the byte ceiling, an oversized node, an oversized SmartLink tag) leave no
+persisted changes after a confirmed abort. Earlier provisional scratch-space writes may have
+been attempted. Preserve structured candidate attribution, corrected retry and the distinction
+between confirmed rollback and unknown outcomes. The response distinguishes publication refusal
+from semantic rejection.
 
 | Persistence obligation | Status | Delivery requirement |
 | --- | --- | --- |
-| Whole-workset PVL before the first write | Outstanding | Storage defensive checks already exist; prepare exact nodes and tags before writing |
+| Per-operation PVL, independent Integrity and atomic abort | Existing enforcement | Preserve node/SmartLink checks and no persisted prefix after a confirmed abort |
+| Whole-workset PVL before the first write | Optional optimization; withdrawn from foundation completion | Require measurements justifying avoided host calls, failed-Commit latency and memory cost before scheduling |
 | Internalize/restrict direct storage mutation entry points | Outstanding | Explicit priority, owner and issue when scheduled; inventory below |
 
 <a id="6-remaining-commit-bypasses"></a>
@@ -1130,9 +1148,9 @@ Commit. Holon deletion has its own
 [validation obligations](validation-obligation-status.md#6-operation-and-tooling-obligations); it is not classified
 as a create, update or relationship-mutation bypass here.
 
-Removing these bypasses does not implement missing validation checks. Likewise, pre-write PVL
-checks remain a separate persistence obligation here; atomic rollback already protects against
-partial publication.
+Removing these bypasses does not implement missing validation checks. Per-operation PVL and
+atomic rollback remain mandatory independently of entry-point restriction work; earlier checking
+of the whole workset remains optional.
 
 
 #### Entry-point restriction evidence
@@ -1264,6 +1282,6 @@ Descriptor-aware validation has no implementation dependency on the PVL implemen
 remains a small, fixed, descriptor-independent set of integrity-safe functions and does not consume
 this validator framework. The descriptor-aware crate may reuse compatible pure utilities only where
 that does not make PVL depend on descriptor runtime, schema-loaded rules, dynamic dispatch or
-consumer contexts. The pre-write PVL check in
-[8.3](#83-persistence-integrity-obligations) runs the existing PVL rules; PVL keeps ownership of
-its rules and limits, and storage keeps its defensive checks.
+consumer contexts. The mandatory per-operation PVL checks in
+[C.7](#c7-persistence-integrity-and-entry-points) run the existing PVL rules; PVL keeps ownership of
+its rules and limits. Earlier checking of the entire workset remains an optional optimization.
