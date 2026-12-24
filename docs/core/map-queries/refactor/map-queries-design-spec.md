@@ -264,6 +264,23 @@ ComparisonPredicate, OrderBySpec and property-materializing Project fields
 reference selectors. A bound selector identifies a logical binding by BindingId
 or a resolvable name and a PropertyName.
 
+Binding selection uses existing MAP collection and reference behavior:
+
+- Identity selection uses a HolonReference to the QueryBinding declaration.
+  BindingId is that relationship, not a second identifier to resolve.
+- Named selection uses the existing keyed HolonCollection lookup over the
+  applicable schema bindings. Reuse the collection's existing key support;
+  do not introduce a query-specific registry, lookup service or parallel index.
+- Unnamed bindings remain accessible by reference. A collection key does not
+  replace binding identity or force a synthetic VariableName.
+
+The effective-name rules above govern which names are selectable. Validate
+explicit-alias uniqueness and detect ambiguous effective names before accepting
+named selection, including for empty results. Existing get_by_key returns one
+reference and does not itself establish uniqueness; an arbitrary duplicate-key
+winner must never become query semantics. Mapping Alias/DefaultName to the
+existing key contract remains part of the authored selector declaration below.
+
 Resolve binding to declared type, then property through the existing effective
 descriptor contract. Runtime subtypes do not widen the selectable surface.
 Resolved positions/descriptors remain execution state, not mutations of the
@@ -645,7 +662,7 @@ defaults for an implementer to choose silently.
 
 | Decision | Alternatives and required outcome |
 | --- | --- |
-| Selector encoding | Extend the existing PropertySelector abstraction with identity/name qualification; decide exactly-one choice, conflicting qualifiers and any single-binding shorthand. |
+| Selector encoding | Reference identity and keyed HolonCollection lookup are settled; finalize PropertySelector qualifier declarations, effective-name/key mapping, conflicting qualifiers and any single-binding shorthand without a parallel lookup mechanism. |
 | Source declaration | Set the supplied-input canonical name/root restrictions and explicitly disallow or define imported match schemas. |
 | Project representation | Define ordered retain/materialize item declarations and wrapper reuse; preserve the stated first-release exclusions. |
 | Generated artifacts | Decide attachment/provenance/lifetime for completed generated schema artifacts on success and failure without per-step holons. |

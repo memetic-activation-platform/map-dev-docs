@@ -81,7 +81,7 @@ delegate them as undisclosed implementation choices.
 | Gate | State at this checkpoint | Required decision/evidence | Blocks |
 | --- | --- | --- | --- |
 | D1 Binding identity | Resolved December 23 | QueryBinding holons owned by the logical query; BindingId references use normal transient/staged mutation and descriptor TargetBinding = Version. No forced persistence or new version machinery; see the design identity contract. | No longer a design blocker; QRF02 must implement the declared relationship model. |
-| D2 Selector contract | Open representation; semantic name rules recorded | Final shared PropertySelector encoding; mutually exclusive or consistent id/name forms, single-binding shorthand and target-local context. | QRF02/QRF04/QRF05. |
+| D2 Selector contract | Existing lookup mechanism resolved December 23; declaration details open | Use HolonReferences and keyed HolonCollection lookup, with no query-specific registry/index. Finalize PropertySelector qualifiers, effective-name/key mapping, conflicting qualifiers and shorthand; preserve name validation and target-local context. | QRF02/QRF04/QRF05 until declaration details close. |
 | D3 Source contract | Open | Supplied-input canonical name/root rules and explicit imported-match restrictions. | QRF04. |
 | D4 Project representation | Open | Ordered retain/materialize declarations and wrapper reuse; retain stated first-release exclusions. | QRF05. |
 | D5 Generated artifacts | Open | Success/failure diagnostic attachment, provenance and lifetime without QueryExpressionExecution. | QRF03/QRF05. |
@@ -139,8 +139,12 @@ record/schema helpers. These are normal transient/staged declarations, not a
 new persistence/versioning subsystem. Optional VariableName must agree with the schema; resolve useful
 defaults, explicit alias uniqueness and ambiguity on use.
 
-Implement the accepted PropertySelector abstraction with BindingId/name
-resolution in the same pass. Its predicate/order/projection owners change once.
+Implement the accepted PropertySelector abstraction using normal QueryBinding
+HolonReferences and existing keyed HolonCollection lookup in the same pass.
+Reuse collection key support rather than build a query-specific resolver,
+registry or parallel index. Validate names before named lookup; the collection
+API alone does not reject ambiguous effective names. Its predicate/order/
+projection owners change once.
 Projection field selector shape is established before all Project execution
 forms are implemented.
 
@@ -359,3 +363,11 @@ future persistence work. QRF02 remains gated by D2/D6. The provisional total sta
 40; re-ground its delta against existing holonic infrastructure rather than add
 identity/persistence work back implicitly. #919 is delivered overlap, not new
 QRF03 work.
+
+### December 23 adjustment — reuse binding lookup
+
+Binding selection reuses HolonReferences and keyed HolonCollection lookup.
+D2 now tracks only the remaining qualifier declarations and effective-name/key
+mapping; no new lookup subsystem is authorized. Alias uniqueness and ambiguity
+on use remain required, including on empty input. QRF02 remains gated by those
+D2 declaration details and D6. The provisional total remains 40 points.
