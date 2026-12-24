@@ -31,8 +31,7 @@ current runtime path. Subsequent delivery evidence must update the affected rows
 regressions and changes in supported scope. The tooling row separately records #914 delivered
 through merged PR #915 at `d7bc24d` on December 18, 2026. This static-tooling delivery does not
 establish runtime DS-SCHEMA-002 support. [Section 8](#8-always-on-routing-evidence-f1) records the
-F1 routing implemented at `45e4e0bc` in [PR #920](https://github.com/evomimic/map-holons/pull/920),
-which is still in review.
+F1 routing delivered in [PR #920](https://github.com/evomimic/map-holons/pull/920).
 
 Track these dimensions independently:
 
@@ -69,7 +68,7 @@ semantic obligations: a built-in path can enforce part of a named Rule.
 
 | Candidate PR | Status | Evidence |
 | --- | --- | --- |
-| [F1: Always On obligations](commit-validation-impl-plan.md#21-f1-always-on-obligations) | Unfinished; implemented and in review, not merged | [#916](https://github.com/evomimic/map-holons/issues/916), [PR #920](https://github.com/evomimic/map-holons/pull/920) at `45e4e0bc`; [routing evidence](#8-always-on-routing-evidence-f1) |
+| [F1: Always On obligations](commit-validation-impl-plan.md#21-f1-always-on-obligations) | Delivered | [#916](https://github.com/evomimic/map-holons/issues/916), [PR #920](https://github.com/evomimic/map-holons/pull/920) at [`2129a6b5`](https://github.com/evomimic/map-holons/commit/2129a6b520f84ca70e2fe4bcd3acc9c705dea4ea); [routing evidence](#8-always-on-routing-evidence-f1) |
 | [F4: Descriptor structure and conformance separation](commit-validation-impl-plan.md#24-f4-descriptor-structure-and-conformance-separation) | Unfinished; narrowed contracts require runtime alignment | Pending implementation revision and evidence |
 | [F2: Persistent activation and implementation lookup](commit-validation-impl-plan.md#22-f2-persistent-activation-and-implementation-lookup) | Unfinished | Pending implementation revision and evidence |
 | [F3: Relationship subject and obligation discovery](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) | Unfinished | Pending implementation revision and evidence |
@@ -279,9 +278,8 @@ values; consuming feature plans still deliver evaluators, context and activation
 
 ## 8. Always On routing evidence (F1)
 
-**Status: implemented at map-holons `45e4e0bc`, in review in
-[PR #920](https://github.com/evomimic/map-holons/pull/920).** Reviewed December 24, 2026. When the PR
-merges, record the merge revision here and mark F1 Delivered in [section 1](#1-foundation-progress).
+**Delivered December 24, 2026.** [PR #920](https://github.com/evomimic/map-holons/pull/920)
+merged into map-holons at [`2129a6b5`](https://github.com/evomimic/map-holons/commit/2129a6b520f84ca70e2fe4bcd3acc9c705dea4ea).
 
 One exhaustive `enforcement_policy` match classifies the 34 rules in the built-in Commit vocabulary:
 19 Always On and 15 Switchable. The other 13 declared Rules in section 2 are Switchable and have no
@@ -343,10 +341,9 @@ F1 leaves these paths unchanged. They run without a Rule binding, registration o
 
 The reviewed implementation is map-holons
 [`45e4e0bcc712d1708242c3b5f5c18637158de50c`](https://github.com/evomimic/map-holons/commit/45e4e0bcc712d1708242c3b5f5c18637158de50c).
-This evidence records F1 implementation readiness; it does not mark the unmerged change Delivered.
 
 | Evidence source | Checks | Result |
 | --- | --- | --- |
-| [Latest-head CI run 51517325538](https://github.com/evomimic/map-holons/actions/runs/51517325538), checked December 24, 2026 | `light`, `heavy (storage)`, `heavy (commit)`, `heavy (rest)`, `fmt`, `ci_pass` | All passed on the reviewed revision; `dance` was skipped |
+| [Reviewed-head CI run 51517325538](https://github.com/evomimic/map-holons/actions/runs/51517325538), checked December 24, 2026 | `light`, `heavy (storage)`, `heavy (commit)`, `heavy (rest)`, `fmt`, `ci_pass` | All passed on the reviewed revision; `dance` was skipped |
 | [PR #920 preparation report](https://github.com/evomimic/map-holons/pull/920) | `holons_validation` unit tests (223 passed), `npm run check -w map-happ` (WASM), `npm run fmt:check`, full sweetest suite including strict bootstrap, `sweet:rejection-writes`, `sweet:scalar-audit`, `test:unit` | Reported passed by the PR author |
 | Maintainer manual verification supplied during the December 24, 2026 review of PR #920 | `build:happ`, `build:host`, `npm test`, `npm start` | Maintainer reported successful happ/host builds and nominal test/start behavior; these commands were not rerun during the review |
