@@ -23,9 +23,72 @@ native setup creates the nameless Agent/Space association before readiness.
 Welcome and Navigator retain isolated WebViews inside one persistent native
 window, preserving window-based screen sharing and user placement. The design
 and security specifications own this revised contract; implementation and its
-new regression checks are in progress. The December 23 tests below cover the
+verification are recorded below; review and manual capture acceptance remain open. The December 23 tests below cover the
 earlier required-LastName/request-based revision and are historical evidence,
 not acceptance of this expanded revision. Broader AS2/security gates remain open.
+
+## December 24 nameless setup and continuous-window implementation checkpoint
+
+The revised implementation is complete in the uncommitted runtime working tree on
+`917-enhancement-agent-spaces-as2-keyless-personagent-creation`, based on main
+`87fa2efff386f28f9005e4e377ab06dc51279356`. The tracked implementation patch,
+excluding the pre-existing package-lock diff, has SHA-256
+`09b95dee9b58b1277276f59fcf461b032c77407d0aeb5b373ad377a3d0d0cecf`.
+This records local verification, not merge or full AS2 acceptance.
+
+All three PersonAgent names are optional. Admitted native startup creates the
+nameless keyless PersonAgent and its association to the adopted Space through
+ordinary atomic Commit. The original transaction remains retained until saved
+membership is verified. The name form, separate Make This Space Mine action and
+renderer constitution command/permission are removed. Status polling reads saved
+evidence only; compatible acquired state does not repeat creation. The existing
+compiled engineering admission and production security gates are unchanged.
+
+One `map-shell` native window hosts separately scoped Welcome and Navigator
+WebViews. The development `main` capability cannot match that shell. Handoff
+replaces only the child WebView, retains Welcome on refusal, and does not move,
+resize, hide or recreate the native shell. Packaged Navigator also has no native
+size/position mutation permission. Enter my space remains explicit.
+
+The packaged release is `MAP Core Schema-v0.0.14`; TDL, canonical imports,
+bootstrap/contribution resources and exact dependencies were regenerated.
+Bootstrap digests and packaged byte parity pass. Earlier retained development
+stores remain incompatible and preserved; no user Space was opened, reset or
+migrated during verification.
+
+Local verification passed: 913 core units, 109 runtime units, 16 Welcome units,
+the schema suite, four Tauri mock-runtime window/origin/capability checks, full web
+tests (565 passed, one pre-existing skip), host/hApp/WASM/web checks, formatting,
+schema reference/fidelity/round-trip checks, hApp build and the packaged macOS app
+build. Shipped Welcome assets match their sources. Runtime regressions include
+busy/retained admission refusal and existing abort/unknown-outcome fencing.
+
+The native conductor lifecycle passed automatic nameless setup, duplicate refusal,
+exact Agent/Space/author identities, content retention and no import replay across
+two cold restarts (167.67 seconds). The focused Agent Spaces conductor case passed
+nameless Commit, fresh persisted empty/whitespace/padded name edits, distinct exact
+Agent version IDs with continuing lineage, unchanged exact Space associations and
+repeat-import rejection (120.31 seconds). Both used disposable test-owned
+environments and normal host networking permissions. The latter used the standard
+`MAP_SWEET_STARTUP_TIMEOUT_SECS=60` and ran from `tests/sweetests`.
+
+Web commands used matching arm64 Node v24.22.3; Rust used installed Rust 1.95 and
+hc 0.7.1. The default production web build crashed inside Angular's native LMDB
+cache addon; Angular's supported `NG_BUILD_CACHE_STORE=sqlite` option (with
+`NG_BUILD_MAX_WORKERS=2`) passed production and packaged builds. No dependency,
+lockfile or repository cache configuration change was made. The existing bundle
+budget warning remains. The integration build waited for RustRover's Cargo lock;
+the user's IDE was not interrupted. A temporary cache copy was stopped and removed.
+
+**Remaining acceptance:** the single-shell tests use Tauri's mock runtime and the
+renderer allocation tests; actual macOS window-handle/geometry/fullscreen
+observation and live Zoom/Discord window-sharing continuity were not performed.
+Record those manual results before treating native capture continuity as accepted.
+Runtime changes remain uncommitted and this documentation PR remains draft pending
+review/acceptance. Unrelated staged changes and the package-lock diff were preserved
+byte-for-byte. The full npm test pipeline was not rerun; the affected checks above
+were run. Full AS2/CS-L1, historical sovereignty and general host-crash/unknown-outcome
+recovery remain with their existing owners; #870 remains open.
 
 ## December 23 keyless PersonAgent implementation checkpoint
 
