@@ -57,7 +57,8 @@ another's. Existing lineages retain their exact governing references. A merged e
 not establish that an obligation is attached, enabled or enforced.
 
 The inventory retains all **47 declared Rules, seven concrete Core constraint types and 11
-built-in checks** from closeout, plus configured Constraint instances and additional feature,
+built-in checks** from closeout (the former whole-workset PVL proposal is replaced by the
+existing atomic publication safeguard), plus configured Constraint instances and additional feature,
 operation and tooling obligations. These overlapping views must not be summed as distinct
 semantic obligations: a built-in path can enforce part of a named Rule.
 
@@ -71,7 +72,6 @@ semantic obligations: a built-in path can enforce part of a named Rule.
 | [F4: Descriptor structure and conformance separation](commit-validation-impl-plan.md#24-f4-descriptor-structure-and-conformance-separation) | Unfinished; narrowed contracts require runtime alignment | Pending implementation revision and evidence |
 | [F2: Persistent activation and implementation lookup](commit-validation-impl-plan.md#22-f2-persistent-activation-and-implementation-lookup) | Unfinished | Pending implementation revision and evidence |
 | [F3: Relationship subject and obligation discovery](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) | Unfinished | Pending implementation revision and evidence |
-| [F5: Whole-workset PVL preflight](commit-validation-impl-plan.md#25-f5-whole-workset-pvl-preflight) | Unfinished; existing storage defenses are not preflight | Pending implementation revision and evidence |
 
 ## 2. Rule obligations
 
@@ -206,7 +206,7 @@ per-obligation policy and activation rather than acquiring a single policy of th
 | Check supported relationship removals | Always On | Partial; Bounded removal-safety preparation | Partial | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status); #834 bounded support; verify identity, evidence/authority, lifecycle legality, paired effects and atomic preparation/retry for each supported operation; unsupported effects or unavailable coordination block; [F1](commit-validation-impl-plan.md#21-f1-always-on-obligations) and [removal safety](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety) |
 | Check property values and their effective constraints | Per-obligation assignment | Yes; Shared value/element checking | Active | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status) |
 | Check native array kinds and individual elements | Per-obligation assignment | Yes; Shared value/element checking | Active | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status) |
-| Check every proposed node and SmartLink against PVL before the first write | Always On | No; PVL preflight pending | Inactive | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status); storage defenses already exist but do not establish whole-workset preflight; [F5](commit-validation-impl-plan.md#25-f5-whole-workset-pvl-preflight) |
+| Enforce PVL at persistence boundaries and publish the local call atomically | Always On | Yes; Existing PVL/storage checks, final Integrity validation and outer-call abort | Active | [Recorded storage and atomic-outcome evidence](commit-validation-closeout.md#34-built-in-check-status); [PR #910](https://github.com/evomimic/map-holons/pull/910); separate whole-workset preflight withdrawn December 24, 2026; no new runtime implementation claimed |
 
 Constraint applicability/configuration checks validate declarations, not actual relationship counts.
 The declaredness guard reports `UndeclaredRelationship`; lifecycle guards retain
@@ -214,8 +214,9 @@ The declaredness guard reports `UndeclaredRelationship`; lifecycle guards retain
 `FixedMembershipPolicyUnavailable` and `GoverningDescriptorContinuity` attribution. Bounded removal
 safety does not establish general endpoint, occurrence or cardinality conformance. Shared value
 and array paths assess reached values/elements and supported constraints; they do not discover
-relationship collections. Existing storage/Integrity defenses remain in force independently of
-the outstanding whole-workset preflight.
+relationship collections. Existing storage/Integrity defenses and outer-call rollback enforce
+atomic local publication. The December 24, 2026 removal of the separate F5 preflight proposal
+changes the required mechanism, not recorded runtime behavior or the evidence review date.
 
 <a id="5-additional-feature-obligations"></a>
 
@@ -263,7 +264,7 @@ requirements above; this record does not preselect their release scope or mark t
 
 For each obligation permitted to remain Disabled, record the resulting enforcement limit and
 whether the supported production behavior can operate within it. No such readiness decision has
-been made. Completion of F1–F5 alone does not supply it or establish production readiness.
+been made. Completion of F1–F4 alone does not supply it or establish production readiness.
 
 This decision is required before establishing production lineages because successors retain their
 exact governing descriptor and the activation values reached through its exact references.

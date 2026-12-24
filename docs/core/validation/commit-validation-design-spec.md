@@ -2086,11 +2086,15 @@ writes survived.
 
 ### 8.4 Relationship persistence and concurrency
 
-Before the first write, the Always On PVL preflight checks the exact proposed node and SmartLink
-write set using existing PVL rules. A refusal prevents publication of the whole Commit; it is a
-publication-integrity refusal, not a new descriptor-semantic DS-* finding. Storage and Integrity
-retain their own defensive checks. This target contract is independent of whether optional
-semantic obligations were Enabled or Disabled during assessment.
+PVL checks remain at the canonical node and SmartLink persistence boundaries, with final
+Integrity validation before the outer Holochain zome call commits. All local node, relationship,
+paired inverse and index writes publish atomically. A PVL or other persistence failure must
+escape the outer ExternResult boundary so none of that attempt's writes persist; it must not be
+caught and returned in a successful envelope. Publication failure retains its operational/PVL
+attribution rather than becoming a descriptor-semantic DS-* finding. These checks and atomicity
+apply independently of Switchable activation. No separate whole-workset PVL scan before the
+first host write is required. The [transaction outcome contract](../transactions/transactions-design-spec.md#commit-outcomes-and-resubmission)
+owns confirmed rollback, retained host work and unknown-outcome handling.
 
 The
 [Relationship Occurrence Persistence Design Specification](../transactions/relationship-persistence-design-spec.md)
@@ -2158,7 +2162,7 @@ a registered Switchable obligation.
 | `SchemaDependenciesAcyclic` (DS-SCHEMA-001) | Keep the assessed Schema's versioned DependsOn graph acyclic | [Schema scope and independent diagnostics](#36-interpretation-guards-and-blocking) |
 | `EnumTokenNonRetroactivity` (DS-ENUM-003) | Always On, guaranteed by construction: exact-version references preserve the original enum meaning | [Exact references](#33-exact-references-and-subject-identity) and [enum non-retroactivity](../type-system/descriptor-semantics-rules.md#ds-enum-003-enum-token-non-retroactivity) |
 | Supported relationship-removal safety | Establish a supported, exact persistence effect or refuse; this does not activate relationship conformance obligations | [Removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety) |
-| Whole-workset PVL preflight | Check the exact proposed nodes and SmartLink tags before the first write, independently of Switchable state | [PVL rules and limits](pvl-design-spec.md) and [persistence boundary](#84-relationship-persistence-and-concurrency) |
+| PVL publication integrity and atomic failure | Enforce PVL at persistence boundaries and final Integrity validation; propagate failures through the outer call so the local publication is atomic, independently of Switchable state | [PVL rules and limits](pvl-design-spec.md) and [persistence boundary](#84-relationship-persistence-and-concurrency) |
 
 DS-SCHEMA-001 is Always On when a Schema dependency graph is in the assessment scope. It uses
 bounded dependency evidence, not a scan of every Schema in the Space. A cycle finding rejects the
@@ -2167,10 +2171,10 @@ own diagnostics. This is distinct from unusable dependency evidence blocking a c
 
 Removal safety is Always On for deciding whether the requested mutation has an unambiguous,
 supported persistence effect. Endpoint, occurrence and cardinality conformance remain separately
-classified obligations. Whole-workset PVL preflight is an Always On publication-integrity guard;
-it reuses PVL's pure rules and limits, preserves PVL refusal attribution without inventing a DS-*
-finding, and does not replace storage/Integrity defensive checking. Its policy is not a claim that
-the preflight is already delivered. These boundaries do not expand discovery to unrelated subjects.
+classified obligations. PVL publication integrity is Always On through persistence-boundary
+checks and final Integrity validation, independently of semantic activation. Propagating failure
+through the outer call preserves atomic publication without a separate whole-workset preflight.
+These boundaries do not expand discovery to unrelated subjects.
 
 The interpretation-guard inventory specifies the remaining usable-input conditions. Each check
 runs whenever applicable; Always On policy cannot be disabled. Each execution contract specifies

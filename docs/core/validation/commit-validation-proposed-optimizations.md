@@ -187,7 +187,7 @@ order and repetition stay in O3.
 - **(c) Descriptor resolution. Delivered in #892.** Bindings and inverse names are resolved once per
   exact governing descriptor and relationship name. Bootstrap resolutions fell from 6,928 to 290.
 - **(d) One prepared plan.** Build one relationship persistence plan per Commit call, before the
-  first write, and use it for prospective cardinality, the PVL preflight, and Pass 2. It holds the
+  first write, and use it for prospective cardinality and Pass 2. It holds the
   saved links each affected bucket depends on, exact deletions, and encoded insertions. #834 already
   prepares exact removal effects before the first write; extend that preparation rather than adding
   a parallel one. RC3 (map-holons #895) is likely to land before consuming relationship features.
@@ -287,7 +287,7 @@ and records it in its implementation plan.
 
 Build the occurrence index and target table for DS-OCC and endpoint checks. Extend
 `PreparedRelationship` with the remaining facts. Build prospective buckets from them, and use one
-prepared plan for cardinality, the PVL preflight, and Pass 2. Add these inputs to the relationship
+prepared plan for cardinality and Pass 2. Add these inputs to the relationship
 row of the preparation demand table.
 
 Prospective cardinality reuses the version-selection logic delivered in map-holons #896. Where an

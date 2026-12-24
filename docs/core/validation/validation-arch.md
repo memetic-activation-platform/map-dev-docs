@@ -86,9 +86,11 @@ DS-STRUCT-006, DS-KIND-001–005 and DS-CONTRACT-004 are Always On descriptor-mo
 DS-CONTRACT-003 owns Always On structural usability, while full member-definition conformance
 belongs to ordinary holon assessment. DS-CONFORM-002 computes the Always On `MinimumApplies`
 predicate. The underlying presence/count obligations own enforcement and activation. Neither
-structural usability nor minimum applicability reactivates separate Disabled obligations. Mutation-removal safety and
-whole-workset PVL preflight are Always On operation guards, separately from Switchable relationship
-conformance. The [Commit boundary](commit-validation-design-spec.md#362-structural-validity-and-minimum-applicability)
+structural usability nor minimum applicability reactivates separate Disabled obligations.
+Mutation-removal safety and PVL/storage publication checks are Always On operation safeguards,
+separately from Switchable relationship conformance. Persistence failures escape the outer zome
+call so Holochain commits all local writes or none; no separate whole-workset PVL preflight is
+required. The [Commit boundary](commit-validation-design-spec.md#362-structural-validity-and-minimum-applicability)
 defines those scopes. The relationship persistence spec owns the explicit
 [removal-safety requirements](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety);
 shared preparation does not merge them with relationship conformance.
