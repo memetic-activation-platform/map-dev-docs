@@ -25,7 +25,7 @@ standard library. Persistent activation remains explicitly unrecorded until its 
 
 ## Reading and maintaining this register
 
-**Evidence reviewed: December 23, 2026.** Runtime statuses below are initialized from the recorded
+**Evidence reviewed: December 24, 2026.** Runtime statuses below are initialized from the recorded
 map-holons `919a24e` evidence. They are the latest recorded support, not a fresh audit of every
 current runtime path. Subsequent delivery evidence must update the affected rows, including
 regressions and changes in supported scope. The tooling row separately records #914 delivered
@@ -73,7 +73,6 @@ semantic obligations: a built-in path can enforce part of a named Rule.
 | [F4: Descriptor structure and conformance separation](commit-validation-impl-plan.md#24-f4-descriptor-structure-and-conformance-separation) | Unfinished; narrowed contracts require runtime alignment | Pending implementation revision and evidence |
 | [F2: Persistent activation and implementation lookup](commit-validation-impl-plan.md#22-f2-persistent-activation-and-implementation-lookup) | Unfinished | Pending implementation revision and evidence |
 | [F3: Relationship subject and obligation discovery](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) | Unfinished | Pending implementation revision and evidence |
-| [F5: Whole-workset PVL preflight](commit-validation-impl-plan.md#25-f5-whole-workset-pvl-preflight) | Unfinished; existing storage defenses are not preflight | Pending implementation revision and evidence |
 
 ## 2. Rule obligations
 
@@ -209,7 +208,7 @@ per-obligation policy and activation rather than acquiring a single policy of th
 | Check supported relationship removals | Always On | Partial; Bounded removal-safety preparation | Partial | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status); #834 bounded support; verify identity, evidence/authority, lifecycle legality, paired effects and atomic preparation/retry for each supported operation; unsupported effects or unavailable coordination block; [F1](commit-validation-impl-plan.md#21-f1-always-on-obligations) and [removal safety](../transactions/relationship-persistence-design-spec.md#always-on-removal-safety); [F1 evidence](#intrinsic-safeguards) |
 | Check property values and their effective constraints | Per-obligation assignment | Yes; Shared value/element checking | Active | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status) |
 | Check native array kinds and individual elements | Per-obligation assignment | Yes; Shared value/element checking | Active | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status) |
-| Check every proposed node and SmartLink against PVL before the first write | Always On | No; PVL preflight pending | Inactive | [Recorded built-in evidence](commit-validation-closeout.md#34-built-in-check-status); storage defenses already exist but do not establish whole-workset preflight; [F5](commit-validation-impl-plan.md#25-f5-whole-workset-pvl-preflight) |
+| Validate each HolonNode and SmartLink before authoring | Always On | Yes; Coordinator PVL and independent Integrity checks | Active | [Publication boundary](commit-validation-design-spec.md#84-relationship-persistence-and-concurrency) and [implementation evidence](#intrinsic-safeguards) |
 
 Constraint applicability/configuration checks validate declarations, not actual relationship counts.
 The declaredness guard reports `UndeclaredRelationship`; lifecycle guards retain
@@ -217,8 +216,9 @@ The declaredness guard reports `UndeclaredRelationship`; lifecycle guards retain
 `FixedMembershipPolicyUnavailable` and `GoverningDescriptorContinuity` attribution. Bounded removal
 safety does not establish general endpoint, occurrence or cardinality conformance. Shared value
 and array paths assess reached values/elements and supported constraints; they do not discover
-relationship collections. Existing storage/Integrity defenses remain in force independently of
-the outstanding whole-workset preflight.
+relationship collections. The [#921 review](https://github.com/evomimic/map-holons/issues/921#issuecomment-8034340889)
+supersedes the earlier whole-workset preflight requirement. Earlier checking of the entire
+workset remains an optional optimization.
 
 <a id="5-additional-feature-obligations"></a>
 
@@ -266,7 +266,7 @@ requirements above; this record does not preselect their release scope or mark t
 
 For each obligation permitted to remain Disabled, record the resulting enforcement limit and
 whether the supported production behavior can operate within it. No such readiness decision has
-been made. Completion of F1–F5 alone does not supply it or establish production readiness.
+been made. Completing the infrastructure plan alone does not supply it or establish production readiness.
 
 This decision is required before establishing production lineages because successors retain their
 exact governing descriptor and the activation values reached through its exact references.
@@ -330,7 +330,7 @@ F1 leaves these paths unchanged. They run without a Rule binding, registration o
 | `UndeclaredRelationship` | `assessment/subjects.rs` | `subject_gate_rejects_unlicensed_relationships_assembled_before_descriptors` | None for F1 |
 | DS-CONSTRAINT-002/003 | `constraints/declarations.rs` | `invalid_declarations_accumulate_attachment_findings_and_fresh_assessment_accepts_correction` | None for F1 |
 | Supported relationship removals | Guest `commit_functions/removals.rs` | Relationship-removal sweetest fixture | Broader removal kinds remain with their operation plans |
-| Whole-workset PVL preflight | Not implemented | None | [F5](commit-validation-impl-plan.md#25-f5-whole-workset-pvl-preflight) |
+| Per-operation publication integrity | Guest storage `preflight_holon_node` and `prepare_validated_smartlink_tag`, independent Integrity checks | Existing `pvl_validation_tests.rs`, `commit_conflict_tests.rs` and `commit_atomic_rollback_tests.rs` | Existing enforcement predates F1 |
 
 At `45e4e0bc`, the `holons_validation` unit tests and WASM check passed. The full sweetest suite
 (including strict bootstrap), `sweet:rejection-writes` and `sweet:scalar-audit` also passed during
