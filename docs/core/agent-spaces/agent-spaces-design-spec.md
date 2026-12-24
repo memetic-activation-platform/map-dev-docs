@@ -76,10 +76,10 @@ The target repeat-import policy is identical-version identity reuse without dupl
 
 ### 2.2.2 Approved PersonAgent name and key contract
 
-PersonAgent licenses optional `FirstName` and `MiddleName` string properties and required `LastName`. These name-property descriptors belong to the Agent Spaces extension and are not required on Agent or BioSocialAgent.
+PersonAgent licenses optional `FirstName`, `MiddleName` and `LastName` string properties. All three may be absent, including at initial constitution. These name-property descriptors belong to the Agent Spaces extension and are not required on Agent or BioSocialAgent.
 
 PersonAgent instances select **`Canonical.NoneRule`**, an instance of `NoneRule.KeyRuleType`,
-and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: missing required LastName is invalid; absent optional names remain absent. No extra normalization or nonempty-string constraints are introduced.
+and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: omitted names remain absent, and supplied strings retain their exact values, including empty strings and whitespace. No placeholder name, normalization or nonempty-string constraint is introduced. Initial setup collects no names; later PersonAgent profile management may edit these properties independently of Agent lineage and Space identity. Optional FirstName personalization is not part of initial setup.
 
 Durable identity is the PersonAgent lineage, independent of names. Discovery of the sovereign principal uses the committed `IsInteriorOf` association and bound references/IDs, not name-key lookup. Keylessness does not replace the Home Space, sovereign-continuity, cardinality or authorization requirements.
 
@@ -289,7 +289,7 @@ These distinctions determine the permitted choices; they are not additional sove
 
 Initial BioSocialAgent creation and sovereign acquisition MUST constitute one logical MAP transaction establishing the Agent, its authoritative Home Space, required interior association and corresponding sovereign authorization state. Its local persistence attempt follows the atomic Commit contract: all required local writes publish together or the call aborts without publishing that attempt’s write set. This does not assert distributed atomicity or simultaneous DHT observation.
 
-A human exercising legitimate control over a MAP installation may explicitly initiate personal self-constitution through its trusted Welcome experience. Provisioning precedes constitution; PersonAgent creation and acquisition of the installation's eligible, unclaimed HolonSpace then form one logical onboarding operation. This unilateral founding act requires neither external identity recognition nor a preexisting MAP Agent, Agreement or WeSpace admission. It confers no authority over another Agent or an already acquired space. Authorization of the human's constitution act does not depend circularly on an already established PersonAgent principal. The PersonAgent and its interior association are staged and committed together. General Declaration or CommitmentStructure implementation is not required to persist explicit constitutional evidence. Trusted boundaries, commitment evidence and recovery remain required; logical atomicity does not prove a physical atomicity mechanism. The separate collective pathway may acquire an already operating unclaimed We-Space under legitimate collective authority. The acquisition flow MUST NOT intentionally create an interior-less PersonAgent in a separate completed transaction. A confirmed atomic rollback retains available host pre-call work for correction and retry of the same logical acquisition; it leaves no partially published Agent/association prefix.
+A human exercising legitimate control over a MAP installation initiates first-space setup through the trusted packaged MAP application. Within that admitted setup, the native backend completes personal self-constitution automatically, without a name-entry form or a separate Make This Space Mine action. Provisioning precedes constitution; PersonAgent creation and acquisition of the installation's eligible, unclaimed HolonSpace then form one logical onboarding operation. This unilateral founding act requires neither external identity recognition nor a preexisting MAP Agent, Agreement or WeSpace admission. It confers no authority over another Agent or an already acquired space. Authorization of the human's constitution act does not depend circularly on an already established PersonAgent principal. The PersonAgent and its interior association are staged and committed together. General Declaration or CommitmentStructure implementation is not required to persist explicit constitutional evidence. Trusted boundaries, commitment evidence and recovery remain required; logical atomicity does not prove a physical atomicity mechanism. The separate collective pathway may acquire an already operating unclaimed We-Space under legitimate collective authority. The acquisition flow MUST NOT intentionally create an interior-less PersonAgent in a separate completed transaction. A confirmed atomic rollback retains available host pre-call work for correction and retry of the same logical acquisition; it leaves no partially published Agent/association prefix.
 
 A failure after PersonAgent node creation but before required association or
 governor links finish aborts the entire local attempt; it does not leave a saved
@@ -321,6 +321,31 @@ Descriptor-aware pre-Commit validation assesses the complete prospective constit
 
 Ordinary relationship mutation MUST NOT leave a committed BioSocialAgent without its interior or violate Home Space correspondence. Unrestricted removal or reassignment is not permitted. Transfer, succession, lost-credential recovery, and decommissioning require separately authorized procedures; no normal path may reopen bootstrap authority to perform them.
 
+### Continuous first-space experience
+
+The initial experience progresses from the invitation and preparation directly to
+**You're on the MAP**, followed by **Enter my space**. It includes no name-entry
+form, Make This Space Mine action or optional personalization prompt. The native
+workflow creates the nameless PersonAgent and its exact association with the
+existing Space through ordinary staging and atomic Commit, then verifies saved
+association evidence before reporting readiness. Status polling does not initiate
+constitution. Compatible acquired installations reopen without creating another
+Agent or repeating bootstrap. Rejected, retained, ambiguous or unknown outcomes
+remain unavailable for automatic recreation; existing admission and lifecycle
+guarantees still apply.
+
+The application retains one continuous native OS window from the invitation
+through initialization, readiness and entry into Navigator. Content transitions
+preserve that native window's identity, user-selected bounds, monitor and
+fullscreen state. Initial placement may fit the screen once; ordinary transitions
+must not close, replace, hide/re-show or recenter the native window. Welcome and
+Navigator retain separate packaged WebViews and command capabilities inside this
+persistent shell; a content transition does not combine their privileges.
+Explicit application/environment restarts are distinct from ordinary transitions
+and necessarily create a new process/window. Window-based conferencing capture
+must be verified manually with Zoom or Discord; shared title/position alone is
+not evidence of native-window continuity.
+
 ### 6.3 Bootstrap and Welcome
 
 The first personal HolonSpace is provisioned with local CoreSchema before a PersonAgent exists; its target identity/name is not prescribed by its CoreSchema-hosting role. It remains an ordinary HolonSpace under narrowly scoped bootstrap authority until atomic PersonAgent creation/acquisition establishes its sovereign association. Provisioning establishes the HolochainAgent and execution environment, local CoreSchema and Agent Spaces foundation, eligible unclaimed space, Welcome capability and narrowly scoped constitution authorization. It does not establish a sovereign PersonAgent or grant unrestricted access to ordinary mutations or operational Dancers.
@@ -331,7 +356,7 @@ The first personal HolonSpace is provisioned with local CoreSchema before a Pers
 
 **Local Sovereign Constitution is the intended production authority model for initial personal AgentSpace acquisition.** The human's legitimate control of the installation is the basis for self-constitution; MAP or an application operator does not grant identity or sovereignty. External identity providers, KYC or legal identity verification, proof of unique biological personhood, prior MAP membership, third-party attestation, recognition by another Agent, WeSpace admission and Agreements are not prerequisites. Constitution establishes only a personal sovereign presence within the installation, not legal identity, biological uniqueness, authority over other Agents or entitlement to enter another Agent's space.
 
-The human initiates constitution; the resulting PersonAgent is the sovereign principal. Authentication, credential/capability lifecycle, principal/author/executor/delegation resolution, trusted enforcement and security assurance belong to [MAP Client Security](../security/map-client-security-design-spec.md). Agent Spaces supplies eligibility, constitution-specific operation/resource scope and the domain preconditions below; it consumes the shared initial local authorization contract rather than defining security mechanisms.
+The human initiates first-space setup; the admitted native workflow completes constitution, and the resulting PersonAgent is the sovereign principal. Authentication, credential/capability lifecycle, principal/author/executor/delegation resolution, trusted enforcement and security assurance belong to [MAP Client Security](../security/map-client-security-design-spec.md). Agent Spaces supplies eligibility, constitution-specific operation/resource scope and the domain preconditions below; it consumes the shared initial local authorization contract rather than defining security mechanisms.
 
 Constrained local authorization implements the production-oriented Local Sovereign Constitution model. Production readiness is an assurance conclusion under Client Security, not another sovereignty model. After acquisition, operations require the existing sovereign association, an authorized principal/executor context, runtime readiness and applicable operation authority. Acquisition does not grant every operation automatically.
 

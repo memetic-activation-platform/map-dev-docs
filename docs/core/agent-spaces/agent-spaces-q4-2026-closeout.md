@@ -15,6 +15,18 @@ This records the cumulative AgentSpaces checkpoint for [DevDocs #136](https://gi
 
 The December 18 plan reconciliation is the delivery starting point. This archive refreshes it with source and published merge evidence, especially the PersonAgent-owned personal-state and retained-selection implementation in DAHN. It is not a new conductor/security acceptance audit or performance experiment. Current-main evidence takes precedence over older branch/checkpoint reports.
 
+## December 24 onboarding contract revision
+
+The approved #917 scope now removes the name-entry form and separate Make This
+Space Mine action. All PersonAgent name properties are optional, and admitted
+native setup creates the nameless Agent/Space association before readiness.
+Welcome and Navigator retain isolated WebViews inside one persistent native
+window, preserving window-based screen sharing and user placement. The design
+and security specifications own this revised contract; implementation and its
+new regression checks are in progress. The December 23 tests below cover the
+earlier required-LastName/request-based revision and are historical evidence,
+not acceptance of this expanded revision. Broader AS2/security gates remain open.
+
 ## December 23 keyless PersonAgent implementation checkpoint
 
 The implementation for [map-holons #917](https://github.com/evomimic/map-holons/issues/917)

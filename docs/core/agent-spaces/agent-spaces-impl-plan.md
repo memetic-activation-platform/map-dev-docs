@@ -39,6 +39,19 @@ AS labels identify work units, not new runtime types or a mandatory serial sched
 
 Finish [#870](https://github.com/evomimic/map-holons/issues/870) against design §§5–6 and 11–13. Keep Upgrade, DHT migration and incompatible-Space rehabilitation outside this milestone.
 
+### Nameless setup and native-window continuity
+
+Complete [map-holons #917](https://github.com/evomimic/map-holons/issues/917)
+against design §6.2's continuous first-space experience. Make all PersonAgent
+names optional; omit them during admitted native setup. Remove the name form,
+Make This Space Mine action and renderer constitution ingress. Complete and
+verify the existing atomic Agent/Space association before readiness, and retain
+duplicate/refusal/unknown-outcome behavior. Preserve one native OS window and
+its geometry while using isolated Welcome/Navigator WebViews. Verify nameless
+constitution, restart, scoped IPC and native handle continuity; record manual
+Zoom/Discord capture evidence separately. PersonAgent profile editing remains a
+separate feature.
+
 ### Supported choices and operation boundaries
 
 | Condition to establish | Behavior to finish and verify |
