@@ -1,27 +1,32 @@
 # Commit Validation Implementation Plan
 
-This plan proposes the PRs needed to complete the shared validation infrastructure and Always On
+This plan tracks delivery of the shared validation infrastructure and Always On
 Commit guards described by the
 [Commit Validation Design Specification](commit-validation-design-spec.md). It references the
 specification for runtime contracts rather than restating them.
 
 The [delivery closeout record](commit-validation-closeout.md) owns baseline evidence and history.
 The [obligation status register](validation-obligation-status.md) tracks the complete obligation
-inventory, current enforcement and delivery evidence, including delivered obligations. The bundles
-below are candidates; owners and implementation issues are not yet assigned.
+inventory, current enforcement and delivery evidence.
 
 ## 1. Scope and sequence
 
-Complete the validation infrastructure and shared Always On guards in four incremental PRs.
+**F1 was delivered on December 24, 2026** in [PR #920](https://github.com/evomimic/map-holons/pull/920)
+for [#916](https://github.com/evomimic/map-holons/issues/916). F4 → F2 → F3 remain (18 Planned Dev Points).
+
+**Completing this plan does not establish readiness for long-running production lineages.**
+The release plan must [choose the initial Enabled set](validation-obligation-status.md#7-long-running-persistent-space-readiness)
+before establishing those lineages because they retain their exact governing descriptors.
+
 Each PR preserves existing enforced behavior and includes evidence for the public paths it
 changes. The historical starting gap is recorded in the
 [closeout algorithm inventory](commit-validation-closeout.md#appendix-b-algorithm-support-at-the-baseline),
 whose superseded proposal rows are annotated inline. Current scope and mechanisms are defined
 by the bundles below and the design spec, rather than the retired proposals.
 
-| Candidate PR | Enhancement | Dependency | Planned Dev Points |
+| Foundation PR | Enhancement | Dependency | Planned Dev Points |
 | --- | --- | --- | --- |
-| F1 | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
+| [F1 (delivered)](validation-obligation-status.md#8-always-on-routing-evidence-f1) | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
 | F4 | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
 | F2 | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
 | F3 | Complete relationship subject and obligation discovery using that activation model | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
@@ -46,7 +51,9 @@ PR boundaries may be refined when grounded against current code. Keep each indep
 reviewable and preserve baseline enforcement at every merge; no PR depends on delivering the
 remaining obligation evaluators.
 
-## 2. Candidate PRs
+<a id="2-candidate-prs"></a>
+
+## 2. Foundation PRs
 
 <a id="21-f1-unconditional-foundation-checks"></a>
 

@@ -40,8 +40,9 @@
 <rect x="535.000" y="522" width="250.000" height="12" fill="#dce4ea"/>
 <text x="816" y="533" font-size="19" fill="#172b39" font-weight="500">2 / 7 · 28.6%</text>
 <text x="32" y="590" font-size="15" fill="#172b39" font-weight="400">Infrastructure bundles complete</text>
-<rect x="435.000" y="579" width="350.000" height="12" fill="#dce4ea"/>
-<text x="816" y="590" font-size="19" fill="#172b39" font-weight="500">0 / 4 · 0.0%</text>
+<rect x="435.000" y="579" width="87.500" height="12" fill="#16776b"/>
+<rect x="522.500" y="579" width="262.500" height="12" fill="#dce4ea"/>
+<text x="816" y="590" font-size="19" fill="#172b39" font-weight="500">1 / 4 · 25.0%</text>
 <text x="32" y="640" font-size="15" fill="#172b39" font-weight="400">Static source verification (#914)</text>
 <rect x="435.000" y="629" width="350.000" height="12" fill="#16776b"/>
 <text x="816" y="640" font-size="19" fill="#172b39" font-weight="500">1 / 1 · 100.0%</text>
