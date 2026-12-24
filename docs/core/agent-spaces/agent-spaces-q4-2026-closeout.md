@@ -26,6 +26,19 @@ new reset lifecycle. Implementation and automated verification are recorded belo
 whole-application exit/relaunch still ends the window lifetime. Security, historical
 sovereignty and general unknown-outcome recovery gates remain open.
 
+## December 24 user-reported screen-sharing verification
+
+Following the focused checklist for startup, reset from Welcome, saved-Space
+reactivation and entry into Space Navigator, the user reported: “Manual
+verification of screen sharing has passed.” Record the screen-sharing acceptance
+check as passed. The report does not specify conference-app/version coverage,
+separate fullscreen coverage, or native-handle/bounds measurements; do not infer
+those details. Reset/reactivation controls currently exist only in Welcome, so
+Navigator entry is the final step of this test sequence.
+
+This supersedes the earlier pending live-sharing status below. Runtime review and
+integration remain open; it does not close #917, #870 or the broader security gates.
+
 ## December 24 shared window and in-process reset implementation checkpoint
 
 The expanded #917 implementation is complete in the uncommitted working tree on
@@ -84,10 +97,10 @@ staged content and the pre-existing package-lock diff match their starting hashe
 no staging/reset/commit commands were issued. No retained user Space was opened,
 reset, migrated or deleted for verification.
 
-**Remaining acceptance:** actual macOS native-window handle/bounds/fullscreen and
-live Zoom/Discord sharing through reset/reactivation and Navigator entry were not
-observed. Tauri mock-registry and renderer tests demonstrate ownership/transition
-behavior; they do not establish conference capture behavior. The full npm test
+**Updated acceptance:** live screen-sharing verification subsequently passed by user
+report, as recorded above. Independent native-handle/bounds measurements and separate
+fullscreen coverage were not supplied. Tauri mock-registry and renderer tests provide
+additional ownership/transition evidence. The full npm test
 pipeline was not rerun. Complete OS-process-equivalent resource teardown, full
 AS2/CS-L1, historical sovereignty and general host-crash/unknown-outcome recovery
 remain outside this checkpoint. The documentation PR stays draft; #917 and #870
@@ -101,7 +114,8 @@ native setup creates the nameless Agent/Space association before readiness.
 Welcome and Navigator retain isolated WebViews inside one persistent native
 window, preserving window-based screen sharing and user placement. The design
 and security specifications own this revised contract; implementation and its
-verification are recorded below; review and manual capture acceptance remain open. The December 23 tests below cover the
+verification are recorded below; review remains open and subsequent user-reported
+screen-sharing acceptance is recorded above. The December 23 tests below cover the
 earlier required-LastName/request-based revision and are historical evidence,
 not acceptance of this expanded revision. Broader AS2/security gates remain open.
 

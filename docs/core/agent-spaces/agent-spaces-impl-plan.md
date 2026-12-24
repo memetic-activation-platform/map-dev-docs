@@ -45,9 +45,12 @@ Finish runtime review, integration and acceptance of
 [map-holons #917](https://github.com/evomimic/map-holons/issues/917) against design
 §6.2. Review the shared lazy shell and in-process backend lifecycle against the
 [recorded implementation and automated evidence](agent-spaces-q4-2026-closeout.md#december-24-shared-window-and-in-process-reset-implementation-checkpoint).
-Verify actual macOS native-window identity, bounds and fullscreen continuity,
-including live Zoom/Discord sharing through reset/reactivation and Navigator entry.
-Record unavailable manual evidence explicitly. Keep existing profile, production
+User-reported manual screen-sharing verification passed on December 24 following
+the startup/reset/reactivation/Navigator checklist; see the
+[manual evidence update](agent-spaces-q4-2026-closeout.md#december-24-user-reported-screen-sharing-verification).
+Do not repeat that completed check as outstanding. App/version-specific coverage,
+independent native-handle/bounds measurements and separate fullscreen coverage were
+not supplied; preserve those evidence limits. Keep existing profile, production
 security and broader AS2 acceptance gates in force. Do not reschedule the completed
 implementation/regressions recorded in the closeout; profile editing remains separate.
 
