@@ -85,7 +85,7 @@ delegate them as undisclosed implementation choices.
 | D2 Selector contract | Existing lookup mechanism resolved December 23; declaration details open | Use HolonReferences and keyed HolonCollection lookup, with no query-specific registry/index. Finalize PropertySelector qualifiers, effective-name/key mapping, conflicting qualifiers and shorthand; preserve name validation and target-local context. | QRF02/QRF04/QRF05 until declaration details close. |
 | D3 Source contract | Resolved December 23 | Input and SeedHolons are root-only: Input requires one supplied ordinary collection; SeedHolons accepts none. Defer importing match collections and their schemas; reject supplied BindingRecord collections without inferring scope. | No longer a design blocker; QRF04 implements the source contract. |
 | D4 Project/Construct declarations | Operation split resolved December 23; declaration details open | Project selects/orders existing bindings; Construct creates one holon per record and appends one binding. Finalize ordered declaration relationships and property-field representation. Wrapper allocation/reuse is internal, preserving upstream state. | QRF05 until declaration details close. |
-| D5 Generated artifacts | Open | Success/failure diagnostic attachment, provenance and lifetime without QueryExpressionExecution. | QRF03/QRF05. |
+| D5 Generated artifacts | Resolved December 23 | ExecutionInstance references completed generated Schemas; each Schema references its generating Construct expression. Attach on descriptor completion, including empty input; preserve through member/later failures. Normal transient transaction lifetime; no partial QueryResult or per-step execution holon. | No longer a design blocker; QRF03/QRF05 implement tracking/provenance. |
 | D6 Legacy policy | Open; rejection-based scope is an estimate assumption | Version discrimination, conversion/rejection, any error-precedence guarantee, actual known-consumer inventory. | Public semantics in QRF02–QRF07. |
 | D7 Result declarations | Semantic pair/return direction recorded; schema/API shape open | Canonical relationships/inverses and handle ownership, success publication and invocation access after failures/pre-allocation errors. | QRF03. |
 
@@ -105,9 +105,9 @@ not forced into its original score.
 | --- | --- | ---: | --- | --- |
 | QRF01 | Refactor spec/plan and design/compatibility closure | 3 | — | Documentation established here; gates remain visible for review. |
 | QRF02 | Binding identity, names and shared PropertySelector | 8 | QRF01 | Planned; D2/D6 open; D1 resolved. |
-| QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D5/D6/D7 open. |
+| QRF03 | Execution state and QueryResult on both routes | 8 | QRF02 | Planned; D6/D7 open; D5 resolved. |
 | QRF04 | Input, SeedHolons and association-preserving Expand | 5 | QRF02–QRF03 | Planned; D2/D6 open; D3 resolved. |
-| QRF05 | Project selection and Construct materialization | 8 | QRF02–QRF04 | Planned; D2/D4/D5/D6 open. |
+| QRF05 | Project selection and Construct materialization | 8 | QRF02–QRF04 | Planned; D2/D4/D6 open; D5 resolved. |
 | QRF06 | Complete-assignment Distinct | 3 | QRF02, QRF04–QRF05 | Planned. |
 | QRF07 | Known-consumer cutover and obsolete-path removal | 3 | QRF04–QRF06 | Planned; D6 open. |
 | QRF08 | Allocation, retention and boundary-cost evidence | 2 | QRF07; capture baseline earlier | Planned. |
@@ -160,8 +160,10 @@ has already landed, or cross-variable/computed selectors enter scope.
 ### QRF03 — execution state and QueryResult (8)
 
 Reuse QueryCore's lifecycle, Next walk and errors while moving step state into
-memory. Retain whole-query diagnostics and implement the selected generated
-artifact attachment/lifetime. Runtime PR #919 has independently delivered the
+memory. Retain whole-query diagnostics. ExecutionInstance references completed
+generated Schemas, each with a reference to its generating Construct expression,
+using ordinary holonic relationships and transaction lifetime. Keep these links
+on failure without publishing a partial QueryResult. Runtime PR #919 has independently delivered the
 #909 exact-definition cycle guard; reuse it rather than count that correction
 as QRF work.
 
@@ -177,7 +179,9 @@ second public engine. Old definitions are never silently reinterpreted.
 
 Evidence: empty/nonempty success, same result object on both routes, required
 schema, no successful partial result, failure-expression context, no mandatory
-step holons, transaction-bound lifetime and generated-artifact failures.
+step holons, transaction-bound lifetime; completed schema links/provenance on
+empty input, member failures and later-expression failures; no completed-artifact
+claim for incomplete descriptor generation or reuse of an existing output type.
 
 Re-estimate if generic Dance/transport or debugger/audit facilities are needed.
 
@@ -212,7 +216,8 @@ Evidence: Project subsets/reordering, Construct's preserved input assignments
 and appended binding, Construct followed by Project for summary-only or combined
 outputs; empty input with resolved schemas/types; exact original references
 versus fresh constructed identities; descriptor resolution/generation once per
-expression invocation; generated-artifact ownership/failure retention; optional
+expression invocation; completed generated-schema registration on ExecutionInstance
+and generating-Construct provenance before member construction; failure retention; optional
 names and malformed declarations; no implicit deduplication or unwrapping.
 Wrapper reuse must not mutate visible upstream state and is not caller-selectable.
 
@@ -405,3 +410,13 @@ D4 now tracks concrete holonic declarations, not an author-selectable wrapper
 policy. The model image predates this split; its caption and asset notes flag
 the superseded panel. QRF05 stays provisionally 8 and the total 40, subject to
 re-grounding the two operators' plumbing and shared materializer reuse.
+
+### December 23 adjustment — completed generated schemas
+
+D5 is resolved: ExecutionInstance tracks completed generated Schemas, each
+referencing the Construct expression that generated it. Tracking begins after
+descriptor completion, including on empty input, and survives member-construction
+or later execution failure. Normal Schema component ownership and transient
+transaction lifetime apply; no new execution-record type, persistence machinery
+or partial QueryResult is introduced. QRF03 remains gated by D6/D7 and QRF05 by
+D2/D4/D6. The provisional total remains 40 points.
