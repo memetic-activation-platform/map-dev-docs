@@ -12,7 +12,7 @@ Start with supported first-space choices and the PersonAgent key-policy integrat
 
 | Work unit | Remaining action | Required handoff |
 | --- | --- | --- |
-| AS2 — First personal lifecycle | Reconcile keyless PersonAgent; finish supported Provision, constitution, compatible Open and explicit fresh-environment choices; verify the integrated lifecycle | Applicable Client Security, shared validation, reference and persistence contracts |
+| AS2 — First personal lifecycle | Finish supported Provision, constitution, compatible Open and explicit fresh-environment choices; verify the integrated lifecycle | Applicable Client Security, shared validation, reference and persistence contracts |
 | Client Security integration | Bind admission, credential custody, principal/author/executor authority, privilege retirement and authorized restart to actual lifecycle entrypoints | [CS-L1 #872](https://github.com/evomimic/map-holons/issues/872) and its finite AS2 operation inventory |
 | Sovereign continuity integration | Coordinate hybrid declarations/activation and verify affected-endpoint, inverse, cardinality and historical-continuity behavior | [#897](https://github.com/evomimic/map-holons/issues/897), [#898](https://github.com/evomimic/map-holons/issues/898), shared validation and reference owners |
 | AS3 — Personal-state persistence | Close ownership/context/key-isolation, background-save, transition and restart acceptance gaps | Authorized personal lifecycle and [DAHN personal-state contracts](../hx/dahn-design-spec.md#111-visualizerusage) |
@@ -39,12 +39,20 @@ AS labels identify work units, not new runtime types or a mandatory serial sched
 
 Finish [#870](https://github.com/evomimic/map-holons/issues/870) against design §§5–6 and 11–13. Keep Upgrade, DHT migration and incompatible-Space rehabilitation outside this milestone.
 
-### Keyless PersonAgent integration
+### Nameless setup and native-window continuity
 
-1. Apply `Canonical.NoneRule` consistently to PersonAgent TDL, generated/package artifacts, staging and regression fixtures. Create no Key; preserve required LastName and optional-name absence.
-2. Remove producer assumptions that require a name-derived key or its configured FormatRule. Resolve the sovereign principal by the committed association and bound identities.
-3. Verify creation and Agent successors retain their intended Home Space and exact stable interior association. Keep name edits independent of durable identity.
-4. Handle retained incompatible development state explicitly without silent reset, replacement or migration. Shared key composition is not a prerequisite for keyless creation.
+Finish runtime review, integration and acceptance of
+[map-holons #917](https://github.com/evomimic/map-holons/issues/917) against design
+§6.2. Review the shared lazy shell and in-process backend lifecycle against the
+[recorded implementation and automated evidence](agent-spaces-q4-2026-closeout.md#december-24-shared-window-and-in-process-reset-implementation-checkpoint).
+User-reported manual screen-sharing verification passed on December 24 following
+the startup/reset/reactivation/Navigator checklist; see the
+[manual evidence update](agent-spaces-q4-2026-closeout.md#december-24-user-reported-screen-sharing-verification).
+Do not repeat that completed check as outstanding. App/version-specific coverage,
+independent native-handle/bounds measurements and separate fullscreen coverage were
+not supplied; preserve those evidence limits. Keep existing profile, production
+security and broader AS2 acceptance gates in force. Do not reschedule the completed
+implementation/regressions recorded in the closeout; profile editing remains separate.
 
 ### Supported choices and operation boundaries
 
