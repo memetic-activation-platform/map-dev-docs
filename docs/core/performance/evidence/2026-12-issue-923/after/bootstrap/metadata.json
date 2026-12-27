@@ -1,0 +1,13 @@
+{
+  "revision": "3705e8b1d06f890e87b66d322373ad50e95724ac",
+  "captured_at_utc": "2026-12-27T02:44:44.719465+00:00",
+  "profile": true,
+  "instrumentation": "822-v2",
+  "devdocs_revision": "eafc38603acb8333cbe2084041a7db6dfc5389fe",
+  "artifact_sha256": "902bebe5a213998ae79c7b11b2e619f4e8b6ca4b4acb32bd8bb62d851f3cb1d2",
+  "startup_timeout_secs": "10 (upstream default)",
+  "runs": 3,
+  "workload": "generated-bootstrap",
+  "substrate": "loader-commits",
+  "host_snapshot": "only if commit_internal is exercised; loader observations remain separate"
+}

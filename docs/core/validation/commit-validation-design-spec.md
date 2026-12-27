@@ -521,7 +521,9 @@ property and relationship member inputs. If multiple governing-lineage members c
 `MetaTypeDescriptor.HolonType` role, the nearest member in self-first order supplies this contract.
 Identity-set assembly may be deferred only if it uses those prepared inputs and adds no schema-side backend reads. Minimum enforcement consumes the
 prepared descriptor-classification flag; it does not rewalk classification. `IsAbstractType` is
-read lazily when enforcing a minimum, preserving missing-value error timing. An ordinary holon
+read lazily, at most once per subject, and only when it decides whether a minimum applies. A missing
+or malformed value then leaves applicability unestablished: grant no exemption, report a finding if a
+required member's minimum depends on it, and continue independent checks. A failed read remains operational. An ordinary holon
 carrying that property gains no exemption. A universal member remains required by exact identity;
 a distinct category-specific member with the same name remains category-specific. Without a
 meta-type-role member, no abstract exemption applies: minimum enforcement fails closed.
@@ -677,7 +679,8 @@ and member-local defects.
 | Distinct property or relationship definitions claim the same effective name; a member lacks a usable name | Direct Always On contract-vocabulary guard. Block dependent traversal; never select a contribution. Attribute one `DS-BIND-001` finding per populated colliding property name to the historical `UniquePropertyMemberBinding` identity, naming descriptors and owners, without requiring a binding or dispatch for Switchable obligations. If the subject populates no colliding name or another vocabulary defect prevents interpretation, retain the generic blocker. Historical bindings never gate rejection or cause duplicate checking. Independent checks continue. |
 | A concrete property has zero or multiple authored `ValueType` targets, or its target cannot be interpreted as a ValueType | Member-value guard. Block only that property's value checks; requiredness and sibling checks continue when their own inputs are usable. |
 | A property or declared relationship member has an incompatible descriptor category | Member guard. Do not interpret that member as the expected category. Other members continue if the vocabulary remains unambiguous. |
-| A relationship member lacks exactly one usable `SourceType` or `TargetType` | Relationship-member guard. Block checks consuming those endpoints; independent checks continue. |
+| A declared relationship member lacks exactly one usable `SourceType` or `TargetType` | Relationship-member guard. Report DS-CONTRACT-003 for each defective endpoint. Block checks consuming that endpoint; independent checks continue. |
+| A navigation-only relationship member's applicability cannot be determined from its `SourceType` | Vocabulary guard. Block the vocabulary checks that need it. It is not a DS-CONTRACT-003 finding, because the member is not part of the effective contract. |
 | Repeated exact contributions or inherited redeclaration, with otherwise unambiguous interpretation | Semantic guarantee. Preserve every contribution and report the violation without blanket consumer blocking. Any resulting name ambiguity is handled by the vocabulary guard. |
 | Duplicate, unnamed, or wrong-category Dance/Command/navigation entries | Preserve the existing vocabulary violation. Block only consumers needing the affected lookup or category; property/value checks do not depend on that vocabulary. |
 | Unusable kind designation, requiredness, or universal-member identity | Interpretation guard for the checks requiring that fact. Do not invent defaults or broaden abstract-member exemptions; retain independent checks. |
@@ -721,6 +724,11 @@ requires usable, unambiguous interpretation fields and references in an effectiv
 Category compatibility (DS-CONTRACT-004) and Constraint applicability/configuration
 (DS-CONSTRAINT-002/003) have separate checks; reuse their results without duplicate evaluation
 or findings. DS-STRUCT-006 and DS-KIND-001–005 likewise remain separate Always On requirements.
+
+A relationship endpoint is usable when it selects exactly one type descriptor whose own `Extends`
+lineage is structurally valid. An abstract type descriptor is an admissible endpoint. An ordinary
+holon, or a descriptor with an invalid lineage, is a DS-CONTRACT-003 violation. Whether an occurrence's
+actual source and target conform to those endpoints is DS-OCC-002, a separate Switchable obligation.
 
 Broader [member-definition conformance](../type-system/descriptor-semantics-rules.md#511-member-definition-conformance)
 is not part of DS-CONTRACT-003. A property or relationship descriptor is assessed as a holon
@@ -1427,8 +1435,11 @@ duplicating it. Navigation inputs fall outside that inventory: the Relationships
 reads each saved lineage member's exact stored `SourceOf`, as a
 [stored-read caller](../architecture/holon-evolution-design-spec.md#70-stored-occurrences-and-resolved-navigation).
 `SourceOf` is the materialized inverse of `SourceType`, so a member found there needs no
-`SourceType` read; read `SourceType` only for navigation members not found that way. Staged
-definitions supply their authored `SourceType`. A governing type restored from a registered product
+`SourceType` read for navigation; read `SourceType` only for navigation members not found that way.
+Staged definitions supply their authored `SourceType`. This evidence settles navigation only: declared
+members still resolve both authored endpoints for DS-CONTRACT-003, sharing one resolution with
+navigation. A stored `SourceOf` that disagrees with a navigation-only member's `SourceType` is
+therefore not detected; valid Commits cannot publish that state. A governing type restored from a registered product
 supplies its prepared navigation members and needs none of these reads.
 Prepare these as named demand of the consumers that need navigation vocabulary. Consumers that
 need only authored members do not require them. Index construction performs no backend reads

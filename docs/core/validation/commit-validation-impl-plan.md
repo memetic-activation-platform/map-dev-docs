@@ -13,6 +13,8 @@ inventory, current enforcement and delivery evidence.
 
 **F1 was delivered on December 24, 2026** in [PR #920](https://github.com/evomimic/map-holons/pull/920)
 for [#916](https://github.com/evomimic/map-holons/issues/916). F4 → F2 → F3 remain (18 Planned Dev Points).
+**F4 is implemented and awaiting merge** for [#923](https://github.com/evomimic/map-holons/issues/923) at [`3705e8b1`](https://github.com/evomimic/map-holons/commit/3705e8b1d06f890e87b66d322373ad50e95724ac);
+see its [delivery evidence](validation-obligation-status.md#9-f4-evidence).
 
 **Completing this plan does not establish readiness for long-running production lineages.**
 The release plan must [choose the initial Enabled set](validation-obligation-status.md#7-long-running-persistent-space-readiness)
@@ -27,7 +29,7 @@ by the bundles below and the design spec, rather than the retired proposals.
 | Foundation PR | Enhancement | Dependency | Planned Dev Points |
 | --- | --- | --- | --- |
 | [F1 (delivered)](validation-obligation-status.md#8-always-on-routing-evidence-f1) | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
-| F4 | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
+| [F4 (implemented, awaiting merge)](validation-obligation-status.md#9-f4-evidence) | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
 | F2 | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
 | F3 | Complete relationship subject and obligation discovery using that activation model | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
 
@@ -174,6 +176,10 @@ bounds. Missing classification facts block instead of granting exemptions. Compa
 and warm descriptor paths and preserve post-construction schema-read guarantees. F2 then proves
 that a structurally usable definition with a Disabled bound is not rejected indirectly by
 DS-CONTRACT-003 or DS-CONFORM-002.
+
+**Implementation:** [#923](https://github.com/evomimic/map-holons/issues/923) also carries the navigation-read reduction
+[O10 (a)](commit-validation-proposed-optimizations.md#o10--navigation-reads), previously planned in #903.
+F2 extends the member-conformance test for a violated configured Constraint to its Disabled case.
 
 ### 2.5 F5: Whole-workset PVL preflight
 
