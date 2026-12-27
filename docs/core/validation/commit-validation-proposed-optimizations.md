@@ -107,7 +107,7 @@ itself a delivery-phase closeout requirement.
 | O7 | Target table | Proposed | Key inputs: semantic key handoff; endpoints: consuming relationship features |
 | O8 | Per-governor vocabulary | Not tracked separately | When `assess_holon` changes |
 | O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) consuming relationship features, coordinated with RC3 (#895) |
-| O10 | Navigation reads | (a) implemented, awaiting merge; (b) undecided | (a) #923; (b) ready to decide |
+| O10 | Navigation reads | (a) implemented, awaiting merge; (b) gated | (a) #923; (b) after F3 prospective vocabulary assessment |
 | O11 | Space `Owns` reads | (a)–(c) delivered; (d) planned | (a)–(c) #892; (d) #903 |
 
 ### O1 — Candidate table
@@ -211,14 +211,15 @@ relationship found. In `usage`, that is 3 `SourceOf` queries and 64 `SourceType`
     against #892, and a restored governor makes none. Package discovery fell from 228 to 162 backend
     calls, including the 10 that #923's new endpoint check adds. The net saving is roughly estimated
     at 26 ms per ordinary Commit; it was not measured against a matching baseline.
-- **(b) Limit vocabulary checks on saved governors.** A saved governor's navigation changes in a
-  Commit only when a staged relationship names it as `SourceType`. Skipping the others would remove
-  more reads, but it changes which saved-governor defects a Commit reports. After (a), a restored
+- **(b) Limit vocabulary checks on saved governors.** Gated on F3. Skipping the checks
+  for governors whose navigation does not change in a Commit would remove more reads, but it changes which saved-governor defects a Commit reports. After (a), a restored
   governor makes no navigation link queries but still spends about 57 ms in `Navigation`, loading 62
   relationship definitions. Any further saving must avoid those node reads.
-  - **Open question.** A staged relationship naming a saved type as `SourceType` does not appear in
-    that type's navigation before Commit, on either the computed or the restored path. #923 preserves
-    this provisionally. Whether it should appear belongs with this decision or F3.
+  - **Dependency.** An unchanged saved governor does not imply an unchanged navigation vocabulary: a
+    staged relationship can extend it directly or through an ancestor. By the
+    [architectural decision on #923](https://github.com/evomimic/map-holons/issues/923#issuecomment-8123271827),
+    this waits until [F3](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery)
+    establishes complete discovery of affected vocabularies.
 
 Version selection does not reach these reads. The merged Holon Evolution design lists descriptor
 construction over exact `SourceOf` among the
@@ -251,7 +252,7 @@ It needs no startup index.
 | C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-closeout.md#c2-key-authoring-and-enforcement) | Proposed |
 | D | O3, the rest of O4 and O7, O9 (d) | [Infrastructure subject discovery](commit-validation-impl-plan.md#2-candidate-prs) for required subject facts; [consuming relationship features](commit-validation-closeout.md#c5-relationship-obligations) for evaluation context; coordinate with RC3 (#895) | Proposed |
 | E | O1's lifecycle table and O4's first facts | [map-holons #834](https://github.com/evomimic/map-holons/issues/834), [PR #910](https://github.com/evomimic/map-holons/pull/910) | Delivered |
-| F | O10 (b) | Ready to decide from the #923 capture | Undecided |
+| F | O10 (b) | [F3](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) | Gated on F3 prospective vocabulary assessment |
 
 The rest of Group B, O11 (d), is independent and can proceed when a functional workload makes validation reads worth
 removing. Groups C and D are proposal buckets, not aggregate projects. Feature evaluators adopt

@@ -31,7 +31,7 @@ by the bundles below and the design spec, rather than the retired proposals.
 | [F1 (delivered)](validation-obligation-status.md#8-always-on-routing-evidence-f1) | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
 | [F4 (implemented, awaiting merge)](validation-obligation-status.md#9-f4-evidence) | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
 | F2 | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
-| F3 | Complete relationship subject and obligation discovery using that activation model | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
+| F3 | Complete relationship subject and obligation discovery using that activation model; assess prospective navigation vocabulary | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
 
 **Total: 21 Planned Dev Points.** F1–F3 retain their candidate identifiers and estimates;
 F4 makes previously implicit work explicit. The table follows
@@ -133,15 +133,30 @@ collections and inverse endpoints, including empty collections, removals and omi
 targets. Discover their effective obligations and feed the F2 policy, activation and lookup path. Use shared
 occurrence and exact-reference evidence; add no relationship evaluator or alternate resolver.
 
+**Prospective navigation vocabulary:** close the gap that F4 leaves, following the
+[architectural decision on #923](https://github.com/evomimic/map-holons/issues/923#issuecomment-8123271827):
+
+- Discover saved source types affected by pending `SourceOf` changes, even when neither they nor their
+  instances are candidates.
+- Discover affected descendants under an explicit, bounded scope and completeness contract.
+- Prepare pending inverse additions and removals with exact identities and provenance.
+- Assess the resulting vocabulary with shared descriptor semantics and existing effective products,
+  and reject newly introduced name collisions, including inherited ones.
+
+This applies existing Always On vocabulary safeguards to prospective evidence. It adds no DS-OCC-002,
+cardinality or other relationship evaluator. Re-estimate F3 for this added scope when it is grounded.
+
 **Design authority:** [subject discovery](commit-validation-design-spec.md#32-infrastructure-subject-discovery),
 [relationship subjects and affected scope](commit-validation-design-spec.md#311-relationship-occurrences),
-[obligation discovery](commit-validation-design-spec.md#4-discover-obligations), and
+[obligation discovery](commit-validation-design-spec.md#4-discover-obligations),
+[prospective navigation vocabulary](commit-validation-design-spec.md#prospective-navigation-vocabulary), and
 [preparation boundaries](commit-validation-design-spec.md#611-demand-and-retention-guarantees).
 
 **Evidence:** with relationship Switchable obligations carrying Disabled, verify full affected-set
 discovery through the shared assessment and its public entry points, without recording skipped
 obligations. Cover empty and affected
-inverse collections and discovery failures. Preserve bootstrap, existing enforcement and the
+inverse collections and discovery failures. For prospective navigation, cover direct and inherited
+collisions, non-conflicting additions, removals, and computed/restored parity. Preserve bootstrap, existing enforcement and the
 post-construction schema-read contract without requiring evaluator-specific prospective inputs.
 Compare Commit cost with [PR #910's recorded performance evidence](https://github.com/evomimic/map-holons/pull/910)
 on matched create, update and graph-only workloads. Record repeated-sample timing and link-query/
@@ -180,6 +195,8 @@ DS-CONTRACT-003 or DS-CONFORM-002.
 **Implementation:** [#923](https://github.com/evomimic/map-holons/issues/923) also carries the navigation-read reduction
 [O10 (a)](commit-validation-proposed-optimizations.md#o10--navigation-reads), previously planned in #903.
 F2 extends the member-conformance test for a violated configured Constraint to its Disabled case.
+F4 does not check navigation names introduced by pending `SourceOf` inverses;
+[F3](#23-f3-relationship-subject-and-obligation-discovery) owns that guarantee.
 
 ### 2.5 F5: Whole-workset PVL preflight
 

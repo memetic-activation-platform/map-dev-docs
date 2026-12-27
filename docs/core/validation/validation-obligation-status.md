@@ -374,6 +374,14 @@ Test names refer to `shared_crates/holons_validation/src/tests` at that revision
 and DS-OCC-002 endpoint compatibility. Endpoint usability does not establish that an occurrence's
 target conforms to the declared endpoint.
 
+**Known limitation:** computed and restored saved types have the same navigation vocabulary, but neither
+includes pending local `SourceOf` inverses. A new relationship definition can therefore introduce a
+navigation name collision that Commit does not reject. The DS-CONTRACT-002 check itself remains Active;
+its evidence is incomplete for the prospective state.
+[F3](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) owns this guarantee.
+Current behavior is pinned by `pending_source_relationship_is_absent_from_saved_navigation` and
+`pending_source_relationship_does_not_affect_a_co_committed_instance`.
+
 **Verification at the reviewed revision:** 252 `holons_validation` unit tests, formatting, and the
 host and WASM checks passed. The implementer reported `npm run sweet:scalar-audit`, which includes
 strict Core bootstrap, and the full `npm run sweetest` suite as passed. The

@@ -329,6 +329,11 @@ successor memberships and affected inverse endpoints, even when an endpoint holo
 It identifies subjects independently of whether their Switchable obligations are enabled. Empty
 collections remain subjects; disabled cardinality does not excuse omitting their discovery.
 
+Discovery also identifies saved types whose [navigation vocabulary](#prospective-navigation-vocabulary)
+a pending `SourceOf` change affects, directly or through inheritance, even when neither the type nor its
+instances are staged. Descendant discovery needs an explicit scope and completeness contract; it does
+not imply an unbounded schema scan.
+
 Discovery retains exact source, occurrence, descriptor and target identities, bucket scope,
 change provenance and the reason an endpoint is affected. It supplies these through shared
 preparation interfaces. Evaluator-specific construction of a prospective selected collection,
@@ -1448,7 +1453,22 @@ particular cache capacity.
 
 A product restored from the registry and the same product computed from the candidate graph are
 interchangeable. Both yield the same definition identities, provenance, guard facts and check
-behavior, including navigation discovery for a saved type with a pending local `SourceOf` inverse.
+behavior. This parity does not establish that a saved type's navigation vocabulary is complete for the
+prospective state: ordinary descriptor construction reads stored `SourceOf` and omits pending inverses.
+
+<a id="prospective-navigation-vocabulary"></a>
+
+**Prospective navigation vocabulary.** Under the Extensible Vocabulary model, inverse relationships are
+non-definitional: `SourceOf` can expand a saved type's navigation vocabulary without a new version of
+that type. Navigation availability grants no authoring permission; `InstanceRelationships` still governs
+independently authored relationships.
+
+Commit must reject new relationship definitions that would introduce ambiguous names on an affected
+navigation surface, including through inheritance. It assesses the prospective vocabulary of affected
+types from their existing effective products plus pending `SourceOf` additions and removals. Ordinary
+descriptor construction and registry semantics do not change. [Subject discovery](#32-infrastructure-subject-discovery)
+supplies the affected types. The [implementation plan](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery)
+assigns this undelivered work to F3.
 
 ### 6.2 Prepared evaluator parameters
 
