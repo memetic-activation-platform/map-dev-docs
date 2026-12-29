@@ -25,7 +25,8 @@ concepts becoming runtime types.
 
 ## Delivered foundations versus the proposed capability
 
-Reviewed against map-holons main `d7bc24d2c` and current Dev Docs contracts.
+The December 18 source review inspected map-holons main `d7bc24d2c` against the
+then-current Dev Docs contracts.
 The inspected schema/runtime roots contain no Ingestor admission implementation
 or TechnicalAgent/HolochainAgent/HasRoleIn declarations matching this proposal.
 This is source inspection, not a runtime admission or security test.
@@ -37,12 +38,15 @@ This is source inspection, not a runtime admission or security test.
 | Resolution and hybrid navigation | [#904](https://github.com/evomimic/map-holons/pull/904) delivers the standalone resolution foundation. Remaining #897/#898 preparation/activation belongs to its owning track, not an Ingestor-specific resolver. |
 | Authorization and lifecycle acceptance | Existing engineering-profile checks are reusable evidence; AS2 #870 and CS-L1 #872 remain separate open work. Initial constitution is not approval of general technical-agent admission. |
 
-The [Agent Spaces delivery reconciliation](../../agent-spaces/agent-spaces-impl-plan.md#current-delivery-reconciliation-2026-12-18)
-records pre-existing gaps, including current main's name-keyed PersonAgent versus
-the accepted keyless target. Those gaps are not introduced by Ingestor, and
-resolving them would not deliver Ingestor. Likewise, merging this concept preserves
-the proposal and its decision register; it resolves none of D1–D8 and authorizes
-no implementation, schema activation, credentials, new ingress or deployment.
+At that December 18 baseline, PersonAgent was still name-keyed despite the approved
+keyless target. That observation is historical: the
+[Agent Spaces completion record](../../agent-spaces/agent-spaces-q4-2026-closeout.md#december-24-runtime-delivery-completion)
+records the nameless/keyless implementation and runtime PR #922's December 24 merge,
+closing #917. This documentation correction does not repeat the runtime inspection.
+Completed constitution work does not deliver technical-agent admission or close
+the broader AS2/Client Security gates. Merging this concept preserves the proposal
+and its decision register; it resolves none of D1–D8 and authorizes no
+implementation, schema activation, credentials, new ingress or deployment.
 
 ## 1. Purpose
 
