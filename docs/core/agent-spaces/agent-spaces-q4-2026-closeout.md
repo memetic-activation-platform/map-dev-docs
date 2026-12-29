@@ -4,6 +4,35 @@
 
 This records the cumulative AgentSpaces checkpoint for [DevDocs #136](https://github.com/memetic-activation-platform/map-dev-docs/issues/136). MAP solar quarters follow the equinoxes and solstices; Q4 runs from the September equinox to the December solstice. The images retain their December 20 assessment date. Delivered means delivered at any time, including before Q4. Closing the documentation issue does not complete AgentSpaces, AS2 or Client Security.
 
+## December 24 runtime delivery completion
+
+Runtime [PR #922](https://github.com/evomimic/map-holons/pull/922) merged into
+`main` on December 24, 2026 at
+[`9a5eef4c1c837e217b9897e5ebe6350ab2e04831`](https://github.com/evomimic/map-holons/commit/9a5eef4c1c837e217b9897e5ebe6350ab2e04831),
+closing [#917](https://github.com/evomimic/map-holons/issues/917). Runtime review,
+integration and the bounded nameless/keyless setup, shared native shell and
+in-process reset/reactivation delivery are complete. No remaining runtime work
+is scheduled under #917.
+
+The [published runtime review](https://github.com/evomimic/map-holons/pull/922#issuecomment-8038266166)
+records applicable CI passing on reviewed head
+`6f3aa94ddfd5ef875e1a6611ecfc533c42fbb4fa` (the dance job was skipped), and the
+author's successful `build:happ`, `build:host`, `npm test`, `npm start` and
+screen-sharing verification. These are recorded review/author results, not new
+test runs by this documentation reconciliation. Detailed automated checkpoint
+evidence and the user-reported sharing result follow below. Conference-app/version
+coverage, separate fullscreen coverage and independent native-handle/bounds
+measurements were not supplied; the completion record does not imply those results.
+
+This completion record, reconciled December 29, supersedes all pending runtime
+review/merge, uncommitted-implementation, full-pipeline-rerun and live-sharing
+statements in the historical checkpoints below. Their patch hashes and local
+results remain evidence for their stated revisions. This documentation PR is
+non-draft and subject to its own review. The December 20 dashboard counts are
+unchanged. #870, full AS2/CS-L1, production custody/admission, historical sovereignty,
+profile enablement and general host-crash/unknown-outcome recovery retain their
+existing owners and gates.
+
 ## Baseline and evidence
 
 | Item | Baseline |
@@ -22,7 +51,9 @@ and in-process backend reset/reactivation. This supersedes the earlier environme
 restart exception: fresh-Space setup and saved-environment selection must retain the
 same native window and conferencing capture target. Previous automated checkpoints
 below are historical evidence for their stated revisions; they do not establish the
-new reset lifecycle. Implementation and automated verification are recorded below; runtime review and manual capture acceptance remain open. Actual
+new reset lifecycle. Implementation and automated verification are recorded below;
+runtime review and manual capture acceptance were open at this scope revision and
+are superseded by the completion record above. Actual
 whole-application exit/relaunch still ends the window lifetime. Security, historical
 sovereignty and general unknown-outcome recovery gates remain open.
 
@@ -37,7 +68,8 @@ those details. Reset/reactivation controls currently exist only in Welcome, so
 Navigator entry is the final step of this test sequence.
 
 This supersedes the earlier pending live-sharing status below. Runtime review and
-integration remain open; it does not close #917, #870 or the broader security gates.
+integration were still open at this checkpoint; the completion record above records
+their subsequent completion and #917 closure. #870 and broader security gates remain open.
 
 ## December 24 shared window and in-process reset implementation checkpoint
 
@@ -47,7 +79,8 @@ main `87fa2efff386f28f9005e4e377ab06dc51279356`. The full implementation patch,
 including new source files and staged/unstaged implementation changes relative to
 HEAD, excluding unrelated `work/` content and the existing package-lock diff,
 has SHA-256 `9400d5d1cecb4f0662fc2291f78f5fa2952f44581d3798d154eac2527eab9873`.
-This records a local implementation checkpoint; runtime acceptance and merge remain open.
+This records a historical local implementation checkpoint before runtime acceptance
+and merge; the completion record above supplies the final delivery status.
 
 Conductora's shared native window service lazily creates one `map-shell` and
 serializes registry lookup, creation and fixed Welcome/Navigator surface requests
@@ -103,8 +136,8 @@ fullscreen coverage were not supplied. Tauri mock-registry and renderer tests pr
 additional ownership/transition evidence. The full npm test
 pipeline was not rerun. Complete OS-process-equivalent resource teardown, full
 AS2/CS-L1, historical sovereignty and general host-crash/unknown-outcome recovery
-remain outside this checkpoint. The documentation PR stays draft; #917 and #870
-remain open.
+remain outside this checkpoint. At that time the documentation PR was draft and
+#917 and #870 were open; the completion record above supersedes that status.
 
 ## December 24 onboarding contract revision
 
@@ -114,7 +147,7 @@ native setup creates the nameless Agent/Space association before readiness.
 Welcome and Navigator retain isolated WebViews inside one persistent native
 window, preserving window-based screen sharing and user placement. The design
 and security specifications own this revised contract; implementation and its
-verification are recorded below; review remains open and subsequent user-reported
+verification are recorded below; review was open at this revision and subsequent user-reported
 screen-sharing acceptance is recorded above. The December 23 tests below cover the
 earlier required-LastName/request-based revision and are historical evidence,
 not acceptance of this expanded revision. Broader AS2/security gates remain open.
@@ -172,12 +205,13 @@ lockfile or repository cache configuration change was made. The existing bundle
 budget warning remains. The integration build waited for RustRover's Cargo lock;
 the user's IDE was not interrupted. A temporary cache copy was stopped and removed.
 
-**Remaining acceptance:** the single-shell tests use Tauri's mock runtime and the
+**Historical remaining acceptance:** the single-shell tests use Tauri's mock runtime and the
 renderer allocation tests; actual macOS window-handle/geometry/fullscreen
 observation and live Zoom/Discord window-sharing continuity were not performed.
-Record those manual results before treating native capture continuity as accepted.
-Runtime changes remain uncommitted and this documentation PR remains draft pending
-review/acceptance. Unrelated staged changes and the package-lock diff were preserved
+Those manual results were required before treating native capture continuity as accepted;
+the later user report and completion record above supersede the pending sharing status.
+Runtime changes were uncommitted and this documentation PR was draft pending
+review/acceptance at this checkpoint. Unrelated staged changes and the package-lock diff were preserved
 byte-for-byte. The full npm test pipeline was not rerun; the affected checks above
 were run. Full AS2/CS-L1, historical sovereignty and general host-crash/unknown-outcome
 recovery remain with their existing owners; #870 remains open.
@@ -188,8 +222,8 @@ The implementation for [map-holons #917](https://github.com/evomimic/map-holons/
 on `917-enhancement-agent-spaces-as2-keyless-personagent-creation`, based on runtime
 `87fa2efff386f28f9005e4e377ab06dc51279356`, applies the approved keyless policy
 through the existing producer and personal-constitution path. This companion
-documentation PR remains a draft pending runtime acceptance; it does not claim
-that the implementation is merged.
+documentation PR was a draft pending runtime acceptance at that checkpoint;
+the completion record above supplies the subsequent merge evidence.
 
 PersonAgent selects `Canonical.NoneRule` in authored/generated/bootstrap/package
 artifacts. The producer creates no Key and preserves exact name values and

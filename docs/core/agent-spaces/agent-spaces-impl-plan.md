@@ -1,14 +1,14 @@
 # Agent Spaces Implementation Plan
 
-**Version:** 0.19 — remaining work only
+**Version:** 0.20 — remaining work only
 
-**Updated:** December 21, 2026
+**Updated:** December 29, 2026
 
 This plan contains unfinished implementation, integration, design-gate resolution and acceptance work. Use the [Q4 closeout](agent-spaces-q4-2026-closeout.md) for capability status, completed work, engineering checkpoints and supporting evidence. The [Agent Spaces design specification](agent-spaces-design-spec.md) owns intended semantics; resolve new semantic decisions there before implementing them.
 
 ## Next actions and dependencies
 
-Start with supported first-space choices and the PersonAgent key-policy integration under [AS2 #870](https://github.com/evomimic/map-holons/issues/870). Choice derivation and presentation can proceed while the owning tracks supply the validation and security contracts required to enable each action.
+Start with the remaining supported first-space lifecycle and authorization work under [AS2 #870](https://github.com/evomimic/map-holons/issues/870), using the [current delivery record](agent-spaces-q4-2026-closeout.md#december-24-runtime-delivery-completion) to identify outstanding deltas. Choice derivation and presentation can proceed while the owning tracks supply the validation and security contracts required to enable each action.
 
 | Work unit | Remaining action | Required handoff |
 | --- | --- | --- |
@@ -39,27 +39,24 @@ AS labels identify work units, not new runtime types or a mandatory serial sched
 
 Finish [#870](https://github.com/evomimic/map-holons/issues/870) against design §§5–6 and 11–13. Keep Upgrade, DHT migration and incompatible-Space rehabilitation outside this milestone.
 
-### Nameless setup and native-window continuity
+### Native-window regression procedure
 
-Finish runtime review, integration and acceptance of
-[map-holons #917](https://github.com/evomimic/map-holons/issues/917) against design
-§6.2. Review the shared lazy shell and in-process backend lifecycle against the
-[recorded implementation and automated evidence](agent-spaces-q4-2026-closeout.md#december-24-shared-window-and-in-process-reset-implementation-checkpoint).
-User-reported manual screen-sharing verification passed on December 24 following
-the startup/reset/reactivation/Navigator checklist; see the
-[manual evidence update](agent-spaces-q4-2026-closeout.md#december-24-user-reported-screen-sharing-verification).
-Do not repeat that completed check as outstanding. App/version-specific coverage,
-independent native-handle/bounds measurements and separate fullscreen coverage were
-not supplied; preserve those evidence limits. Keep existing profile, production
-security and broader AS2 acceptance gates in force. Do not reschedule the completed
-implementation/regressions recorded in the closeout; profile editing remains separate.
+For future changes to the shell or backend lifecycle, verify window-based capture
+manually with Zoom or Discord through startup, reset from Welcome, saved-environment
+reactivation and entry into Navigator. Confirm the capture target and user placement
+remain continuous; shared title/position alone does not establish native-window
+identity. Record the application/version and tested transitions, distinguish
+fullscreen coverage from ordinary placement, and identify any independent
+native-handle/bounds measurements. Keep reported capture results separate from
+mock-WebView and backend integration evidence. This procedure does not reopen
+completed acceptance in the [delivery record](agent-spaces-q4-2026-closeout.md#december-24-runtime-delivery-completion).
 
 ### Supported choices and operation boundaries
 
 | Condition to establish | Behavior to finish and verify |
 | --- | --- |
-| No provisioned Space; provisioning admitted | Provision one first Space/foundation, then offer constitution only when eligible and admitted. |
-| Compatible provisioned, eligible unclaimed Space | Continue constitution in that existing Space. An empty current inverse alone does not prove eligibility. |
+| No provisioned Space; provisioning admitted | Provision one first Space/foundation within human-initiated first-space setup; the admitted native workflow then constitutes automatically and verifies the saved association before readiness. Collect no names and offer no separate constitution action. |
+| Compatible provisioned, eligible unclaimed Space | Continue automatic native constitution in that existing Space only within admitted first-space setup. Status polling grants no authority; an empty current inverse alone does not prove eligibility. |
 | Compatible acquired Space with valid authority/readiness | Open the same Agent, Space and content without import replay, reacquisition or bootstrap-authority reopening. |
 | Rejected or verified-aborted acquisition | Correct/resubmit through the retained host-work contract; preserve intended association/governor and do not stage a replacement Agent. |
 | OutcomeUnknown, ambiguous/incomplete evidence or unauthorized state | Withhold unsupported actions; prohibit mutation/resubmission after unknown publication. Provide only supported inspection/disposal. |
@@ -72,7 +69,7 @@ Keep AS2-P/C/O as distinct integration/acceptance units:
 | Unit | Remaining acceptance |
 | --- | --- |
 | AS2-P — Supported provisioning/Open classification | Verify the supported packaged configuration reaches a terminal state, provisions once, preserves unclaimed Space/content across restart, and refuses incomplete/incompatible state without replacement. |
-| AS2-C — Supported constitution | Integrate eligible target evidence, explicit human initiation, admitted principal binding and durable privilege retirement into one complete constitution. Verify atomic outcome, conflict, interruption and restart cases. |
+| AS2-C — Supported constitution | Bind human initiation of first-space setup to the admitted automatic native constitution path, eligible target evidence, principal binding and durable privilege retirement. Verify remaining atomic outcome, conflict, interruption and restart cases without a separate constitution confirmation. |
 | AS2-O — Authorized Open and Navigator | Verify valid credentials reconstruct the same acquired Agent/Space and the finite supported Navigator operation inventory. Missing/inconsistent credentials must deny operation while preserving sovereignty. |
 
 ### Required shared handoffs
@@ -100,7 +97,7 @@ Implement only AgentSpaces orchestration and declarative commitments within this
 
 Verify through the supported deployment and actual conductor boundary:
 
-- Explicit human constitution establishes PersonAgent, Home Space, declared/derived sovereign association and required authorization state together, preserving prior Space content.
+- Human-initiated first-space setup admits automatic native constitution establishing PersonAgent, Home Space, declared/derived sovereign association and required authorization state together, preserving prior Space content. No name form or separate constitution action is introduced.
 - Agent evolution retains the exact stable Space association. Include non-root references and affected saved endpoints.
 - Incomplete Agents, Home Space mismatch, inverse conflicts, invalid cardinality, historical replacement and ordinary sovereign removal/reassignment reject through the shared mechanisms. Include a historically acquired Space whose prospective inverse is empty.
 - Concurrent, repeated, interrupted and lost-response cases cannot create conflicting sovereign Agents or silently repeat acquisition.

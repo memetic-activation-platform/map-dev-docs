@@ -361,9 +361,9 @@ must reopen its own exact identities without replay. No runtime/session/credenti
 or readiness evidence may leak between environments.
 
 Actual application quit, crash or explicit whole-process restart remains a separate
-lifecycle operation and necessarily ends the native window lifetime. Window-based conferencing capture
-must be verified manually with Zoom or Discord; shared title/position alone is
-not evidence of native-window continuity.
+lifecycle operation and necessarily ends the native window lifetime. Window-based
+conferencing capture depends on native-window continuity; shared title/position
+alone does not establish that continuity.
 
 ### 6.3 Bootstrap and Welcome
 
