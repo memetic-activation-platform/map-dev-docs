@@ -1,7 +1,8 @@
 # MAP Modules, Version Binding, Mirror Holons, and Ontological Commoning
 
-**Status:** Exploratory concept; not an active design specification or implementation authorization.
+**Status:** Non-authoritative exploratory concept; not an active design specification or implementation authorization. The owning specifications take precedence over this preserved inquiry.
 **Reconciled:** December 18, 2026, against current Dev Docs main and delivered map-holons foundations.
+**Reading-boundary refresh:** December 29, 2026; documentation reconciliation only, without new runtime inspection or tests.
 **Decision register:** [Module architecture reconciliation §7](modules-architecture-reconciliation.md#7-design-tensions-requiring-explicit-decisions).
 
 ## Reading boundary
@@ -26,6 +27,13 @@ The proposed release, Mirror, disclosure and mapping mechanisms below remain
 concepts. They add no schema declarations, SmartLink payloads, release gate,
 recognition state machine or migration path to the current runtime.
 
+The authoritative [Schema Design specification §14](../core/type-system/schema-design-spec.md#14-schemas-and-dependencies)
+retains Schema Modules as an intended containment level with implementation
+deferred. The [Proxy Holon baseline](../core/core-runtime/proxy-holon-design-spec.md)
+owns the cross-Space reference boundary, including durable local endpoints and
+Space/access-binding-scoped reuse. The D1–D13 register separates these settled
+constraints from the remaining packaging, release and projection questions.
+
 For the distinction between accepted target constraints, delivered foundations
 and these open proposals, see the
 [delivery/authority boundary](modules-architecture-reconciliation.md#design-authority-versus-delivered-functionality).
@@ -40,7 +48,7 @@ The following preserves the proposed model and its rationale. Release-specific s
 
 ## 1. Modules are semantic boundaries, not files
 
-A **Module** groups semantically cohesive holons. Modules are not restricted to type descriptors or schemas: they may organize any kinds of holons. A Schema can contain multiple Modules, and the containment hierarchy for schema definitions is **Space → Schema → Module → member types**. This containment tree is proposed, not a replacement for the active Schema ownership contracts. Generic grouping, nesting and its relationship to EU affiliation remain open; references and dependencies can cross proposed packaging boundaries.
+A **Module**, in this broader packaging proposal, groups semantically cohesive holons and may organize non-descriptor holons. For schema definitions, the authoritative Schema Design specification retains **Space → Schema → Module → Type** as the intended hierarchy, with Module implementation deferred. Until then, Schema `Components` hold types directly. This preserves Schema locality and Space-level stewardship. Generic non-schema grouping, nesting and the relationship between packaging, Schema Modules and EU affiliation remain open; the schema-specific hierarchy does not settle them.
 
 A TDL file may conveniently express a Module or a cohesive part of one, but **file boundaries and loading order must not define Module semantics**. Refactoring TDL should group related definitions according to conceptual cohesion, not simply according to parser or bootstrap convenience. Shared reusable ValueTypes, PropertyTypes, rules, and constraints should not automatically be absorbed into each consuming HolonType's Module.
 
@@ -91,11 +99,11 @@ Maintaining independent dependency inventories alongside cross-boundary referenc
 
 A Mirror Holon—or a shared dependency context reached through Mirror Holons—can identify the target and the relevant boundary. Multiple holon Mirrors might share one Module-level accepted binding, avoiding repeated independent decisions.
 
-The representation remains open: a shared `ModuleDependency` holon, a Module Mirror, or another dependency-bearing reference structure could implement this. The essential invariant is **dependency discovery and binding coherence**, not a mandatory additional object or hop for every reference.
+The packaging representation remains open: a shared `ModuleDependency` holon, a Module Mirror, or another dependency-bearing reference structure could implement this. The proposal seeks **dependency discovery and binding coherence**, not a mandatory additional object or hop for every reference. The Proxy Holon baseline already requires a locally saved proxy for persistent cross-Space relationships, permits non-persistent reads and scopes reuse to the Space and complete access binding. It does not require an additional Module-local Mirror; this inquiry cannot reopen that reference boundary.
 
 ## 5. Mirror Holons mediate two importantly different boundaries
 
-Both kinds of Mirror provide locally stewarded reference endpoints, help preserve local graph coherence, and make cross-boundary dependencies discoverable. Their responsibilities differ substantially.
+The proposed same-Space Module Mirror and the cross-Space durable proxy role have different responsibilities. The former remains a packaging question; the latter follows the Proxy Holon baseline. Neither implies one new proxy per reference or per Module, and their concrete runtime types remain unresolved. The following table preserves the proposed distinction within those constraints.
 
 | Concern | Intra-Space, inter-Module Mirror | Inter-Space Mirror |
 |---|---|---|
@@ -188,7 +196,7 @@ remain authoritative; this proposal does not insert a Module ownership layer.
 The architectural rationale for Module-oriented source organization is now stronger, but implementation should proceed from the semantic model rather than force the model to match current files.
 
 1. Identify **cohesive semantic Modules** across the schema, recognizing that Modules may also group non-descriptor holons.
-2. If Module membership is selected, make it and boundary-crossing references inspectable using the containment/ownership model resolved under D1/D9. Space → Schema → Module is still a candidate, not a rule.
+2. Define inspectable packaging membership and boundary-crossing dependencies under D1/D9 while preserving the intended Space → Schema → Module → Type hierarchy and Schema locality. Resolve generic grouping, nesting and EU mapping without treating the deferred Schema Module level as an undecided target.
 3. Define an immutable **Module release configuration** and its accepted dependency context, without assuming that full graph duplication is required.
 4. Preserve existing holon **specific-version versus lineage** binding semantics within that context.
 5. Support **coarse-grained Module acceptance** and policy-driven rebinding as recorded pull operations.
@@ -200,16 +208,18 @@ The architectural rationale for Module-oriented source organization is now stron
 
 ## 10. Questions still requiring design decisions
 
-The [canonical decision register](modules-architecture-reconciliation.md#7-design-tensions-requiring-explicit-decisions)
-separates accepted baseline constraints from the open Module proposals. It covers:
+The [D1–D13 decision register](modules-architecture-reconciliation.md#7-design-tensions-requiring-explicit-decisions)
+is the traceability register for these exploratory notes, not a source of normative
+authority. It separates settled constraints from remaining decisions in every row;
+none of the thirteen rows is wholly unconstrained or fully closed. Remaining work covers:
 
 - Packaging containment, release membership and their relationship to fixed EU affiliation.
 - Release/configuration representation, reproducible dependency contexts and exact pins.
-- Optional dependency/Mirror objects, identity and physical indirection.
+- Additional packaging dependency/Mirror objects, within the settled cross-Space proxy boundary and the owning reference design's remaining identity decisions.
 - Release visibility and physical inverse maintenance without weakening hybrid evidence.
 - Publication activation, cross-call interruption, supported continuation/refusal and idempotent adoption under atomic local Commit boundaries.
 - Compatibility, removals, branching and migration consequences.
-- Authorized projection identity, discovery, mapping and warranty governance.
+- Observable projection-version identity, authorized discovery, mapping and optional warranty/recognition governance; ordinary local admission is already settled.
 - Capturing non-definitional relationship state so exact member versions alone do not falsely imply a frozen graph.
 
 These are decisions for the proposed capability, not new prerequisites for the
