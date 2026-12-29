@@ -1,0 +1,60 @@
+Use case: infographic-diagram.
+Create a beautiful explanatory architecture infographic for MAP, not a table, list of cards, or dashboard. Show a connected capability landscape with a genuine central semantic diagram, supporting foundation blocks, and labeled dependency arrows. Landscape 3:2, white background, navy bold sans-serif lettering, pale mint/lavender/blue panels, restrained teal and ochre accents, crisp lines, generous whitespace, very readable type. Match the established AgentSpaces architecture infographic family. Light illustration is useful: person silhouette, linked holon dots and simple Dancer software-agent icon. No percentages or numeric scores.
+
+TITLE "AgentSpaces — From Foundations to Agency"
+SUBTITLE "How the capabilities fit together"
+
+Organize a clear bottom-to-top architectural composition:
+
+BOTTOM FOUNDATION PLATFORM, spanning about 75% width, pale mint with two connected substantial foundation blocks, labeled:
+"Agent schema & imports"
+"Defines Agent, BioSocialAgent, PersonAgent and the sovereign relationship"
+small status "Delivered foundation • #871"
+and
+"Stable Space & safe Commit"
+"Preserves Space identity and provides atomic local outcomes"
+small status "Delivered foundation • #910".
+Show foundation blocks as a platform supporting the center; their status only applies to their stated bounded foundation. Under platform modest text "Shared runtime: references • queries • validation • transactions". Do not imply AgentSpaces owns those underlying subsystems.
+
+CENTERPIECE, a large pale blue panel "FIRST PERSONAL AGENTSPACE" with small amber badge "Partial delivery".
+Inside, actually draw a PersonAgent node on the left and a HolonSpace node on the right, connected with a strong teal directed arrow labeled "HasInterior" and secondary label "sovereign association".
+Below PersonAgent, a small Dancer software-agent icon; a line from PersonAgent to Dancer labeled "delegated authority". Place Dancer inside HolonSpace boundary if feasible without intersecting relationship text, or show an arrow into Space labeled "operates within".
+Within HolonSpace, a few holon dots and caption "Same durable Space before and after acquisition".
+A slim lifecycle flow along bottom of this center panel: "Provision → Constitute → Open / restart → Navigator".
+Small supporting sentence "Engineering flow exists; complete lifecycle acceptance remains open."
+An arrow from each foundation block upward to this panel labeled respectively "describes" and "persists safely".
+
+To the LEFT of center, a slim pale lavender panel "AUTHORITY & CONTINUITY" with clearly labeled arrows INTO the center:
+"Client Security" / "Admits the principal and authorizes lifecycle operations"
+"Sovereign continuity" / "Preserves the established interior across Agent versions"
+small amber status "Shared integration / acceptance remains open".
+One small note "Keyless PersonAgent: design accepted; implementation reconciliation remains".
+Connect this panel to center with arrow labeled "constrains acquisition & Open". Do not suggest these complete services already ship. Foundation Commit safety is not full sovereign historical acceptance.
+
+UPPER AREA, above centerpiece, two clearly parallel branches; NOT a single sequential pipeline:
+Upper left pale mint panel "PERSONAL EXPERIENCE" small amber "Partial delivery"
+Draw PersonAgent connected to small personal preference/configuration nodes and Dancer or Visualizer icon.
+Text "Agent-owned Usages & preferences" / "DAHN selects how holons are presented"
+Small sentence "Access and retained selection exist; full acceptance and profiling remain."
+Connect first-personal panel UP to this branch with label "provides the personal principal".
+
+Upper right pale lavender panel "ADDITIONAL SPACES" small gray-blue "Future capability"
+Draw two distinct HolonSpace boundaries with a common authoritative CoreSchema source depicted outside both; reference arrows from each Space point to the common source, do NOT show a duplicated CoreSchema inside each Space.
+Text "Independent contexts • CoreSchema access • explicit routing".
+Connect from lower foundational platform along far right upward directly to this branch with label "reuses foundations", bypassing PERSONAL EXPERIENCE and not implying full first sovereign lifecycle is required for unacquired additional-Space provisioning.
+Short note between branches "Personalization and additional-Space infrastructure are parallel paths."
+
+At far TOP or upper-right adjacent to ADDITIONAL SPACES, a small future social cluster connected by selective dashed arrows:
+"PARTICIPATION & COLLECTIVE AGENCY"
+"Personas • We-Space participation"
+"Collective constitution • Agreements"
+small note "Identity, admission and governance design gates remain."
+Use an arrow from the personal-principal center to social cluster labeled "identity & authority"; from additional-Spaces branch to social cluster DASHED labeled "when workflows cross Spaces". Do NOT imply shared participation requires a second Space or all AS6 stages. To avoid visual clutter use an annotation instead of the second crossing arrow: "Additional-Space infrastructure is needed only for workflows using it."
+
+Footer:
+"Agents act. Spaces provide environments. Dancers extend authorized agency."
+Small legend "Arrows show enabling relationships, not a strict delivery sequence."
+Small status caption "Green: delivered foundation • Amber: partial delivery • Gray-blue: future capability"
+Small date "Cumulative assessment • December 20, 2026"
+
+Key meaning: HolonSpace exists independently, AgentSpace is that Space's sovereign role, acquisition preserves identity. User wants explanatory relationships, not a table. Maintain substantial visual diagram content rather than paragraphs in rectangles. Omit giant checkmark icons, percentages, itemized row lists, arbitrary extra capabilities, exclusive I/We Space subclasses, and a false dependency from personal UI completion to multi-space infrastructure. Route all arrows cleanly, with precise source and destination, and never across text. If space is tight, reduce decorative illustrations and secondary text before sacrificing label legibility.

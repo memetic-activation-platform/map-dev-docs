@@ -1,0 +1,40 @@
+Create a polished publication-ready infographic, portrait 4:5 or slightly taller, high resolution, matching the supplied reference's visual design closely. Reference image role: STYLE REFERENCE ONLY. Use its clean white canvas, generous margins, very dark navy sans-serif typography, muted blue-gray secondary text, pale blue-gray rounded panels, restrained teal and amber accents. No copied validation content or invented statistics. This is a conceptual explanatory infographic, not another status dashboard. Strong visual hierarchy and excellent readable typography, clean flat vector-like diagram design, no photorealism, no 3D, no decorative scenery, no gradients.
+
+Title area:
+Small kicker "MAP / DAHN FOUNDATION"
+Large title on two lines if needed: "Foundation delivered."
+"Development shaped by Arcos."
+Subtitle: "December solstice 2026 · Cumulative progress · Q1 2027 direction"
+
+Upper section heading: "A reusable human experience foundation"
+Six compact pale panels in a 3-column by 2-row grid, with a simple navy/teal line icon and teal small "DELIVERED" badge each. Exact panel headings and descriptions:
+"Runtime & selection"
+"SDK access, Rust-owned selection and Visualizer materialization"
+"Reusable inspection"
+"Canvas, Holon Inspector, typed Values and Table Collection"
+"Navigation & context"
+"Relationship traversal, retained paths and exploration tabs"
+"Inspection & choice"
+"Visualizer discovery, personal Usage and safe replacement"
+"Themes & loading"
+"Theme switching, table sorting and inspectable load results"
+"Composition & preferences"
+"Owner-directed composition, retained evaluation and personal choices"
+
+Below these six panels, draw a solid teal horizontal foundation band/plinth visually supporting a small abstract wireframe of connected inspection panels above it (if space allows; clarity over decoration). Label the teal band "DAHN foundation" in white. Put a short caption under it: "Demonstrated through Space Navigator".
+
+Then a large central diagram titled "Q1 2027 · Support Arcos, harvest into DAHN".
+This MUST visually explain a directed harvesting process with three clearly connected main nodes arranged left to right across the page, with substantial directional arrows pointing LEFT TO RIGHT:
+Left node: "Arcos visualizers" with miniature generic table/network/timeline symbols as illustrative visual forms, NOT claims these particular types are already delivered. Small caption "Concrete needs and working experience".
+Middle node: "Harvest & adapt" with filter/bridge symbol. Small caption "Align with DAHN composition, selection and Theme contracts".
+Right node: "DAHN Visualizers" with modular reusable panels symbol. Small caption "Reusable capabilities for further DAHN experiences".
+Use pale panels and teal arrows for the process, but an amber small badge "Q1 DIRECTION" to distinguish the proposed harvesting path from delivered foundations. Add a thin directed return arrow from the right node back toward the existing DAHN foundation band above, labelled "New visualizers and proven requirements strengthen the foundation". Crucial semantic: Arcos is source of harvested visualizers; DAHN is destination. Do not reverse that direction or imply Arcos already runs on DAHN. Draw the return arrow so the label is clearly legible and does not cross other text. If simpler, put the six delivered panels at the top and this diagram beneath with a curved arrow from DAHN Visualizers back to DAHN foundation.
+
+Under process, a single strong statement: "Further DAHN development follows demonstrated Arcos needs."
+
+Bottom modest amber-tinted strip:
+Heading "Still outstanding"
+Text "Broader editing and transaction experience · Adaptive learning · Visualizer Commons · Integration and hardening"
+Footer tiny muted text: "Foundation delivery is cumulative; the full DAHN vision remains in development."
+Second footer: "Source: DAHN delivery assessment · December 20, 2026"
+Keep this bottom part much smaller than the delivered foundation and harvesting diagram. No percentages, progress bars or completion counts. Exact spelling DAHN and Arcos. Avoid dense technical prose, PR numbers or issue references. Make layout elegant with ample white space, balanced spacing and no clipped text.

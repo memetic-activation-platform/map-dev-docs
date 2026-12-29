@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-21",
+  "authority_commit": "e93868f656658fb77cf6cc77b429bf3830b955d8",
+  "authority": [
+    {
+      "path": "docs/core/hx/dahn-design-spec.md",
+      "sha256": "b2210a2d6f79268d95f6dc15144b7d58d1a5c909f9d6c244a029990b35e4efb8",
+      "links": [
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-design-spec.md#selection-and-executable-realization",
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-design-spec.md#1422-current-descriptor-candidate-command-contract"
+      ]
+    },
+    {
+      "path": "docs/core/hx/dahn-implementation-plan.md",
+      "sha256": "7a48460cbf89c827aeef364707af54ddf60695f51776e79d8e19dd39cca821cc",
+      "links": [
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-implementation-plan.md#subject-binding-scope-for-the-selection-foundation"
+      ]
+    }
+  ],
+  "report": "design-reconciliation.md",
+  "method": "Retain exact authored historical bullets; exclude a compound bullet when a later authoritative design expressly retires the clause responsible for its shortfall. Exclusion is neither a completed criterion nor a split/replacement point. Record surviving obligations explicitly. No implementation-only behavior is sufficient evidence of supersession.",
+  "criteria": [
+    {
+      "id": "SN-23.c-AC6",
+      "text": "Unsupported runtime/format, missing implementation/catalog/artifact availability, and malformed metadata have distinguishable outcomes; no execution or artifact capability is issued by discovery.",
+      "previous_status": "partial",
+      "status": "superseded",
+      "basis": "The later Selection and executable realization contract explicitly supersedes the transitional local-artifact gate: catalog presence, artifact loadability and validation/loading status are not semantic candidate-eligibility criteria. Discovery issues no executable capability; host verification/materialization/admission occur afterward. This historical compound bullet mixes retained metadata/diagnostic requirements with the retired availability obligation. Preserve the original text and exclude the whole bullet, consistently with 23.d AC3/AC5; do not award delivery credit or invent replacement subcriteria.",
+      "evidence": [
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-design-spec.md#selection-and-executable-realization",
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-design-spec.md#1422-current-descriptor-candidate-command-contract",
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-implementation-plan.md#subject-binding-scope-for-the-selection-foundation",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/dahn_selection/src/selection.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/dahn_selection/tests/property_selection.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/discovery_evidence.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts"
+      ],
+      "evidence_class": "later normative design reconciliation",
+      "assessment_kind": "superseded_design",
+      "retained_obligations": [
+        "Semantic applicability, owner/slot, Theme and implementation-metadata checks remain required.",
+        "Host artifact verification, materialization, runtime loading/admission and explicit failure without fallback remain required."
+      ]
+    },
+    {
+      "id": "SN-23.c-AC9",
+      "text": "Changing applicability, owner/slot requirements, Theme, or implementation state between discovery and choice is detected without a fallback or semantic mutation.",
+      "previous_status": "partial",
+      "status": "superseded",
+      "basis": "The previous partial finding was solely that choice did not detect changed local artifact availability. The later design explicitly excludes this state from semantic selection and prepared reuse; executable failures are checked/reported at realization without fallback. Semantic applicability/owner/Theme/implementation-metadata validation remains required and is supported by the existing native audit. Preserve and exclude this historically broader compound bullet rather than count the retired readiness obligation as unfinished or add a replacement point. This exclusion does not retire current semantic validation or imply automatic freshness monitoring is delivered.",
+      "evidence": [
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-design-spec.md#selection-and-executable-realization",
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-design-spec.md#1422-current-descriptor-candidate-command-contract",
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/e93868f656658fb77cf6cc77b429bf3830b955d8/docs/core/hx/dahn-implementation-plan.md#subject-binding-scope-for-the-selection-foundation",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/dahn_selection/src/selection.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/dahn_selection/tests/property_selection.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/discovery_evidence.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/map-sdk/src/sdk/transaction.ts"
+      ],
+      "evidence_class": "later normative design reconciliation",
+      "assessment_kind": "superseded_design",
+      "retained_obligations": [
+        "Semantic applicability, owner/slot, Theme and implementation-metadata checks remain required.",
+        "Host artifact verification, materialization, runtime loading/admission and explicit failure without fallback remain required."
+      ]
+    }
+  ],
+  "verification_only": {
+    "SN-13-AC9": "Automated navigation coverage passed; the explicitly required manual constrained-viewport sibling/retained-path exercise has no current verification record.",
+    "SN-14-AC9": "Automated navigation coverage passed; the explicitly required manual constrained-viewport switching/retained-path exercise has no current verification record.",
+    "SN-40-AC2": "The prior audit establishes descriptor-driven actions but does not establish agent/role-filtered availability on the audited path. This is retained as an evidence gap, not proof that the filtering capability is absent."
+  },
+  "review_scope": "Reviewed all 18 criteria downgraded in the previous met audit, the two prior default-Usage exclusions and the other partial findings for explicit later-design retirement. Only the two discovery rows gained new superseded status. Other architecture/integration gaps remain active; no later replacement was established for them. The inventory remains the bounded authored plan, not an exhaustive acceptance list for the successor design."
+}

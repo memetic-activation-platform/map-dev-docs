@@ -1,0 +1,7 @@
+Make a small connector correction ONLY in Section 5 of this infographic. Preserve all text, all five sections, the first four sections completely unchanged, colors, typography, dimensions and the conceptual content.
+
+The violet feedback line from SALIENCE / AFFINITY EVIDENCE currently points upward into the “personalizes & interacts” connector rather than into the DAHN SELECTOR. This is incorrect. Route the feedback arrow FROM the evidence card explicitly INTO the bottom edge of the DAHN SELECTOR · RUST card, with the arrowhead touching that Selector card. The line labeled “informs policy (for defaults or requested reconsideration)” must unmistakably end at the Selector.
+
+To avoid an ambiguous crossing, REMOVE the long horizontal Human Agent → Presented Experience connector below the cards. Preserve its meaning by placing the caption “Agent personalizes & interacts” directly with or inside the PRESENTED EXPERIENCE card, without a separate arrow. The Human Agent → Selector “choices, preferences & adaptive settings” arrow remains unchanged. Selector → Presented Experience and Presented Experience → Evidence arrows remain unchanged. Ensure the evidence-return arrow crosses no other connector and never feeds the Agent interaction caption.
+
+This is only a small feedback-path correction, not a redesign. Keep every definition, governance note, compatibility context and no-silent-replacement statement intact.

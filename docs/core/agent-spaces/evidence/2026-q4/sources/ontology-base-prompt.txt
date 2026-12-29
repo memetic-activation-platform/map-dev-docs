@@ -1,0 +1,37 @@
+Use case: infographic-diagram.
+Create a polished landscape MAP ontology infographic with large readable text, approximately 3:2 aspect, title "AgentSpaces Ontology" and subtitle "Kinds of holons • sovereign interiors • participation and delegated agency".
+Visual style: white background, dark navy bold sans-serif text, precise thin rounded navy boxes, pale mint biosocial branch, pale lavender technical branch, pale blue HolonSpace area. Crisp technical explanatory graphic, generous spacing, flat clean vector-like rendering, restrained icons. Match the companion infographic's friendly professional pastel MAP architecture style. No delivery information, badges, dates, percentages, or checkmarks.
+
+Critical purpose: accurately distinguish type specialization from relationships and relational roles. Organize upper two-thirds as TWO SIDE-BY-SIDE LARGE PANELS, "AGENTS — wholes that act" at left occupying 60%, and "SPACES — environments for holons" at right occupying 40%. Put one root node above both panels: "Holon" with small description "MAP's general representational unit". Thin navy branching connectors down from Holon to "Agent" at top of left panel and to "HolonSpace" at top of right panel. An arrow pointing from general to specific must be labelled "specializes"; do not use ambiguous UML hollow arrowheads. Use simple connector lines without arrowheads for type hierarchy, with compact legend "Solid tree lines: established type specialization". Do not connect AgentSpace or We-Space by inheritance lines.
+
+Left panel:
+"Agent" / "Senses and responds to its environment" top center.
+Solid type-tree branch down to "BioSocialAgent" / "Agency grounded in biological and social life".
+Dashed conceptual type-tree branch from Agent to "TechnicalAgent" / "Technical or computational agency".
+Under BioSocialAgent solid line to "PersonAgent" / "A person's digital presence". Beside it a dashed line to "Collective Agent" / "A legitimately constituted collective" / small examples "Community • organization • commons".
+Under TechnicalAgent a dashed line down to "SoftwareAgent", and another dashed line from SoftwareAgent down to "Dancer" / "MAP application-like software Agent". If needed stack technical nodes to fit. A short note inside technical region: "Technical taxonomy shown conceptually; exact type hierarchy remains open."
+TechnicalAgent and SoftwareAgent are useful conceptual categories requested by user, NOT approved formal schema lineage. Dancer is an application-like software Agent, not all SoftwareAgents. Dashed tree lines must be visibly distinct from established solid lines and explained in legend as "Dashed tree lines: conceptual classification". Collective Agent formal subtype naming likewise is conceptual.
+Do not use crosses or progress badges.
+
+Right panel:
+"HolonSpace" / "Bounded environment and authoritative home for holons".
+Under this a softly inset region with heading "RELATIONAL ROLES / ASPECTS", containing two equal cards next to each other or stacked, NOT a type tree:
+"AgentSpace / I-Space" / "This HolonSpace as a BioSocialAgent's sovereign interior".
+"We-Space" / "This HolonSpace as a shared interaction context".
+Small sentence beneath: "One HolonSpace can serve both aspects." Another sentence: "A We-Space can exist before sovereign acquisition."
+Use a shared enclosing outline or role badges to make roles unmistakable, no inheritance edges from HolonSpace to the two role cards.
+
+CENTRAL CROSS-PANEL RELATIONSHIP: a teal arrow originating EXACTLY at BioSocialAgent node and terminating EXACTLY at HolonSpace node, labelled "HasInterior". Below its label small concise cardinality statement: "Each BioSocialAgent: exactly 1 interior" / "Each HolonSpace: 0 or 1 sovereign Agent".
+This line must route through whitespace without crossing box text, tree branches or unrelated nodes. If a clear cross-panel line is impossible, put this relationship in a separate wide relationship strip beneath the two panels instead, using repeated small BioSocialAgent and HolonSpace nodes and a large teal directed arrow labelled HasInterior; this is preferable to clutter.
+
+Bottom third: a wide clean "RELATIONSHIPS" strip, not a type tree. Three compact readable horizontal relationships:
+"BioSocialAgent — HasInterior → HolonSpace" with note "Sovereign interior; inverse: IsInteriorOf".
+"Agent — participates in → We-Space" with note "Participation preserves the Agent's interior".
+"BioSocialAgent — delegates authority to → Dancer" with note "Software execution follows applicable authorization".
+Use teal arrows for these actual/conceptual relationships. Distinguish generic explanatory labels "participates in" and "delegates authority to" from canonical HasInterior by plain language; no invented exact API terms.
+A small substrate callout, in pale gray-blue at bottom right if room: "HolochainAgent" / "Authors Holochain actions; authorship alone does not establish MAP sovereignty." Do not attach it by a solid inheritance connector; its formal MAP representation remains open.
+
+Footer principle: "Agents act. Spaces provide environments. Sovereignty is a relationship."
+Small legend at bottom: "Solid tree lines: established specialization • Dashed tree lines: conceptual classification • Teal arrows: relationships".
+Must preserve all major terms legibly: Holon, HolonSpace, AgentSpace / I-Space, We-Space, Agent, BioSocialAgent, PersonAgent, TechnicalAgent, SoftwareAgent, Dancer, Collective Agent.
+Avoid false AgentSpace extends HolonSpace inheritance; avoid I-Space and We-Space as subtypes; avoid Dancers having sovereign interiors; avoid claiming complete formal taxonomy; avoid implementation status entirely. Reduce decorative imagery before sacrificing text readability.

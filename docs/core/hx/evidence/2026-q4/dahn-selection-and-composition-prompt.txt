@@ -1,0 +1,47 @@
+Generate a high-quality companion infographic to “DAHN — HOW THE TERMS CONNECT”. Title: “DAHN — SELECT, COMPOSE, REALIZE”. Subtitle: “Compatible choices for active Slots • recursive composition • retained decisions”. Landscape 3:2, high resolution, legible typography, warm ivory/white background. Use the same editorial MAP closeout visual language: dark navy serif title and major headings, refined serif text, thin rounded frames, pale teal/aqua cards, amber contract/check panels, cool blue Rust-owned algorithm panels and restrained violet decision/reuse accents. Crisp labeled arrows, generous spacing and minimal elegant system/component icons. This is a conceptual algorithm illustration, not a dashboard or implementation status claim. Avoid decorative complexity, tiny dense prose, gradients that reduce contrast, percentages or timelines.
+
+Build FOUR numbered horizontal bands with a visibly coherent flow. The first three are enclosed/labeled “SHARED RUST SELECTION & COMPOSITION”; the last is a clearly separate “HOST / CLIENT REALIZATION” responsibility. Keep crossing arrows to a minimum. The key visual is a retained-decision fast path plus a recursive active-child loop, not a global rediscover-everything pipeline.
+
+BAND 1 — “1 · INTERPRET DEMAND & REUSE”
+Left card: “Dancer or selected Visualizer” → “Owner-declared Slots”.
+Card: “Active Slot request” with compact inputs “Owner + Slot contract • subject semantics • Theme / MDS • context”.
+A small activation gate/note: “Presentation Slots participate now; Demand Slots wait for explicit activation.” An inactive branch ends at “Defer — no child selection or population read”.
+Decision: “Established decision covers this request?”
+YES → a prominent violet fast-path label “Reuse captured binding — no re-ranking” leading to the binding output that also feeds Band 3 and Band 4. Do not route YES through fresh preference/default/discovery work.
+NO, or explicit agent reconsideration → Band 2. Captured compatible answers are reused; new definitions, defaults and routine rerenders do not automatically reconsider them.
+
+BAND 2 — “2 · RESOLVE A NEW OR RECONSIDERED SCOPE”
+Show a compact ordered precedence ladder, evaluated without first enumerating all candidates:
+“1  Explicit current / applicable local choice”
+“2  Cross-cutting personal preference”
+“3  Compatible prescribed / prepared default”
+“4  Localized discovery, when the default has no matching declaration”
+Beside the ladder, a shared amber panel: “EVERY PROPOSED CHOICE MUST BE ELIGIBLE” with four concise lines:
+“Actual owner / Slot; accepted Visualizer kind and types”
+“Subject applicability and required participation contracts”
+“Required tokens ⊆ effective MDS vocabulary”
+“Authorization and declared runtime compatibility”
+This gate checks proposals in their tier; do NOT imply global candidate enumeration before attempting preferences/defaults.
+Below default tier, a small note: “Defaults: exact descriptor → nearest ancestor → general”.
+A clearly routed error callout: “Matching default is unusable? Stop with a diagnostic.” Do not draw a fallback from an unusable matching default to general default or discovery. Only a declaration miss proceeds to discovery.
+A separate outcome note: “No eligible candidate or unresolved ambiguity → explicit diagnostic”. A protected explicit choice/pin cannot be silently bypassed. Discovery applies the active policy among eligible candidates; do not claim every set of multiple candidates is necessarily ambiguous.
+Success output card: “RETAINED BINDING” with “Selected Visualizer + implementation references • effective configuration • choice reason”. Optional Usage/configuration can be represented in the notes, not as a mandatory creation step. The Band 1 reuse fast path also reaches this output.
+
+BAND 3 — “3 · RECURSE THROUGH THE SELECTED OWNER”
+Clear sequence: “Selected Visualizer” → “Read its effective child-Slot descriptors” → “Bind subjects and activate required children” → “Resolve each active child through the same service”.
+One obvious loop-back arrow from active child resolution to Band 1's reuse/request stage, labeled “Same rules at every level”. A stopping note: “No active child Slots → composition resolved for this scope”.
+Small nested composition illustration: “Dancer → Slot → Visualizer → child Slot → Visualizer …”. Make ownership/nesting clear, not a universal fixed layout.
+Below the loop: “Share compatible bindings and metadata; keep each live occurrence’s state independent.”
+Compact note: “Logical constituents include offscreen fields. Viewport visibility does not drive selection.”
+The semantic recursion happens in shared Rust/guest composition, following each selected owner's descriptors. Do NOT draw TypeScript selecting children or a Command/IPC call per child. Do NOT fetch actual values or collection populations just to choose a Visualizer; subject metadata/contextual ValueTypes inform selection, actual content is bound at realization.
+
+BAND 4 — “4 · REALIZE THE EXPERIENCE”
+A visibly separate host/client lane from the retained binding results:
+“Materialize + verify artifacts” → “Load + admit callable implementations” → “Instantiate and mount live occurrences”.
+This is after semantic selection. Small explicit statement: “Artifact presence/loadability is not a selection gate.”
+Failure note: “Realization failure → report and stop this attempt; no local fallback selector”. Do not add automatic reselection, exclusion/retry loops or a persistent blacklist.
+
+Bottom takeaway ribbon: “Reuse established decisions. Select only for active demand. Compose recursively. Realize separately.”
+Small footer: “DAHN target-design algorithm · §§11, 14.5, 45 · Not a claim that every step is implemented”.
+
+PRIORITIZE diagram clarity over copying every explanatory instruction. The quoted compact labels and the four precedence tiers must be present. Preserve the semantic distinctions: active/deferred Slots, reuse versus new evaluation, token subset compatibility, protected choices and unusable defaults, explicit errors, recursive shared-Rust ownership, semantic selection versus runtime loading, independent occurrence state. Do not invent candidate scoring mathematics, a complete ranking policy, slot-owned winner selection, speculative destination prefetch, mandatory durable Usage creation, or any Arcos/Space Navigator delivery claim.

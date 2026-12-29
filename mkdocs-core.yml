@@ -53,6 +53,7 @@ nav:
       - Deployment Architecture: architecture/deployment-arch.md
       - Holon Layered Representation Design Spec: architecture/holon-layered-representation-design-spec.md
       - Holons Shared Objects Layer Design Spec: architecture/holons-shared-objects-layer-design-spec.md
+      - Proxy Holon Design Baseline: core-runtime/proxy-holon-design-spec.md
       - Relationship Collections Implementation Plan: architecture/relationship-collections-impl-plan.md
       - Internationalization Design Spec: architecture/i18n-design-spec.md
       - Tiered AI Trust Model in the MAP: architecture/ai-architecture/3-tiered-ai-assistant-model.md
@@ -67,6 +68,7 @@ nav:
   - Agent Spaces:
       - Agent Spaces Design Specification: agent-spaces/agent-spaces-design-spec.md
       - Agent Spaces Implementation Plan: agent-spaces/agent-spaces-impl-plan.md
+      - Q4 2026 Delivery Closeout: agent-spaces/agent-spaces-q4-2026-closeout.md
       - Agent Spaces Architecture: agent-spaces/agent-space-arch.md
       - Type Activation Specification: agent-spaces/type-activation-spec.md
       - Trust Channel Design Spec: agent-spaces/trust-channel-design-spec.md
@@ -150,7 +152,10 @@ nav:
         - Query Planner Compatibility: map-queries/declarative-query/query-planner-algebra.md
         - OpenCypher Operator Inventory (Reference): map-queries/declarative-query/cypher-operator-inventory.md
 
+    - Q4 2026 Delivery Closeout: map-queries/queries-q4-2026-closeout.md
+    - Q4 Infographic Archive: map-queries/evidence/2026-q4/README.md
     - Query Implementation Plan: map-queries/queries-impl-plan.md
+    - Historical Implementation Plan (December 19): map-queries/queries-impl-plan-history-2026-12-19.md
   - Validation:
       - Validation Architecture: validation/validation-arch.md
       - Commit Validation Design Spec: validation/commit-validation-design-spec.md
@@ -184,6 +189,7 @@ nav:
               - Visualizer Hierarchy Illustrated Guide: hx/visualizer-hierarchy-guide.md
               - DAHN Launch Experience: hx/dahn-launch-experience-design-spec.md
               - DAHN Foundation Roadmap: hx/dahn-implementation-plan.md
+              - Q4 2026 Delivery Closeout: hx/dahn-q4-2026-closeout.md
               - Documentation Refactor Plan: hx/dahn-docs-refactor-impl-plan.md
               - Documentation Migration Ledger: hx/dahn-docs-refactor-ledger.md
           - Visualizer Families:

@@ -30,7 +30,7 @@ This document is the synthesized cross-component implementation roadmap for the 
 
 > Status note:
 > This roadmap still contains older wave-level references to `BoundHolonCollection`, Query PRO2 envelopes, and Query PRO3 as part of the DAHN dependency chain.
-> The current design source of truth is now [runtime-shared-types.md](../core/core-runtime/runtime-shared-types.md) and [queries-impl-plan.md](../core/map-queries/queries-impl-plan.md) v2.1.
+> Current runtime contracts are defined in [runtime-shared-types.md](../core/core-runtime/runtime-shared-types.md) and the query design documents it links. Query delivery is recorded in the [Q4 2026 closeout](https://github.com/memetic-activation-platform/map-dev-docs/blob/main/docs/core/map-queries/queries-q4-2026-closeout.md); remaining work belongs to the [forward query plan](../core/map-queries/queries-impl-plan.md).
 > Until this roadmap is fully rebaselined, read `HolonCollection` as the current plural holon-backed carrier and do not treat saved-plan or declarative-query work as blocking initial DAHN delivery.
 
 Its purpose is to translate several component-level design specs and implementation plans into one dependency-aware execution sequence, so that work across descriptors, validation, queries, dances, commands, TypeScript surfaces, and DAHN can proceed without duplicated semantics, premature hardening, or avoidable rework.

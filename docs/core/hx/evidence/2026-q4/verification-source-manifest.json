@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-21",
+  "local_commit": "bdad4e15aa4733ac57a2ae642b7107d787bbc15a",
+  "repository": "evomimic/map-holons",
+  "remote_ref": "default branch at audit time",
+  "files": [
+    {
+      "path": "host/ui/src/dahn/map-adapter/dahn-holon-view.ts",
+      "local_blob": "e09d1180bd7b03f884a6d71a468be18a8d0add84",
+      "remote_blob": "e09d1180bd7b03f884a6d71a468be18a8d0add84",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+      "local_blob": "29b12d951f63e1077ce68879a2d9cdc88cc24678",
+      "remote_blob": "29b12d951f63e1077ce68879a2d9cdc88cc24678",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/node-actions.ts",
+      "local_blob": "9fd72b8c8d1841247248a48b1fc7ad301a57a882",
+      "remote_blob": "9fd72b8c8d1841247248a48b1fc7ad301a57a882",
+      "identical": true
+    },
+    {
+      "path": "shared_crates/holons_core/src/descriptors/effective_holon_descriptor.rs",
+      "local_blob": "14aa1c256b20ec1e71ecba32c11235ff3aabee0e",
+      "remote_blob": "d588d77ea599b006552f8fb1b8c998ce8a055bb9",
+      "identical": false
+    },
+    {
+      "path": "shared_crates/holons_core/src/descriptors/holon_descriptor.rs",
+      "local_blob": "b3e41da50c76f88a11847d45418509fe0ee6f84b",
+      "remote_blob": "ca753cf308a78a5d1f464705ac3243cfacb58c37",
+      "identical": false
+    },
+    {
+      "path": "host/crates/map_commands_runtime/src/holon_command_handler.rs",
+      "local_blob": "1021884c8872da4167917d39875bbe825b5d7ebc",
+      "remote_blob": "1021884c8872da4167917d39875bbe825b5d7ebc",
+      "identical": true
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/path-navigator.ts",
+      "local_blob": "50084ed493c2e3952626d7e33f44147e467f62ef",
+      "remote_blob": "50084ed493c2e3952626d7e33f44147e467f62ef",
+      "identical": true
+    },
+    {
+      "path": "host/conductora/resources/dahn-visualizers/path-inspector.js",
+      "local_blob": "8a8cd4b488560abebae37ebbe5d2129bb43c03da",
+      "remote_blob": "8a8cd4b488560abebae37ebbe5d2129bb43c03da",
+      "identical": true
+    },
+    {
+      "path": "host/conductora/resources/dahn-visualizers/holon-inspector.js",
+      "local_blob": "2c45f7de66245bf32fa6b9345244321f9cb52dc9",
+      "remote_blob": "2c45f7de66245bf32fa6b9345244321f9cb52dc9",
+      "identical": true
+    }
+  ],
+  "notes": [
+    "Seven files match current-main blobs; two descriptor files differ and were inspected at the relevant affordance methods. Main was not freshly built/tested.",
+    "Browser review and 130 targeted tests used the local checkout. These tests overlap the previously passing full suite; do not add them to the 1,141 distinct-test total."
+  ]
+}

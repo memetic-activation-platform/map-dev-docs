@@ -1,0 +1,30 @@
+Edit and extend the provided DAHN terms-and-concepts infographic. Preserve its polished editorial style, navy serif headings, ivory/white background, teal/aqua semantic cards, amber contracts and violet connection accents. Preserve the accurate content of all four existing sections, the seven-kind list and the precise identity distinctions. Add a fifth section explicitly connecting Human Agent agency, the DAHN Selector and salience/affinity feedback. Make the resulting concept map suitable as the opening illustration in Section 4 of the DAHN Design Specification.
+
+CANVAS AND READABILITY: Extend the canvas DOWNWARD to a square or slightly tall high-resolution composition, approximately the original width and original text sizes plus an additional 280–350 px of height. Do not cram another section into the old canvas or shrink the whole graphic into tiny text. Compact redundant footer prose if needed. The important existing content must remain readable. The new section should feel integrated, not pasted onto a screenshot. Use unambiguous labeled arrows and the same thin rounded frames. Retain title “DAHN — HOW THE TERMS CONNECT”. Update subtitle to “Shared vocabulary • substitutable composition • agent-directed adaptation”.
+
+PRESERVE THESE EXISTING SEMANTICS:
+1. Theme ForMetaDesignSystem → one effective MDS; MDS DefinesDesignToken → guaranteed token vocabulary; Visualizer ConsumesDesignToken → required tokens. Theme supplies one typed assignment for every defined token and no others. Required tokens are a subset of the effective MDS vocabulary. Tokens are reusable roles, not owned exclusively by an MDS.
+2. Seven VisualizerKind values: Canvas, Node, Collection, Structure, PropertyMap, Value, Action. Kind is semantic subject shape, not layout. Graph, Rooted Navigation and Geospatial specialize Structure. Slot required kind agrees with Visualizer governing kind; accepted types, applicability and contracts still apply. Do not introduce Property, TitleBar or ActionBar as additional top-level kinds.
+3. Dancer → Slot → selected Visualizer → optional child Slot → Visualizer. Owner defines boundary contract and subject; selected child owns its internals. Keep Subject, Visualizer Operator and the worked Node / NodeVisualizer / Book example. Operators are required by Slots and offered by Visualizers.
+4. Keep the compact definitions of Binding, Occurrence, VisualizerPreference and VisualizerUsage. Preference remembers choice, Usage retains personal configuration, Occurrence has independent live state, automatic defaults need no durable Usage. A semantic Visualizer and its executable implementation remain distinct. Avoid turning the concept map into the separate selection algorithm infographic.
+
+NEW SECTION 5 HEADING: “5 · AGENT AGENCY & ADAPTIVE FEEDBACK”
+A clear, balanced small concept diagram with these nodes and connectors:
+- “HUMAN AGENT” —“choices, preferences & adaptive settings”→ “DAHN SELECTOR · RUST”.
+- “DAHN SELECTOR · RUST” —“selects a compatible Visualizer”→ “PRESENTED EXPERIENCE”. This means semantic selection/reuse under the service's authority, not executable UI construction.
+- “HUMAN AGENT” —“personalizes & interacts”→ “PRESENTED EXPERIENCE”.
+- “PRESENTED EXPERIENCE” —“meaningful interaction evidence”→ “SALIENCE / AFFINITY EVIDENCE”.
+- “SALIENCE / AFFINITY EVIDENCE” —“informs policy”→ “DAHN SELECTOR · RUST”. This feedback informs default preparation and agent-requested reconsideration, NOT automatic replacement of live presentations. Label the feedback timing clearly, e.g. “for defaults or requested reconsideration”.
+Use a meaningful feedback loop with noncrossing routes. It must not imply that data is contributed or collectively aggregated without the Agent's policy/consent, that feedback directly edits semantic relationships, or that every interaction becomes a preference or pin.
+Under or beside this loop, TWO concise definition chips:
+“SALIENCE — contextual importance: prominence, order and disclosure”
+“AFFINITY — meaningful association or preference”
+Add a compact governance/authority note:
+“Personal control; collective signals are advisory and governed by contribution settings.”
+Add a compact stability note:
+“Compatibility and protected choices remain binding. Feedback does not silently replace an established presentation.”
+Show that the Selector respects the Slot/subject/Theme compatibility context from the upper sections. If useful, include a small incoming context chip “Slot + subject + Theme/MDS”, without long crossing arrows through the whole image.
+
+Do not include detailed sliders, score mathematics, a ranking algorithm, numeric learning weights, automatic reselection, default-created Usage records, ungoverned telemetry, or implementation/delivery claims. Salience does not authorize Actions or establish data availability. Learned association evidence does not create authored semantic relationships. These caveats can be conveyed by brief captions rather than dense warning paragraphs.
+
+Replace the old final footer with: “DAHN design concepts · Composition, selection and adaptation have distinct authorities · See §4 and linked contracts”. The image is an intended-design concept map; no delivery percentages or new runtime claims.

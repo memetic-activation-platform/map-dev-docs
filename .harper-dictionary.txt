@@ -1,0 +1,6 @@
+
+EffectiveDescriptor
+TDL
+holon
+holonic
+iff

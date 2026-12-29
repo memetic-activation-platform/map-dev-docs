@@ -1,0 +1,42 @@
+{
+  "title": "DAHN delivery status",
+  "date": "December 20, 2026",
+  "subtitle": "December solstice closeout · Cumulative delivery, including earlier quarters",
+  "message": "A reusable foundation is in place.",
+  "summary": "Space Navigator demonstrates the foundation; the broader editing, adaptation and Commons programme remains unfinished.",
+  "implementation_snapshot": "bdad4e15aa4733ac57a2ae642b7107d787bbc15a",
+  "design_snapshot": "f12031809f86e43cd779fc39fc6251d5d7a8cb6f",
+  "method": "Qualitative capability groups, not equal-sized work units. No overall completion percentage. Foundation delivery does not establish complete integration or production readiness.",
+  "delivered": [
+    {"title": "Runtime & selection", "detail": "Public SDK seam, Rust-owned selection, Visualizer identity and executable materialization.", "refs": [669, 672, 693, 697], "plan": "Runtime seams · PRs 1–3 / S1"},
+    {"title": "Reusable inspection", "detail": "Canvas, Holon Inspector, PropertyMap, typed Values and Table Collection.", "refs": [705, 709, 714, 722, 724], "plan": "Initial Visualizer family"},
+    {"title": "Navigation & context", "detail": "Relationship traversal, retained paths, compression, surface recovery and exploration tabs.", "refs": [743, 763, 771, 773], "plan": "Navigation · PRs 9–18.e; Restore caveat below"},
+    {"title": "Visualizer inspection & choice", "detail": "Multi-level inspection, candidate discovery, Usage persistence and safe replacement.", "refs": [800, 805, 806, 810, 818], "plan": "Choice sequence · PRs 23.a–23.f"},
+    {"title": "Themes, tables & loading", "detail": "Theme tokens and switching, table sorting, canonical loading and inspectable results.", "refs": [699, 747, 791, 796, 846], "plan": "Bounded working experiences"},
+    {"title": "Composition & personal state", "detail": "Owner-directed composition, retained evaluation, personal preferences and sparse defaults.", "refs": [880, 887], "plan": "Reusable foundation; hybrid integration remains"}
+  ],
+  "integration": [
+    {"title": "Composition & lifecycle integration", "detail": "Finish hybrid bindings, fresh evaluation inputs and coordinated schema/runtime activation.", "issues": [897, 898], "note": "Delivered retained choices remain credited."},
+    {"title": "Presentation & verification gaps", "detail": "Correct Restore descendant presentation; complete Operator contracts, Theme validation and responsiveness verification.", "issues": [807, 851], "note": "LoadTheme exists; broader validation is separate."}
+  ],
+  "outstanding": [
+    {"title": "Editing & transaction experience", "detail": "Scalar/relationship editors, Undo/Redo, create/clone/delete and transaction-aware navigation.", "scope": "PRs 24–39, 51–54 · MAP substrate exists"},
+    {"title": "Filtering & general Dance presentation", "detail": "Column filtering, manual sequence support and the full range of action/result experiences.", "scope": "PR 20, remaining 40–43 scope · Loading exists"},
+    {"title": "Adaptive ordering & Commons", "detail": "Semantic reordering, collective salience, explore/exploit controls and accessible Commons discovery.", "scope": "PRs 21–22, 44–50 · Personal choice exists"},
+    {"title": "Contributor & production breadth", "detail": "Authoring kit, richer layouts, localization/device coverage and production executable isolation.", "scope": "Retained foundation backlog · Deferred breadth"}
+  ],
+  "q1": {
+    "title": "Q1 2027 · Focus on supporting Arcos",
+    "steps": [
+      {"title": "Support Arcos", "detail": "Develop visualizers around concrete Arcos needs."},
+      {"title": "Harvest visualizers", "detail": "Adapt useful Arcos visualizers to DAHN contracts."},
+      {"title": "Grow DAHN reuse", "detail": "Let demonstrated needs shape further DAHN development."}
+    ],
+    "boundary": "Close this implementation cycle. Retain unfinished capabilities as a backlog to revisit through Arcos experience."
+  },
+  "sources": [
+    {"title": "DAHN foundation roadmap v1.12", "url": "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/hx/dahn-implementation-plan.md"},
+    {"title": "Space Navigator integrated plan v1.8", "url": "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/space-navigator/space-navigator-impl-plan.md"}
+  ],
+  "limitations": "Assessment reconciles plan checkpoints with merged PR records and selected source/test inspection. No fresh comprehensive runtime audit. Local checkout predates some merged evidence, including PR #910. Q1 direction comes from the project owner."
+}

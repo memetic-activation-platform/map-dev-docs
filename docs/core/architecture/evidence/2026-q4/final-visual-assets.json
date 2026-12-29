@@ -1,0 +1,28 @@
+{
+  "delivery_assessment_date": "2026-12-20",
+  "archive_date": "2026-12-21",
+  "implementation_revision": "d7bc24d2c34fe4ce39b565b5405275ed5895d0d7",
+  "design_revision": "f12031809f86e43cd779fc39fc6251d5d7a8cb6f",
+  "assets": [
+    {
+      "path": "holon-foundations-and-resolution-final.png",
+      "sha256": "1e5592642101c456e280b57eb7097ea7f8921ee93c8e0ca0e86c4efa0d0f5c56",
+      "bytes": 2139967
+    },
+    {
+      "path": "kea-implementation-dashboard.png",
+      "sha256": "0ca1af5f9e71f8f16b23ea6bb77adecdf5fd4fd5e8143d193416e53cae830bba",
+      "bytes": 369941
+    },
+    {
+      "path": "kea-part-2-release-manifests.png",
+      "sha256": "16561abceb6658c3c6231e22d6fb9b1e8570259a12658f265b2638b88ce58f9a",
+      "bytes": 2107248
+    },
+    {
+      "path": "kea-part-3-release-manifest.png",
+      "sha256": "cd4027b2613d129035d306a1fca6fd660f2af8406a1d7956b33f1e9514d085b3",
+      "bytes": 2157670
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1974" viewBox="0 0 1920 1974" role="img" aria-labelledby="title desc">
+<title id="title">KEA cumulative delivery status — December 20, 2026</title>
+<desc id="desc">Three groups: delivered foundations, remaining integration, and broader planned capabilities. No overall completion percentage. Full evidence and limitations accompany the dashboard.</desc>
+<rect width="1920" height="1974" fill="#f4f3ed"/>
+<text x="64" y="65.0" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#52656b">MEMETIC ACTIVATION PLATFORM  /  SOLAR-QUARTER CLOSEOUT</text>
+<text x="64" y="152.4" font-family="Arial, sans-serif" font-size="64" font-weight="700" fill="#16333c">Knowledge Evolution Architecture</text>
+<text x="64" y="205.1" font-family="Arial, sans-serif" font-size="26" font-weight="400" fill="#52656b">Cumulative delivery · December solstice 2026 · Assessed December 20 · Includes earlier quarters</text>
+<rect x="64.0" y="240" width="577.3333333333334" height="1434" rx="12" fill="#fffef9"/>
+<rect x="64.0" y="240" width="577.3333333333334" height="7" rx="0" fill="#17654e"/>
+<rect x="89.0" y="268" width="527.3333333333334" height="35" rx="4" fill="#e5efe8"/>
+<text x="102.0" y="293.3" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#17654e">DELIVERED</text>
+<text x="89.0" y="348.65" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#16333c">Delivered foundations</text>
+<text x="89.0" y="391.7" font-family="Arial, sans-serif" font-size="22" font-weight="400" fill="#52656b">Independent evolution is operational</text>
+<path d="M 89.0 430 L 94.0 435" stroke="#17654e" stroke-width="3" fill="none"/>
+<path d="M 94.0 435 L 105.0 423" stroke="#17654e" stroke-width="3" fill="none"/>
+<text x="117.0" y="441.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Native version identity</text>
+<text x="117.0" y="480.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Root-addressed versions; exact and batch</text>
+<text x="117.0" y="511.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">reads.</text>
+<a href="https://github.com/evomimic/map-holons/pull/611">
+<text x="117.0" y="547.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">SL2 · PR #611</text>
+</a>
+<path d="M 89.0 565 L 616.3333333333334 565" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 89.0 587 L 94.0 592" stroke="#17654e" stroke-width="3" fill="none"/>
+<path d="M 94.0 592 L 105.0 580" stroke="#17654e" stroke-width="3" fill="none"/>
+<text x="117.0" y="598.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Succession &amp; branching</text>
+<text x="117.0" y="637.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Concurrent versions coexist; ancestry is</text>
+<text x="117.0" y="668.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">preserved.</text>
+<a href="https://github.com/evomimic/map-holons/pull/611">
+<text x="117.0" y="704.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">PR #611 · Commit lineage tests</text>
+</a>
+<path d="M 89.0 722 L 616.3333333333334 722" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 89.0 744 L 94.0 749" stroke="#17654e" stroke-width="3" fill="none"/>
+<path d="M 94.0 749 L 105.0 737" stroke="#17654e" stroke-width="3" fill="none"/>
+<text x="117.0" y="755.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Ownership &amp; historical access</text>
+<text x="117.0" y="794.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Space-scoped discovery; native retraction</text>
+<text x="117.0" y="825.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">retains history.</text>
+<a href="https://github.com/evomimic/map-holons/pull/687">
+<text x="117.0" y="861.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">PR #687</text>
+</a>
+<path d="M 89.0 879 L 616.3333333333334 879" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 89.0 901 L 94.0 906" stroke="#17654e" stroke-width="3" fill="none"/>
+<path d="M 94.0 906 L 105.0 894" stroke="#17654e" stroke-width="3" fill="none"/>
+<text x="117.0" y="912.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Explicit LatestSettled</text>
+<text x="117.0" y="951.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Common-ancestry selection; absence and</text>
+<text x="117.0" y="982.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">failure stay distinct.</text>
+<a href="https://github.com/evomimic/map-holons/pull/904">
+<text x="117.0" y="1018.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">IE1/IE2 foundation · PR #904</text>
+</a>
+<path d="M 89.0 1036 L 616.3333333333334 1036" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 89.0 1058 L 94.0 1063" stroke="#17654e" stroke-width="3" fill="none"/>
+<path d="M 94.0 1063 L 105.0 1051" stroke="#17654e" stroke-width="3" fill="none"/>
+<text x="117.0" y="1069.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Standalone LineageReference</text>
+<text x="117.0" y="1108.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Explicit resolution returns a pinned exact</text>
+<text x="117.0" y="1139.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">version.</text>
+<a href="https://github.com/evomimic/map-holons/pull/904">
+<text x="117.0" y="1175.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">IE1/IE2 foundation · PR #904</text>
+</a>
+<path d="M 89.0 1193 L 616.3333333333334 1193" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 89.0 1215 L 94.0 1220" stroke="#17654e" stroke-width="3" fill="none"/>
+<path d="M 94.0 1220 L 105.0 1208" stroke="#17654e" stroke-width="3" fill="none"/>
+<text x="117.0" y="1226.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Resolution registry &amp; transport</text>
+<text x="117.0" y="1265.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Freshness, reuse, targeted invalidation and</text>
+<text x="117.0" y="1296.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">owner isolation.</text>
+<a href="https://github.com/evomimic/map-holons/pull/904">
+<text x="117.0" y="1332.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">PR #904</text>
+</a>
+<path d="M 89.0 1350 L 616.3333333333334 1350" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 89.0 1372 L 94.0 1377" stroke="#17654e" stroke-width="3" fill="none"/>
+<path d="M 94.0 1377 L 105.0 1365" stroke="#17654e" stroke-width="3" fill="none"/>
+<text x="117.0" y="1383.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Safe atomic publication</text>
+<text x="117.0" y="1422.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Atomic Commit/LoadHolons and lifecycle</text>
+<text x="117.0" y="1453.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">safeguards.</text>
+<a href="https://github.com/evomimic/map-holons/pull/910">
+<text x="117.0" y="1489.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">Shared prerequisite · PR #910</text>
+</a>
+<path d="M 89.0 1507 L 616.3333333333334 1507" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<text x="89.0" y="1560.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">Explicit resolution supports unaffiliated lineages.</text>
+<text x="89.0" y="1588.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">Ordinary navigation activation remains separate.</text>
+<rect x="671.3333333333334" y="240" width="577.3333333333334" height="1434" rx="12" fill="#fffef9"/>
+<rect x="671.3333333333334" y="240" width="577.3333333333334" height="7" rx="0" fill="#986014"/>
+<rect x="696.3333333333334" y="268" width="527.3333333333334" height="35" rx="4" fill="#f6ebd6"/>
+<text x="709.3333333333334" y="293.3" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#986014">PARTIAL / PENDING</text>
+<text x="696.3333333333334" y="348.65" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#16333c">Remaining integration</text>
+<text x="696.3333333333334" y="391.7" font-family="Arial, sans-serif" font-size="22" font-weight="400" fill="#52656b">Connect the foundation to ordinary use</text>
+<rect x="696.3333333333334" y="423" width="15" height="15" rx="2" fill="#986014"/>
+<rect x="704.3333333333334" y="425" width="5" height="11" rx="0" fill="#fffef9"/>
+<text x="724.3333333333334" y="441.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Hybrid metadata &amp; persistence</text>
+<text x="724.3333333333334" y="480.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Complete compact direction, binding and</text>
+<text x="724.3333333333334" y="511.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">lineage-root facts with matching schema</text>
+<text x="724.3333333333334" y="542.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">artifacts.</text>
+<a href="https://github.com/evomimic/map-holons/issues/897">
+<text x="724.3333333333334" y="578.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">IE3 / IE5 · Issue #897</text>
+</a>
+<path d="M 696.3333333333334 596 L 1223.6666666666667 596" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<rect x="696.3333333333334" y="611" width="15" height="15" rx="2" fill="#986014"/>
+<rect x="704.3333333333334" y="613" width="5" height="11" rx="0" fill="#fffef9"/>
+<text x="724.3333333333334" y="629.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Effective relationship navigation</text>
+<text x="724.3333333333334" y="668.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Activate Lineage-forward selection and hybrid</text>
+<text x="724.3333333333334" y="699.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">inverse projection; separate stored and resolved</text>
+<text x="724.3333333333334" y="730.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">reads.</text>
+<a href="https://github.com/evomimic/map-holons/issues/898">
+<text x="724.3333333333334" y="766.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">IE2–IE5 · Issue #898</text>
+</a>
+<path d="M 696.3333333333334 784 L 1223.6666666666667 784" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<rect x="696.3333333333334" y="799" width="15" height="15" rx="2" fill="#986014"/>
+<rect x="704.3333333333334" y="801" width="5" height="11" rx="0" fill="#fffef9"/>
+<text x="724.3333333333334" y="817.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Query &amp; saved-key consumers</text>
+<text x="724.3333333333334" y="856.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Resolve lineages before matching</text>
+<text x="724.3333333333334" y="887.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">selected-version keys and producing ordinary</text>
+<text x="724.3333333333334" y="918.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">discovery results.</text>
+<a href="https://github.com/evomimic/map-holons/issues/898">
+<text x="724.3333333333334" y="954.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">IE4 · Issue #898</text>
+</a>
+<path d="M 696.3333333333334 972 L 1223.6666666666667 972" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<rect x="696.3333333333334" y="987" width="15" height="15" rx="2" fill="#986014"/>
+<rect x="704.3333333333334" y="989" width="5" height="11" rx="0" fill="#fffef9"/>
+<text x="724.3333333333334" y="1005.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Cache coherence &amp; activation</text>
+<text x="724.3333333333334" y="1044.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Integrate membership invalidation, consumer</text>
+<text x="724.3333333333334" y="1075.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">transport and the coordinated schema/runtime</text>
+<text x="724.3333333333334" y="1106.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">cutover.</text>
+<a href="https://github.com/evomimic/map-holons/issues/897">
+<text x="724.3333333333334" y="1142.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">IE4 / IE5 · Issues #897 / #898</text>
+</a>
+<path d="M 696.3333333333334 1160 L 1223.6666666666667 1160" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<text x="696.3333333333334" y="1560.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">Prerequisites #834 and #896 are delivered. General</text>
+<text x="696.3333333333334" y="1588.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">prospective cardinality remains with Capability 4;</text>
+<text x="696.3333333333334" y="1616.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">production profile flows retain their gate.</text>
+<rect x="1278.6666666666667" y="240" width="577.3333333333334" height="1434" rx="12" fill="#fffef9"/>
+<rect x="1278.6666666666667" y="240" width="577.3333333333334" height="7" rx="0" fill="#59638d"/>
+<rect x="1303.6666666666667" y="268" width="527.3333333333334" height="35" rx="4" fill="#e9eaf2"/>
+<text x="1316.6666666666667" y="293.3" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#59638d">PLANNED</text>
+<text x="1303.6666666666667" y="348.65" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#16333c">Broader planned capabilities</text>
+<text x="1303.6666666666667" y="391.7" font-family="Arial, sans-serif" font-size="22" font-weight="400" fill="#52656b">Extend evolution to stewarded knowledge</text>
+<path d="M 1311.6666666666667 423 L 1319.6666666666667 431 L 1311.6666666666667 439 L 1303.6666666666667 431 Z" stroke="#59638d" stroke-width="2" fill="none"/>
+<text x="1331.6666666666667" y="441.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Coordinated EU evolution</text>
+<text x="1331.6666666666667" y="480.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Persisted affiliation, configurations and utilization</text>
+<text x="1331.6666666666667" y="511.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">integration.</text>
+<text x="1331.6666666666667" y="547.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">Selection boundary exists; EU feature remains planned</text>
+<path d="M 1303.6666666666667 565 L 1831.0 565" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 1311.6666666666667 580 L 1319.6666666666667 588 L 1311.6666666666667 596 L 1303.6666666666667 588 Z" stroke="#59638d" stroke-width="2" fill="none"/>
+<text x="1331.6666666666667" y="598.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Knowledge artifact composition</text>
+<text x="1331.6666666666667" y="637.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Stewardship anchors and exact, nested working</text>
+<text x="1331.6666666666667" y="668.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">compositions.</text>
+<text x="1331.6666666666667" y="704.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">KEA-02 · Existing schema substrate</text>
+<path d="M 1303.6666666666667 722 L 1831.0 722" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 1311.6666666666667 737 L 1319.6666666666667 745 L 1311.6666666666667 753 L 1303.6666666666667 745 Z" stroke="#59638d" stroke-width="2" fill="none"/>
+<text x="1331.6666666666667" y="755.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Merge authoring &amp; reconciliation</text>
+<text x="1331.6666666666667" y="794.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Multi-parent authoring, semantic merging and</text>
+<text x="1331.6666666666667" y="825.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">explicit conflict resolution.</text>
+<text x="1331.6666666666667" y="861.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">KEA-03 · DAG/storage substrate exists</text>
+<path d="M 1303.6666666666667 879 L 1831.0 879" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 1311.6666666666667 894 L 1319.6666666666667 902 L 1311.6666666666667 910 L 1303.6666666666667 902 Z" stroke="#59638d" stroke-width="2" fill="none"/>
+<text x="1331.6666666666667" y="912.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Publication &amp; release governance</text>
+<text x="1331.6666666666667" y="951.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Adoptable compositions, release approval,</text>
+<text x="1331.6666666666667" y="982.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">channels and provenance.</text>
+<text x="1331.6666666666667" y="1018.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">KEA-04 · Atomic publication exists</text>
+<path d="M 1303.6666666666667 1036 L 1831.0 1036" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 1311.6666666666667 1051 L 1319.6666666666667 1059 L 1311.6666666666667 1067 L 1303.6666666666667 1059 Z" stroke="#59638d" stroke-width="2" fill="none"/>
+<text x="1331.6666666666667" y="1069.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Compatibility &amp; evolution analysis</text>
+<text x="1331.6666666666667" y="1108.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Impact, migration and dependent-relative</text>
+<text x="1331.6666666666667" y="1139.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">compatibility evidence.</text>
+<text x="1331.6666666666667" y="1175.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">KEA-05</text>
+<path d="M 1303.6666666666667 1193 L 1831.0 1193" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 1311.6666666666667 1208 L 1319.6666666666667 1216 L 1311.6666666666667 1224 L 1303.6666666666667 1216 Z" stroke="#59638d" stroke-width="2" fill="none"/>
+<text x="1331.6666666666667" y="1226.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Dependency &amp; adoption workflows</text>
+<text x="1331.6666666666667" y="1265.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Discover releases; explicitly adopt into new</text>
+<text x="1331.6666666666667" y="1296.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">dependent versions.</text>
+<text x="1331.6666666666667" y="1332.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">KEA-06 · Schema dependency substrate exists</text>
+<path d="M 1303.6666666666667 1350 L 1831.0 1350" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<path d="M 1311.6666666666667 1365 L 1319.6666666666667 1373 L 1311.6666666666667 1381 L 1303.6666666666667 1373 Z" stroke="#59638d" stroke-width="2" fill="none"/>
+<text x="1331.6666666666667" y="1383.25" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#16333c">Knowledge mappings &amp; commoning</text>
+<text x="1331.6666666666667" y="1422.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">Versioned correspondences, transformations</text>
+<text x="1331.6666666666667" y="1453.55" font-family="Arial, sans-serif" font-size="23" font-weight="400" fill="#16333c">and negotiated meaning.</text>
+<text x="1331.6666666666667" y="1489.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">KEA-07</text>
+<path d="M 1303.6666666666667 1507 L 1831.0 1507" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<text x="1303.6666666666667" y="1560.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">Reusable substrate is recognized here; it does not</text>
+<text x="1303.6666666666667" y="1588.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">establish delivery of these broader capabilities.</text>
+<text x="64" y="1721.3" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#52656b">CUMULATIVE MILESTONES</text>
+<text x="64.0" y="1767.0" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17654e">JUL 2026</text>
+<text x="64.0" y="1803.55" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#16333c">Native version persistence</text>
+<text x="64.0" y="1867.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">PR #611</text>
+<text x="512.0" y="1767.0" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17654e">SEP 2026</text>
+<text x="512.0" y="1803.55" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#16333c">Ownership &amp; native retraction</text>
+<text x="512.0" y="1867.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">PR #687</text>
+<text x="960.0" y="1767.0" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17654e">DEC 10</text>
+<text x="960.0" y="1803.55" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#16333c">Resolution foundation</text>
+<text x="960.0" y="1867.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">PR #904</text>
+<text x="1408.0" y="1767.0" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17654e">DEC 14</text>
+<text x="1408.0" y="1803.55" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#16333c">Atomic Commit &amp; lifecycle safety</text>
+<text x="1408.0" y="1867.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">PR #910</text>
+<path d="M 64 1896 L 1856 1896" stroke="#dadfd8" stroke-width="1" fill="none"/>
+<text x="64" y="1938.85" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#52656b">Qualitative capability groups · No overall completion percentage · Evidence review; no new test run</text>
+<text x="1565" y="1937.15" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#52656b">map-holons d7bc24d2  /  #135</text>
+</svg>

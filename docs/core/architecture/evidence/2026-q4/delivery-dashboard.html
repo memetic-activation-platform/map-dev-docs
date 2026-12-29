@@ -1,0 +1,95 @@
+<div id="kea-delivery-dashboard">
+  <style>
+    #kea-delivery-dashboard { font-family:inherit; font-size:var(--font-size-base,14px); line-height:1.45; color:var(--foreground); padding:8px 0; --kea-done:var(--green); --kea-next:var(--orange); --kea-plan:var(--purple); }
+    #kea-delivery-dashboard * { box-sizing:border-box; }
+    #kea-delivery-dashboard .kicker { color:var(--muted-foreground); font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px; }
+    #kea-delivery-dashboard h1 { font-size:30px; line-height:1.12; letter-spacing:-.035em; font-weight:500; padding-right:90px; }
+    #kea-delivery-dashboard .subtitle { color:var(--muted-foreground); margin-top:10px; font-size:13px; }
+    #kea-delivery-dashboard .lanes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:28px; }
+    #kea-delivery-dashboard .lane { min-width:0; --lane-color:var(--kea-done); }
+    #kea-delivery-dashboard .lane.integration { --lane-color:var(--kea-next); }
+    #kea-delivery-dashboard .lane.planned { --lane-color:var(--kea-plan); }
+    #kea-delivery-dashboard .lane-top { border-top:4px solid var(--lane-color); padding-top:15px; }
+    #kea-delivery-dashboard .status { color:var(--foreground); background:color-mix(in srgb,var(--lane-color) 14%,var(--background)); padding:4px 8px; width:fit-content; font-size:10px; letter-spacing:.07em; font-weight:500; }
+    #kea-delivery-dashboard h2 { margin-top:12px; font-size:19px; font-weight:500; letter-spacing:-.025em; line-height:1.2; }
+    #kea-delivery-dashboard .lane-sub { margin-top:7px; color:var(--muted-foreground); font-size:12px; min-height:35px; }
+    #kea-delivery-dashboard ul { list-style:none; padding:0; margin:8px 0 0; }
+    #kea-delivery-dashboard li { border-bottom:1px solid var(--border); padding:12px 0; }
+    #kea-delivery-dashboard .item-head { display:flex; gap:8px; align-items:baseline; font-weight:500; font-size:13px; }
+    #kea-delivery-dashboard .mark { color:var(--lane-color); flex:0 0 12px; }
+    #kea-delivery-dashboard .item-detail { font-size:12px; margin:4px 0 0 20px; }
+    #kea-delivery-dashboard .evidence { font-size:11px; color:var(--muted-foreground); margin:5px 0 0 20px; }
+    #kea-delivery-dashboard a { color:inherit; text-underline-offset:3px; }
+    #kea-delivery-dashboard .boundary { font-size:12px; margin-top:14px; color:var(--muted-foreground); }
+    #kea-delivery-dashboard .timeline { margin-top:27px; padding-top:18px; border-top:1px solid var(--border); }
+    #kea-delivery-dashboard .milestones { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:14px; }
+    #kea-delivery-dashboard .date { font-size:11px; color:var(--muted-foreground); letter-spacing:.07em; }
+    #kea-delivery-dashboard .milestone-title { margin-top:4px; font-size:12px; font-weight:500; }
+    #kea-delivery-dashboard .method { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:22px; font-size:12px; color:var(--muted-foreground); }
+    #kea-delivery-dashboard details { font-size:12px; margin-top:18px; }
+    #kea-delivery-dashboard summary { width:fit-content; }
+    #kea-delivery-dashboard .notes { margin-top:12px; display:grid; gap:8px; }
+    @media(max-width:760px) { #kea-delivery-dashboard .lanes { grid-template-columns:1fr; gap:28px; } #kea-delivery-dashboard .lane-sub { min-height:0; } #kea-delivery-dashboard .milestones { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:400px) { #kea-delivery-dashboard h1 { font-size:25px; } #kea-delivery-dashboard .milestones { grid-template-columns:1fr; } }
+  </style>
+  <header>
+    <div class="kicker">MAP / December solstice 2026</div>
+    <h1>Knowledge Evolution Architecture</h1>
+    <div class="subtitle">Cumulative delivery status · Assessed December 20, 2026 · Includes earlier quarters</div>
+  </header>
+  <div class="lanes">
+    <section class="lane" aria-label="Delivered foundations">
+      <div class="lane-top"><div class="status">✓ DELIVERED</div><h2>Delivered foundations</h2><div class="lane-sub">Independent evolution is operational</div></div>
+      <ul>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">✓</span>Native version identity</div><div class="item-detail">Root-addressed versions; exact and batch reads.</div><div class="evidence">SL2 · <a href="https://github.com/evomimic/map-holons/pull/611" target="_blank" rel="noopener noreferrer">PR #611</a></div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">✓</span>Succession &amp; branching</div><div class="item-detail">Concurrent versions coexist; ancestry is preserved.</div><div class="evidence">PR #611 · Commit lineage tests</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">✓</span>Ownership &amp; historical access</div><div class="item-detail">Space-scoped discovery; native retraction retains history.</div><div class="evidence"><a href="https://github.com/evomimic/map-holons/pull/687" target="_blank" rel="noopener noreferrer">PR #687</a></div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">✓</span>Explicit LatestSettled</div><div class="item-detail">Common-ancestry selection; absence and failure stay distinct.</div><div class="evidence">IE1/IE2 foundation · <a href="https://github.com/evomimic/map-holons/pull/904" target="_blank" rel="noopener noreferrer">PR #904</a></div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">✓</span>Standalone LineageReference</div><div class="item-detail">Explicit resolution returns a pinned exact version.</div><div class="evidence">IE1/IE2 foundation · PR #904</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">✓</span>Resolution registry &amp; transport</div><div class="item-detail">Freshness, reuse, targeted invalidation and owner isolation.</div><div class="evidence">PR #904</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">✓</span>Safe atomic publication</div><div class="item-detail">Atomic Commit/LoadHolons and lifecycle safeguards.</div><div class="evidence">Shared prerequisite · <a href="https://github.com/evomimic/map-holons/pull/910" target="_blank" rel="noopener noreferrer">PR #910</a></div></li>
+      </ul>
+      <div class="boundary">Explicit resolution supports unaffiliated lineages. Ordinary navigation activation remains separate.</div>
+    </section>
+    <section class="lane integration" aria-label="Remaining integration, partial and pending">
+      <div class="lane-top"><div class="status">◐ PARTIAL / PENDING</div><h2>Remaining integration</h2><div class="lane-sub">Connect the foundation to ordinary use</div></div>
+      <ul>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">◐</span>Hybrid metadata &amp; persistence</div><div class="item-detail">Complete compact direction, binding and lineage-root facts with matching schema artifacts.</div><div class="evidence">IE3 / IE5 · <a href="https://github.com/evomimic/map-holons/issues/897" target="_blank" rel="noopener noreferrer">Issue #897</a></div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">◐</span>Effective relationship navigation</div><div class="item-detail">Activate Lineage-forward selection and hybrid inverse projection; separate stored and resolved reads.</div><div class="evidence">IE2–IE5 · <a href="https://github.com/evomimic/map-holons/issues/898" target="_blank" rel="noopener noreferrer">Issue #898</a></div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">◐</span>Query &amp; saved-key consumers</div><div class="item-detail">Resolve lineages before matching selected-version keys and producing ordinary discovery results.</div><div class="evidence">IE4 · Issue #898</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">◐</span>Cache coherence &amp; activation</div><div class="item-detail">Integrate membership invalidation, consumer transport and the coordinated schema/runtime cutover.</div><div class="evidence">IE4 / IE5 · Issues #897 / #898</div></li>
+      </ul>
+      <div class="boundary">Prerequisites #834 and #896 are delivered. General prospective cardinality remains with Capability 4; production profile flows retain their gate.</div>
+    </section>
+    <section class="lane planned" aria-label="Broader planned capabilities">
+      <div class="lane-top"><div class="status">○ PLANNED</div><h2>Broader planned capabilities</h2><div class="lane-sub">Extend evolution to stewarded knowledge</div></div>
+      <ul>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">○</span>Coordinated EU evolution</div><div class="item-detail">Persisted affiliation, configurations and utilization integration.</div><div class="evidence">Selection boundary exists; EU feature remains planned</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">○</span>Knowledge artifact composition</div><div class="item-detail">Stewardship anchors and exact, nested working compositions.</div><div class="evidence">KEA-02 · Existing schema substrate</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">○</span>Merge authoring &amp; reconciliation</div><div class="item-detail">Multi-parent authoring, semantic merging and explicit conflict resolution.</div><div class="evidence">KEA-03 · DAG/storage substrate exists</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">○</span>Publication &amp; release governance</div><div class="item-detail">Adoptable compositions, release approval, channels and provenance.</div><div class="evidence">KEA-04 · Atomic publication exists</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">○</span>Compatibility &amp; evolution analysis</div><div class="item-detail">Impact, migration and dependent-relative compatibility evidence.</div><div class="evidence">KEA-05</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">○</span>Dependency &amp; adoption workflows</div><div class="item-detail">Discover releases; explicitly adopt into new dependent versions.</div><div class="evidence">KEA-06 · Schema dependency substrate exists</div></li>
+        <li><div class="item-head"><span class="mark" aria-hidden="true">○</span>Knowledge mappings &amp; commoning</div><div class="item-detail">Versioned correspondences, transformations and negotiated meaning.</div><div class="evidence">KEA-07</div></li>
+      </ul>
+      <div class="boundary">Reusable substrate is recognized here; it does not establish delivery of these broader capabilities.</div>
+    </section>
+  </div>
+  <section class="timeline" aria-label="Selected cumulative milestones">
+    <div class="kicker">Progress across solar quarters</div>
+    <div class="milestones">
+      <div><div class="date">JUL 2026</div><div class="milestone-title">Native version persistence</div></div>
+      <div><div class="date">SEP 2026</div><div class="milestone-title">Ownership &amp; native retraction</div></div>
+      <div><div class="date">DEC 10</div><div class="milestone-title">Resolution foundation</div></div>
+      <div><div class="date">DEC 14</div><div class="milestone-title">Atomic Commit &amp; lifecycle safety</div></div>
+    </div>
+  </section>
+  <footer class="method"><span>Qualitative capability groups · No overall completion percentage</span><a href="https://github.com/memetic-activation-platform/map-dev-docs/blob/9fe65733f82483172a871074516b9dd9cec1cd45/docs/core/architecture/evidence/2026-q4/kea-cumulative-delivery-baseline.md" target="_blank" rel="noopener noreferrer">Baseline &amp; evidence ↗</a></footer>
+  <details><summary>Scope &amp; evidence boundaries</summary><div class="notes">
+    <div>Implementation: map-holons main at d7bc24d2. Evidence review as of December 20, 2026; no fresh test run or production-deployment claim.</div>
+    <div>Normal staging/Commit still authors one predecessor. Multi-parent storage support is not merge authoring.</div>
+    <div>Ordinary saved-key lookup still selects active heads. LatestSettled consumer cutover remains pending.</div>
+    <div>Permitted graph-only relationship changes remain supported. Exact version identity alone does not establish reproducible releases.</div>
+    <div>Groups overlap in dependencies and are not an exhaustive obligation register or effort estimate.</div>
+  </div></details>
+</div>

@@ -1,0 +1,530 @@
+[
+  {
+    "title": "Runtime & Theme foundation",
+    "detail": "SDK, schema, selection and Theme tokens",
+    "scope": "Phase 0 \u00b7 PRs 1\u20134 + S1",
+    "units": [
+      {
+        "id": "1",
+        "title": "DAHN TypeScript MAP Adapter",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "S1",
+        "title": "First-Cut DAHN Visualizer Schema Definition",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "2",
+        "title": "Visualizer Implementation Runtime Resolution",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "3",
+        "title": "Rust DAHN Selector Boundary",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "4",
+        "title": "Theme Token Foundation",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      }
+    ],
+    "full": 5,
+    "partial": 0,
+    "outstanding": 0,
+    "total": 5,
+    "percent": 100.0
+  },
+  {
+    "title": "Canvas & initial inspection",
+    "detail": "Launcher, Canvas, Node, Values and affordances",
+    "scope": "Phase 1 \u00b7 Eight named slices",
+    "units": [
+      {
+        "id": "5",
+        "title": "Static Table Collection Visualizer",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "5.a-pre",
+        "title": "MAP Application Launcher Foundation",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "5.a",
+        "title": "DAHN Canvas Visualizer",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "5.b",
+        "title": "Basic Generic Holon Node Shell",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "5.b.1",
+        "title": "HolonSpace Home-Dancer Mount",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "5.c",
+        "title": "DAHN Launch Experience",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "6",
+        "title": "Properties Pane and Descriptor-Driven Value Presentation",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "9",
+        "title": "Descriptor-Driven Affordance Classification",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      }
+    ],
+    "full": 8,
+    "partial": 0,
+    "outstanding": 0,
+    "total": 8,
+    "percent": 100.0
+  },
+  {
+    "title": "Navigation & view context",
+    "detail": "Traversal, compression, recovery and exploration tabs",
+    "scope": "Phases 2\u20133A \u00b7 Restore gap retained",
+    "units": [
+      {
+        "id": "10",
+        "title": "Collection Tab Activation",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "11",
+        "title": "Collection Row Selection",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "12",
+        "title": "First Vertical Child",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "13",
+        "title": "Vertical Sibling Switching and Retained Vertical Alternatives",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "14",
+        "title": "First Singular Relationship Child",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "15",
+        "title": "Recursive Horizontal Navigation",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "16",
+        "title": "Vertical Compression",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "17",
+        "title": "Horizontal Compression",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "18",
+        "title": "Orthogonal Two-Axis Compression",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "18.a",
+        "title": "Surface View Transform and Recovery",
+        "status": "partial",
+        "basis": "Surface/view recovery delivered, but current Restore descendant presentation contradicts the accepted contract; conservative partial classification."
+      },
+      {
+        "id": "18.b",
+        "title": "Minimal Window Manager Context Host",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "18.c",
+        "title": "Bounded Focus and Maximize Requests",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "18.d",
+        "title": "Close Navigation Branch",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "18.e",
+        "title": "Re-root into a New Experiential Context",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      }
+    ],
+    "full": 13,
+    "partial": 1,
+    "outstanding": 0,
+    "total": 14,
+    "percent": 92.9
+  },
+  {
+    "title": "Collection refinement",
+    "detail": "Sorting delivered; column filtering outstanding",
+    "scope": "Phase 4 \u00b7 PRs 19\u201320",
+    "units": [
+      {
+        "id": "19",
+        "title": "Collection Sorting",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "20",
+        "title": "Collection Filtering",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      }
+    ],
+    "full": 1,
+    "partial": 0,
+    "outstanding": 1,
+    "total": 2,
+    "percent": 50.0
+  },
+  {
+    "title": "Ordering, inspection & choice",
+    "detail": "Choice sequence delivered; adaptive ordering outstanding",
+    "scope": "Phase 5 \u00b7 PRs 21\u201322 + 23.a\u201323.f",
+    "units": [
+      {
+        "id": "21",
+        "title": "Presentation Ordering from Rust",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "22",
+        "title": "Local Reordering and Adaptive Gesture Events",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "23.a",
+        "title": "Visualizer Icon and Read-Only Inspector",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "23.b",
+        "title": "Multi-Level Visualizer Inspection",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "23.c",
+        "title": "Authoritative Candidate Discovery and Choice Validation",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "23.d",
+        "title": "VisualizerUsage Selection and Initialization",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "23.e",
+        "title": "Visualizer Choice and Safe Occurrence Replacement",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      },
+      {
+        "id": "23.f",
+        "title": "Ancestry Explorer and Recursive Visualizer Choice",
+        "status": "full",
+        "basis": "Delivered baseline or later merged evidence; initial bounded slice only."
+      }
+    ],
+    "full": 6,
+    "partial": 0,
+    "outstanding": 2,
+    "total": 8,
+    "percent": 75.0
+  },
+  {
+    "title": "Editing & transactions",
+    "detail": "Integrated editors, Undo/Redo and create/clone/delete",
+    "scope": "Phases 6\u20139 \u00b7 PRs 24\u201339",
+    "units": [
+      {
+        "id": "24",
+        "title": "Edit Existing Holon: Scalar Properties",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "25",
+        "title": "Dancer Transaction Status and Action State",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "26",
+        "title": "Meaningful Undo Boundaries",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "27",
+        "title": "Space Navigator Undo",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "28",
+        "title": "Space Navigator Redo",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "29",
+        "title": "Space Navigator Transaction Commit",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "30",
+        "title": "Edit Multiple Existing Holons in One Transaction",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "31",
+        "title": "Commit Multiple Updated Holons",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "32",
+        "title": "Multiple Occurrences of One Staged Holon",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "33",
+        "title": "Clone Holon",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "34",
+        "title": "Create Instance from Concrete Type",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "35",
+        "title": "Stage Delete",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "36",
+        "title": "Editable Value Arrays",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "37",
+        "title": "Generic Relationship Target Selection",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "38",
+        "title": "Editable Multi-Valued Relationships",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "39",
+        "title": "Editable Single-Valued Relationships",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      }
+    ],
+    "full": 0,
+    "partial": 0,
+    "outstanding": 16,
+    "total": 16,
+    "percent": 0.0
+  },
+  {
+    "title": "Dance presentation & loading",
+    "detail": "LoadHolons + result inspection delivered; generalization partial",
+    "scope": "Phase 10 \u00b7 PRs 40\u201343 + delivered PR 40.a replacement workflow",
+    "units": [
+      {
+        "id": "40",
+        "title": "Effective Dance Actions",
+        "status": "partial",
+        "basis": "Audited 2026-12-21: effective metadata and generic selected ActionBar exist; canonical LoadHolons invocation works. Node activation explicitly checks LoadHolons.DanceType; generic activation and permission/role-filtered availability are not established.",
+        "audit": "dance-presentation-audit.md"
+      },
+      {
+        "id": "41",
+        "title": "Single-Holon Dance Results",
+        "status": "partial",
+        "basis": "Audited 2026-12-21: actual loader response uses ordinary Node selection and a rooted Path Inspector. Generic pre-execution response-shape dispatch, rightward result insertion on the invoking path and Dance-result provenance remain.",
+        "audit": "dance-presentation-audit.md"
+      },
+      {
+        "id": "42",
+        "title": "Collection Dance Results",
+        "status": "partial",
+        "basis": "Audited 2026-12-21: shared selected Collection Visualizers, typed rows, sorting and source-binding inspection work. Column filtering and complete generic Dance-result dispatch/provenance remain. Helper origin metadata is credited as implemented.",
+        "audit": "dance-presentation-audit.md"
+      },
+      {
+        "id": "43",
+        "title": "Scalar and No-Result Dances",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence.",
+        "audit": "Not re-audited"
+      },
+      {
+        "id": "40.a-replacement",
+        "title": "Load Holons action, result inspection and legacy workflow replacement",
+        "status": "full",
+        "basis": "Audited 2026-12-21: delivered canonical LoadHolons workflow, ordinary response Node and result/member inspection. PRs #791/#796. Counted once, without also counting internal DL units.",
+        "audit": "dance-presentation-audit.md"
+      }
+    ],
+    "audit": "dance-presentation-audit.md",
+    "full": 1,
+    "partial": 3,
+    "outstanding": 1,
+    "total": 5,
+    "percent": 20.0
+  },
+  {
+    "title": "Action preferences & Commons",
+    "detail": "Personal Visualizer preference exists; wider scope remains",
+    "scope": "Phases 11\u201312 \u00b7 PRs 44\u201350",
+    "units": [
+      {
+        "id": "44",
+        "title": "Reorder Node Actions",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "45",
+        "title": "Space Navigator Action Personalization",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "46",
+        "title": "Accessible Visualizer Commons Discovery",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "47",
+        "title": "Semantic Applicability over Discovered Visualizers",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "48",
+        "title": "Personal Visualizer Preference",
+        "status": "full",
+        "basis": "Personal preference persistence and Rust selection delivered through #880. Federated Commons prerequisites remain separate."
+      },
+      {
+        "id": "49",
+        "title": "Initial Collective Salience",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "50",
+        "title": "Explore/Exploit Selection Controls",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      }
+    ],
+    "full": 1,
+    "partial": 0,
+    "outstanding": 6,
+    "total": 7,
+    "percent": 14.3
+  },
+  {
+    "title": "Transaction-aware hardening",
+    "detail": "Staged/deleted indicators, safe closing and abandon",
+    "scope": "Phase 13 \u00b7 PRs 51\u201354",
+    "units": [
+      {
+        "id": "51",
+        "title": "Staged-State Indicators Through Compression",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "52",
+        "title": "Transaction-Aware Branch Closing Hardening",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "53",
+        "title": "Transaction Abandon/Revert",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      },
+      {
+        "id": "54",
+        "title": "Deleted Holon Presentation",
+        "status": "outstanding",
+        "basis": "No full-slice completion established in the closeout evidence."
+      }
+    ],
+    "full": 0,
+    "partial": 0,
+    "outstanding": 4,
+    "total": 4,
+    "percent": 0.0
+  }
+]

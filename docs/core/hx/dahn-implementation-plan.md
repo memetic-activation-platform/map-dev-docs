@@ -1,20 +1,96 @@
-# DAHN Foundation Implementation Roadmap v1.12
+# DAHN Foundation Implementation Roadmap v1.13
 
 ## Purpose and delivery authority
 
-This roadmap identifies reusable DAHN capabilities and their delivery homes.
-The [Space Navigator integrated plan](../space-navigator/space-navigator-impl-plan.md)
-is the single PR sequence for the initial experience, including shared foundation
-work. Each slice there identifies its owners, design authority, dependencies,
-and recorded status. This roadmap does not create a parallel milestone schedule.
+This roadmap identifies reusable DAHN capabilities, their delivery history and
+current investment direction. The [Space Navigator integrated plan](../space-navigator/space-navigator-impl-plan.md)
+retains the PR sequence and acceptance criteria for the initial experience and
+its shared foundation work. Those delivery homes remain useful for traceability;
+they are not a commitment to complete that experience or a parallel Q1 schedule.
 
-The recorded baseline is delivery through Phase 3, confirmed by the project owner
-on 2026-09-28; Phase 3A (18.a–18.e) and subsequent work remain planned in that
-record. Documentation reconciliation is not a fresh implementation-status audit. The
-bounded October 30 checkpoint record below adds implementation and live-profile
-evidence without changing unrelated roadmap delivery status.
-Existing Dev Points are historical estimates, not actuals or revised commitments.
-The former speculative week ranges are archived, not carried into this roadmap.
+The [December 21, 2026 closeout](#q4-2026-closeout-and-q1-2027-direction) governs
+current priorities. The through-Phase-3 baseline confirmed on September 28 and
+the dated October/November checkpoints below are historical records. Their
+original planned statuses, open-work descriptions and performance observations
+are retained within their stated scope rather than treated as the current Q1
+work queue. Existing Dev Points are historical estimates, not actuals or revised
+commitments. The former speculative week ranges remain archived.
+
+## Q4 2026 closeout and Q1 2027 direction
+
+### Q4 closeout: foundation delivered, current Navigator investment paused
+
+The project owner closed out the Q4 DAHN development focus on **December 21,
+2026** and paused investment in the **current Space Navigator**. It served as a
+useful DAHN exploration vehicle and helped establish the reusable foundation.
+Its complex use of real estate has not shown enough promise to justify continued
+investment in that experience. Preserve the implementation, delivery evidence
+and lessons learned.
+
+The foundation includes semantic Visualizer selection and runtime realization,
+Theme/token support, reusable collection and item inspection, navigation/context
+mechanisms, personal Visualizer choice, and LoadHolons with result inspection.
+These are delivered capabilities within a broader, incomplete implementation
+plan; they do not establish completion of every planned DAHN contract or the
+Navigator editing and transaction experience.
+
+The December 21 criterion-level closeout retains **323 authored acceptance
+bullets: 319 active and 4 superseded by later design**, with **218 met, 56 partial
+and 45 unmet**. Completed criteria within partial slices receive credit; partial
+criteria receive no fractional point. Compound bullets remain intact. The four
+superseded discovery/readiness and default-Usage bullets are excluded under the
+later selection/realization and sparse-personal-state decisions. No overall
+completion percentage or effort estimate is inferred from this inventory.
+
+The [Q4 closeout page](dahn-q4-2026-closeout.md) presents the dashboard and
+foundation/Arcos infographic. The [criterion assessment](evidence/2026-q4/component-completion-assessment.md),
+[design reconciliation](evidence/2026-q4/design-reconciliation.md),
+[verification results](evidence/2026-q4/verification-gap-resolution.md) and their
+supporting assets are archived in this repository under `docs/core/hx/evidence/2026-q4/`.
+The inventory is a bounded historical-plan assessment, not an exhaustive acceptance
+register for the later DAHN target. Its verification limits remain attached to
+the evidence; recording this closeout is not a new runtime acceptance run.
+
+### Q1 2027: Arcos on MAP pilot
+
+Start the **Arcos on MAP pilot**. The project owner's preferred experience uses
+Arcos's collection visualizers with item views / Holon Inspectors presented as a
+**side-peek**. Begin with that pilot and learn from actual use. Pilot experience
+will shape harvesting and adapting useful Arcos visualizers into DAHN Visualizers
+and further development of the shared DAHN foundation. This direction does not
+claim a delivered Arcos integration or prescribe a complete pilot architecture.
+
+### Infrastructure work follows pilot evidence
+
+Address MAP infrastructure gaps or bugs when pilot evidence shows they hamper
+Arcos adoption. Early Q1 infrastructure work may be warranted on that basis;
+do not pursue speculative fixes or make the historical Navigator backlog a
+prerequisite program for starting the pilot.
+
+For an encountered shortfall, record the attempted Arcos workflow, expected and
+observed behavior, and a reproducible case. Establish whether the cause belongs
+to shared MAP infrastructure, the pilot integration or the paused Navigator,
+then scope the work needed to support the pilot. The closeout audit has not
+established any listed historical gap as an Arcos blocker. This update schedules
+no standalone infrastructure work in advance of that evidence.
+
+### Disposition of remaining work and design contracts
+
+Unfinished capabilities and known bugs remain documented findings. Pausing
+investment does not mark them delivered, supersede their technical acceptance
+criteria, remove them from the audit denominator, or turn them into Q1 commitments.
+For example, property-array tab activation, explicit empty-collection inspection
+and remembered-local-mode Restore remain partial in the current Navigator.
+No prerequisite fix for the Arcos side-peek direction is established by those
+findings alone.
+
+The capability maps, retained backlog, issue ownership and integration checks
+below remain traceability and correctness records. Their descriptions of
+remaining work do not override this pilot-driven investment decision. Existing
+design specifications continue to govern any relevant implementation that is
+undertaken; deferral does not relax authorization, semantic ownership or runtime
+safety contracts. Preserve delivered shared infrastructure without extending the
+current Navigator merely to finish its original plan.
 
 ## Design authorities
 
@@ -837,8 +913,9 @@ exact-request bindings did not establish Slot Usage-first selection. The October
 revision coalescing. Live gesture/coalescing behavior remains a review gate
 separate from the startup and Theme-switch observations recorded above.
 
-The immediate priority is usable application responsiveness during routine
-verification, including npm start checks. Bulk agent/context indexing,
+At this historical checkpoint, the immediate priority was usable application
+responsiveness during routine verification, including npm start checks. Bulk
+agent/context indexing,
 service-prepared defaults, and preparing shared bindings before any agent
 session remain follow-up work. Agent-initiated experience-design sessions belong
 to PR 23.e / DevDocs #68, including their unresolved synchronous-versus-asynchronous
@@ -912,6 +989,10 @@ and distinguish guest-only timing, persistence latency, and selection work.
 
 ## Concrete experience delivery map
 
+These are the historical delivery homes for the initial experience. Current
+Space Navigator development is paused under the Q4 closeout above; the table
+does not schedule these slices for Q1 or require the pilot to inherit its layout.
+
 | Concrete owner | Integrated delivery home |
 | --- | --- |
 | Holon Inspector | 5.b, 6, 9–10; child participation in 12–18.c; editing/action presentation in 24, 26, 30, 32–45, 51, 54 |
@@ -979,6 +1060,11 @@ representation, not as a prerequisite for finishing the documentation refactor.
 
 ## Change log
 
+v1.13 records the December 21, 2026 Q4 closeout, pauses investment in the current
+Space Navigator, and makes the Q1 Arcos on MAP pilot the source of evidence for
+further infrastructure work. Historical delivery findings, design contracts and
+estimates remain intact; no speculative Q1 implementation program is added.
+
 v1.3 replaces competing historical phases with capability ownership, one integrated
 PR sequence, explicit source disposition, and a retained unscheduled backlog.
 
@@ -991,11 +1077,13 @@ illustrative; current design and code grounding determine exact placement.
 
 ### 67. Space Navigator as an Architectural Proof
 
-The Space Navigator should prove the DAHN architecture through a constrained initial implementation.
+Space Navigator served as the initial DAHN exploration and architectural proof
+vehicle. Investment in that experience is paused under the Q4 closeout. Retain
+its reusable foundation and apply the relevant boundary checks to pilot-driven
+work without requiring further development of its real-estate model.
 
-The first implementation does not need the complete future ecosystem.
-
-It should, however, preserve the intended boundaries around:
+The original proof did not require the complete future ecosystem. Its intended
+boundaries remain useful when assessing shared infrastructure:
 
 - Rust-side visualizer selection;
 - Visualizer Holon and implementation-reference runtime resolution;

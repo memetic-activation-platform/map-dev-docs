@@ -1,19 +1,94 @@
 # Holon Evolution Implementation Plan
 
-**Status:** Planned; no implementation or verification delivery is claimed.
+**Status:** Partially delivered — cumulative assessment as of December 20, 2026.
 **Authority:** [Holon Evolution Design Specification](holon-evolution-design-spec.md).
+**Implementation evidence:** map-holons `d7bc24d2c34fe4ce39b565b5405275ed5895d0d7`.
+**Closeout:** [DevDocs #135](https://github.com/memetic-activation-platform/map-dev-docs/issues/135).
+
+## Cumulative delivery — December solstice 2026
+
+This plan delivers **KEA-01, independent Holon Evolution**, within the broader
+[Knowledge Evolution Architecture](knowledge-evolution-architecture.md#17-subordinate-design-specifications).
+The explicit unaffiliated resolution foundation is delivered; ordinary relationship,
+query and saved-key integration and the coordinated hybrid cutover remain incomplete.
+This assessment recognizes cumulative progress, including delivery before Q4.
+
+The target design is unchanged. In particular, the existing LatestSettled/retraction
+contract and the acceptance scenarios below remain the closeout baseline. Broader
+EU configuration materialization, artifact composition, merge authoring, release,
+compatibility, adoption and mapping capabilities are not claimed complete by this plan.
+
+### Delivered foundation and shared prerequisites
+
+| Delivery | Cumulative result | Evidence |
+| --- | --- | --- |
+| Version identity, exact reads and native lineage persistence | Native root/version metadata, root-addressed versions, exact/batch reads and branching substrate | [PR #611](https://github.com/evomimic/map-holons/pull/611), merged July 31 |
+| Home Space ownership and historical retraction | Space-scoped ownership/discovery, native Delete and retained exact history | [PR #687](https://github.com/evomimic/map-holons/pull/687), merged September 6 |
+| IE1/IE2 explicit independent resolution | LatestSettled, standalone LineageReference, affiliation boundary, independent registry, freshness, guarded explicit-service transport and targeted invalidation | [#896 / PR #904](https://github.com/evomimic/map-holons/pull/904), merged December 10 |
+| Commit persistence fact reuse | Shared write context, publication/root/descriptor fact reuse and recorded matched-workload measurements | [#892 / PR #905](https://github.com/evomimic/map-holons/pull/905), merged December 10 |
+| Atomic Commit and lifecycle/removal safety | Verified rollback and retained host-work resubmission, OutcomeUnknown fencing, lifecycle/governor/fixed-membership safeguards, exact removal preparation, stable keyless Space, loading_space and minimal SpaceProfile substrate | [#834 / PR #910](https://github.com/evomimic/map-holons/pull/910), merged December 14 |
+
+IE1/IE2 delivery is scoped to the supported unaffiliated native/client implementation.
+The generic affiliation/configuration boundary does not establish persisted EU
+schema/configuration materialization. Explicit resolver support does not establish
+automatic lineage-aware ordinary navigation. Supporting deliveries are recognized
+here without counting them again as additional IE increments.
+
+### Closeout dashboard, infographics and verification
+
+- [KEA implementation dashboard](evidence/2026-q4/kea-implementation-dashboard.md)
+  ([PNG](evidence/2026-q4/kea-implementation-dashboard.png),
+  [SVG](evidence/2026-q4/kea-implementation-dashboard.svg)) places the quantified
+  Holon Evolution track within the wider KEA implementation landscape.
+- [Holon Evolution delivery dashboard and count basis](evidence/2026-q4/holon-evolution-delivery-dashboard.md)
+  records **IE1/IE2 delivered and IE3–IE5 partial: 2 of 5 named increments complete
+  (40.0%)**. Units are equally counted, not effort-weighted; partial delivery earns
+  no completion credit. Selected #834/#892 prerequisites are a separate inventory.
+  This is not an overall KEA completion percentage.
+- [Part 1 — holon foundations and lineage-resolution infographic](evidence/2026-q4/holon-foundations-and-resolution.md)
+  ([PNG](evidence/2026-q4/holon-foundations-and-resolution-final.png)) explains
+  staging, Commit, declared/definitional/inverse relationships, binding
+  and the existing linear/branched/reconciliation selection examples.
+- [Part 2 — EU release versions, exact manifests and explicit adoption](evidence/2026-q4/kea-part-2-release-manifests.md)
+  ([PNG](evidence/2026-q4/kea-part-2-release-manifests.png)) shows Rx = A3/B7/C2
+  and Ry = A5/B8/D1, and consumers explicitly adopting Ry into new dependent versions.
+- [Part 3 — reconciliation, compatibility analysis and release](evidence/2026-q4/kea-part-3-release-manifest.md)
+  ([PNG](evidence/2026-q4/kea-part-3-release-manifest.png)) uses the same manifests
+  to explain planned KEA-03–05 workflows and their delivered supporting primitives.
+  These concept graphics complement the delivery dashboard; they do not establish
+  delivered EU release/adoption workflows. Part 3's example was aligned on December 21;
+  the delivery assessment remains December 20.
+- [Cumulative evidence baseline](evidence/2026-q4/kea-cumulative-delivery-baseline.md)
+  and the [archive index](evidence/2026-q4/README.md) preserve scope, source revisions,
+  visual assets and reproduction inputs.
+
+![KEA implementation delivery dashboard](evidence/2026-q4/kea-implementation-dashboard.png)
+
+Verification is recorded, not newly executed for this closeout. The
+[lineage-resolution evidence](https://github.com/evomimic/map-holons/blob/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7/docs/testing/lineage-resolution-foundation.md)
+and PR #904 record unit/boundary/client/runtime tests, native settlement/retraction
+and transport checks, final-head CI and measured carrier limits. PR #905 records
+fact-reuse tests and matched performance captures; PR #910 records full checks and
+targeted atomic-abort, bootstrap, lifecycle and removal coverage. These results do
+not establish unexecuted IE3–IE5 integration coverage or production deployment.
+
+Detailed requirements and historical source audits below remain useful acceptance
+material. The dated ledger and increment statuses distinguish delivered foundations
+from remaining integration; old audit descriptions are not a new claim that merged
+foundation work is still absent.
 
 ## DAHN reconciliation status
 
 The [DAHN binding table](../hx/dahn-design-spec.md#dahn-target-binding-contract), root-addressed
 inverse discovery, automatic saved Lineage-forward traversal, successful-None defaults and existing
 open-experience behavior are accepted. Reconcile implementation against those contracts rather than
-reopening their allocation. #834 supplies the safety/lifecycle/profile foundation and converts
-ChosenByVisualizerPreference and PreferredByVisualizerPreference to Version binding, with generated
-artifacts and exact-inverse regression coverage. #897 consumes those conversions and owns the
+reopening their allocation. #834/PR #910 delivered the safety/lifecycle/profile foundation and
+converted ChosenByVisualizerPreference and PreferredByVisualizerPreference to Version binding,
+with generated artifacts and exact-inverse regression coverage. #897 consumes those conversions and owns the
 remaining DAHN declaration/materialization changes; #898/DAHN consumers own integrated navigation
 activation. Preserve support scans for remaining current mutable Lineage-bound inverses.
-This plan does not claim implementation delivery or authorize PR merge.
+The cumulative ledger above records delivered scope; DAHN/hybrid navigation activation remains
+with #897/#898 and its owning consumers.
 
 ## Approved hybrid binding
 
@@ -290,13 +365,58 @@ all target cardinalities are already enforced. Staged retraction remains separat
 
 ## Delivery increments
 
-| Increment | Scope and gates |
-| --- | --- |
-| IE1 | Standalone LatestSettled resolver, root-only immutable affiliation and basic independent registry. Verify native evidence, error/absence distinction, first-publication affiliation including absence, invalidation and concurrent publication safety. |
-| IE2 | Standalone LineageReference over existing identity types and Space handles: derive from an exact reference, read authoritative root affiliation and explicitly resolve to an optional pinned exact reference. Preserve exact forward reads. No HolonReference variant or mandatory LineageCollection. |
-| IE3 | Integrate compact SmartLink metadata and hybrid inverse projection: resolve fixed Lineage-bound memberships; select-then-intersect Version-bound exact occurrences. Enforce cutover metadata agreement, preserve raw evidence and Extends provenance, and return correctly selected collections; general cardinality enforcement is Capability 4. |
-| IE4 | Bulk/query and host/guest integration with existing freshness. Reuse root-bound Owns membership and additional historical key rows, deduplicate logical memberships, include keyless roots, and apply selected-version saved-key matching. Verify guest registry reuse and cold/warm costs; persistence remains deferred. |
-| IE5 | Reconcile canonical/generated/package declarations and consumers to approved hybrid bindings. Keep mutable/structural inverses exact, including VariantOf. Activate descriptor constraints, compact tags and runtime navigation together; preserve historical interpretation. |
+| Increment | Cumulative status — December 20, 2026 | Scope and gates |
+| --- | --- | --- |
+| IE1 | Delivered — #896 / PR #904; supported unaffiliated scope | Standalone LatestSettled resolver, root-only immutable affiliation and basic independent registry. Verify native evidence, error/absence distinction, first-publication affiliation including absence, invalidation and concurrent publication safety. |
+| IE2 | Delivered — #896 / PR #904; explicit lineage capability | Standalone LineageReference over existing identity types and Space handles: derive from an exact reference, read authoritative root affiliation and explicitly resolve to an optional pinned exact reference. Preserve exact forward reads. No HolonReference variant or mandatory LineageCollection. |
+| IE3 | Partial — remaining preparation #897 and adapter/activation #898 | Integrate compact SmartLink metadata and hybrid inverse projection: resolve fixed Lineage-bound memberships; select-then-intersect Version-bound exact occurrences. Enforce cutover metadata agreement, preserve raw evidence and Extends provenance, and return correctly selected collections; general cardinality enforcement is Capability 4. |
+| IE4 | Partial — explicit transport delivered; ordinary consumers/cache integration #898 | Bulk/query and host/guest integration with existing freshness. Reuse root-bound Owns membership and additional historical key rows, deduplicate logical memberships, include keyless roots, and apply selected-version saved-key matching. Verify guest registry reuse and cold/warm costs; persistence remains deferred. |
+| IE5 | Partial — lifecycle/declaration substrate delivered; coordinated cutover #897/#898 | Reconcile canonical/generated/package declarations and consumers to approved hybrid bindings. Keep mutable/structural inverses exact, including VariantOf. Activate descriptor constraints, compact tags and runtime navigation together; preserve historical interpretation. |
+
+### Remaining IE3–IE5 work
+
+**#897 — activation-ready persistence, metadata and declarations (IE3/IE5).**
+Complete the compact SmartLink direction, own/paired binding and target-root
+metadata; descriptor/PVL/storage agreement and replay checks; eligible fixed
+Lineage-inverse normalization; exact mutable/structural pairing; root-bound ownership
+membership and historical-key treatment; and matching canonical/generated/package
+artifacts. Extend the delivered #892 publication/root/descriptor/write-context facts
+rather than introducing competing caches. Carry the required affected physical
+bucket evidence to the #898 boundary/cache integration. #834 safety is delivered,
+but its existence does not complete this coordinated metadata/schema cutover.
+
+**#898 — effective reads and consumers (IE3/IE4).** Integrate combined exact/root
+retrieval, automatic saved Lineage-forward resolution, fixed-root inverse projection
+and Version-inverse select-then-intersect through the shared resolver. Add the
+stored/resolved read split and migrate cloning, topology, descriptor/Schema/history,
+persistence and prospective-input callers to the appropriate evidence. Complete
+staged saved-target resolution and binding-aware mutation/import matching without
+rewriting authored anchors. Replace ordinary saved-key active-head matching with
+historical discovery, deduplicated lineage resolution, selected-record actual-key
+matching and typed uniqueness; cover ordinary query/extent and bulk consumers.
+
+**#898 — cache, transport and coordinated activation (IE4/IE5).** Cache stored
+membership separately from per-read selection; integrate targeted physical-bucket
+invalidation and stale-fetch fencing, including missing/uncertain effect fallbacks.
+Extend #904's guarded, non-rejuvenating registry transport to actual consuming
+requests while preserving owner/context isolation and pinned results. Activate
+matching schema, compact tags and readers together in rebuilt development/test
+Spaces, and record integrated correctness plus cold/warm and carrier-cost evidence.
+Do not claim explicit resolver transport alone completes these consuming paths.
+
+**Acceptance and external boundaries.** Reuse the detailed matrices below and
+[#897](https://github.com/evomimic/map-holons/issues/897) /
+[#898](https://github.com/evomimic/map-holons/issues/898), both open at closeout.
+Record actual matching revisions and end-to-end results before completion. Retain
+the existing Reference/Collection surfaces, stored history, exact governors,
+occurrence identity, freshness and atomic-Commit safeguards. Capability 4 remains
+the exclusive owner of general prospective relationship/cardinality enforcement;
+#898 supplies its internal evidence handoff and read-level tests. Production
+SpaceProfile creation/replacement/revival retains the effective-navigation plus
+Capability 4 gate. RC2/RC3 and Welcome/Open retain their own scope and dependencies.
+Merge authoring, EU configuration materialization, staged-retraction activation and
+unknown-outcome recovery are not added to this plan's delivery claims.
+
 
 The earlier Issue 885 comparison notes in descriptor, storage, query and validation plans are
 superseded as design authority by this plan and its design spec. Existing issue bodies and
@@ -315,7 +435,8 @@ Keep minimal SpaceProfile in #834 rather than a separate issue: it completes the
 foundation without adding a custom profile service. Provisioning remains valid without a profile.
 Coordinate activation with #870 so consumer naming cannot attempt a forbidden Space successor.
 The [revised #834 issue body](../transactions/issues/834-stable-space-and-relationship-safety-draft.md)
-records the agreed implementation boundary; publishing it does not merge PR #101 or activate runtime changes. Reuse required DisplayName.PropertyType and Description.PropertyType on an optional profile;
+records the agreed implementation boundary. DevDocs PR #101 is merged, and #834 was delivered
+through map-holons PR #910; hybrid navigation activation remains separate. Reuse required DisplayName.PropertyType and Description.PropertyType on an optional profile;
 no new Name descriptor or requiredness override. SpaceProfile selects Canonical.NoneRule and
 has no Key. Verify keyless creation and descriptive succession. Agent-scoped membership naming
 and Agreement public names remain separate design work, not an additional #834 deliverable.
@@ -357,8 +478,9 @@ and [one-candidate rule](../transactions/transactions-design-spec.md#one-staged-
 through existing descriptor preparation/staging/Commit validation. Keep local property defaults
 and named ancestry aggregation separate; no general kernel inheritance change. Verify parent
 restriction cannot be relaxed, initial empty membership locks at successful publication, rollback
-preserves pre-attempt saved facts and retyping cannot choose a weaker contract. These are implementation gaps, not claims
-that the audited baseline already enforces them.
+preserves pre-attempt saved facts and retyping cannot choose a weaker contract. #834/PR #910
+delivered these lifecycle safeguards. #897/#898 must consume and regression-test them during
+the hybrid cutover; broader prospective cardinality remains with Capability 4.
 
 ## Evidence and interface audit
 
@@ -370,10 +492,13 @@ evidence is unavailable through current interfaces, identify the minimal extensi
 introducing a new storage model.
 
 Space ownership, a dedicated long-lived registry transaction, separation from the Session
-registry and reuse of multi-owner transport are settled. Concrete eviction, synchronization,
-serialization details and freshness metadata remain integration work. The implementation baseline was inspected at map-holons `104ec3f`; verify it against the implementation
-checkout before coding. Resolution-before-key-matching is the approved ordinary saved-key
-lookup contract; the baseline still uses active-head filtering and requires a coordinated change.
+registry, freshness/revision guards and explicit resolver-service transport were delivered by
+#896/PR #904. Broader consuming-request coverage, membership-cache integration and coordinated
+activation remain #898 work; registry persistence and eviction are not claimed delivered.
+The historical source audit used map-holons `104ec3f`; the closeout above was checked at
+`d7bc24d2c34fe4ce39b565b5405275ed5895d0d7`. Recheck current affected paths before implementation.
+Resolution-before-key-matching remains the approved ordinary saved-key lookup contract;
+the closeout implementation still uses active-head filtering and requires the #898 cutover.
 
 ### Merge authoring boundary
 
@@ -477,8 +602,9 @@ references, and relationship-cache refresh coordination.
 ## Commit persistence fact reuse: #892 → #897
 
 Keep [#892](https://github.com/evomimic/map-holons/issues/892) separate as a bounded,
-measurable optimization unit. It lands before [#897](https://github.com/evomimic/map-holons/issues/897)
-changes overlapping Pass 2 preparation paths; independent schema/codec preparation can proceed.
+measurable optimization unit. It was delivered by [PR #905](https://github.com/evomimic/map-holons/pull/905)
+before #897's remaining overlapping Pass 2 preparation changes; independent schema/codec
+preparation can proceed.
 Retained hybrid binding preserves all three optimizations, so #892 is not superseded or folded
 into the metadata cutover. This sequencing does not make #834 depend on #897.
 
@@ -647,9 +773,10 @@ Exercise LoadHolons' built-in Commit, descriptor Session reset, domain completio
 Space teardown. Verify an obsolete guest return cannot restore A after invalidation. This is
 verification of existing transport/coherence integration, not a new transaction protocol.
 
-Record actual code revisions, executed checks, and environment limitations as delivery occurs.
-This plan does not claim changes to existing GitHub issues, successful benchmarks, or
-implemented navigation integration.
+Record actual code revisions, executed checks, and environment limitations as remaining
+integration is delivered. The cumulative ledger records #904/#905/#910 verification and #905's
+bounded benchmark evidence; it does not claim these remaining navigation-integration checks
+have run or that their owning issues are complete.
 ## Cardinality timing and retained retry clarification — 2026-12-01
 
 Ordinary effective inverse get_related_holons retains raw exact candidates internally, derives

@@ -1,53 +1,59 @@
 # Commit Validation Implementation Plan
 
-This plan proposes the PRs needed to complete the shared validation infrastructure and Always On
+This plan tracks delivery of the shared validation infrastructure and Always On
 Commit guards described by the
 [Commit Validation Design Specification](commit-validation-design-spec.md). It references the
 specification for runtime contracts rather than restating them.
 
 The [delivery closeout record](commit-validation-closeout.md) owns baseline evidence and history.
 The [obligation status register](validation-obligation-status.md) tracks the complete obligation
-inventory, current enforcement and delivery evidence, including delivered obligations. The bundles
-below are candidates; owners and implementation issues are not yet assigned.
+inventory, current enforcement and delivery evidence.
 
 ## 1. Scope and sequence
 
-Complete the validation infrastructure and shared Always On guards in five incremental PRs.
+**F1 was delivered on December 24, 2026** in [PR #920](https://github.com/evomimic/map-holons/pull/920)
+for [#916](https://github.com/evomimic/map-holons/issues/916). F4 → F2 → F3 remain (18 Planned Dev Points).
+
+**Completing this plan does not establish readiness for long-running production lineages.**
+The release plan must [choose the initial Enabled set](validation-obligation-status.md#7-long-running-persistent-space-readiness)
+before establishing those lineages because they retain their exact governing descriptors.
+
 Each PR preserves existing enforced behavior and includes evidence for the public paths it
 changes. The historical starting gap is recorded in the
 [closeout algorithm inventory](commit-validation-closeout.md#appendix-b-algorithm-support-at-the-baseline),
 whose superseded proposal rows are annotated inline. Current scope and mechanisms are defined
 by the bundles below and the design spec, rather than the retired proposals.
 
-| Candidate PR | Enhancement | Dependency | Planned Dev Points |
+| Foundation PR | Enhancement | Dependency | Planned Dev Points |
 | --- | --- | --- | --- |
-| F1 | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
+| [F1 (delivered)](validation-obligation-status.md#8-always-on-routing-evidence-f1) | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
 | F4 | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
 | F2 | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
 | F3 | Complete relationship subject and obligation discovery using that activation model | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
-| F5 | Preflight the complete node/SmartLink publication workset against PVL | Existing publication workset and atomic persistence boundary; independent of F2/F3 | 3 |
 
-**Total: 24 Planned Dev Points.** F1–F3 retain their candidate identifiers and estimates;
-F4 and F5 make previously implicit or separately tracked work explicit. The table follows
+**Total: 21 Planned Dev Points.** F1–F3 retain their candidate identifiers and estimates;
+F4 makes previously implicit work explicit. The table follows
 execution dependencies rather than identifier order. F4 is the additional implementation work
-created by narrowing DS-CONTRACT-003 and DS-CONFORM-002. F5 closes an existing gap now explicitly
-classified as an Always On publication guard; classification alone does not deliver it.
+created by narrowing DS-CONTRACT-003 and DS-CONFORM-002. The December 24, 2026
+[F5 disposition](#25-f5-whole-workset-pvl-preflight) removes whole-workset PVL preflight from
+foundation completion; mandatory per-operation PVL and atomic abort remain in force.
 
 These estimates use the Planned rubric and assume reuse of existing descriptor, occurrence,
 reference and PVL machinery. F1 remains 3 because descriptor/conformance restructuring is scoped
 separately in F4. F4 is 5 for coordinated kernel-product, consumer and diagnostic changes; F2 is
 5 for persistent schema migration, exact-version activation, preparation and dispatch. F3 remains
-8 for uncertainty around inverse endpoints, empty collections and removal evidence. F5 is 3 if
-persistence can expose a complete prepared workset to existing pure PVL checks before writes.
+8 for uncertainty around inverse endpoints, empty collections and removal evidence.
 Re-estimate when implementation issues are grounded, if F4 needs new descriptor products or
-consumer APIs, or if F5 requires a new publication planner. Split F3 if existing interfaces cannot
+consumer APIs. Split F3 if existing interfaces cannot
 supply its discovery facts. No delivered actuals or historical baseline statuses are changed.
 
 PR boundaries may be refined when grounded against current code. Keep each independently
 reviewable and preserve baseline enforcement at every merge; no PR depends on delivering the
 remaining obligation evaluators.
 
-## 2. Candidate PRs
+<a id="2-candidate-prs"></a>
+
+## 2. Foundation PRs
 
 <a id="21-f1-unconditional-foundation-checks"></a>
 
@@ -171,31 +177,51 @@ DS-CONTRACT-003 or DS-CONFORM-002.
 
 ### 2.5 F5: Whole-workset PVL preflight
 
-**Change:** expose the exact proposed node and SmartLink publication workset to the existing pure
-PVL rules before the first write. Preserve the prepared write inputs through publication so the
-preflight and writer assess the same workset, including derived local relationship effects.
-Keep storage/Integrity defenses and atomic failure behavior. Report publication-integrity refusal
-through the existing PVL boundary rather than a new semantic DS-* finding. No PVL rule redesign,
-remote inverse publication or new mutation capability is included.
+**Withdrawn from foundation completion on December 24, 2026.** The
+[#921 architectural review](https://github.com/evomimic/map-holons/issues/921#issuecomment-8034340889)
+and [follow-up disposition](https://github.com/evomimic/map-holons/issues/921#issuecomment-8039404281)
+retain whole-workset node and SmartLink preflight only as a potential performance optimization.
+The former 3-point candidate is excluded from the active total above; no implementation is
+claimed by this disposition.
+
+Existing coordinator PVL checks before each individual write, independent Integrity validation,
+structured publication errors and atomic abort/corrected-retry behavior remain required. A failed
+Commit leaves no persisted prefix; provisional scratch-space write attempts do not establish
+partial publication. Preserve the distinction between confirmed rollback and unknown outcomes.
 
 **Design authority:** [persistence boundary](commit-validation-design-spec.md#84-relationship-persistence-and-concurrency)
 and [PVL rules and limits](pvl-design-spec.md).
 
-**Evidence:** an invalid node or SmartLink anywhere in the prepared workset refuses before any
-write, including when all Switchable obligations are Disabled. Valid worksets still publish
-atomically; existing storage defenses remain. Verify that derived links are included and that
-publication cannot add unchecked writes after preflight.
+**Reconsideration:** measure representative failed-Commit latency, avoided host calls and peak
+WASM memory before proposing whole-workset preparation. Any future optimization must preserve
+the existing per-operation checks, exact write inputs and atomic outcomes without materially
+regressing successful Commits. Zero attempted writes is not a foundation completion criterion.
 
 ## 3. Feature-driven enforcement
 
 Obligation-specific evaluators, specialized context and activation belong in the feature plans
 that need them. This plan defines no validation-track PR sequence for those obligations. The
 [status register](validation-obligation-status.md) provides the shared progress checklist and links
-to retained acceptance and consuming deliveries. F5 explicitly owns whole-workset PVL preflight.
+to retained acceptance and consuming deliveries. Whole-workset PVL preflight remains optional
+under the [F5 disposition](#25-f5-whole-workset-pvl-preflight).
 F1 preserves current supported removal-safety checks; expanding supported removal kinds, coordination or other operation-specific capabilities
 remains in the relevant operation/feature plans. Always On is an enforcement policy, not an
 instruction to add every operation's implementation to this validation plan. Their remaining work
 stays visible in the register without becoming a general relationship-conformance milestone.
+
+### Key-enforcement decision handoff
+
+On December 19, 2026, DevDocs #87 explicitly deferred Gate 5 to future key-enforcement
+delivery: the identity, execution route and finding attribution for configured key-rule
+assessment, including unused instances, and the DS-KEY-003 route. The implementation issue or
+consuming feature plan must name an accountable owner when scheduled and settle these decisions
+before activating the affected checks. The [retained Gate 5 proposal](commit-validation-closeout.md#c8-open-decisions)
+is not adopted. These checks remain unenforced until that delivery; the shared composer and
+configuration checker are already available. Per-population policy decisions remain with the
+[report-only audit and feature alignment](commit-validation-closeout.md#c2-key-authoring-and-enforcement),
+with Core alignment required before stabilization. Gate 3 source-binding verification is delivered
+by map-holons #914/#915; the [status register](validation-obligation-status.md#6-operation-and-tooling-obligations)
+records current evidence and distinguishes it from runtime DS-SCHEMA-002.
 
 ## Previous plan links
 

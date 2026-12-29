@@ -1,0 +1,92 @@
+Use case: infographic-diagram / integrated educational image edit.
+Combine the TWO supplied reference diagrams into ONE coherent, carefully typeset infographic. Image 1 is the foundations diagram (staging, Commit, relationship direction and target binding). Image 2 is the earlier linear/branching/reconciliation diagram. Preserve the semantic content of both, but REDRAW into one integrated composition rather than pasting screenshots. Connect the lineage-bound binding explanation directly to the detailed LatestSettled examples.
+
+Use a TALL PORTRAIT POSTER, approximately 3:4 aspect ratio, high resolution, with enough canvas for large readable labels. Warm ivory, dark teal ink, clean consistent sans-serif typography, amber editable staging, forest-green delivered/saved selections, violet resolution and planned reconciliation. Generous spacing. No gradients or decorative illustration, no EU concepts, no percentages. This remains KEA Part 1 before coordinated Evolutionary Units.
+
+TITLE: "Holon evolution: from staged state to resolved relationships"
+EYEBROW: "KEA · Part 1 · Independent holon evolution"
+SUBTITLE: "Stage changes. Preserve versions. Resolve lineage-bound targets."
+Compact definitions:
+"Holon: properties and relationships governed by descriptors."
+"Version: one exact saved identity."
+"Lineage: one continuing identity rooted at its first version."
+
+SECTION 1, full width, "1. Stage, assess, commit"
+Two tidy small lifecycle rows:
+CREATE: "Stage new holon" (amber editable candidate) → "Assess & Commit" (validation gate) → "V1 · saved root".
+UPDATE: "V1" → "Stage update" (amber fluid candidate) → "Assess & Commit" → "V2 · saved successor".
+V1 remains visibly present with caption "Earlier versions remain accessible."
+Caption: "V1 and V2 have distinct version identities and share one lineage rooted at V1."
+A compact disposition strip with accurate text:
+"Property or definitional relationship change → new version"
+"Non-definitional relationship-only change → may be graph-only"
+"No change → no new version"
+One essential qualification: "Saved version content is immutable; permitted relationship populations can change."
+Do not imply staging alone forces a successor. Do not erase V1 or claim all relationship populations are frozen.
+
+SECTION 2, paired panels, "2. Relationship authority and target binding"
+LEFT panel "Declared and inverse"
+Two nodes A and B. Solid teal curved arrow A → B labeled "Declared R · authored fact"; a separate reverse curved arrow B → A labeled "Inverse of R · derived by Commit".
+Below: "Definitional: membership contributes to source-version definition."
+"Non-definitional: membership may change without a new source version."
+"Inverse occurrences are not independently authored."
+Tiny note: "Required local inverse work accompanies the declaration; cross-Space realization is separate."
+Both definitional and non-definitional are categories of DECLARED relationships, not a distinction between declared and inverse.
+
+RIGHT panel "Declared / forward target binding"
+Two compact comparison examples. Use target-version labels V1 and V2 here to match section 3.
+"Version-bound": S → V1, with lock on V1; show V1 → V2 progression to the side. Caption "Exact V1 remains the target even when V2 exists."
+"Lineage-bound": S → V1 with the SOURCE-TO-V1 arrow explicitly labeled "stored root anchor". Show V1 → V2 evolution and a visually SEPARATE dashed selection callout "Resolve lineage → V2". Caption "Stored root stays; reads return an applicable exact version."
+Shared note: "Returned exact references stay pinned. Reads do not rewrite stored relationships."
+Necessary scope note: "Inverse directions have their own binding and effective participation rules."
+
+A clear full-width bridge heading or connector from the Lineage-bound panel into SECTION 3:
+"How does a lineage-bound read select its target?"
+Scope text: "For known unaffiliated lineages, use LatestSettled over committed ancestry."
+Make clear that section 3 elaborates the resolution callout from section 2, not a new unrelated lifecycle.
+
+SECTION 3, three substantial equal-width snapshot panels, "3. Resolve the lineage, preserve every history"
+All examples use the SAME lineage in three successive snapshots. Each version node contains only its version label. All ancestry arrows point earlier → successor. Each panel has a small source S connected by a teal STORED relationship arrow to V1, the lineage root. That source-to-root relationship stays the SAME in all panels. Ancestry arrows must be visually different from the stored relationship arrow (thin dark ink versus teal). Green selection rings identify the result in delivered examples. Do not turn selection into a stored retargeted link.
+
+PANEL A:
+"Linear succession" / green badge "DELIVERED RESOLVER"
+Exact graph: S → V1 [stored relationship]; V1 → V2 [ancestry]. Highlight V2 with a green ring.
+Caption: "LatestSettled → V2"
+Small text: "A new version preserves earlier history."
+
+PANEL B:
+"Competing branches" / green badge "DELIVERED RESOLVER"
+Exact graph: S → V1 [stored relationship]; V1 → V2; V2 → V3a above and V2 → V3b below. Exactly these five nodes including source S. Highlight V2 with a green ring. Neither branch tip is a winner.
+Caption: "LatestSettled → V2"
+Small text: "Common settled ancestry; both branches remain."
+
+PANEL C:
+"Explicit reconciliation" / violet badge "PLANNED AUTHORING"
+Exact graph: S → V1 [stored relationship]; V1 → V2; V2 → V3a and V2 → V3b; V3a → V4 and V3b → V4.
+V4 and ONLY its two incoming ancestry arrows are dashed violet. Existing ancestry stays solid. Both incoming arrows end at the same V4. No old nodes disappear.
+Caption: "After reconciliation: LatestSettled → V4"
+Condition, EXACT and legible: "If V4 is the sole structural head and is unretracted."
+This condition corrects the older reference image's loose 'sole unretracted head' wording. Retracting another structural branch is NOT reconciliation.
+Tiny note: "The resolver can interpret this topology; normal multi-parent authoring remains planned."
+
+Panel legend, compact: "Teal arrow: stored relationship to root · Dark arrow: earlier version → successor · Ring: selected exact result · Dashed violet: planned reconciliation"
+It is acceptable to omit repeated tiny explanatory labels to preserve readability, but never omit node labels, edge directions, selection results, the structural-head condition or the stored-versus-selected distinction.
+
+BOTTOM summary/status:
+"LatestSettled selects; it does not merge content."
+"DELIVERED: core lifecycle, version history, branching and explicit independent resolution."
+"INTEGRATION TARGET: automatic lineage-aware navigation."
+"PLANNED: normal multi-parent authoring, content merging and conflict-resolution tools."
+A small caveat: "Successful absence is not an error. Retraction does not reconcile branches."
+Source footer: "Authority: Holon Evolution Design Spec rev. 0.21 (§§2–3, 5, 7) and linked transaction contracts · December 20, 2026"
+
+Accuracy invariants:
+- Same stored source-to-root relationship in each section-3 snapshot; only the selected RESULT can change.
+- An exact Version-bound forward reference bypasses evolutionary selection.
+- The root is the first saved version, not a new lineage holon.
+- Definitional status governs source-version significance; target binding governs target identity; declared/inverse governs authority.
+- Do not imply every graph-only change produces a new saved version.
+- Graph-only mutable relationship populations do not overwrite immutable saved node content.
+- All demonstrated ancestry is valid and unretracted except for the explicitly stated general caveat.
+- No 'latest timestamp wins', 'longest branch wins', arbitrary winner, already-delivered merge UI or delivered automatic navigation claim.
+- Keep this spacious and legible. It must explain the integrated story, not merely list topics.

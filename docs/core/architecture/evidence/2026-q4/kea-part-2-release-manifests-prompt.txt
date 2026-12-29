@@ -1,0 +1,107 @@
+Use case: infographic-diagram. Revise the supplied Part 2 infographic into a NEW sibling revision centered on EU RELEASE VERSIONS and RELEASE MANIFESTS. The supplied image provides the series style and the pull/no-ripple lesson, but replace its domain examples and its working-composition-centered model. Portrait about 3:4, high resolution, warm ivory, dark teal, clear consistent sans-serif, rounded panels, violet planned-capability badge, green delivered-foundation strip, generous readable spacing. Do not modify Part 1 or Part 3.
+
+EYEBROW: "KEA · Part 2 · Coarse-grained versioning and adoption"
+TITLE: "EU releases: exact manifests, explicit adoption"
+SUBTITLE: "A release manifest identifies which exact holon versions make up each release."
+Prominent violet badge: "PLANNED COORDINATED CAPABILITIES"
+
+FOUR short definitions in a top strip:
+"EU: coarse-grained unit of versioning and adoption."
+"Release version: one identified EU release, such as Rx."
+"Manifest: exact holon identities and their exact versions."
+"Adoption: a new, locally authorized dependent version."
+Keep release version and holon version visibly distinct.
+
+SECTION 1: "1. One EU, multiple release versions"
+A clearly bounded region "Producer Space · EU stewardship".
+Inside it one large container "Evolutionary Unit K".
+Within that SAME EU container, two equally clear release cards side by side:
+LEFT:
+"EU K · Release Rx"
+"Release manifest"
+A two-column table headed "Holon" and "Exact version".
+Exactly these rows:
+"Holon A | A3"
+"Holon B | B7"
+"Holon C | C2"
+Small lock/pin icon and caption "Earlier release · preserved".
+RIGHT:
+"EU K · Release Ry"
+"Release manifest"
+The same two-column headings.
+Exactly these rows:
+"Holon A | A5"
+"Holon B | B7"
+"Holon C | C2"
+Highlight ONLY the A5 row as changed.
+Caption "New release · offered".
+Both releases belong to ONE EU K. Rx and Ry are release version identifiers, NOT holon A's version numbers and NOT two EUs.
+Readable note: "Rx and its manifest remain unchanged when Ry is published."
+Another concise note: "A3 → A5 changes; B7 and C2 stay pinned."
+Do not use domain-specific sample names. Do not add W1/W2 working compositions, E1/E2 configurations, or extra identity layers. The key hierarchy is EU → release version → manifest → exact member versions.
+
+SECTION 2: "2. Offer a coherent update"
+A compact diagram within producer authority:
+"New holon version A5" → "Propose release manifest" → "Assess & obtain steward approval" → "Offer EU release Ry".
+This is a PLANNED coordinated release workflow. Exact member-version publication is a foundation, not proof this whole workflow exists today.
+Short readable text:
+"Small holon updates do not automatically create releases."
+"A new release does not rewrite Rx or its dependents."
+"Adoption changes accepted dependencies, not Home Space ownership."
+
+A prominent bridge band:
+"Publishers offer releases. Consumers choose when to pull."
+
+SECTION 3: "3. Pull a release; preserve existing dependents"
+A large left consumer region and two smaller right regions.
+
+LEFT:
+"Consumer Space · local adoption authority"
+Small heading "Dependent artifact D".
+Preserve an old tile "D1 · uses EU K / Rx".
+At the top of the local decision flow, include a distinct offered-release reference tile labeled exactly "Offer: EU K / Ry".
+A dashed violet arrow FROM that offered-release reference tile TO the local "Assess compatibility" step. It must clearly start at the tile edge and terminate at the assessment decision. Do not leave a floating line or connect directly to overwrite D1.
+A local process path:
+"Assess compatibility" → "Authorize" → "Stage" → "Validate & Commit" → "D2 · uses EU K / Ry".
+Label D2 "new dependent version".
+Connect D1 into the local update path as the prior state. Do NOT erase, cross out, fade away or overwrite D1.
+Caption "D1 remains available."
+A concise note "Prior authorization may automate the pull; publication alone cannot."
+
+RIGHT UPPER:
+"Another consumer"
+Pinned tile "E1 · still uses EU K / Rx"
+Caption "No adoption; no change."
+NO update arrow from Ry into E1.
+
+RIGHT LOWER:
+"Downstream dependent"
+Pinned tile "F1 · still uses D1"
+Caption "D2 does not rewrite F1."
+NO update arrow from D2 into F1.
+If drawing a dependency line, label it "pinned to D1"; F1 depends on D1, not directly on Rx.
+Make D/E/F artifact labels unambiguous and distinct from manifest member holons A/B/C.
+
+TAKEAWAY BAND:
+"Small updates do not automatically ripple through dependent artifacts."
+Secondary: "Each pull creates new dependent state; existing versions and adopted releases stay exact."
+
+BOTTOM delivery context, concise:
+GREEN "DELIVERED FOUNDATIONS" / "Exact version identity, lineage history, explicit resolution, staged editing and atomic local Commit."
+VIOLET "PLANNED COORDINATED WORK" / "EU release versions, manifest materialization, release governance and adoption workflows."
+Small cross-reference: "KEA-02 composition · KEA-04 release · KEA-06 adoption · Part 3 explains reconciliation and compatibility."
+A single modest qualification: "Conceptual roles shown; concrete schema and storage representation remain to be specified."
+Source footer: "Authority: KEA §§5, 11–14; Holon Evolution and cumulative baseline · December 20, 2026"
+
+Semantic invariants:
+- EU K is the continuing EU; Rx/Ry identify releases of it.
+- Release Rx manifest = A3, B7, C2. Release Ry manifest = A5, B7, C2.
+- A/B/C identify which holons; A3/A5/B7/C2 identify exact saved versions.
+- D1 uses Rx; new D2 uses Ry; E1 stays on Rx; F1 stays on D1.
+- Component publication is not automatic release creation. Release publication is not automatic dependent adoption.
+- A manifest never contains a moving 'latest' pointer.
+- Old Rx, its manifest, D1, E1 and F1 remain intact.
+- Consumer authorization is explicit, including prior authorization for automation.
+- Do not imply a release physically copies holons into another Home Space.
+- No new retraction semantics, no implementation percentage, no all-coordinated-work-delivered claim.
+Use diagrams, exact table entries and short labeled relationships. Make text large and legible; do not crowd the page with side explanations.

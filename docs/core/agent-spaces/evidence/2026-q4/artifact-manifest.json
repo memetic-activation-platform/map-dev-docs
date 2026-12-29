@@ -1,0 +1,97 @@
+{
+  "generated_by": "built-in image generation tool; generation prompts retained in sources",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "sha256": "55ad13cd2fca1a3d8a0b5860a61f3fc026e9626419c98a0653ffd36001abfdd6",
+      "bytes": 3717
+    },
+    {
+      "path": "capability-register.png",
+      "sha256": "8ff17fc21344a3b124757d2ac24cbaa3282c8ddc49621b57041dcefa87f22dd7",
+      "bytes": 1925323,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "conceptual-architecture.png",
+      "sha256": "1783bb158f31c4cb4191fcbc2184f7c8f9fca1e53c1c65bca4c78219688587cc",
+      "bytes": 1699971,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "counting-methodology.md",
+      "sha256": "fc51e01769050c46c27c2885532cab064a88d40e8bc50c00be4f2a9c863dc13e",
+      "bytes": 1322
+    },
+    {
+      "path": "dashboard-data.json",
+      "sha256": "832f396cb844ef9ffafd37d381420b91c5223bbb1ca442f291ee973bc7235956",
+      "bytes": 6884
+    },
+    {
+      "path": "delivery-dashboard.png",
+      "sha256": "458d1f3cb84ab8f7b5ec3d4ad044fee8717c05faf46cecf31a071629de7343e7",
+      "bytes": 1569436,
+      "width": 1494,
+      "height": 1052
+    },
+    {
+      "path": "foundations-and-capabilities.png",
+      "sha256": "418634b8a1ccf3664ae9557ffcd30d26ab0996a8ab6510c977db656a482cd548",
+      "bytes": 1759530,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "ontology.png",
+      "sha256": "6789d84427056ab1fa5fd86727265692e9453e18e8f5ff7a7cabb36aec33930e",
+      "bytes": 1915092,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "sources/capability-register-prompt.txt",
+      "sha256": "ce78b273a00356955e39b94cc6b5c3ce571af8e1e8611fe6dad316a4c44ee61a",
+      "bytes": 4792
+    },
+    {
+      "path": "sources/conceptual-architecture-prompt.txt",
+      "sha256": "dba5819d7251e927b69209803474c59bd105861f435c3a0f007912b8927657aa",
+      "bytes": 4114
+    },
+    {
+      "path": "sources/delivery-dashboard-prompt.txt",
+      "sha256": "b4a5de4bc32b225e6c96c4709f9e26a1d3bff629d7275ad80280c1a1d95be7b6",
+      "bytes": 3588
+    },
+    {
+      "path": "sources/foundations-and-capabilities-notes.md",
+      "sha256": "1946e2d355ab9f333b70070f39cfe39277fb8f1f5fff2ef9bd5428e828d072f9",
+      "bytes": 1573
+    },
+    {
+      "path": "sources/foundations-and-capabilities-prompt.txt",
+      "sha256": "9a85a121b8ba66786f4d74e2f810d7d414382710a1a807f1f40f220cf3e4955b",
+      "bytes": 6192
+    },
+    {
+      "path": "sources/ontology-base-prompt.txt",
+      "sha256": "87d1b9179fc7386a80ebd71e0b3defbb78871826dbada460724ba194867fbc50",
+      "bytes": 5762
+    },
+    {
+      "path": "sources/ontology-base.png",
+      "sha256": "e1b7b19773cf9dd54c991efb090bbad9bea6d9e518a6481b992f62b47508da9a",
+      "bytes": 1757868,
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "path": "sources/ontology-edit-prompt.txt",
+      "sha256": "88443e75635e310e09a527ff6237ca8bea2e1ffa53ef3caaaf539de7e6143386",
+      "bytes": 852
+    }
+  ]
+}

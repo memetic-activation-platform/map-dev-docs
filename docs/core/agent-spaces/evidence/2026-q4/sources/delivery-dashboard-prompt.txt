@@ -1,0 +1,41 @@
+Create a minimalist editorial dashboard image closely matching this style: large white landscape canvas approximately 1.42:1 aspect ratio; dark blue-black typography (#192e3a); muted blue-gray secondary text; very light blue-gray rounded metric cards (#f0f4f7); simple thin horizontal rectangular stacked progress bars colored deep teal (#177e72), ochre (#c38f32), and pale gray (#dce5eb). Generous whitespace, professional data visualization, enormous clean sans-serif percentages. No navy header strips, no gradients, no outlines on cards, no icons, no tables, no cartoon graphics. Large margins. Exact data-driven geometry matters.
+
+Top left eyebrow "MAP / AGENTSPACES DELIVERY".
+Large title beneath: "Design and delivery, by capability count".
+Subtitle: "Review: December 20, 2026 · Equal weight per capability · Partial delivery earns no completion credit".
+
+TWO large equally sized rounded light-gray cards side by side occupy upper-middle portion. First card:
+heading "Core design contracts"
+very large number "70.0%"
+text "7 of 10 capabilities have established contracts"
+horizontal stacked bar: exactly 70% teal and 30% ochre
+text below "7 established · 3 with open design gates".
+Second card:
+heading "Runtime foundations"
+very large number "20.0%"
+text "2 of 10 stated foundations delivered"
+horizontal stacked bar: exactly 20% teal, 40% ochre, 40% pale gray
+text below "2 delivered · 4 partial · 4 not yet delivered".
+Keep these cards spacious and precisely aligned.
+
+Below cards muted sentence: "The same 10-capability inventory · Design and runtime are separate assessments".
+Section heading: "Runtime completion by area".
+Three horizontal rows, each with label left, wide stacked bar in middle, percentage ratio aligned right:
+Row 1 "First personal Space" bar 33.333% teal + 50% ochre + 16.667% pale gray; right label "2 / 6 · 33.3%". Small sublabel under left label "2 delivered · 3 partial · 1 not yet delivered".
+Row 2 "Personal experience" bar 100% ochre, ZERO teal; right label "0 / 1 · 0.0%". Small sublabel "Agent-owned Usages & selection · partial delivery".
+Row 3 "Social & multi-space" bar 100% pale gray, ZERO teal; right label "0 / 3 · 0.0%". Small sublabel "Independent Spaces · Personas · Collectives".
+
+Legend under bars with three tiny square swatches:
+Teal "Established / delivered" ; ochre "Open design gates / partial delivery" ; pale gray "Not yet delivered".
+Make it clear the legend's first slash pair means established for DESIGN and delivered for RUNTIME, and ochre means gates open for DESIGN or partial for RUNTIME.
+
+A restrained lower callout as plain text, not a heavy box:
+"Delivered foundations: Agent schema/imports and stable Space/Commit safety."
+Next smaller line: "Complete AS2 lifecycle and CS-L1 authorization remain open."
+
+Bottom footer in muted blue-gray, legible:
+"Source: curated AgentSpaces capability inventory · Agent Spaces plan and DAHN reconciliation"
+"Percentages measure capability coverage, not effort or production readiness."
+"Cumulative delivery includes pre-Q4 work · Source review; no new runtime acceptance tests"
+
+Preserve exact counts and percentages, including 0.0% for personal experience despite a fully ochre partial bar. Do not add percentages, totals, data or extra claims. Do not imply that 70% of exhaustive design effort or 20% of all future AgentSpaces work is done. These are percentages of a clearly named curated ten-capability inventory. Use crisp large text and exact proportional bars. Image should look like a clean management dashboard screenshot, not an illustrated infographic.

@@ -1,0 +1,7 @@
+Use case: text-localization. Make exactly TWO wording improvements to this completed infographic, preserving the entire layout, tables, identifiers, graph edges, status badges, colors and dimensions.
+
+1. Replace the main title "Reconcile holons. Assess changes. Release an exact manifest." with "Reconcile holons. Assess impact. Approve an EU release." Keep the title on one line if possible, or naturally fit within the existing title area without touching the eyebrow or subtitle. This distinguishes the EU release from its manifest.
+
+2. In section 3's lower-right explanatory bullet, replace "No automatic release numbering or mandatory SemVer; Rx and Ry are illustrative release identifiers." with "A release manifest pins exact holon versions; it never follows a moving 'latest'." Keep it readable in the same area.
+
+No other changes. In particular preserve Rx manifest A3/B7/C2, proposed/final Ry manifest A5/B7/C2, both incoming dashed A5 ancestry edges, and analysis informing steward approval.

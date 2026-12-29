@@ -1,0 +1,44 @@
+Revise the provided DAHN terms-and-concepts infographic to add VisualizerKind and a few essential terms. Preserve its authoritative editorial style, not its exact layout: ivory/white background, dark navy serif headings, teal/aqua semantic cards, amber contract cards, restrained violet connectors, thin rounded frames, legible polished text. Create a larger LANDSCAPE 4:3 canvas, high resolution, with enough room for readable text. Use four balanced horizontal sections; reduce repetitive prose from the original instead of shrinking everything. Title “DAHN — HOW THE TERMS CONNECT”. Subtitle “Shared vocabulary • subject kinds • substitutable composition”. This is a conceptual design map, not an algorithm or delivery dashboard.
+
+SECTION 1 — “1 · SHARED PRESENTATION VOCABULARY”
+Retain a concise connected diagram of THEME, META DESIGN SYSTEM (MDS), DESIGN TOKENS and VISUALIZER:
+- MDS: “Versioned contract defining a guaranteed token vocabulary”. Arrow MDS → token set labeled “DefinesDesignToken”.
+- Design Tokens: “Named, typed presentation roles”. Example chips “Surface · Color”, “Text · Color”, “Focus · Color”, “Space · Dimension”.
+- Theme: “Complete typed values for exactly one MDS”. Arrow Theme → MDS “ForMetaDesignSystem”. Examples, all four: Surface = ivory; Text = navy; Focus = violet; Space = 8 px. Theme assigns exactly one typed value to every token defined by its MDS, and no others.
+- Visualizer: “Semantic MAP Holon describing a presentation capability”. Arrow Visualizer → required token set labeled “ConsumesDesignToken”, example “Requires: Surface, Text”.
+A compact compatibility strip: “Visualizer required tokens ⊆ effective MDS vocabulary”. Short note: “Tokens are reusable roles; a Visualizer depends on tokens, not an MDS identity.” Selected Theme establishes the effective MDS. Do not imply that MDS owns tokens or provides Theme values.
+
+SECTION 2 — “2 · VISUALIZER KIND — WHAT SHAPE OF SUBJECT?”
+Prominently define the vocabulary name exactly “VisualizerKind”. Explain: “Semantic subject shape, independent of visual layout”. Use seven equally clear small cards arranged neatly, with these exact kind names and short meanings:
+“Canvas — top-level workspace and spatial resources”
+“Node — one Holon”
+“Collection — Holons or values with a shared element shape”
+“Structure — subjects unified by an organizing topology”
+“PropertyMap — one Holon’s effective property facet”
+“Value — one value under a value-type contract”
+“Action — executable affordance with input and context”
+A little specialization note: “Graph, Rooted Navigation and Geospatial specialize Structure.” They are NOT three additional peer kinds. Do not add Property, TitleBar or ActionBar as top-level kinds.
+A highlighted rule: “Slot required kind = Visualizer governing kind”. Kind is established through the Visualizer’s describing type lineage; it is not independently assigned by each instance.
+One essential contrast in small clear type: “VisualizerKind classifies presentation capability; TypeKind grounds MAP type descriptors.” Do not list or invent TypeKind values. Kind agreement alone is insufficient: accepted Visualizer types, subject applicability and participation contracts still apply.
+
+SECTION 3 — “3 · SLOTS DEFINE SUBSTITUTABLE COMPOSITION”
+A crisp horizontal chain: “Dancer” —defines→ “Slot” —fulfilled by→ “selected Visualizer” —may define→ “child Slot” —fulfilled by→ “Visualizer …”.
+A compact Slot contract card: “Owner-defined boundary: role • required kind • accepted Visualizer types • subject binding • required Operators”.
+A Subject card: “The semantic input being presented — a Holon, collection, value, property facet, topology or affordance, as required by the kind.”
+A Visualizer Operator card: “Schema-described callable contract. Slots require; Visualizers offer.”
+Note: “Owner controls the contract; the selected child owns its internal composition.”
+A concise worked example distinguishing the axes: “Required kind: Node | Accepted type: NodeVisualizer | Candidate applies to: Book | Bound subject: a Book Holon”. Do not collapse NodeVisualizer and Book into the same type. No claim that every Visualizer defines child Slots or that declaration automatically activates one.
+
+SECTION 4 — “4 · CHOICE, CONFIGURATION AND LIVE PRESENTATION”
+Four clearly separated compact glossary cards:
+“Binding — resolved Slot + subject + selected Visualizer + effective configuration”
+“Occurrence — one live presentation, with its own interaction state”
+“VisualizerPreference — remembers a Visualizer choice”
+“VisualizerUsage — retained personal configuration; optional for defaults”
+Under them: “A semantic Visualizer and its executable implementation are distinct.”
+“Shared bindings do not merge occurrence state. Automatic defaults need no durable Usage.”
+Do not make a Usage fulfill the Slot or represent a live occurrence. A preference can exist without a Usage.
+
+Small footer: “DAHN target-design concepts · §§9–11, 14, 30, 45 · Not a delivery-status claim”.
+
+VISUAL REQUIREMENTS: All relationship arrows point in the correct direction and have unambiguous labels. Keep this a coherent concept infographic, not a wall of text. Use restrained subject/kind icons and nested component outlines to aid scanning. No status percentages, dates-as-roadmap, scoring algorithms, retry loops, Space Navigator geometry or Arcos delivery claim. The seven governing kinds and the four choice/configuration/live-presentation glossary cards are the key additions. It is okay to reflow the entire canvas to keep those additions legible while retaining the original semantic content.

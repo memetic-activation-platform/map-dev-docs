@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2620" viewBox="0 0 2400 2620" role="img" aria-labelledby="title desc">
+<title id="title">DAHN delivery status — December solstice closeout</title>
+<desc id="desc">Reusable foundations delivered through Space Navigator. Integration gaps and broader capabilities remain. Q1 2027 focuses on supporting Arcos and harvesting visualizers into DAHN. Qualitative assessment without a completion percentage.</desc>
+<rect width="2400" height="2620" fill="white"/>
+<text x="72" y="75.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">MAP / DYNAMIC ADAPTIVE HOLON NAVIGATOR</text>
+<text x="72" y="184.24" font-family="Arial, sans-serif" font-size="86" font-weight="400" fill="#172e3a">DAHN delivery status</text>
+<text x="72" y="250.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">December solstice closeout · Cumulative delivery, including earlier quarters · December 20, 2026</text>
+<rect x="72" y="296" width="2256" height="158" rx="20" fill="#f0f4f7"/>
+<rect x="72" y="296" width="9" height="158" rx="3" fill="#167e72"/>
+<text x="108" y="362.64" font-family="Arial, sans-serif" font-size="46" font-weight="700" fill="#172e3a">A reusable foundation is in place.</text>
+<text x="108" y="415.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">Space Navigator demonstrates the foundation; the broader editing, adaptation and Commons programme remains unfinished.</text>
+<rect x="72.0" y="497" width="730.6666666666666" height="260" rx="24" fill="#f0f4f7"/>
+<text x="102.0" y="547.0" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#167e72">DELIVERED</text>
+<text x="102.0" y="611.6" font-family="Arial, sans-serif" font-size="40" font-weight="400" fill="#172e3a">Reusable foundation</text>
+<text x="102.0" y="665.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">Inspection, navigation, selection, themes and</text>
+<text x="102.0" y="704.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">composition demonstrated in Space Navigator.</text>
+<rect x="834.6666666666666" y="497" width="730.6666666666666" height="260" rx="24" fill="#f0f4f7"/>
+<text x="864.6666666666666" y="547.0" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#986813">INCOMPLETE</text>
+<text x="864.6666666666666" y="611.6" font-family="Arial, sans-serif" font-size="40" font-weight="400" fill="#172e3a">Broader capabilities</text>
+<text x="864.6666666666666" y="665.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">Editing, adaptation and Commons remain</text>
+<text x="864.6666666666666" y="704.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">unfinished; integration gaps are retained explicitly.</text>
+<rect x="1597.3333333333333" y="497" width="730.6666666666666" height="260" rx="24" fill="#f0f4f7"/>
+<text x="1627.3333333333333" y="547.0" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#65527d">Q1 2027</text>
+<text x="1627.3333333333333" y="611.6" font-family="Arial, sans-serif" font-size="40" font-weight="400" fill="#172e3a">Arcos-led development</text>
+<text x="1627.3333333333333" y="665.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">Support Arcos, then harvest useful visualizers into</text>
+<text x="1627.3333333333333" y="704.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#566b7c">reusable DAHN Visualizers.</text>
+<text x="72" y="847.96" font-family="Arial, sans-serif" font-size="44" font-weight="400" fill="#172e3a">Delivered foundations</text>
+<text x="72" y="895.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">Cumulative capability delivery extends beyond the plan’s older “through Phase 3” checkpoint.</text>
+<rect x="72.0" y="932" width="730.6666666666666" height="238" rx="18" fill="#f0f4f7"/>
+<rect x="72.0" y="932" width="7" height="238" rx="3" fill="#167e72"/>
+<text x="100.0" y="985.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172e3a">Runtime &amp; selection</text>
+<text x="100.0" y="1037.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Public SDK seam, Rust-owned selection, Visualizer</text>
+<text x="100.0" y="1076.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">identity and executable materialization.</text>
+<text x="100.0" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">PRs</text>
+<a href="https://github.com/evomimic/map-holons/pull/669">
+<text x="159.0" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#669</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/672">
+<text x="231.0" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#672</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/693">
+<text x="303.0" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#693</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/697">
+<text x="375.0" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#697</text>
+</a>
+<rect x="834.6666666666666" y="932" width="730.6666666666666" height="238" rx="18" fill="#f0f4f7"/>
+<rect x="834.6666666666666" y="932" width="7" height="238" rx="3" fill="#167e72"/>
+<text x="862.6666666666666" y="985.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172e3a">Reusable inspection</text>
+<text x="862.6666666666666" y="1037.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Canvas, Holon Inspector, PropertyMap, typed</text>
+<text x="862.6666666666666" y="1076.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Values and Table Collection.</text>
+<text x="862.6666666666666" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">PRs</text>
+<a href="https://github.com/evomimic/map-holons/pull/705">
+<text x="921.6666666666666" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#705</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/709">
+<text x="993.6666666666666" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#709</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/714">
+<text x="1065.6666666666665" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#714</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/722">
+<text x="1137.6666666666665" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#722</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/724">
+<text x="1209.6666666666665" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#724</text>
+</a>
+<rect x="1597.3333333333333" y="932" width="730.6666666666666" height="238" rx="18" fill="#f0f4f7"/>
+<rect x="1597.3333333333333" y="932" width="7" height="238" rx="3" fill="#167e72"/>
+<text x="1625.3333333333333" y="985.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172e3a">Navigation &amp; context</text>
+<text x="1625.3333333333333" y="1037.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Relationship traversal, retained paths, compression,</text>
+<text x="1625.3333333333333" y="1076.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">surface recovery and exploration tabs.</text>
+<text x="1625.3333333333333" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">PRs</text>
+<a href="https://github.com/evomimic/map-holons/pull/743">
+<text x="1684.3333333333333" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#743</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/763">
+<text x="1756.3333333333333" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#763</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/771">
+<text x="1828.3333333333333" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#771</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/773">
+<text x="1900.3333333333333" y="1151.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#773</text>
+</a>
+<rect x="72.0" y="1194" width="730.6666666666666" height="238" rx="18" fill="#f0f4f7"/>
+<rect x="72.0" y="1194" width="7" height="238" rx="3" fill="#167e72"/>
+<text x="100.0" y="1247.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172e3a">Visualizer inspection &amp; choice</text>
+<text x="100.0" y="1299.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Multi-level inspection, candidate discovery, Usage</text>
+<text x="100.0" y="1338.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">persistence and safe replacement.</text>
+<text x="100.0" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">PRs</text>
+<a href="https://github.com/evomimic/map-holons/pull/800">
+<text x="159.0" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#800</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/805">
+<text x="231.0" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#805</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/806">
+<text x="303.0" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#806</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/810">
+<text x="375.0" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#810</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/818">
+<text x="447.0" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#818</text>
+</a>
+<rect x="834.6666666666666" y="1194" width="730.6666666666666" height="238" rx="18" fill="#f0f4f7"/>
+<rect x="834.6666666666666" y="1194" width="7" height="238" rx="3" fill="#167e72"/>
+<text x="862.6666666666666" y="1247.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172e3a">Themes, tables &amp; loading</text>
+<text x="862.6666666666666" y="1299.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Theme tokens and switching, table sorting,</text>
+<text x="862.6666666666666" y="1338.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">canonical loading and inspectable results.</text>
+<text x="862.6666666666666" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">PRs</text>
+<a href="https://github.com/evomimic/map-holons/pull/699">
+<text x="921.6666666666666" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#699</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/747">
+<text x="993.6666666666666" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#747</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/791">
+<text x="1065.6666666666665" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#791</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/796">
+<text x="1137.6666666666665" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#796</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/846">
+<text x="1209.6666666666665" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#846</text>
+</a>
+<rect x="1597.3333333333333" y="1194" width="730.6666666666666" height="238" rx="18" fill="#f0f4f7"/>
+<rect x="1597.3333333333333" y="1194" width="7" height="238" rx="3" fill="#167e72"/>
+<text x="1625.3333333333333" y="1247.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172e3a">Composition &amp; personal state</text>
+<text x="1625.3333333333333" y="1299.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Owner-directed composition, retained evaluation,</text>
+<text x="1625.3333333333333" y="1338.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">personal preferences and sparse defaults.</text>
+<text x="1625.3333333333333" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">PRs</text>
+<a href="https://github.com/evomimic/map-holons/pull/880">
+<text x="1684.3333333333333" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#880</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/pull/887">
+<text x="1756.3333333333333" y="1413.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#887</text>
+</a>
+<text x="72" y="1517.28" font-family="Arial, sans-serif" font-size="42" font-weight="400" fill="#172e3a">Remaining integration &amp; conformance</text>
+<rect x="72" y="1554" width="1112" height="193" rx="18" fill="#fbf5e9"/>
+<text x="98" y="1603.72" font-family="Arial, sans-serif" font-size="33" font-weight="700" fill="#986813">Composition &amp; lifecycle integration</text>
+<text x="98" y="1654.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Finish hybrid bindings, fresh evaluation inputs and coordinated schema/runtime</text>
+<text x="98" y="1693.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">activation.</text>
+<text x="98.0" y="1729.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Issues</text>
+<a href="https://github.com/evomimic/map-holons/issues/897">
+<text x="181.0" y="1729.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#897</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/issues/898">
+<text x="253.0" y="1729.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#898</text>
+</a>
+<rect x="1216" y="1554" width="1112" height="193" rx="18" fill="#fbf5e9"/>
+<text x="1242" y="1603.72" font-family="Arial, sans-serif" font-size="33" font-weight="700" fill="#986813">Presentation &amp; verification gaps</text>
+<text x="1242" y="1654.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">Correct Restore descendant presentation; complete Operator contracts, Theme</text>
+<text x="1242" y="1693.36" font-family="Arial, sans-serif" font-size="29" font-weight="400" fill="#172e3a">validation and responsiveness verification.</text>
+<text x="1242.0" y="1729.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">Issues</text>
+<a href="https://github.com/evomimic/map-holons/issues/807">
+<text x="1325.0" y="1729.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#807</text>
+</a>
+<a href="https://github.com/evomimic/map-holons/issues/851">
+<text x="1397.0" y="1729.16" font-family="Arial, sans-serif" font-size="24" font-weight="400" fill="#566b7c">#851</text>
+</a>
+<text x="72" y="1828.28" font-family="Arial, sans-serif" font-size="42" font-weight="400" fill="#172e3a">Capabilities still outstanding</text>
+<rect x="72" y="1864" width="1112" height="150" rx="16" fill="#f0f4f7"/>
+<text x="96" y="1908.88" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#172e3a">Editing &amp; transaction experience</text>
+<text x="96" y="1952.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">Scalar/relationship editors, Undo/Redo, create/clone/delete and transaction-aware</text>
+<text x="96" y="1990.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">navigation.</text>
+<rect x="1216" y="1864" width="1112" height="150" rx="16" fill="#f0f4f7"/>
+<text x="1240" y="1908.88" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#172e3a">Filtering &amp; general Dance presentation</text>
+<text x="1240" y="1952.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">Column filtering, manual sequence support and the full range of action/result</text>
+<text x="1240" y="1990.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">experiences.</text>
+<rect x="72" y="2034" width="1112" height="150" rx="16" fill="#f0f4f7"/>
+<text x="96" y="2078.88" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#172e3a">Adaptive ordering &amp; Commons</text>
+<text x="96" y="2122.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">Semantic reordering, collective salience, explore/exploit controls and accessible</text>
+<text x="96" y="2160.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">Commons discovery.</text>
+<rect x="1216" y="2034" width="1112" height="150" rx="16" fill="#f0f4f7"/>
+<text x="1240" y="2078.88" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#172e3a">Contributor &amp; production breadth</text>
+<text x="1240" y="2122.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">Authoring kit, richer layouts, localization/device coverage and production executable</text>
+<text x="1240" y="2160.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#566b7c">isolation.</text>
+<rect x="72" y="2236" width="2256" height="254" rx="20" fill="#f3f0f6"/>
+<text x="106" y="2297.28" font-family="Arial, sans-serif" font-size="42" font-weight="700" fill="#65527d">Q1 2027 · Focus on supporting Arcos</text>
+<text x="106" y="2364.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#65527d">01 Support Arcos</text>
+<text x="106" y="2413.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#172e3a">Develop visualizers around concrete Arcos needs.</text>
+<text x="787" y="2380.6" font-family="Arial, sans-serif" font-size="40" font-weight="400" fill="#65527d">→</text>
+<text x="857" y="2364.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#65527d">02 Harvest visualizers</text>
+<text x="857" y="2413.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#172e3a">Adapt useful Arcos visualizers to DAHN contracts.</text>
+<text x="1538" y="2380.6" font-family="Arial, sans-serif" font-size="40" font-weight="400" fill="#65527d">→</text>
+<text x="1608" y="2364.56" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#65527d">03 Grow DAHN reuse</text>
+<text x="1608" y="2413.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#172e3a">Let demonstrated needs shape further DAHN</text>
+<text x="1608" y="2451.52" font-family="Arial, sans-serif" font-size="28" font-weight="400" fill="#172e3a">development.</text>
+<text x="72" y="2539.68" font-family="Arial, sans-serif" font-size="27" font-weight="400" fill="#566b7c">Unfinished capabilities remain a backlog to revisit through Arcos experience. No overall completion percentage.</text>
+<text x="72" y="2585.0" font-family="Arial, sans-serif" font-size="25" font-weight="400" fill="#566b7c">Sources: DAHN roadmap v1.12 · Space Navigator plan v1.8 · Linked merged PR evidence · No fresh runtime audit</text>
+</svg>

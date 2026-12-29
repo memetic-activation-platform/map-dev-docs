@@ -1,0 +1,164 @@
+{
+  "assessment_date": "2026-12-20",
+  "methodology": "Equal weight per capability row in the 10-row curated inventory. Design numerator counts established core or bounded contracts, not an assertion of exhaustive design closure. Runtime numerator counts delivered foundations within each row wording. Partial delivery earns no completion credit. Percentages measure row coverage, not effort, whole-roadmap completeness or production readiness. Group bars partition the same runtime inventory and are not additional inventories. Cumulative delivery includes pre-Q4 work. No new runtime tests.",
+  "metrics": {
+    "design": {
+      "established": 7,
+      "gates_open": 3,
+      "total": 10,
+      "percent": 70.0
+    },
+    "runtime": {
+      "delivered": 2,
+      "partial": 4,
+      "not_delivered": 4,
+      "total": 10,
+      "percent": 20.0
+    },
+    "groups": [
+      {
+        "name": "First personal Space",
+        "delivered": 2,
+        "partial": 3,
+        "not_delivered": 1,
+        "total": 6,
+        "percent": 33.3
+      },
+      {
+        "name": "Personal experience",
+        "delivered": 0,
+        "partial": 1,
+        "not_delivered": 0,
+        "total": 1,
+        "percent": 0.0
+      },
+      {
+        "name": "Social & multi-space",
+        "delivered": 0,
+        "partial": 0,
+        "not_delivered": 3,
+        "total": 3,
+        "percent": 0.0
+      }
+    ]
+  },
+  "rows": [
+    {
+      "area": "Minimal Agent schema & imports",
+      "design": "Established",
+      "delivery": "Delivered foundation",
+      "detail": "Agent → BioSocialAgent → PersonAgent; interior relationships",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/pull/871"
+      ],
+      "id": "AS-CAP-01"
+    },
+    {
+      "area": "Stable Space & Commit safety",
+      "design": "Established",
+      "delivery": "Delivered foundation",
+      "detail": "Stable identity, profile schema, atomic outcomes; profile UI separate",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/pull/910"
+      ],
+      "id": "AS-CAP-02"
+    },
+    {
+      "area": "Constitution, Open & Navigator",
+      "design": "Established",
+      "delivery": "Partial delivery",
+      "detail": "Packaged engineering flow works; complete AS2 acceptance open",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/pull/878",
+        "https://github.com/evomimic/map-holons/pull/880",
+        "https://github.com/evomimic/map-holons/issues/870"
+      ],
+      "id": "AS-CAP-03"
+    },
+    {
+      "area": "Trusted lifecycle authorization",
+      "design": "Bounded contract established",
+      "delivery": "Partial delivery",
+      "detail": "Admission checks exist; full CS-L1 assurance remains open",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/issues/872"
+      ],
+      "id": "AS-CAP-04"
+    },
+    {
+      "area": "Keyless PersonAgent",
+      "design": "Established",
+      "delivery": "Not yet delivered",
+      "detail": "Accepted NoneRule policy; current producer still uses name-derived key",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7/schema-src/agent-spaces/schema.tdl",
+        "https://github.com/evomimic/map-holons/blob/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7/shared_crates/holons_core/src/agent_spaces.rs"
+      ],
+      "id": "AS-CAP-05"
+    },
+    {
+      "area": "Sovereign continuity & navigation",
+      "design": "Established",
+      "delivery": "Partial delivery",
+      "detail": "Safety/resolution foundations; hybrid activation and full acceptance open",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/pull/904",
+        "https://github.com/evomimic/map-holons/pull/910",
+        "https://github.com/evomimic/map-holons/issues/897",
+        "https://github.com/evomimic/map-holons/issues/898"
+      ],
+      "id": "AS-CAP-06"
+    },
+    {
+      "area": "Personal Usages & selection (AS3–AS5)",
+      "design": "Core contracts established",
+      "delivery": "Partial delivery",
+      "detail": "Agent-owned access and retained selection exist; full acceptance/profiling open",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/pull/880",
+        "https://github.com/evomimic/map-holons/blob/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7/shared_crates/holons_core/src/dahn/preferences.rs",
+        "https://github.com/evomimic/map-holons/blob/d7bc24d2c34fe4ce39b565b5405275ed5895d0d7/shared_crates/holons_core/src/dances/visualizer_usage_resolution.rs"
+      ],
+      "id": "AS-CAP-07"
+    },
+    {
+      "area": "Independent multi-space operation (AS6)",
+      "design": "Direction set; gates open",
+      "delivery": "Not yet delivered",
+      "detail": "Incremental provisioning/Core access/routing plan; no second semantic Space evidence",
+      "evidence": [
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/agent-spaces/agent-spaces-impl-plan.md"
+      ],
+      "id": "AS-CAP-08"
+    },
+    {
+      "area": "Personas & shared participation (AS7)",
+      "design": "Concepts set; gates open",
+      "delivery": "Not yet delivered",
+      "detail": "Contextual identity, privacy and participation require further design",
+      "evidence": [
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/agent-spaces/agent-spaces-design-spec.md"
+      ],
+      "id": "AS-CAP-09"
+    },
+    {
+      "area": "Collectives & Agreements (AS8)",
+      "design": "Concepts set; gates open",
+      "delivery": "Not yet delivered",
+      "detail": "Collective sovereignty, eligibility and governance remain future capabilities",
+      "evidence": [
+        "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/agent-spaces/agent-spaces-design-spec.md"
+      ],
+      "id": "AS-CAP-10"
+    }
+  ],
+  "sources": [
+    "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/agent-spaces/agent-spaces-impl-plan.md",
+    "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/agent-spaces/agent-spaces-design-spec.md",
+    "https://github.com/memetic-activation-platform/map-dev-docs/blob/f12031809f86e43cd779fc39fc6251d5d7a8cb6f/docs/core/hx/dahn-implementation-plan.md"
+  ],
+  "archived_date": "2026-12-21",
+  "runtime_baseline": "d7bc24d2c34fe4ce39b565b5405275ed5895d0d7",
+  "documentation_baseline": "f12031809f86e43cd779fc39fc6251d5d7a8cb6f",
+  "baseline_note": "Graphics retain the December 20 assessment. Remote runtime main was rechecked December 21 and remains at the recorded baseline. This is source/recorded-delivery review, not newly executed runtime acceptance."
+}

@@ -1,0 +1,48 @@
+{
+  "checked": "2026-12-21",
+  "repository": "evomimic/map-holons",
+  "remote_ref": "default branch main at audit time",
+  "local_commit": "bdad4e15aa4733ac57a2ae642b7107d787bbc15a",
+  "files": [
+    {
+      "path": "host/ui/src/dahn/runtime/node-actions.ts",
+      "remote_blob": "9fd72b8c8d1841247248a48b1fc7ad301a57a882",
+      "relation": "identical to local checkout"
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/action-result-collections.ts",
+      "remote_blob": "6ca3833b8d58af122b5ef46999ed9069e50658fa",
+      "relation": "identical to local checkout"
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/space-navigator-experience.ts",
+      "remote_blob": "da2bda745dae354381f6e08f638d3ad3d8f82f4a",
+      "relation": "Main changes only ordinary root title labeling; result path unchanged"
+    },
+    {
+      "path": "host/ui/src/dahn/map-adapter/dahn-holon-view.ts",
+      "remote_blob": "e09d1180bd7b03f884a6d71a468be18a8d0add84",
+      "relation": "identical to local checkout"
+    },
+    {
+      "path": "host/ui/src/app/components/load-holons-dialog/load-result-presentation.ts",
+      "remote_blob": "97ece80235b2288b59bc3cde619343a35a47ea2e",
+      "relation": "identical to local checkout"
+    },
+    {
+      "path": "host/ui/src/app/components/load-holons-dialog/load-holons-dialog.service.ts",
+      "remote_blob": "52316e82764d5990aa9361919d6be2c0d481dd2d",
+      "relation": "Main refreshes only on Complete, not former Incomplete, plus comment change; invocation/result path retained"
+    },
+    {
+      "path": "host/ui/src/dahn/contracts/path-navigation.ts",
+      "remote_blob": "df3817c9e37692c51ebe88e1b4743521f5aa76ad",
+      "relation": "identical to local checkout"
+    },
+    {
+      "path": "host/ui/src/dahn/runtime/collection-activation.ts",
+      "remote_blob": "74b69ada56ff76c3e1c621b1fa408a2ea9b483e8",
+      "relation": "identical to local checkout"
+    }
+  ]
+}

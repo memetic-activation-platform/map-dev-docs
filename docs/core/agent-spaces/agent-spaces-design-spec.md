@@ -76,10 +76,10 @@ The target repeat-import policy is identical-version identity reuse without dupl
 
 ### 2.2.2 Approved PersonAgent name and key contract
 
-PersonAgent licenses optional `FirstName` and `MiddleName` string properties and required `LastName`. These name-property descriptors belong to the Agent Spaces extension and are not required on Agent or BioSocialAgent.
+PersonAgent licenses optional `FirstName`, `MiddleName` and `LastName` string properties. All three may be absent, including at initial constitution. These name-property descriptors belong to the Agent Spaces extension and are not required on Agent or BioSocialAgent.
 
 PersonAgent instances select **`Canonical.NoneRule`**, an instance of `NoneRule.KeyRuleType`,
-and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: missing required LastName is invalid; absent optional names remain absent. No extra normalization or nonempty-string constraints are introduced.
+and carry no `Key` property. This supersedes the name-derived key contract for the current Agent Spaces milestone. Names remain ordinary descriptive properties: omitted names remain absent, and supplied strings retain their exact values, including empty strings and whitespace. No placeholder name, normalization or nonempty-string constraint is introduced. Initial setup collects no names; later PersonAgent profile management may edit these properties independently of Agent lineage and Space identity. Optional FirstName personalization is not part of initial setup.
 
 Durable identity is the PersonAgent lineage, independent of names. Discovery of the sovereign principal uses the committed `IsInteriorOf` association and bound references/IDs, not name-key lookup. Keylessness does not replace the Home Space, sovereign-continuity, cardinality or authorization requirements.
 
@@ -214,11 +214,36 @@ The existing CoreSchema bootstrap and readiness behavior MUST be preserved throu
 
 ### 5.3 Future multi-AgentSpace CoreSchema access
 
-Future independently provisioned HolonSpaces should resolve an existing authoritative CoreSchemaSpace instead of creating new authoritative CoreSchema graphs. Future bootstrap must address trusted CoreSchemaSpace identity, network/DNA discovery, schema-root reference, compatibility, authentication/trust anchor, read-only descriptor retrieval, and immutable cache/version policy.
+Future independently provisioned HolonSpaces resolve the existing authoritative CoreSchema
+instead of creating another authoritative graph. The source binding must identify the
+stewarding Space, execution context and compatible schema/version basis. Read admission,
+unavailable or ambiguous source behavior, and exact identity-preserving node and relationship
+access must be explicit. Routing to a source does not grant write or sovereign authority there.
 
-The future initial connection cannot depend circularly on an existing PersonAgent, ordinary Agreement, or TrustChannel. Concrete transport, authorization, and reference-resolution protocols are **deferred and not required for the first personal deployment**.
+A trusted, locally configured source is a possible bounded deployment contract before general
+network discovery. The initial connection cannot depend circularly on a PersonAgent in the new
+Space, an ordinary Agreement or a preexisting general TrustChannel. The precise bootstrap
+admission and transport remain open under their owning runtime/reference/security contracts;
+a development profile does not authorize arbitrary cross-cell calls or bypass the normal
+reference and validation boundaries.
 
-**Compatibility constraint:** early APIs MUST preserve distinctions between local ownership, authoritative Home Space, references, and cached immutable versions. They MUST NOT assume that all descriptors are necessarily locally homed, but they need not implement remote resolution yet. The first-space bootstrap may be implemented locally without building a speculative multi-space abstraction framework.
+Descriptors must be available where interpretation and validation execute, including the guest.
+Host-cached descriptors alone do not establish that capability. References and cached content
+must preserve the source Home Space, selected exact identities and required dependency closure.
+An unavailable dependency must not trigger local Core import, local-ID reinterpretation or a
+relaxed validator.
+
+Persisted descriptor relationships needed to describe an additional Space require the shared
+external-reference persistence contract as well as reads. The
+[Proxy Holon baseline](../core-runtime/proxy-holon-design-spec.md) defines the target separation
+between remote referents, disposable cached state and durable local endpoints; concrete
+normalization, schema and bootstrap integration remain open. The
+[Core bootstrap specification](../core-schema-bootstrap/core-schema-bootstrap-design-spec.md)
+owns first-origin versus later-Space provisioning and readiness.
+
+These future contracts are not prerequisites for the first personal deployment. Early APIs
+preserve ownership, locality, version and context distinctions without claiming that remote
+resolution, additional-Space provisioning or general TrustChannel governance is implemented.
 
 ## 6. Provisioning, acquisition, and runtime readiness
 
@@ -264,7 +289,7 @@ These distinctions determine the permitted choices; they are not additional sove
 
 Initial BioSocialAgent creation and sovereign acquisition MUST constitute one logical MAP transaction establishing the Agent, its authoritative Home Space, required interior association and corresponding sovereign authorization state. Its local persistence attempt follows the atomic Commit contract: all required local writes publish together or the call aborts without publishing that attempt’s write set. This does not assert distributed atomicity or simultaneous DHT observation.
 
-A human exercising legitimate control over a MAP installation may explicitly initiate personal self-constitution through its trusted Welcome experience. Provisioning precedes constitution; PersonAgent creation and acquisition of the installation's eligible, unclaimed HolonSpace then form one logical onboarding operation. This unilateral founding act requires neither external identity recognition nor a preexisting MAP Agent, Agreement or WeSpace admission. It confers no authority over another Agent or an already acquired space. Authorization of the human's constitution act does not depend circularly on an already established PersonAgent principal. The PersonAgent and its interior association are staged and committed together. General Declaration or CommitmentStructure implementation is not required to persist explicit constitutional evidence. Trusted boundaries, commitment evidence and recovery remain required; logical atomicity does not prove a physical atomicity mechanism. The separate collective pathway may acquire an already operating unclaimed We-Space under legitimate collective authority. The acquisition flow MUST NOT intentionally create an interior-less PersonAgent in a separate completed transaction. A confirmed atomic rollback retains available host pre-call work for correction and retry of the same logical acquisition; it leaves no partially published Agent/association prefix.
+A human exercising legitimate control over a MAP installation initiates first-space setup through the trusted packaged MAP application. Within that admitted setup, the native backend completes personal self-constitution automatically, without a name-entry form or a separate Make This Space Mine action. Provisioning precedes constitution; PersonAgent creation and acquisition of the installation's eligible, unclaimed HolonSpace then form one logical onboarding operation. This unilateral founding act requires neither external identity recognition nor a preexisting MAP Agent, Agreement or WeSpace admission. It confers no authority over another Agent or an already acquired space. Authorization of the human's constitution act does not depend circularly on an already established PersonAgent principal. The PersonAgent and its interior association are staged and committed together. General Declaration or CommitmentStructure implementation is not required to persist explicit constitutional evidence. Trusted boundaries, commitment evidence and recovery remain required; logical atomicity does not prove a physical atomicity mechanism. The separate collective pathway may acquire an already operating unclaimed We-Space under legitimate collective authority. The acquisition flow MUST NOT intentionally create an interior-less PersonAgent in a separate completed transaction. A confirmed atomic rollback retains available host pre-call work for correction and retry of the same logical acquisition; it leaves no partially published Agent/association prefix.
 
 A failure after PersonAgent node creation but before required association or
 governor links finish aborts the entire local attempt; it does not leave a saved
@@ -296,6 +321,50 @@ Descriptor-aware pre-Commit validation assesses the complete prospective constit
 
 Ordinary relationship mutation MUST NOT leave a committed BioSocialAgent without its interior or violate Home Space correspondence. Unrestricted removal or reassignment is not permitted. Transfer, succession, lost-credential recovery, and decommissioning require separately authorized procedures; no normal path may reopen bootstrap authority to perform them.
 
+### Continuous first-space experience
+
+The initial experience progresses from the invitation and preparation directly to
+**You're on the MAP**, followed by **Enter my space**. It includes no name-entry
+form, Make This Space Mine action or optional personalization prompt. The native
+workflow creates the nameless PersonAgent and its exact association with the
+existing Space through ordinary staging and atomic Commit, then verifies saved
+association evidence before reporting readiness. Status polling does not initiate
+constitution. Compatible acquired installations reopen without creating another
+Agent or repeating bootstrap. Rejected, retained, ambiguous or unknown outcomes
+remain unavailable for automatic recreation; existing admission and lifecycle
+guarantees still apply.
+
+The application retains one continuous native OS window from the invitation
+through initialization, readiness and entry into Navigator. Content transitions
+preserve that native window's identity, user-selected bounds, monitor and
+fullscreen state. Initial placement may fit the screen once; ordinary transitions
+must not close, replace, hide/re-show or recenter the native window. Welcome and
+Navigator retain separate packaged WebViews and command capabilities inside this
+persistent shell; a content transition does not combine their privileges.
+A shared native window service owns the shell lazily. Approved callers request
+Welcome or Navigator, not arbitrary windows, URLs or permissions. It serializes
+creation and surface transitions, reuses the one existing shell, fits its initial
+Navigator-capable size to the monitor once, and preserves subsequent user placement.
+Backend readiness and authorization remain prerequisites for operational entry;
+obtaining a window never grants authority.
+
+Reset and restart of a Space restarts the backend inside the running application.
+The native window remains alive and visible throughout. Close operational ingress,
+exclude overlapping launch/reset/environment requests, invalidate old readiness and
+in-flight observations, confirm old conductor shutdown, and then select and initialize
+the requested independently retained environment. Publish fresh readiness only after
+ordinary compatibility, schema/import and saved-association checks succeed. Retained
+or unknown work refuses switching. Failure retains both environments, keeps the shell
+available for diagnosis, and never silently retries, reconstitutes or falls back to
+an old session. Saved-environment reactivation uses the same in-process lifecycle and
+must reopen its own exact identities without replay. No runtime/session/credential
+or readiness evidence may leak between environments.
+
+Actual application quit, crash or explicit whole-process restart remains a separate
+lifecycle operation and necessarily ends the native window lifetime. Window-based
+conferencing capture depends on native-window continuity; shared title/position
+alone does not establish that continuity.
+
 ### 6.3 Bootstrap and Welcome
 
 The first personal HolonSpace is provisioned with local CoreSchema before a PersonAgent exists; its target identity/name is not prescribed by its CoreSchema-hosting role. It remains an ordinary HolonSpace under narrowly scoped bootstrap authority until atomic PersonAgent creation/acquisition establishes its sovereign association. Provisioning establishes the HolochainAgent and execution environment, local CoreSchema and Agent Spaces foundation, eligible unclaimed space, Welcome capability and narrowly scoped constitution authorization. It does not establish a sovereign PersonAgent or grant unrestricted access to ordinary mutations or operational Dancers.
@@ -306,7 +375,7 @@ The first personal HolonSpace is provisioned with local CoreSchema before a Pers
 
 **Local Sovereign Constitution is the intended production authority model for initial personal AgentSpace acquisition.** The human's legitimate control of the installation is the basis for self-constitution; MAP or an application operator does not grant identity or sovereignty. External identity providers, KYC or legal identity verification, proof of unique biological personhood, prior MAP membership, third-party attestation, recognition by another Agent, WeSpace admission and Agreements are not prerequisites. Constitution establishes only a personal sovereign presence within the installation, not legal identity, biological uniqueness, authority over other Agents or entitlement to enter another Agent's space.
 
-The human initiates constitution; the resulting PersonAgent is the sovereign principal. Authentication, credential/capability lifecycle, principal/author/executor/delegation resolution, trusted enforcement and security assurance belong to [MAP Client Security](../security/map-client-security-design-spec.md). Agent Spaces supplies eligibility, constitution-specific operation/resource scope and the domain preconditions below; it consumes the shared initial local authorization contract rather than defining security mechanisms.
+The human initiates first-space setup; the admitted native workflow completes constitution, and the resulting PersonAgent is the sovereign principal. Authentication, credential/capability lifecycle, principal/author/executor/delegation resolution, trusted enforcement and security assurance belong to [MAP Client Security](../security/map-client-security-design-spec.md). Agent Spaces supplies eligibility, constitution-specific operation/resource scope and the domain preconditions below; it consumes the shared initial local authorization contract rather than defining security mechanisms.
 
 Constrained local authorization implements the production-oriented Local Sovereign Constitution model. Production readiness is an assurance conclusion under Client Security, not another sovereignty model. After acquisition, operations require the existing sovereign association, an authorized principal/executor context, runtime readiness and applicable operation authority. Acquisition does not grant every operation automatically.
 
@@ -400,11 +469,32 @@ The table's role-qualified sources and targets are semantic descriptions, **not 
 
 ## 9. Deployment compatibility and deferred multi-AgentSpace infrastructure
 
-The first personal deployment operates one authoritative HolonSpace that also serves as MAP.CoreSchemaSpace. Independent-space provisioning, remote CoreSchema resolution, cross-DHT discovery, inter-space TrustChannels, and cross-space admission are a separately designed infrastructure undertaking, not prerequisites for initial sovereignty or Agent-owned personal configuration.
+The first personal deployment operates one authoritative HolonSpace that stewards CoreSchema.
+Independent-space provisioning, remote CoreSchema resolution and cross-space admission remain
+future infrastructure. They are not prerequisites for initial sovereignty or Agent-owned
+personal configuration. Conversely, an additional-Space substrate does not inherently require
+personal VisualizerUsages, Slot preferences, generalized DAHN Agent/context selection or profiling.
 
-Early interfaces MUST preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor and device identities; one authoritative Home Space; explicit sovereign context; local stewardship versus remote references/caches; and acyclic schema dependencies. They must not assume all future descriptors are locally homed or conflate technical keys with sovereign principals.
+Provisioning a context, accessing CoreSchema, selecting a context for permitted local operations,
+constituting another sovereign Agent, authorizing acquired-space Open and conducting governed
+cross-space interactions are distinct capabilities. Each requires its actual authority,
+reference and availability contracts. A bounded development installation/read profile is not
+production inter-space admission or permission to constitute another Agent. General Agreement
+negotiation and collective governance are not blanket prerequisites for every infrastructure
+experiment, but remain required wherever the chosen operation consumes them.
 
-Supporting these distinctions does not require speculative transport, remote resolution, full Agreements, or a multi-space framework in the first deployment. Representing several Agents within one space, or recognizing its complementary I-Space/We-Space aspects, does not prove independently operating spaces or production shared admission.
+Early interfaces preserve distinct Agent, HolonSpace, HolochainAgent, Persona, conductor, CellId
+and device identities; one authoritative Home Space; explicit sovereign context; local stewardship
+versus external references/caches; and acyclic schema dependencies. Transactions, caches,
+readiness and local identifiers must not leak between selected execution contexts. Additional
+provisioning must preserve the first Space's identities, content and retained Open on success
+and failure.
+
+A raw cell, a list of saved environment directories, or several Agent holons in one Space does
+not establish independently operating semantic Spaces. Local collective constitution does not
+inherently require inter-space transport; crossing a Space boundary introduces its applicable
+authorization, disclosure and reference contracts. Upgrade and rehabilitation remain separate
+future design under §6.7, not an implied result of provisioning another Space.
 
 ## 10. Persistence and runtime requirements
 
@@ -471,7 +561,7 @@ Home Space correspondence enforcement and both historical sovereign-continuity o
 
 ### Deferred capabilities
 
-- **D9 — Independent-space infrastructure:** space/DHT provisioning, discovery, authoritative remote CoreSchema access, references, caches and continuity.
+- **D9 — Independent-space infrastructure:** resolve cell/DHT lifecycle and admitted installation profile, durable Space/context binding, explicit context selection, trusted CoreSchema source/version binding, guest-capable descriptor reads, persisted external descriptor references, cache isolation and per-operation authority/readiness. A configured-source deployment is a candidate under §5.3, not an enabled route. Personalization is not a blanket dependency; constitution/acquired Open and general cross-space interaction retain their own gates.
 - **D10 — Persona lifecycle:** durable Persona/key relation, rotation, revocation, Holochain identity mapping and private disclosure.
 - **D11 — We-Space participation:** qualified roles, admission, routing and shared/personal configuration; complementary space aspects and Agent-side participation are settled.
 - **D12 — Agreements and collective governance:** accountable-party eligibility, constitution and representative authority, AgreementParticipation, Roles, TrustChannels and external commitments. Collective emergence and acquisition of an existing We-Space are supported architecturally; exact governance remains open.

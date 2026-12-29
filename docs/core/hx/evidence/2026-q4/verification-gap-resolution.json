@@ -1,0 +1,88 @@
+{
+  "date": "2026-12-21",
+  "report": "verification-gap-resolution.md",
+  "source_manifest": "verification-source-manifest.json",
+  "local_commit": "bdad4e15aa4733ac57a2ae642b7107d787bbc15a",
+  "summary": {
+    "reviewed": 3,
+    "newly_met": 2,
+    "confirmed_delivery_gaps": 1,
+    "verification_only_remaining": 0
+  },
+  "criteria": [
+    {
+      "id": "SN-13-AC9",
+      "text": "Automated topology/projection and selected-visualizer interaction tests cover leaf replacement, retained insertion, repeated and nested alternatives, tab changes, provenance stability, and failure recovery. Manual verification covers sibling exploration and retained-path recovery with PR 16 compression in a constrained viewport.",
+      "previous_status": "partial",
+      "previous_assessment_kind": "verification_gap",
+      "status": "met",
+      "assessment_kind": "delivered",
+      "basis": "The existing topology/projection and selected-artifact coverage was rerun in the 130-test targeted suite. Interactive real-browser review at a 760x440 outer / 760x410 inner viewport exercised collection sibling exploration, retained column insertion, compression, Zoom to Fit/Actual Size, source recovery and further traversal from the retained occurrence. IDs and provenance survived retention; zero rendered contract violations. This closes the previously missing manual/visual exercise for this bounded frontend criterion, without claiming a conductor or production-data run. The separate remembered-local-mode Restore gap remains at 18 AC4.",
+      "evidence": [
+        "verification-review/observations.json",
+        "verification-review/review.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/visualizers/path-inspector.artifact.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/traversal-layout.test.ts"
+      ],
+      "evidence_class": "targeted current-source audit and interactive browser verification"
+    },
+    {
+      "id": "SN-14-AC9",
+      "text": "Automated navigation/projection and selected-artifact tests cover leaf replacement, retained row insertion, repeated alternatives, displaced anchors, mixed vertical descendants, provenance stability, and failure recovery. Manual verification covers switching and retained-path recovery in a constrained viewport with compression.",
+      "previous_status": "partial",
+      "previous_assessment_kind": "verification_gap",
+      "status": "met",
+      "assessment_kind": "delivered",
+      "basis": "The topology/projection and selected-artifact tests passed again in the 130-test targeted suite. Interactive real-browser review at 760x440 outer / 760x410 inner viewport exercised root First -> child First, switching root to Second after onward traversal, retained row insertion, compression, fit/actual-size, recovery of the displaced A occurrence and further traversal from it. Retained identity/provenance and the other branch stayed intact, with zero rendered contract violations. This satisfies the missing interactive visual clause within the deterministic frontend fixture, not a live-conductor acceptance run. Exact remembered descendant modes remain a separate partial criterion at 18 AC4.",
+      "evidence": [
+        "verification-review/observations.json",
+        "verification-review/review.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/path-navigator.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/visualizers/path-inspector.artifact.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/traversal-layout.test.ts"
+      ],
+      "evidence_class": "targeted current-source audit and interactive browser verification"
+    },
+    {
+      "id": "SN-40-AC2",
+      "text": "Effective available dances drive actions.",
+      "previous_status": "partial",
+      "previous_assessment_kind": "verification_gap",
+      "status": "partial",
+      "assessment_kind": "delivery_gap",
+      "basis": "Source tracing resolves the uncertainty as an implementation gap in the audited Node action-availability path. DahnHolonView.availableDances returns effectiveDescriptor.affordedDances; Rust reads resolved EffectiveAffordsDance targets assembled from the type inheritance chain. classifyNodeAffordances turns every returned descriptor into an action. composeNodeActions applies local supported-interaction checks (currently LoadHolons), not agent/role permission filtering. Thus effective descriptor-driven actions are delivered, but the PR40 scope explicitly requires effective permission/role filtering and that clause is absent from this path. The targeted adapter/classification/action tests pass but do not add or prove role-based authorization. This finding concerns action-list availability, not a claim that every backend invocation is unauthorized.",
+      "evidence": [
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/dahn-holon-view.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/node-actions.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/descriptors/effective_holon_descriptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/shared_crates/holons_core/src/descriptors/holon_descriptor.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/crates/map_commands_runtime/src/holon_command_handler.rs",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/map-adapter/classify-node-affordances.test.ts",
+        "https://github.com/evomimic/map-holons/blob/bdad4e15aa4733ac57a2ae642b7107d787bbc15a/host/ui/src/dahn/runtime/subject-actions.test.ts"
+      ],
+      "evidence_class": "targeted current-source audit and interactive browser verification"
+    }
+  ],
+  "verification": {
+    "targeted_web_tests": {
+      "passed": 130,
+      "files_passed": 7,
+      "duration_seconds": 17.52,
+      "command": "PATH=<bundled-arm64-node>/bin:$PATH node node_modules/vitest/vitest.mjs run --root ui src/dahn/runtime/path-navigator.test.ts src/dahn/visualizers/path-inspector.artifact.test.ts src/dahn/runtime/traversal-layout.test.ts src/dahn/map-adapter/classify-node-affordances.test.ts src/dahn/map-adapter/dahn-holon-view.test.ts src/dahn/runtime/subject-actions.test.ts src/dahn/runtime/action-activation.test.ts",
+      "cwd": "host"
+    },
+    "browser": "Agent-operated browser UI and screenshots: 760x440 fixture, production PathNavigator and presentation artifacts, deterministic mocked SDK/semantic data. No live conductor, launcher or independent human acceptance run.",
+    "test_accounting": "The 130 tests are a fresh rerun of a subset of the earlier 1,141 tests, not additional distinct tests. The earlier one conditional skip remains outside this targeted run.",
+    "fixture_hashes": {
+      "host/ui/src/dahn/runtime/path-navigator.ts": "4e40a9d05f6c88acbc4774b86cfdd94d13b4be5a4aab117c0af4880282be3038",
+      "host/conductora/resources/dahn-visualizers/path-inspector.js": "1e4009784a9a3310c0160796fdd7080969cbf56f1112c773dc9beb6d2857dd16",
+      "host/conductora/resources/dahn-visualizers/holon-inspector.js": "d0e70a31a5b7f50227f59da0bb9cca7739d862e80329b100f877fb9106173377",
+      "host/conductora/resources/dahn-visualizers/table-collection.js": "a0aeaf1e6dfa29d921174282f399bb0971982e3b73eafcf295eb1f87ab6944df",
+      "work/visualizations/dahn-q4-2026/verification-review/review.ts": "2fa57ea1a85a62d2bae251cf7e73f278298e2dc73ebe8f25ffa456451661a284",
+      "work/visualizations/dahn-q4-2026/verification-review/review.js": "c6d4adf2c1a0e4d9ba1f2340d0df68a48537d67597577d012be870f727cca018"
+    },
+    "runtime_sources_changed": false
+  }
+}

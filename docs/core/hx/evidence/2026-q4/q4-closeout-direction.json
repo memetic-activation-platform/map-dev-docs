@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-21",
+  "source": "Project-owner direction in this conversation; delivery evidence remains in the criterion audits.",
+  "q4_status": "Development focus closed out",
+  "space_navigator_status": "Investment in the current Space Navigator paused",
+  "rationale": "Space Navigator served as a useful DAHN exploration vehicle. The project owner does not see sufficient promise in its complex use of real estate to continue investing in that experience.",
+  "retained_value": "Preserve the delivered DAHN foundation, implementation evidence and lessons from the exploration.",
+  "q1_focus": "Start the Arcos on MAP pilot, centered on Arcos collection visualizers with item/Holon Inspector views as a side-peek.",
+  "infrastructure_policy": "Let actual pilot work expose MAP infrastructure gaps and bugs. Address infrastructure work early in Q1 when pilot evidence shows it hampers adoption; do not schedule speculative fixes from the historical Navigator backlog.",
+  "learning_path": "Use pilot experience to shape harvesting/adaptation of useful Arcos visualizers into DAHN Visualizers and further DAHN development.",
+  "historical_gaps": "Retain unfinished capabilities and known bugs as closeout findings. Pausing investment does not mark them delivered, supersede their criteria or make them Q1 commitments.",
+  "known_arcos_blockers": "The closeout audit has not established that any listed gap blocks the Arcos pilot. Relevance must be demonstrated through pilot use.",
+  "navigator_findings": {
+    "SN-10-AC1": "Property-array tab activation remains incomplete in the current Navigator. Its relevance to the Arcos pilot is unestablished.",
+    "SN-10-AC4": "Explicit empty-collection inspection remains incomplete in the current Navigator. Its relevance to the Arcos pilot is unestablished.",
+    "SN-18-AC4": "Remembered local Restore behavior remains a current Navigator conformance bug. It is not scheduled as prerequisite work for a side-peek experience."
+  },
+  "pilot_evidence": "When a shortfall is encountered, record the attempted Arcos workflow, expected/observed behavior and a reproducible case. Establish whether the cause is shared MAP infrastructure, the pilot integration or the paused Navigator before choosing a focused fix.",
+  "q1_banner": "Q1 2027 · Arcos on MAP pilot → Learn from use → Shape DAHN",
+  "dashboard_notes": [
+    [
+      "Q4 closeout",
+      "Current Space Navigator investment paused. Retain the delivered DAHN foundation and the exploration findings."
+    ],
+    [
+      "Q1 pilot",
+      "Arcos on MAP: collection visualizers with item / Holon Inspector side-peek views."
+    ],
+    [
+      "Infrastructure",
+      "Pilot evidence determines which MAP gaps or bugs hamper adoption and warrant focused work."
+    ],
+    [
+      "Further DAHN",
+      "Harvest and adapt useful Arcos visualizers as pilot experience establishes what is needed."
+    ]
+  ],
+  "report": "q4-closeout-direction.md",
+  "archive_location": "map-dev-docs/docs/core/hx/evidence/2026-q4/"
+}

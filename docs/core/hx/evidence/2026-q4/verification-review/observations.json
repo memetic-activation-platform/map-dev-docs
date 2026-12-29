@@ -1,0 +1,171 @@
+{
+  "date": "2026-12-21",
+  "method": "Agent-operated real browser UI interactions and visual inspection; DOM-displayed checkpoint records were transcribed from the review fixture. Not a human user-acceptance test.",
+  "scenarios": [
+    {
+      "scenario": "Collection sibling exploration and retained continuation recovery",
+      "viewport": {
+        "width": 760,
+        "height": 440,
+        "inner_path_viewport_height": 410
+      },
+      "steps": [
+        "Open root Members; activate A.",
+        "Traverse First from A, producing root down to A then right to another A.",
+        "Restore root; activate B in Members.",
+        "Observe B in the original column and retained A plus its child in shifted columns; Zoom to Fit shows both routes.",
+        "Restore retained A and activate Second; return to Actual Size."
+      ],
+      "retained_checkpoint": [
+        {
+          "id": "dahn-occurrence-1",
+          "subject": "root",
+          "row": 0,
+          "column": 1,
+          "parent": null
+        },
+        {
+          "id": "dahn-occurrence-13",
+          "subject": "B",
+          "row": 1,
+          "column": 1,
+          "parent": "dahn-occurrence-1",
+          "affordance": "Members"
+        },
+        {
+          "id": "dahn-occurrence-4",
+          "subject": "A",
+          "row": 1,
+          "column": 2,
+          "parent": "dahn-occurrence-1",
+          "affordance": "Members"
+        },
+        {
+          "id": "dahn-occurrence-9",
+          "subject": "A",
+          "row": 1,
+          "column": 3,
+          "parent": "dahn-occurrence-4",
+          "affordance": "First"
+        }
+      ],
+      "recovered_checkpoint": [
+        {
+          "id": "dahn-occurrence-1",
+          "subject": "root",
+          "row": 0,
+          "column": 1,
+          "parent": null
+        },
+        {
+          "id": "dahn-occurrence-13",
+          "subject": "B",
+          "row": 1,
+          "column": 1,
+          "parent": "dahn-occurrence-1",
+          "affordance": "Members"
+        },
+        {
+          "id": "dahn-occurrence-4",
+          "subject": "A",
+          "row": 1,
+          "column": 2,
+          "parent": "dahn-occurrence-1",
+          "affordance": "Members"
+        },
+        {
+          "id": "dahn-occurrence-19",
+          "subject": "B",
+          "row": 1,
+          "column": 3,
+          "parent": "dahn-occurrence-4",
+          "affordance": "Second"
+        }
+      ],
+      "observed": "Retained A kept identity 4 and remained usable; the child changed from 9 to 19 only after intentional Second activation. Sibling B kept identity 13. Zero rendered contract-violation regions. Fit scale about 44.6%; Actual Size restored 100%.",
+      "result": "pass"
+    },
+    {
+      "scenario": "Singular-target switching with displaced retained row and recovery",
+      "viewport": {
+        "width": 760,
+        "height": 440,
+        "inner_path_viewport_height": 410
+      },
+      "steps": [
+        "Reset; activate First from root, then First from its A child.",
+        "Restore root; switch to Second.",
+        "Observe B in the canonical right-hand cell while the original A continuation is retained in the row below.",
+        "Use Zoom to Fit, restore retained A, then activate Second from it; return to Actual Size."
+      ],
+      "retained_checkpoint": [
+        {
+          "id": "dahn-occurrence-23",
+          "subject": "root",
+          "row": 0,
+          "column": 1,
+          "parent": null
+        },
+        {
+          "id": "dahn-occurrence-35",
+          "subject": "B",
+          "row": 0,
+          "column": 2,
+          "parent": "dahn-occurrence-23",
+          "affordance": "Second"
+        },
+        {
+          "id": "dahn-occurrence-25",
+          "subject": "A",
+          "row": 1,
+          "column": 2,
+          "parent": "dahn-occurrence-23",
+          "affordance": "First"
+        },
+        {
+          "id": "dahn-occurrence-30",
+          "subject": "A",
+          "row": 1,
+          "column": 3,
+          "parent": "dahn-occurrence-25",
+          "affordance": "First"
+        }
+      ],
+      "recovered_checkpoint": [
+        {
+          "id": "dahn-occurrence-23",
+          "subject": "root",
+          "row": 0,
+          "column": 1,
+          "parent": null
+        },
+        {
+          "id": "dahn-occurrence-35",
+          "subject": "B",
+          "row": 0,
+          "column": 2,
+          "parent": "dahn-occurrence-23",
+          "affordance": "Second"
+        },
+        {
+          "id": "dahn-occurrence-25",
+          "subject": "A",
+          "row": 1,
+          "column": 2,
+          "parent": "dahn-occurrence-23",
+          "affordance": "First"
+        },
+        {
+          "id": "dahn-occurrence-41",
+          "subject": "B",
+          "row": 1,
+          "column": 3,
+          "parent": "dahn-occurrence-25",
+          "affordance": "Second"
+        }
+      ],
+      "observed": "Retained A kept identity 25 and original root provenance. Its descendant 30 was replaced only after intentional Second activation, creating 41. Root/B identities and coordinates stayed stable. Zero rendered contract violations. Fit scale about 63.9%; Actual Size restored 100%.",
+      "result": "pass"
+    }
+  ]
+}
