@@ -1,7 +1,8 @@
 # MAP Modules Architecture — Reconciliation of the Working Design and Subsequent Inquiry
 
-**Status:** Exploratory concept; unresolved decisions below are not accepted runtime contracts.
+**Status:** Non-authoritative exploratory concept; not an active specification or implementation authorization. Summaries of settled constraints defer to the owning specifications; remaining proposals are not accepted runtime contracts.
 **Reconciled:** December 18, 2026, against current Dev Docs main and delivered map-holons foundations.
+**Decision-register refresh:** December 29, 2026, against the authoritative documentation; no new runtime inspection or tests.
 **Sources:** [earlier working design](module-arch.md) and
 [versioning/Mirror inquiry](map-modules-versioning-mirrors-and-ontological-commoning.md),
 extracted from branch 89. The earlier source remains historical; this document
@@ -10,8 +11,10 @@ does not promote all of its mechanics into the active design.
 ## Baseline and terminology
 
 [Holon Evolution](../core/architecture/holon-evolution-design-spec.md) and
-[Knowledge Evolution Architecture](../core/architecture/knowledge-evolution-architecture.md)
-are authoritative. Coordinated evolution now uses **EvolutionaryUnit (EU)**,
+[Knowledge Evolution Architecture](../core/architecture/knowledge-evolution-architecture.md),
+[Schema Design](../core/type-system/schema-design-spec.md#14-schemas-and-dependencies)
+and the [Proxy Holon baseline](../core/core-runtime/proxy-holon-design-spec.md)
+are authoritative for their respective concerns. Coordinated evolution now uses **EvolutionaryUnit (EU)**,
 formerly Module. Module below is the historical packaging/release proposal, not
 a newly approved type alongside EU. How packaging and releases map to EUs is
 explicitly open (D1/D9); the shared resolver remains the version-selection owner.
@@ -31,7 +34,10 @@ recognition. Their unresolved decisions do not reopen accepted hybrid contracts.
 
 The baseline paragraphs above summarize the authoritative target design, not a
 claim that every affiliated or hybrid path is active. Source was inspected on
-map-holons main `d7bc24d2c` for this reconciliation; no runtime tests were rerun.
+map-holons main `d7bc24d2c` for the December 18 reconciliation; no runtime tests were
+rerun. The December 29 decision-register refresh reconciles documentation only;
+the source-review findings below retain their original baseline. In particular,
+the newer Proxy Holon target design does not establish delivered external resolution.
 
 - [Map-holons #904](https://github.com/evomimic/map-holons/pull/904) delivered the
   standalone lineage-resolution/registry foundation, immutable root-affiliation
@@ -75,7 +81,9 @@ The newer inquiry **extends** these principles; it does not replace the commit/w
 
 A Module groups holons into a semantically cohesive body that can evolve privately and release coherently. Modules apply to arbitrary holons, not only schema descriptors. TDL files and loader passes are representations and mechanisms, not Module boundaries. Reorganizing the Core Schema TDL should follow semantic cohesion while preserving the compiled graph unless a separate semantic change is approved.
 
-For schema definitions, **Space → Schema → Module → member types** is one candidate containment model, not an accepted intermediate ownership layer. The earlier document's generic **AgentSpace → Module → Holon** and possible *nested Modules* are not necessarily contradictory: they describe a more general packaging model. However, whether a Schema is always an obligatory intermediate container for a Module, and whether nested Modules are legal within schema containment, **must be specified rather than inferred**. Do not silently implement either tree as universal.
+For schema definitions, the authoritative [Schema Design specification §14](../core/type-system/schema-design-spec.md#14-schemas-and-dependencies) retains **Space → Schema → Module → Type** as the intended containment hierarchy. Schema Module implementation is deferred; until then, a Schema's `Components` collection holds type descriptors directly. This intended refinement preserves Schema locality and Space-level stewardship. It is not merely a candidate, and this exploratory reconciliation neither approves nor removes it.
+
+The earlier document's generic **AgentSpace → Module → Holon** and possible *nested Modules* describe a broader packaging proposal. How that proposal relates to Schema Modules and EUs, how non-schema groups are contained, and whether nesting is supported remain D1/D9 questions. The schema-specific hierarchy does not make Schema an obligatory container for every proposed non-schema package or establish a generic Module runtime type.
 
 A Module is not a new Home Space or authority membrane. Holons retain exactly one Home Space. Module membership should not be embedded in holon identity or ordinary relationship syntax. Whether membership is exclusive, and how generic Modules outside schema definitions are contained, remain open.
 
@@ -115,7 +123,9 @@ The earlier design explicitly protects ordinary direct references (`X@v4 → Y@v
 
 These requirements can coexist if **semantic target identity remains independent of dependency-resolution metadata**. A reference can retain its direct semantic target while its resolution/publication context is discovered or represented through a dependency-bearing Mirror or shared binding context.
 
-**Not yet settled:** whether *every* cross-Module reference must route physically through a Mirror/ModuleDependency. That stronger requirement could contradict the earlier direct-reference principle and create packaging-induced reference churn. Treat mandatory indirection as a design candidate, not an established invariant. An explicit Module-export reference remains a distinct optional feature.
+The authoritative [Proxy Holon baseline](../core/core-runtime/proxy-holon-design-spec.md#31-durable-binding-and-reuse-across-modules) now distinguishes external access from durable local graph use. A persistent local relationship to an external referent uses a locally saved proxy endpoint; a remote read need not persist one. Proxy reuse is scoped to the referencing Space and complete access binding, not to each Module. No separate Module-local Mirror is required as an intermediate hop by that reference model.
+
+**Remaining decision:** whether packaging needs an additional dependency/export object or Module-local release representation. That choice must preserve the shared reference contract; it cannot impose packaging-qualified holon identity or duplicate the resolver. Exact external-ID encoding, concurrent proxy uniqueness and concrete runtime types remain with the Proxy Holon design's own open decisions, not choices settled by this inquiry (D3).
 
 ### 3.2 Two Mirror roles
 
@@ -127,7 +137,7 @@ These requirements can coexist if **semantic target identity remains independent
 | Inverse | Local memoization avoids forcing target Module release changes | Local unilateral assertion; not remote acknowledgment |
 | Validation | Shared Home Space applies existing Commit admission | Remote Home Space admits authoritative state; receiver validates local Mirror and authorized shared contract |
 
-Both may provide local relationship endpoints and dependency discovery, but **do not assume they must be one concrete HolonType**. A shared Module dependency context may support several Mirrors; whether to materialize a Mirror for each reference is open.
+The same-Space Module role remains a packaging proposal; the cross-Space durable endpoint role is constrained by the Proxy Holon baseline. **Do not assume they must be one concrete HolonType.** A shared Module dependency context may support several references, but does not require a proxy per reference or per Module. The exact Space-scoped reuse key and concurrent uniqueness protocol remain open in the owning reference design.
 
 An inter-Space Mirror should **not require disclosure of the remote native Module, descriptor lineage, or internal version history**. The external dependency may be on a TrustChannel and shared semantic contract rather than on a remote internal Module. This is a substantive refinement of the earlier sketch in which a foreign reference could directly resolve a remote `HolonVersion`.
 
@@ -230,26 +240,39 @@ The diagram illustrates a proposed release lifecycle around atomic local Commit.
 
 ## 7. Design tensions requiring explicit decisions
 
-| ID | Tension | Reconciled position / open question |
-|---|---|---|
-| D1 | Packaging versus EU | **Open:** decide whether packaging is an EU, a separate grouping or a release view; reconcile schema/generic containment and nesting without changing current Schema ownership. |
-| D2 | Semantic cohesion versus release cohesion | **Open:** choose the relationship between semantic groups and coordinated release boundaries. Neither file layout nor domain taxonomy alone settles membership. |
-| D3 | Direct references versus mandatory Mirror routing | **Open:** whether any boundary requires a Mirror/dependency object, its scoped identity and canonical reuse. Preserve stable direct target anchors and ordinary relationship syntax; no new provenance on HolonReference or SmartLinks is selected. |
-| D4 | Release representation and configuration | **Open:** choose manifest/configuration representation and reproducible contextual closure using the shared resolver. **Fixed baseline:** explicit Version pins cannot silently retarget; affiliation is not configuration adoption. |
-| D5 | Transitive contexts versus utilization context | **Open:** define how independently adopted dependency configurations enter explicit utilization contexts without changing the shared resolver or conflating EU affiliation. The example proposes coexistence, not an already available multi-context API; interoperability needs its own compatibility contract. |
-| D6 | Inverse visibility and release gates | **Open:** compose historical/released/adopted visibility with hybrid navigation. **Fixed baseline:** retain exact mutable/structural evidence, eligible fixed-root support and write authority; visibility does not authorize remote mutation. |
-| D7 | Discovery versus membrane opacity | **Open:** release lineage/Stewardship Anchor representation and authorized discovery. Proposed disclosure is limited to observable projection changes, not private native versions. |
-| D8 | Admission versus future recognition/warranty | **Fixed baseline:** pre-Commit assessment/PVL, ordinary committed use and atomic Commit outcomes. **Open:** optional accountable warranty or later recognition records, without a mandatory post-Commit gate. |
-| D9 | Inclusion versus affiliation | **Open:** distinguish release inclusion, dependency use, exclusive ownership and aggregate releases. **Fixed baseline:** root EU affiliation/Unaffiliated status cannot change; inclusion is not transfer or reassignment. |
-| D10 | Semantic versions and automated policies | **Open:** optional labels/policies, compatibility criteria and migration/removal behavior. Proposed adoption yields recorded local state rather than publication-driven rebinding. |
-| D11 | Projection identity and versioning | **Open:** stable external identity, observational equivalence (visible properties and relationships), mapping/IAA changes, and acceptance histories without exposing private native IDs. |
-| D12 | Release activation and interrupted work | **Open:** complete release evidence, staging/activation, idempotency, branching, cross-call interruption and supported continuation/refusal. Consume atomic local Commit, verified-abort host-work retry and OutcomeUnknown fencing; local rollback does not supply distributed release/recovery guarantees. |
-| D13 | Mutable relationship state | **Open:** define which non-definitional facts a release captures, how they are represented/reconstructed and which reads are reproducible. Exact member versions alone do not supply a frozen graph. |
+D1–D13 are retained for traceability. Every row still has a remaining decision,
+but none is a wholly unconstrained architectural choice. **Settled constraints**
+below summarize the owning specifications, not authority conferred by this page.
+**Remaining decisions** identify gaps; they do not select their answers.
 
-Rows marked **Open** describe this future capability. D2's semantic cohesion,
-contextual coexistence and opacity are proposed direction, not complete
-mechanisms. D10 and D11 retain their explicit representation/compatibility
-questions. No schema or implementation sequence is authorized by this register.
+The principal sources are [Schema Design §14](../core/type-system/schema-design-spec.md#14-schemas-and-dependencies),
+[Holon Evolution §§2–4](../core/architecture/holon-evolution-design-spec.md#22-eu-affiliation-is-fixed-at-the-roots-first-commit),
+[KEA §§11–14](../core/architecture/knowledge-evolution-architecture.md#11-knowledge-artifact-composition),
+[Proxy Holons §§3–9](../core/core-runtime/proxy-holon-design-spec.md#3-identity-is-contextual-to-the-access-route)
+and the [atomic Commit contract](../core/transactions/transactions-design-spec.md).
+Settled target semantics do not establish implemented schemas, APIs or services.
+
+| ID | Concern | Settled constraints from authoritative designs | Remaining decisions |
+|---|---|---|---|
+| D1 | Packaging versus EU | EU names coordinated evolution. Schema's intended containment is Space → Schema → Module → Type, with Module implementation deferred; Schema locality and Home Space stewardship remain intact. | Whether generic packaging is an EU, another grouping or a release view; its relationship to Schema Modules, non-schema containment and nesting. |
+| D2 | Semantic cohesion versus release cohesion | KEA distinguishes a coherent knowledge artifact, exact working compositions and steward-designated releases. Neither a source file nor every Commit is a release boundary. | How semantic groups map to coordinated release boundaries and membership in the packaging proposal. |
+| D3 | Direct references versus Mirror routing | **External-reference role:** durable cross-Space relationships use saved local proxies; reads need not persist them. Reuse is Space/access-binding scoped, and the reference model requires no separate Module-local Mirror. Exact referents and the shared Reference Layer remain authoritative. | **Packaging role:** any additional dependency/export object or Module-local release representation. Concrete proxy types, external-ID encoding and concurrent uniqueness remain open with the Proxy Holon owner; this register does not select them. |
+| D4 | Release representation and configuration | KEA releases pin exact immutable composition. Explicit Version pins cannot silently retarget; EU affiliation is distinct from adopted configuration. | Manifest/configuration schema, reproducible contextual dependency closure and explicit handling of pin/configuration conflicts using the shared resolver. |
+| D5 | Transitive contexts versus utilization context | Affiliated selection honors an adopted exact EU configuration; confirmed unaffiliated selection uses LatestSettled. Unknown eligibility or missing required configuration is an error, not fallback permission. | How independently adopted transitive configurations enter utilization contexts, how those contexts propagate, and how independently interpreted data interoperates. The example in §2.3 does not establish a multi-context API. |
+| D6 | Inverse visibility and release gates | Preserve exact mutable/structural participation evidence, eligible fixed-root support, shared navigation and Home Space write authority. A local inverse is not a remote write or acknowledgment. | Historical/released/adopted visibility and release filtering that compose with hybrid navigation without hiding committed work from ordinary authorized local reads. |
+| D7 | Discovery versus membrane opacity | KEA establishes Stewardship Anchor as enduring artifact identity, distinct from exact composition. Proxy/Agent Spaces disclosure contracts limit access to authorized contexts and do not require private native IDs or ontology disclosure. | Concrete release-lineage/anchor relationships, authorized discovery/notifications and observable successor semantics that do not disclose private changes. |
+| D8 | Admission versus future recognition/warranty | **Admission is settled:** existing pre-Commit assessment, descriptor-independent PVL, ordinary committed use and atomic Commit outcomes apply. No universal post-Commit Recognized gate is required. | **Optional governance remains open:** accountable warranties, later recognition records and their authorized exchange/evidence lifecycle. These cannot redefine ordinary local admission. |
+| D9 | Inclusion versus affiliation | Root EU affiliation, including Unaffiliated, is fixed at first successful publication. Later inclusion or dependency use cannot assign, remove or transfer it. | Release inclusion versus packaging ownership, exclusivity, multiple-release inclusion and aggregate releases, without conflating them with immutable affiliation. |
+| D10 | Semantic versions and automated policies | KEA permits declared release-label schemes; SemVer is not mandatory. Adoption is pull-based, creates new dependent state and, when automated, requires prior steward authorization. A label cannot silently rebind an exact reference. | Concrete compatibility criteria/receipts, policy representation and enforcement, and migration/removal behavior. Choosing a label scheme is separate from authorizing adoption. |
+| D11 | Projection identity and versioning | Proxy access identity/provenance is channel/context dependent; local proxy and external referent identities differ. Opaque steward-interpreted identifiers and Agreement-context separation constrain reuse. | Stable observable projection-version identity, equivalence of visible properties/relationships, mapping/IAA changes and acceptance histories without exposing private native IDs. |
+| D12 | Release activation and interrupted work | Consume atomic local Complete/no-write Rejected, verified-abort retry of retained host work and non-retryable OutcomeUnknown fencing. Version branching is valid; local atomicity is not distributed release completion. | Complete release evidence, staging/activation, release-branch/channel semantics, idempotency, cross-call interruption and supported continuation/refusal beyond local Commit guarantees. |
+| D13 | Mutable relationship state | Definitional composition pins exact component versions; non-definitional relationships may change without a new source version. Exact member IDs alone do not freeze a graph. | Which mutable facts a release captures, their representation/reconstruction and which reads are reproducible. |
+
+D3's cross-Space reference boundary and D8's admission boundary must not be
+reopened as general Module-design choices. Their remaining packaging and optional
+governance questions stay explicit. Contextual coexistence and projection-history
+mechanisms remain proposals where the owning designs leave them open. No new
+normative contract, schema or implementation sequence is authorized by this register.
 
 ## 8. Candidate implementation boundaries after design resolution
 
