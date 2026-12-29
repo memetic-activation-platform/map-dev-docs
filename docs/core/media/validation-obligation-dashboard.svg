@@ -5,15 +5,15 @@
 <g font-family="system-ui, sans-serif" fill="#172b39">
 <text x="32" y="36" font-size="12" fill="#536575" font-weight="500">MAP / VALIDATION DELIVERY</text>
 <text x="32" y="78" font-size="31" fill="#172b39" font-weight="500">Implemented support, by obligation count</text>
-<text x="32" y="105" font-size="13" fill="#536575" font-weight="400">Register review: December 24, 2026 · Equal weight per row · Partial support earns no completion credit</text>
+<text x="32" y="105" font-size="13" fill="#536575" font-weight="400">Register review: December 29, 2026 · Equal weight per row · Partial support earns no completion credit</text>
 <rect x="32" y="132" width="324" height="224" rx="12" fill="#f1f5f8"/>
 <text x="52" y="166" font-size="19" fill="#172b39" font-weight="500">Rules</text>
-<text x="52" y="225" font-size="48" fill="#172b39" font-weight="500">68.1%</text>
-<text x="52" y="253" font-size="14" fill="#172b39" font-weight="400">32 of 47 fully supported</text>
-<rect x="52.000" y="278" width="193.362" height="12" fill="#16776b"/>
-<rect x="245.362" y="278" width="36.255" height="12" fill="#c18a32"/>
+<text x="52" y="225" font-size="48" fill="#172b39" font-weight="500">70.2%</text>
+<text x="52" y="253" font-size="14" fill="#172b39" font-weight="400">33 of 47 fully supported</text>
+<rect x="52.000" y="278" width="199.404" height="12" fill="#16776b"/>
+<rect x="251.404" y="278" width="30.213" height="12" fill="#c18a32"/>
 <rect x="281.617" y="278" width="54.383" height="12" fill="#dce4ea"/>
-<text x="52" y="321" font-size="13" fill="#172b39" font-weight="400">32 full    6 partial    9 missing</text>
+<text x="52" y="321" font-size="13" fill="#172b39" font-weight="400">33 full    5 partial    9 missing</text>
 <rect x="378" y="132" width="324" height="224" rx="12" fill="#f1f5f8"/>
 <text x="398" y="166" font-size="19" fill="#172b39" font-weight="500">Constraint types</text>
 <text x="398" y="225" font-size="48" fill="#172b39" font-weight="500">85.7%</text>
@@ -31,18 +31,18 @@
 <text x="32" y="383" font-size="13" fill="#536575" font-weight="400">Separate inventories · Overlapping coverage · No combined completion percentage</text>
 <text x="32" y="431" font-size="22" fill="#172b39" font-weight="500">Support ≠ enforcement ≠ activation</text>
 <text x="32" y="476" font-size="15" fill="#172b39" font-weight="400">Rules active or guaranteed</text>
-<rect x="435.000" y="465" width="238.298" height="12" fill="#16776b"/>
-<rect x="673.298" y="465" width="14.894" height="12" fill="#c18a32"/>
+<rect x="435.000" y="465" width="245.745" height="12" fill="#16776b"/>
+<rect x="680.745" y="465" width="7.447" height="12" fill="#c18a32"/>
 <rect x="688.191" y="465" width="96.809" height="12" fill="#dce4ea"/>
-<text x="816" y="476" font-size="19" fill="#172b39" font-weight="500">32 / 47 · 68.1%</text>
+<text x="816" y="476" font-size="19" fill="#172b39" font-weight="500">33 / 47 · 70.2%</text>
 <text x="32" y="533" font-size="15" fill="#172b39" font-weight="400">Constraint types invoked in production</text>
 <rect x="435.000" y="522" width="100.000" height="12" fill="#16776b"/>
 <rect x="535.000" y="522" width="250.000" height="12" fill="#dce4ea"/>
 <text x="816" y="533" font-size="19" fill="#172b39" font-weight="500">2 / 7 · 28.6%</text>
 <text x="32" y="590" font-size="15" fill="#172b39" font-weight="400">Infrastructure bundles complete</text>
-<rect x="435.000" y="579" width="87.500" height="12" fill="#16776b"/>
-<rect x="522.500" y="579" width="262.500" height="12" fill="#dce4ea"/>
-<text x="816" y="590" font-size="19" fill="#172b39" font-weight="500">1 / 4 · 25.0%</text>
+<rect x="435.000" y="579" width="175.000" height="12" fill="#16776b"/>
+<rect x="610.000" y="579" width="175.000" height="12" fill="#dce4ea"/>
+<text x="816" y="590" font-size="19" fill="#172b39" font-weight="500">2 / 4 · 50.0%</text>
 <text x="32" y="640" font-size="15" fill="#172b39" font-weight="400">Static source verification (#914)</text>
 <rect x="435.000" y="629" width="350.000" height="12" fill="#16776b"/>
 <text x="816" y="640" font-size="19" fill="#172b39" font-weight="500">1 / 1 · 100.0%</text>

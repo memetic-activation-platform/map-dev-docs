@@ -25,14 +25,14 @@ standard library. Persistent activation remains explicitly unrecorded until its 
 
 ## Reading and maintaining this register
 
-**Evidence reviewed: December 24, 2026.** Runtime statuses below are initialized from the recorded
+**Evidence reviewed: December 29, 2026.** Runtime statuses below are initialized from the recorded
 map-holons `919a24e` evidence. They are the latest recorded support, not a fresh audit of every
 current runtime path. Subsequent delivery evidence must update the affected rows, including
 regressions and changes in supported scope. The tooling row separately records #914 delivered
 through merged PR #915 at `d7bc24d` on December 18, 2026. This static-tooling delivery does not
 establish runtime DS-SCHEMA-002 support. [Section 8](#8-always-on-routing-evidence-f1) records the
 F1 routing delivered in [PR #920](https://github.com/evomimic/map-holons/pull/920).
-[Section 9](#9-f4-evidence) records the F4 implementation, reviewed December 27, 2026 and not yet merged.
+[Section 9](#9-f4-evidence) records the F4 delivery in [PR #925](https://github.com/evomimic/map-holons/pull/925).
 
 Track these dimensions independently:
 
@@ -70,7 +70,7 @@ semantic obligations: a built-in path can enforce part of a named Rule.
 | Candidate PR | Status | Evidence |
 | --- | --- | --- |
 | [F1: Always On obligations](commit-validation-impl-plan.md#21-f1-always-on-obligations) | Delivered | [#916](https://github.com/evomimic/map-holons/issues/916), [PR #920](https://github.com/evomimic/map-holons/pull/920) at [`2129a6b5`](https://github.com/evomimic/map-holons/commit/2129a6b520f84ca70e2fe4bcd3acc9c705dea4ea); [routing evidence](#8-always-on-routing-evidence-f1) |
-| [F4: Descriptor structure and conformance separation](commit-validation-impl-plan.md#24-f4-descriptor-structure-and-conformance-separation) | Unfinished; implemented and in review, not merged | [#923](https://github.com/evomimic/map-holons/issues/923) at [`3705e8b1`](https://github.com/evomimic/map-holons/commit/3705e8b1d06f890e87b66d322373ad50e95724ac); [F4 evidence](#9-f4-evidence) |
+| [F4: Descriptor structure and conformance separation](commit-validation-impl-plan.md#24-f4-descriptor-structure-and-conformance-separation) | Delivered | [#923](https://github.com/evomimic/map-holons/issues/923), [PR #925](https://github.com/evomimic/map-holons/pull/925) at [`535820bf`](https://github.com/evomimic/map-holons/commit/535820bf8d4e8b021c651b8494f2d0967ed32bdd); [F4 evidence](#9-f4-evidence) |
 | [F2: Persistent activation and implementation lookup](commit-validation-impl-plan.md#22-f2-persistent-activation-and-implementation-lookup) | Unfinished | Pending implementation revision and evidence |
 | [F3: Relationship subject and obligation discovery](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) | Unfinished | Pending implementation revision and evidence |
 
@@ -96,7 +96,7 @@ above. The baseline evidence is linked per row; follow-up links retain the detai
 | `DescriptorMetaTypeCorrespondence` (DS-KIND-005) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
 | `NoInheritedMemberRedeclaration` (DS-CONTRACT-001) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
 | `UniqueSemanticMemberNames` (DS-CONTRACT-002) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) | Always On | Partial; Descriptor product | Yes | Partial | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Historical Partial covered a broader definition. F4 completes the structural-only scope, including endpoint usability; this row becomes Yes and Active when it merges. [F4 evidence](#9-f4-evidence); [separate member-definition conformance](../type-system/descriptor-semantics-rules.md#511-member-definition-conformance); [F1 routing](#rule-routes) |
+| `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); F4 completed the structural-only scope, including endpoint usability. The baseline's Partial status covered a broader definition. [F4 evidence](#9-f4-evidence); [separate member-definition conformance](../type-system/descriptor-semantics-rules.md#511-member-definition-conformance); [F1 routing](#rule-routes) |
 | `ContractMemberKindCompatibility` (DS-CONTRACT-004) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
 | `InheritedValueConstraintNonRelaxation` (DS-CONSTRAINT-001) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
 | `DefaultsRequireRequiredProperties` (DS-DEFAULT-001) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
@@ -132,11 +132,10 @@ above. The baseline evidence is linked per row; follow-up links retain the detai
 
 `PropertyValueConformance` and `AbstractMemberMinimumEnforcement` have execution-evidence handlers;
 the shared value/member checks produce the actual conformance findings. Their Active status does
-not claim duplicate checking. DS-CONTRACT-003's Partial status preserves the broader historical
-coverage qualification; [F4](#9-f4-evidence) aligns it with its current structural-only contract and
-separates the Always On `MinimumApplies` predicate of DS-CONFORM-002 from the presence check. F2 must
-verify both against independently activated presence/count obligations. Relationship conformance moved out of DS-CONTRACT-003 remains
-tracked by its own rows. DS-BIND-002 has only intrinsic declaredness coverage, not general occurrence
+not claim duplicate checking. [F4](#9-f4-evidence) aligned DS-CONTRACT-003 with its structural-only
+contract and separated the Always On `MinimumApplies` predicate of DS-CONFORM-002 from the presence
+check. F2 must verify both against independently activated presence/count obligations. Relationship
+conformance moved out of DS-CONTRACT-003 remains tracked by its own rows. DS-BIND-002 has only intrinsic declaredness coverage, not general occurrence
 binding. [Section 8](#8-always-on-routing-evidence-f1) records F1 policy routing. It changes attribution
 and duplicate handling, not the support counts above. Persistent activation remains with F2.
 
@@ -353,12 +352,13 @@ The reviewed implementation is map-holons
 
 ## 9. Structural usability and minimum applicability evidence (F4)
 
-**Status: implemented at map-holons [`3705e8b1`](https://github.com/evomimic/map-holons/commit/3705e8b1d06f890e87b66d322373ad50e95724ac)
-for [#923](https://github.com/evomimic/map-holons/issues/923), not yet merged.** Reviewed December 27, 2026. When the PR merges, record the merge
-revision here, mark F4 Delivered in [section 1](#1-foundation-progress), and update the
-DS-CONTRACT-003 row in [section 2](#2-rule-obligations).
+**Delivered December 27, 2026.** [PR #925](https://github.com/evomimic/map-holons/pull/925), for
+[#923](https://github.com/evomimic/map-holons/issues/923), merged into map-holons at
+[`535820bf`](https://github.com/evomimic/map-holons/commit/535820bf8d4e8b021c651b8494f2d0967ed32bdd).
+The tested and captured revision is [`3705e8b1`](https://github.com/evomimic/map-holons/commit/3705e8b1d06f890e87b66d322373ad50e95724ac);
+the merge has identical content.
 
-Test names refer to `shared_crates/holons_validation/src/tests` at that revision.
+Test names refer to `shared_crates/holons_validation/src/tests` at the tested revision.
 
 | Obligation | Behavior | Evidence |
 | --- | --- | --- |
@@ -382,7 +382,8 @@ its evidence is incomplete for the prospective state.
 Current behavior is pinned by `pending_source_relationship_is_absent_from_saved_navigation` and
 `pending_source_relationship_does_not_affect_a_co_committed_instance`.
 
-**Verification at the reviewed revision:** 252 `holons_validation` unit tests, formatting, and the
+**Verification at the tested revision:** [CI run 52051364701](https://github.com/evomimic/map-holons/actions/runs/52051364701)
+passed; its `dance` job was skipped. 252 `holons_validation` unit tests, formatting, and the
 host and WASM checks passed. The implementer reported `npm run sweet:scalar-audit`, which includes
 strict Core bootstrap, and the full `npm run sweetest` suite as passed. The
 [performance capture](../performance/evidence/2026-12-issue-923/README.md) records read demand and timings.

@@ -1467,8 +1467,7 @@ Commit must reject new relationship definitions that would introduce ambiguous n
 navigation surface, including through inheritance. It assesses the prospective vocabulary of affected
 types from their existing effective products plus pending `SourceOf` additions and removals. Ordinary
 descriptor construction and registry semantics do not change. [Subject discovery](#32-infrastructure-subject-discovery)
-supplies the affected types. The [implementation plan](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery)
-assigns this undelivered work to F3.
+supplies the affected types.
 
 ### 6.2 Prepared evaluator parameters
 

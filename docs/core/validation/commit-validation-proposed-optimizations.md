@@ -55,7 +55,7 @@ The largest avoidable costs, measured before #892 in the
 | --- | --- | --- | --- |
 | Keyed `Owns` lookups in Pass 2 | 20.5 s in bootstrap; 24 ms in `usage`; 163 ms in `shared-type` | O11 (a) | Delivered in #892 |
 | Loading the Space's `Owns` bucket in Pass 2 | About 70 ms in `usage`: one load for deduplication and one before writing | O11 (b), (c) | Delivered in #892 |
-| Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) | Implemented in #923, awaiting merge |
+| Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) | Delivered in #923 |
 | Key-uniqueness lookups in validation | 7–41 ms for one key, about 228 ms for eight, 705 ms for 31 | O11 (d) | Planned in #903 |
 
 Re-measure the #903 costs on the current baseline before implementing them.
@@ -107,7 +107,7 @@ itself a delivery-phase closeout requirement.
 | O7 | Target table | Proposed | Key inputs: semantic key handoff; endpoints: consuming relationship features |
 | O8 | Per-governor vocabulary | Not tracked separately | When `assess_holon` changes |
 | O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) consuming relationship features, coordinated with RC3 (#895) |
-| O10 | Navigation reads | (a) implemented, awaiting merge; (b) gated | (a) #923; (b) after F3 prospective vocabulary assessment |
+| O10 | Navigation reads | (a) delivered; (b) gated | (a) #923; (b) after F3 prospective vocabulary assessment |
 | O11 | Space `Owns` reads | (a)–(c) delivered; (d) planned | (a)–(c) #892; (d) #903 |
 
 ### O1 — Candidate table
@@ -200,7 +200,7 @@ order and repetition stay in O3.
 Preparing a governing type reads `SourceOf` on each lineage member, then `SourceType` on each
 relationship found. In `usage`, that is 3 `SourceOf` queries and 64 `SourceType` queries.
 
-- **(a) Remove redundant reads. Implemented in #923 (moved from #903), awaiting merge.** `SourceOf` is the inverse of `SourceType`, so
+- **(a) Remove redundant reads. Delivered in #923 (moved from #903).** `SourceOf` is the inverse of `SourceType`, so
   the second read repeats a known answer. A type restored from the registry already includes its
   navigation, yet the registry-hit capture still makes all 67 queries. The original estimated saving was
   about 50 ms per ordinary Commit. Findings for valid saved data do not change. The design
@@ -247,7 +247,7 @@ It needs no startup index.
 | Group | Contents | Issue or requirement destination | Status |
 | --- | --- | --- | --- |
 | A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892) | Delivered |
-| B | O10 (a) | [map-holons #923](https://github.com/evomimic/map-holons/issues/923) | Implemented, awaiting merge |
+| B | O10 (a) | [map-holons #923](https://github.com/evomimic/map-holons/issues/923), [PR #925](https://github.com/evomimic/map-holons/pull/925) | Delivered |
 | B | O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
 | C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-closeout.md#c2-key-authoring-and-enforcement) | Proposed |
 | D | O3, the rest of O4 and O7, O9 (d) | [Infrastructure subject discovery](commit-validation-impl-plan.md#2-candidate-prs) for required subject facts; [consuming relationship features](commit-validation-closeout.md#c5-relationship-obligations) for evaluation context; coordinate with RC3 (#895) | Proposed |
