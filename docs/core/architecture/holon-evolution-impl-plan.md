@@ -102,9 +102,14 @@ peer validation or new in-memory relationship representation is introduced.
 
 ## Required map-holons enhancement: non-versionable Lineage targets
 
-**Status:** Required follow-up enhancement; implementation and regression coverage are not
-established by this documentation change. Ground and track a map-holons enhancement against the
-current implementation before claiming runtime support. No filed enhancement issue is asserted here.
+**Tracker:** [map-holons #927 — Support Lineage binding for non-versionable Holon targets](https://github.com/evomimic/map-holons/issues/927).
+
+**Status:** Grounded and filed; implementation and regression coverage remain outstanding.
+Read-only grounding on December 29, 2026 used map-holons main at
+`535820bf8d4e8b021c651b8494f2d0967ed32bdd`. Existing root normalization and restrictive
+versioning policy are reusable; authoritative non-versionable resolution and integrated coverage
+remain required. #927 records the code evidence and handoffs to #897/#898's metadata/navigation
+cutover. This documentation change does not establish runtime support.
 
 **Design authority:**
 [Target binding](../type-system/relationship-constraints-design-spec.md#target-binding),
