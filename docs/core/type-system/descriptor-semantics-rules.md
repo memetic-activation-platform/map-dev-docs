@@ -585,6 +585,9 @@ interpret the property or relationship member:
 - each reference needed for interpretation identifies a usable definition, with its exact identity
   and contribution provenance preserved.
 
+A relationship member's `SourceType` and `TargetType` must each identify a type descriptor with a
+structurally valid `Extends` lineage. Abstract type descriptors are admissible endpoints.
+
 Only fields needed to interpret the member fall within this rule. It does not require every
 populated or required field to pass its own value, endpoint, collection or constraint evaluations.
 Those are part of [member-definition conformance](#511-member-definition-conformance), not

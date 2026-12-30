@@ -55,7 +55,7 @@ The largest avoidable costs, measured before #892 in the
 | --- | --- | --- | --- |
 | Keyed `Owns` lookups in Pass 2 | 20.5 s in bootstrap; 24 ms in `usage`; 163 ms in `shared-type` | O11 (a) | Delivered in #892 |
 | Loading the Space's `Owns` bucket in Pass 2 | About 70 ms in `usage`: one load for deduplication and one before writing | O11 (b), (c) | Delivered in #892 |
-| Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) | Planned in #903 |
+| Navigation reads in validation | 67 link queries and about 93 ms in `usage` | O10 (a) | Delivered in #923 |
 | Key-uniqueness lookups in validation | 7–41 ms for one key, about 228 ms for eight, 705 ms for 31 | O11 (d) | Planned in #903 |
 
 Re-measure the #903 costs on the current baseline before implementing them.
@@ -107,7 +107,7 @@ itself a delivery-phase closeout requirement.
 | O7 | Target table | Proposed | Key inputs: semantic key handoff; endpoints: consuming relationship features |
 | O8 | Per-governor vocabulary | Not tracked separately | When `assess_holon` changes |
 | O9 | Persistence reuses facts from the same Commit | (a)–(c) delivered; (d) proposed | (a)–(c) #892; (d) consuming relationship features, coordinated with RC3 (#895) |
-| O10 | Navigation reads | (a) planned; (b) undecided | (a) #903; (b) after measuring (a) |
+| O10 | Navigation reads | (a) delivered; (b) gated | (a) #923; (b) after F3 prospective vocabulary assessment |
 | O11 | Space `Owns` reads | (a)–(c) delivered; (d) planned | (a)–(c) #892; (d) #903 |
 
 ### O1 — Candidate table
@@ -200,16 +200,26 @@ order and repetition stay in O3.
 Preparing a governing type reads `SourceOf` on each lineage member, then `SourceType` on each
 relationship found. In `usage`, that is 3 `SourceOf` queries and 64 `SourceType` queries.
 
-- **(a) Remove redundant reads. Planned in #903.** `SourceOf` is the inverse of `SourceType`, so
+- **(a) Remove redundant reads. Delivered in #923 (moved from #903).** `SourceOf` is the inverse of `SourceType`, so
   the second read repeats a known answer. A type restored from the registry already includes its
-  navigation, yet the registry-hit capture still makes all 67 queries. The estimated saving is
+  navigation, yet the registry-hit capture still makes all 67 queries. The original estimated saving was
   about 50 ms per ordinary Commit. Findings for valid saved data do not change. The design
   specification's
   [demand rules](commit-validation-design-spec.md#611-demand-and-retention-guarantees) permit both
   changes.
-- **(b) Limit vocabulary checks on saved governors.** A saved governor's navigation changes in a
-  Commit only when a staged relationship names it as `SourceType`. Skipping the others would remove
-  more reads, but it changes which saved-governor defects a Commit reports. Decide after measuring (a).
+  - **Result.** In the [#923 capture](../performance/evidence/2026-12-issue-923/README.md), `Navigation` link queries fell from 76 to 3 in `usage`
+    against #892, and a restored governor makes none. Package discovery fell from 228 to 162 backend
+    calls, including the 10 that #923's new endpoint check adds. The net saving is roughly estimated
+    at 26 ms per ordinary Commit; it was not measured against a matching baseline.
+- **(b) Limit vocabulary checks on saved governors.** Gated on F3. Skipping the checks
+  for governors whose navigation does not change in a Commit would remove more reads, but it changes which saved-governor defects a Commit reports. After (a), a restored
+  governor makes no navigation link queries but still spends about 57 ms in `Navigation`, loading 62
+  relationship definitions. Any further saving must avoid those node reads.
+  - **Dependency.** An unchanged saved governor does not imply an unchanged navigation vocabulary: a
+    staged relationship can extend it directly or through an ancestor. By the
+    [architectural decision on #923](https://github.com/evomimic/map-holons/issues/923#issuecomment-8123271827),
+    this waits until [F3](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery)
+    establishes complete discovery of affected vocabularies.
 
 Version selection does not reach these reads. The merged Holon Evolution design lists descriptor
 construction over exact `SourceOf` among the
@@ -237,13 +247,14 @@ It needs no startup index.
 | Group | Contents | Issue or requirement destination | Status |
 | --- | --- | --- | --- |
 | A | O9 (a)–(c), O11 (a)–(c) | [map-holons #892](https://github.com/evomimic/map-holons/issues/892) | Delivered |
-| B | O10 (a), O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
+| B | O10 (a) | [map-holons #923](https://github.com/evomimic/map-holons/issues/923), [PR #925](https://github.com/evomimic/map-holons/pull/925) | Delivered |
+| B | O11 (d) | [map-holons #903](https://github.com/evomimic/map-holons/issues/903) | Open |
 | C | O5, O6, the rest of O1, the key-input part of O7 | [Semantic key handoff](commit-validation-closeout.md#c2-key-authoring-and-enforcement) | Proposed |
 | D | O3, the rest of O4 and O7, O9 (d) | [Infrastructure subject discovery](commit-validation-impl-plan.md#2-candidate-prs) for required subject facts; [consuming relationship features](commit-validation-closeout.md#c5-relationship-obligations) for evaluation context; coordinate with RC3 (#895) | Proposed |
 | E | O1's lifecycle table and O4's first facts | [map-holons #834](https://github.com/evomimic/map-holons/issues/834), [PR #910](https://github.com/evomimic/map-holons/pull/910) | Delivered |
-| F | O10 (b) | Decide after Group B is measured | Undecided |
+| F | O10 (b) | [F3](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) | Gated on F3 prospective vocabulary assessment |
 
-Group B is independent and can proceed when a functional workload makes validation reads worth
+The rest of Group B, O11 (d), is independent and can proceed when a functional workload makes validation reads worth
 removing. Groups C and D are proposal buckets, not aggregate projects. Feature evaluators adopt
 the inputs they need; infrastructure subject discovery may adopt shared indexing needed for subject identity
 and affected-set scope. Neither adoption schedules every proposal in the group.
