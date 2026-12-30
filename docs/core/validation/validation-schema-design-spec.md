@@ -33,7 +33,7 @@ Core owns:
   `ValidationDeterminismClass`, including their required enum variants, plus `ValidationLevel`,
   `DeterminismClass`, `SemanticAuthority`, and `ValidationRuleDescription` property descriptors;
 - the `ValidationActivation` enum (Enabled/Disabled) and `ValidationActivation.PropertyType` on
-  Rule and configured Constraint holons, inherited through their Core contracts;
+  Rule, configured Constraint and configured KeyRule holons, inherited through their Core contracts;
 - the generic additive `ValidationBindings` / `ValidationBindingFor` relationship pair for
   non-constraint rules; and
 - the `RuleOf` / materialized `Rules` relationship pair that records rule package provenance; and
@@ -106,13 +106,13 @@ inspect which obligations are Enabled or Disabled.
 
 ### Persistent activation property
 
-Core owns `ValidationActivation.EnumValueType` with Enabled and Disabled variants and the required
-`ValidationActivation.PropertyType` in the Rule contract, inherited by configured Constraints.
-`ValidationRule` families and configured Constraint families carry this property on their instances.
+Core owns `ValidationActivation.MapEnumValueType` with Enabled and Disabled variants and the required
+`ValidationActivation.PropertyType` in the Rule contract, inherited by configured Constraints and
+configured KeyRules. `ValidationRule`, Constraint and KeyRule families carry this property on their instances.
 It is not on a new `Obligation` type, an attachment, an evaluator registration or solely on
 `ConstraintType`. The runtime name `ObligationActivation` denotes the decoded enum value.
 
-Every Rule and configured Constraint definition explicitly authors its activation value.
+Every Rule, configured Constraint and configured KeyRule definition explicitly authors its activation value.
 No TDL authoring default is defined by this contract.
 A future authoring convenience would have to materialize a persistent value before Commit;
 it could not introduce an assessment-time fallback.

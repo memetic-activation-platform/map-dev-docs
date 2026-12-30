@@ -21,11 +21,11 @@ and PNG with the register. The PNG can also be uploaded directly to Discord. Run
 `python3 tools/update-validation-dashboard.py --check` to detect stale HTML/SVG outputs; this check
 does not validate the PNG. Dashboard layout is
 maintained in `docs/core/media/validation-obligation-dashboard.html.in`; generation uses only Python's
-standard library. Persistent activation remains explicitly unrecorded until its evidence is supplied.
+standard library. The authored-activation summary counts the Rule table's Authored activation column.
 
 ## Reading and maintaining this register
 
-**Evidence reviewed: December 29, 2026.** Runtime statuses below are initialized from the recorded
+**Evidence reviewed: December 30, 2026.** Runtime statuses below are initialized from the recorded
 map-holons `919a24e` evidence. They are the latest recorded support, not a fresh audit of every
 current runtime path. Subsequent delivery evidence must update the affected rows, including
 regressions and changes in supported scope. The tooling row separately records #914 delivered
@@ -33,6 +33,7 @@ through merged PR #915 at `d7bc24d` on December 18, 2026. This static-tooling de
 establish runtime DS-SCHEMA-002 support. [Section 8](#8-always-on-routing-evidence-f1) records the
 F1 routing delivered in [PR #920](https://github.com/evomimic/map-holons/pull/920).
 [Section 9](#9-f4-evidence) records the F4 delivery in [PR #925](https://github.com/evomimic/map-holons/pull/925).
+[Section 10](#10-f2-evidence) records the F2 implementation, which is not yet merged.
 
 Track these dimensions independently:
 
@@ -45,15 +46,16 @@ Track these dimensions independently:
   subject enforcement is recorded. `Guaranteed` identifies construction semantics. These labels
   describe behavior, not persistent activation-property values.
 - **Persistent activation:** exact Enabled/Disabled values on Rule or configured Constraint
-  versions. **Not recorded for this inventory; F2 delivery remains pending.** Do not translate
-  legacy Active into an authored Enabled value, or Inactive/unfinished into Disabled. Always On
+  versions. **Authored activation is recorded for Core Schema v0.0.15**, as authored by the F2
+  implementation. Core v0.0.14 and earlier have no activation values. Do not infer enforcement from
+  an authored value, or an authored value from recorded enforcement. Always On
   is a required policy, not proof of a delivered unconditional route. Activation of a configured
   Constraint belongs to that instance, not to its evaluator type.
 
 For every delivery, retain the row and record the implementation revision, verification date,
-supported subjects/operations, attachment and activation evidence, and remaining limits. When F2
-lands, add exact Rule/configured Constraint versions and their authored Enabled/Disabled values to
-these rows; record Unknown when evidence is unavailable. Activation evidence is scoped to a named
+supported subjects/operations, attachment and activation evidence, and remaining limits. When a
+definition's authored activation changes, update its row and the Core release named above; record
+Unknown when evidence is unavailable. Activation evidence is scoped to a named
 Core release or Space and exact referenced definitions; one Space's configuration does not establish
 another's. Existing lineages retain their exact governing references. A merged evaluator alone does
 not establish that an obligation is attached, enabled or enforced.
@@ -71,73 +73,74 @@ semantic obligations: a built-in path can enforce part of a named Rule.
 | --- | --- | --- |
 | [F1: Always On obligations](commit-validation-impl-plan.md#21-f1-always-on-obligations) | Delivered | [#916](https://github.com/evomimic/map-holons/issues/916), [PR #920](https://github.com/evomimic/map-holons/pull/920) at [`2129a6b5`](https://github.com/evomimic/map-holons/commit/2129a6b520f84ca70e2fe4bcd3acc9c705dea4ea); [routing evidence](#8-always-on-routing-evidence-f1) |
 | [F4: Descriptor structure and conformance separation](commit-validation-impl-plan.md#24-f4-descriptor-structure-and-conformance-separation) | Delivered | [#923](https://github.com/evomimic/map-holons/issues/923), [PR #925](https://github.com/evomimic/map-holons/pull/925) at [`535820bf`](https://github.com/evomimic/map-holons/commit/535820bf8d4e8b021c651b8494f2d0967ed32bdd); [F4 evidence](#9-f4-evidence) |
-| [F2: Persistent activation and implementation lookup](commit-validation-impl-plan.md#22-f2-persistent-activation-and-implementation-lookup) | Unfinished | Pending implementation revision and evidence |
+| [F2: Persistent activation and implementation lookup](commit-validation-impl-plan.md#22-f2-persistent-activation-and-implementation-lookup) | Unfinished; implemented, awaiting merge | [#926](https://github.com/evomimic/map-holons/issues/926) at [`11337af8`](https://github.com/evomimic/map-holons/commit/11337af809060c2e26929fc8253efd38c71575cc); [F2 evidence](#10-f2-evidence) |
 | [F3: Relationship subject and obligation discovery](commit-validation-impl-plan.md#23-f3-relationship-subject-and-obligation-discovery) | Unfinished | Pending implementation revision and evidence |
 
 ## 2. Rule obligations
 
 All 47 declared Rules remain visible, including delivered checks. Names omit the common
-`.ValidationRule` suffix. Each row inherits the evidence date and persistent-activation status
-above. The baseline evidence is linked per row; follow-up links retain the detailed gaps.
+`.ValidationRule` suffix. Each row inherits the evidence date above. Authored activation is the value in
+Core Schema v0.0.15. The baseline evidence is linked per row; follow-up links retain the detailed gaps.
 
-| Rule | Policy | Implementation / mechanism | Attached? | Recorded enforcement | Evidence and remaining work |
-| --- | --- | --- | --- | --- | --- |
-| `AtMostOneDirectParent` (DS-STRUCT-002) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `AbstractPropertyParent` (DS-STRUCT-006) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `AcyclicExtendsLineage` (DS-STRUCT-003) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `ExtendsLineageTerminatesAtTypeDescriptor` (DS-STRUCT-004) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `UniqueTypeDescriptorRoot` (DS-STRUCT-005) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `SchemaDependenciesAcyclic` (DS-SCHEMA-001) | Always On | Yes; Registered Schema aggregate | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `CrossSchemaDependenciesDeclared` (DS-SCHEMA-002) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Runtime direct-dependency enforcement outstanding (#836). [dependency requirements](commit-validation-closeout.md#c3-source-binding-and-dependencies) |
-| `LocalInstanceKindAnchorDesignation` (DS-KIND-001) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `InstanceKindAnchorsAreAbstract` (DS-KIND-002) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `TypeDescriptorRootKindException` (DS-KIND-003) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `DescribingCategoryCompatibility` (DS-KIND-004) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `DescriptorMetaTypeCorrespondence` (DS-KIND-005) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `NoInheritedMemberRedeclaration` (DS-CONTRACT-001) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `UniqueSemanticMemberNames` (DS-CONTRACT-002) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); F4 completed the structural-only scope, including endpoint usability. The baseline's Partial status covered a broader definition. [F4 evidence](#9-f4-evidence); [separate member-definition conformance](../type-system/descriptor-semantics-rules.md#511-member-definition-conformance); [F1 routing](#rule-routes) |
-| `ContractMemberKindCompatibility` (DS-CONTRACT-004) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `InheritedValueConstraintNonRelaxation` (DS-CONSTRAINT-001) | Always On | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `DefaultsRequireRequiredProperties` (DS-DEFAULT-001) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `DefaultValueConformance` (DS-DEFAULT-002) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `InverseEndpointCorrespondence` (DS-REL-002) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
-| `DirectionalDeletionDeclarations` (DS-REL-003) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
-| `EffectiveKeyRuleSelection` (DS-KEY-001) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
-| `KeyRuleTargetCompatibility` (DS-KEY-002) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
-| `ExplicitKeylessBaseline` (DS-KEY-003) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Commit enforcement outstanding; Gate 5 explicitly deferred December 19 to future key-enforcement delivery, which must name an accountable owner when scheduled and settle the route before activation. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
-| `EnumMemberNamesUnique` (DS-ENUM-001) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `AbstractMemberMinimumEnforcement` (DS-CONFORM-002) | Always On | Yes; `MinimumApplies` target; baseline evidence handler | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); F4 separates Always On `MinimumApplies` from the presence check that consumes it. Count checks and persistent activation do not exist yet. [F4 evidence](#9-f4-evidence), [F2 integration](commit-validation-impl-plan.md#22-f2-persistent-activation-and-implementation-lookup); [kernel predicate](../type-system/descriptor-semantics-rules.md#ds-conform-002-member-specific-minimum-applicability); [F1 routing](#rule-routes) |
-| `UniquePropertyMemberBinding` (DS-BIND-001) | Always On | Yes; Contract guard | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
-| `RelationshipOccurrenceGrouping` (DS-OCC-001) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
-| `AdditionalRelationshipPolicy` (DS-OCC-004) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
-| `ExplicitKeylessness` (DS-KEY-004) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
-| `KeyPresenceAndValue` (DS-KEY-005) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
-| `ConcreteDescribingType` (DS-CONFORM-001) | Switchable | Yes; Descriptor product | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `KeyUniqueness` (DS-KEY-006) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `NoUndescribedProperties` (DS-PROP-003) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `RequiredPropertyPresence` (DS-PROP-001) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `PropertyValueConformance` (DS-PROP-002) | Switchable | Yes; Evidence handler + shared value checks | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `BaseValueKindMatchesString` | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `BaseValueKindMatchesInteger` | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `BaseValueKindMatchesBoolean` | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `BaseValueKindMatchesEnum` | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `EnumTokenMembership` (DS-ENUM-002) | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `EnumTokenNonRetroactivity` (DS-ENUM-003) | Always On | Delivered; exact-version construction guarantee; no separate handler required | No | Guaranteed; no separate invocation | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Always On guarantee is supplied; activation-property migration remains with F2; [F1 routing](#rule-routes) |
-| `BaseValueKindMatchesBytes` | Switchable | Yes; Registered subject/value check | Yes | Active | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
-| `RelationshipOccurrenceBinding` (DS-BIND-002) | Switchable | Partial; Intrinsic declaredness guard; remainder pending | No | Partial | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Declaredness guard exists; remaining occurrence binding unfinished. [infrastructure PRs](commit-validation-impl-plan.md#2-candidate-prs), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
-| `RelationshipEndpointCompatibility` (DS-OCC-002) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Endpoint enforcement outstanding. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring) |
-| `RelationshipCollectionPolicy` (DS-OCC-003) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
-| `RelationshipDescriptorPairing` (DS-REL-001) | Switchable | Unavailable; no evaluator implemented | No | Inactive | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
+| Rule | Policy | Implementation / mechanism | Attached? | Recorded enforcement | Authored activation | Evidence and remaining work |
+| --- | --- | --- | --- | --- | --- | --- |
+| `AtMostOneDirectParent` (DS-STRUCT-002) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `AbstractPropertyParent` (DS-STRUCT-006) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `AcyclicExtendsLineage` (DS-STRUCT-003) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `ExtendsLineageTerminatesAtTypeDescriptor` (DS-STRUCT-004) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `UniqueTypeDescriptorRoot` (DS-STRUCT-005) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `SchemaDependenciesAcyclic` (DS-SCHEMA-001) | Always On | Yes; Registered Schema aggregate | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `CrossSchemaDependenciesDeclared` (DS-SCHEMA-002) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Runtime direct-dependency enforcement outstanding (#836). [dependency requirements](commit-validation-closeout.md#c3-source-binding-and-dependencies) |
+| `LocalInstanceKindAnchorDesignation` (DS-KIND-001) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `InstanceKindAnchorsAreAbstract` (DS-KIND-002) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `TypeDescriptorRootKindException` (DS-KIND-003) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `DescribingCategoryCompatibility` (DS-KIND-004) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `DescriptorMetaTypeCorrespondence` (DS-KIND-005) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `NoInheritedMemberRedeclaration` (DS-CONTRACT-001) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `UniqueSemanticMemberNames` (DS-CONTRACT-002) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `WellFormedEffectiveMemberDefinitions` (DS-CONTRACT-003) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); F4 completed the structural-only scope, including endpoint usability. The baseline's Partial status covered a broader definition. [F4 evidence](#9-f4-evidence); [separate member-definition conformance](../type-system/descriptor-semantics-rules.md#511-member-definition-conformance); [F1 routing](#rule-routes) |
+| `ContractMemberKindCompatibility` (DS-CONTRACT-004) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `InheritedValueConstraintNonRelaxation` (DS-CONSTRAINT-001) | Always On | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `DefaultsRequireRequiredProperties` (DS-DEFAULT-001) | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `DefaultValueConformance` (DS-DEFAULT-002) | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `InverseEndpointCorrespondence` (DS-REL-002) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
+| `DirectionalDeletionDeclarations` (DS-REL-003) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
+| `EffectiveKeyRuleSelection` (DS-KEY-001) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
+| `KeyRuleTargetCompatibility` (DS-KEY-002) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
+| `ExplicitKeylessBaseline` (DS-KEY-003) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Commit enforcement outstanding; Gate 5 explicitly deferred December 19 to future key-enforcement delivery, which must name an accountable owner when scheduled and settle the route before activation. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
+| `EnumMemberNamesUnique` (DS-ENUM-001) | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `AbstractMemberMinimumEnforcement` (DS-CONFORM-002) | Always On | Yes; `MinimumApplies` target; baseline evidence handler | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); F4 separates Always On `MinimumApplies` from the presence check that consumes it. Count checks do not exist yet. It is retained when the presence check is Disabled. [F4 evidence](#9-f4-evidence), [F2 evidence](#10-f2-evidence); [kernel predicate](../type-system/descriptor-semantics-rules.md#ds-conform-002-member-specific-minimum-applicability); [F1 routing](#rule-routes) |
+| `UniquePropertyMemberBinding` (DS-BIND-001) | Always On | Yes; Contract guard | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); [F1 routing](#rule-routes) |
+| `RelationshipOccurrenceGrouping` (DS-OCC-001) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
+| `AdditionalRelationshipPolicy` (DS-OCC-004) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
+| `ExplicitKeylessness` (DS-KEY-004) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
+| `KeyPresenceAndValue` (DS-KEY-005) | Switchable | Partial; Shared helpers; Commit dispatch pending | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Partial shared helpers; Commit conformance not enforced. [key requirements](commit-validation-closeout.md#c2-key-authoring-and-enforcement) |
+| `ConcreteDescribingType` (DS-CONFORM-001) | Switchable | Yes; Descriptor product | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `KeyUniqueness` (DS-KEY-006) | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `NoUndescribedProperties` (DS-PROP-003) | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `RequiredPropertyPresence` (DS-PROP-001) | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `PropertyValueConformance` (DS-PROP-002) | Switchable | Yes; Evidence handler + shared value checks | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `BaseValueKindMatchesString` | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `BaseValueKindMatchesInteger` | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `BaseValueKindMatchesBoolean` | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `BaseValueKindMatchesEnum` | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `EnumTokenMembership` (DS-ENUM-002) | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `EnumTokenNonRetroactivity` (DS-ENUM-003) | Always On | Delivered; exact-version construction guarantee; no separate handler required | No | Guaranteed; no separate invocation | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Always On guarantee is supplied; [F1 routing](#rule-routes) |
+| `BaseValueKindMatchesBytes` | Switchable | Yes; Registered subject/value check | Yes | Active | Enabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status) |
+| `RelationshipOccurrenceBinding` (DS-BIND-002) | Switchable | Partial; Intrinsic declaredness guard; remainder pending | No | Partial | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Declaredness guard exists; remaining occurrence binding unfinished. [infrastructure PRs](commit-validation-impl-plan.md#2-candidate-prs), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
+| `RelationshipEndpointCompatibility` (DS-OCC-002) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Endpoint enforcement outstanding. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring) |
+| `RelationshipCollectionPolicy` (DS-OCC-003) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
+| `RelationshipDescriptorPairing` (DS-REL-001) | Switchable | Unavailable; no evaluator implemented | No | Inactive | Disabled | [Recorded runtime evidence](commit-validation-closeout.md#32-declared-rule-status); Relationship evaluator not delivered; shared discovery is separate validation infrastructure work. [typed relationship requirements](commit-validation-closeout.md#c4-typed-relationship-authoring), [relationship requirements](commit-validation-closeout.md#c5-relationship-obligations) |
 
 `PropertyValueConformance` and `AbstractMemberMinimumEnforcement` have execution-evidence handlers;
 the shared value/member checks produce the actual conformance findings. Their Active status does
 not claim duplicate checking. [F4](#9-f4-evidence) aligned DS-CONTRACT-003 with its structural-only
 contract and separated the Always On `MinimumApplies` predicate of DS-CONFORM-002 from the presence
-check. F2 must verify both against independently activated presence/count obligations. Relationship
+check. [F2](#10-f2-evidence) verifies both against an independently activated presence check; count checks do not exist yet. Relationship
 conformance moved out of DS-CONTRACT-003 remains tracked by its own rows. DS-BIND-002 has only intrinsic declaredness coverage, not general occurrence
 binding. [Section 8](#8-always-on-routing-evidence-f1) records F1 policy routing. It changes attribution
-and duplicate handling, not the support counts above. Persistent activation remains with F2.
+and duplicate handling, not the support counts above. [Section 10](#10-f2-evidence) records F2 activation,
+which leaves the enforcement recorded above unchanged.
 
 ## 3. Constraint obligations
 
@@ -161,21 +164,21 @@ closeout scope; test-only attachments do not establish production enforcement.
 
 The following source inventory was inspected at map-holons `232d6fe2` on December 18. Each instance
 is a separate obligation configuration even when several share a type. This source inspection
-identifies definitions and attachments; it is not new runtime-enforcement or persistent-activation
-evidence. Persistent Enabled/Disabled values remain unrecorded for all rows pending F2.
+identifies definitions and attachments; it is not new runtime-enforcement evidence. Authored
+activation is recorded separately from the F2 implementation, with Core Schema v0.0.15.
 
-| Configured instance | Source scope / attachment | Implementation and recorded enforcement |
-| --- | --- | --- |
-| `Length16k.StringLengthConstraint` | Core; `MapStringValueType` | Delivered evaluator; Active on reached values; attachment restored by #811 |
-| `ValidSyntax.PositionalStringTemplateSyntaxConstraint` | Core; `PositionalStringTemplateValueType` | Delivered evaluator; Active on reached values |
-| `ZeroOrMore.CardinalityConstraint` | Core relationship declarations | Declaration checks delivered; subject cardinality enforcement outstanding |
-| `ExactlyOne.CardinalityConstraint` | Core relationship declarations | Declaration checks delivered; subject cardinality enforcement outstanding |
-| `ZeroOrOne.CardinalityConstraint` | Core relationship declarations | Declaration checks delivered; subject cardinality enforcement outstanding |
-| `OneOrMore.CardinalityConstraint` | Core relationship declarations | Declaration checks delivered; subject cardinality enforcement outstanding |
-| `OneToFive.CardinalityConstraint` | Query; `OrderBySpecs` | Declaration checks delivered; subject cardinality enforcement outstanding |
-| `ShortText.StringLengthConstraint` | Test schema `BookAuthorInverseSchema` | Supported value evaluator; test-only configuration, not production activation evidence |
-| `SignedScore.NumericRangeConstraint` | Test schema `BookAuthorInverseSchema` | Supported value evaluator; test-only configuration, not production activation evidence |
-| `ShortBytes.BytesLengthConstraint` | Test schema `BookAuthorInverseSchema` | Supported value evaluator; test-only configuration, not production activation evidence |
+| Configured instance | Source scope / attachment | Authored activation | Implementation and recorded enforcement |
+| --- | --- | --- | --- |
+| `Length16k.StringLengthConstraint` | Core; `MapStringValueType` | Enabled | Delivered evaluator; Active on reached values; attachment restored by #811 |
+| `ValidSyntax.PositionalStringTemplateSyntaxConstraint` | Core; `PositionalStringTemplateValueType` | Enabled | Delivered evaluator; Active on reached values |
+| `ZeroOrMore.CardinalityConstraint` | Core relationship declarations | Disabled | Declaration checks delivered; subject cardinality enforcement outstanding |
+| `ExactlyOne.CardinalityConstraint` | Core relationship declarations | Disabled | Declaration checks delivered; subject cardinality enforcement outstanding |
+| `ZeroOrOne.CardinalityConstraint` | Core relationship declarations | Disabled | Declaration checks delivered; subject cardinality enforcement outstanding |
+| `OneOrMore.CardinalityConstraint` | Core relationship declarations | Disabled | Declaration checks delivered; subject cardinality enforcement outstanding |
+| `OneToFive.CardinalityConstraint` | Query; `OrderBySpecs` | Disabled | Declaration checks delivered; subject cardinality enforcement outstanding |
+| `ShortText.StringLengthConstraint` | Test schema `BookAuthorInverseSchema` | Enabled | Supported value evaluator; test-only configuration, not production activation evidence |
+| `SignedScore.NumericRangeConstraint` | Test schema `BookAuthorInverseSchema` | Enabled | Supported value evaluator; test-only configuration, not production activation evidence |
+| `ShortBytes.BytesLengthConstraint` | Test schema `BookAuthorInverseSchema` | Enabled | Supported value evaluator; test-only configuration, not production activation evidence |
 
 [Core value instances](https://github.com/evomimic/map-holons/blob/232d6fe2/schema-src/core/concrete-value-types.tdl),
 [Core cardinality instances](https://github.com/evomimic/map-holons/blob/232d6fe2/schema-src/core/root.tdl),
@@ -224,7 +227,7 @@ workset remains an optional optimization.
 ## 5. Additional Switchable obligations
 
 These obligations are tracked beyond the 47-rule baseline table. Deferred means the owning plan
-retains the work; it does not assert that the new activation property is already authored as Disabled. Runtime support
+retains the work. The three Theme Rules are authored Disabled in the F2 implementation. Runtime support
 must be verified at activation.
 
 | Obligation | Status | Requirement destination |
@@ -273,8 +276,9 @@ Publishing an Enabled successor definition does not upgrade those lineages. See 
 [activation contract](commit-validation-design-spec.md#52-activation-and-introduction-contract).
 If production adoption requires changing existing lineages, a separately approved migration,
 retyping or reset strategy is needed; none is defined by this plan. This is a release-readiness
-decision, not another aggregate evaluator-implementation milestone. F2 records explicit authored
-values; consuming feature plans still deliver evaluators, context and activation evidence.
+decision, not another aggregate evaluator-implementation milestone. F2 supplies the authored values
+in [sections 2](#2-rule-obligations) and [3](#3-constraint-obligations) as input to this decision; they preserve
+existing enforcement and do not choose the production Enabled set. Consuming feature plans still deliver evaluators, context and activation evidence.
 
 ## 8. Always On routing evidence (F1)
 
@@ -313,7 +317,7 @@ at that exact revision.
 | DS-BIND-001 | Contract guard: one finding per populated colliding property name. Unpopulated collisions and other vocabulary defects keep the generic blocker. | `contract_guard_attributes_populated_collisions_independently_of_bindings`; `contract_guard_reports_each_populated_name_once_with_all_claimants` | None for F1 |
 | DS-SCHEMA-001 | Registered Schema aggregate, run once per affected Schema; a missing handler rejects | `owning_schema_cycle_and_staged_members_are_assessed_independently`; `cyclic_owner_with_unusable_describer`; `cyclic_owner_assessment_skips_unrelated_saved_schema`; `missing_schema_aggregate_handler_rejects_even_without_cycle_evidence` | None for F1 |
 | DS-CONFORM-002 | Existing evidence handler, run at most once per subject when bound; property minimums are applied intrinsically with or without a binding | `historical_bindings_prepare_once_only_for_always_on_rules`; `abstract_descriptor_exemption_is_computed_from_the_universal_contract` | [F4](#9-f4-evidence) separates `MinimumApplies` |
-| DS-ENUM-003 | `GuaranteedByConstruction`: exact-version references; no evaluator, rule-family read or dispatch | `historical_enum_guarantee_is_discovered_without_dispatch`; `package_retains_guaranteed_binding_without_reading_its_family` | Activation value remains with F2 |
+| DS-ENUM-003 | `GuaranteedByConstruction`: exact-version references; no evaluator, rule-family read or dispatch | `historical_enum_guarantee_is_discovered_without_dispatch`; `package_retains_guaranteed_binding_without_reading_its_family` | None for F1 |
 
 An unstaged saved governor with defective members keeps its single aggregate finding
 (`saved_governor_defects_are_aggregated_once_across_consumers`).
@@ -387,3 +391,70 @@ passed; its `dance` job was skipped. 252 `holons_validation` unit tests, formatt
 host and WASM checks passed. The implementer reported `npm run sweet:scalar-audit`, which includes
 strict Core bootstrap, and the full `npm run sweetest` suite as passed. The
 [performance capture](../performance/evidence/2026-12-issue-923/README.md) records read demand and timings.
+
+<a id="10-f2-evidence"></a>
+
+## 10. Persistent activation and implementation lookup evidence (F2)
+
+**Status: implemented at map-holons [`11337af8`](https://github.com/evomimic/map-holons/commit/11337af809060c2e26929fc8253efd38c71575cc)
+for [#926](https://github.com/evomimic/map-holons/issues/926), not yet merged.** Reviewed December 30, 2026.
+When the PR merges, record the merge revision here and mark F2 Delivered in [section 1](#1-foundation-progress).
+
+### Authored activation
+
+Core Schema v0.0.15 requires `ValidationActivation` on every Rule, configured Constraint and configured
+KeyRule, with no default. The 71 definitions in the generated schema corpus are authored as follows:
+
+| Definitions | Enabled | Disabled |
+| --- | --- | --- |
+| Core Rules (47) | 33: 19 Always On and the 14 Switchable Rules already enforced | 14 unfinished Switchable Rules |
+| Theme Rules (3) | None | All 3 |
+| Configured Constraints (10) | 5: `Length16k`, `ValidSyntax` and the 3 test-schema instances | 5 cardinality instances |
+| Configured KeyRules (11) | None | 8 `Canonical.*` rules, `ImplementationName.FormatRule`, `PersonAgentName.FormatRule`, `ThemeTokenAssignmentPairRule.RelationshipPairRule` |
+
+`every_authored_obligation_carries_its_expected_activation` compares the corpus with an explicit
+table, so a definition added without a value fails. These values preserve the enforcement that existed
+before F2. They are not the [production readiness decision](#7-long-running-persistent-space-readiness),
+which remains open.
+
+### Behavior
+
+Test names refer to `shared_crates/holons_validation/src/tests` unless marked as sweetests.
+
+| Behavior | Evidence |
+| --- | --- |
+| Policy and activation decide enforcement before implementation lookup | `policy_and_activation_determine_enforcement`; `a_disabled_rule_needs_no_implementation_placement_or_readable_family` |
+| Missing, malformed or prohibited values reject, once per exact definition, and block each affected subject once | `unattached_staged_obligations_check_their_own_activation`; `a_subject_is_blocked_once_by_each_defective_rule`; `versions_sharing_a_key_keep_their_own_activation_and_blocker`; sweetest `commit_activation_declaration_fixture` |
+| An Always On Rule is still enforced when its value is defective | `an_always_on_rule_with_defective_activation_still_enforces_once`; `disabling_a_bound_always_on_rule_blocks_its_subjects` |
+| Constraints sharing an evaluator follow their own values; a Disabled one still has its declaration checked | `constraints_sharing_an_evaluator_follow_their_own_activation`; `a_disabled_constraint_reports_only_its_declaration_defects` |
+| Disabling one value or default obligation leaves the others independent | `disabling_property_value_conformance_leaves_value_checks_independent`; `required_enum_membership_blocks_a_mismatched_value_when_native_kind_is_disabled`; `each_default_rule_follows_its_own_activation` |
+| Evaluator-only inputs are read only for a compatible, required binding | `saved_key_evidence_is_read_only_for_a_compatible_required_binding`; `enum_members_are_read_only_for_a_compatible_required_binding`; `default_value_contracts_are_read_only_to_assess_a_declared_default` |
+| Disabled key claimants still conflict with enforced ones | `an_enforced_key_conflicts_with_a_claimant_that_is_not_enforced` |
+| Results do not depend on candidate order, or on whether a governor is computed, warm or restored | `candidate_order_changes_neither_findings_nor_demand`; `computed_warm_and_restored_governors_agree_under_mixed_activation` |
+| Existing lineages keep the version they reach, including after an Enabled successor is saved; only types adopting the successor enforce it | `descriptors_enforce_the_exact_rule_version_they_bind`; sweetests `commit_constraint_activation_continuity_fixture` and `commit_rule_activation_continuity_fixture` |
+| Values survive bootstrap | Sweetest `bootstrap_persists_authored_activation` |
+
+`ConcreteDescribingType` (DS-CONFORM-001) now needs an Enabled binding; it previously also ran unbound.
+Core binds it at the root type, so production enforcement is unchanged.
+
+### Limits
+
+- **KeyRules:** an Enabled KeyRule is accepted, but nothing enforces key conformance. A holon whose key
+  differs from the composed key still commits. This is transitional and is pinned by the sweetest
+  `key_rules_compose_and_commit_regardless_of_activation`, which key-conformance delivery must replace.
+  Binding an Enabled `KeyPresenceAndValue` Rule rejects with `UnsupportedValidationRule`.
+- **Cardinality:** the subject evaluator is still missing, so all cardinality instances are Disabled.
+- **Existing Spaces:** a Space created with Core v0.0.14 or earlier has no activation values and must
+  be recreated.
+
+### Verification
+
+| Checks at map-holons `3afc6045` | Result |
+| --- | --- |
+| 286 `holons_validation` unit tests; formatting; sweetest compilation and fixture authoring | Passed |
+| Sweetest `obligation_activation_acceptance` | Reported passed by the maintainer |
+| `npm run sweet:scalar-audit`, including strict Core bootstrap | Reported passed by the maintainer |
+| Full `npm run sweetest`, `npm run sweet:rejection-writes` and performance capture | Pending |
+
+The later commit, `11337af8`, changes only diagnostic messages and a comment. Its unit tests, formatting and
+WASM check passed.

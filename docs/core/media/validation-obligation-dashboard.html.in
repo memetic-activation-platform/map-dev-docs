@@ -82,7 +82,7 @@
       <div class="bar" role="img" aria-label="{{source_verification.full}} of {{source_verification.total}} static source-verification obligation delivered"><span class="seg full" style="width:{{source_verification.full_width}}%"></span></div>
       <div class="metric tabular-nums">{{source_verification.full}} / {{source_verification.total}}<div class="caption">{{source_verification.percent}}% delivered</div></div>
     </div>
-    <div class="viz-row" style="justify-content:space-between;gap:12px"><span>Persistent Enabled / Disabled</span><span class="viz-badge">{{activation}}</span></div>
+    <div class="viz-row" style="justify-content:space-between;gap:12px"><span>Rules authored in Core {{activation_release}}</span><span class="viz-badge">{{activation}}</span></div>
   </section>
   <hr>
   <details>
@@ -95,5 +95,5 @@
       <div><strong>Excluded:</strong> other feature/tooling follow-ups. Static source verification is shown separately from runtime support; delivery of #914 does not implement runtime DS-SCHEMA-002 (#836). Percentages do not measure production readiness or effort.</div>
     </div>
   </details>
-  <footer class="foot"><span>Source: Validation Obligation Status</span><span>Runtime evidence: {{runtime_revision}}</span><span>Activation values: unknown, not zero</span></footer>
+  <footer class="foot"><span>Source: Validation Obligation Status</span><span>Runtime evidence: {{runtime_revision}}</span><span>Authored activation does not prove enforcement</span></footer>
 </div>

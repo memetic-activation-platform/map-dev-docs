@@ -762,6 +762,8 @@ Rule or configured Constraint's policy and state. A Disabled Switchable obligati
 even when the applicability predicate is true. Always On structural requirements such as a usable
 `DescribedBy` remain mandatory through their own checks. An abstract exemption cannot suppress
 those requirements, and a missing exemption cannot reactivate a Disabled minimum obligation.
+Disabling `RequiredPropertyPresence` therefore stops presence findings but keeps the DS-CONFORM-002
+finding for an `IsAbstractType` value that leaves a required member's applicability undecidable.
 
 Shared value and array execution paths have no single enforcement policy. Prepare Always On
 interpretation facts, then select each actual value, kind, element or constraint check by its own
@@ -867,6 +869,19 @@ to another native kind. Source parsing supplies explicit native representations 
 attachment; descriptors assess their conformance. Evaluation performs no backend acquisition or
 new schema derivation. A required native-kind failure or unsupported enabled constraint remains blocking;
 array support does not imply array key interpolation or general array query operators.
+
+Array representation and non-emptiness are checked whether `PropertyValueConformance` is unbound,
+Enabled or Disabled. Its identity on those findings is attribution only. Populated values and elements
+are always traversed, because that is how independently Enabled native-kind Rules, enum membership
+and Constraints are discovered.
+
+If a native-kind Rule is Disabled and the value has the wrong kind, a required `EnumTokenMembership`
+or Constraint has nothing it can evaluate. That check blocks with `UnresolvedLocalDependency` rather
+than passing silently.
+
+**Open question:** whether array representation and non-emptiness should be cataloged as Always On
+obligations with their own identity, or remain intrinsic safeguards attributed to
+`PropertyValueConformance`. Their behavior does not depend on the answer.
 
 A Value Validator does not know which property holds the value or which holon owns that property.
 
@@ -1119,16 +1134,19 @@ carry constraint parameter overrides.
 pub struct ResolvedValidationBinding {
     pub rule: ValidationRuleReference,
     pub declaring_descriptor: HolonDescriptorReference,
-    pub activation: ObligationActivation, // decoded from this exact Rule or Constraint holon
 }
 
 pub struct ResolvedConstraint {
     pub constraint: ConstraintReference,
     pub constraint_type: ConstraintTypeReference,
     pub declaring_descriptor: HolonDescriptorReference,
-    pub activation: ObligationActivation, // decoded from this exact Rule or Constraint holon
 }
 ```
+
+Activation belongs to the exact Rule or Constraint version, not to an occurrence. Assessment reads
+it once per exact definition and shares it with every occurrence that references that version. The
+prepared evidence retains a missing or malformed value as a defect, because an Always On obligation
+is still enforced when its authored value is defective.
 
 <a id="5-resolve-feature-registrations"></a>
 
@@ -1138,7 +1156,8 @@ pub struct ResolvedConstraint {
 
 Applicability, enforcement policy, activation data and implementation lookup answer different
 questions. Attachments or the algorithm select applicable obligations. The policy says whether
-an obligation is Always On or Switchable. Its schema holon's persistent activation property
+an obligation is Always On or Switchable: the runtime names its Always On Rules, and every other
+Rule, configured Constraint and configured KeyRule is Switchable. Its schema holon's persistent activation property
 supplies Enabled/Disabled. A registration identifies an implementation and its compatibility
 and preparation requirements; it does not enable or disable anything.
 
@@ -1262,6 +1281,28 @@ Always On requirements remain mandatory independently of those data changes. A s
 representing one must carry Enabled; Disabled produces an invalid-declaration finding. This does
 not decide whether its implementation is intrinsic or registered, or change their policy assignments. A guarantee by construction, such as DS-ENUM-003, requires
 no separate evaluator or lookup.
+
+<a id="activation-diagnostics"></a>
+
+**Activation diagnostics.** A missing or malformed value, or Disabled on an Always On Rule, is a
+defect of the obligation. It is reported in two places:
+
+| Finding | Reported on | Once per |
+| --- | --- | --- |
+| `RuleViolation` with code `InvalidObligationActivation` | The Rule, Constraint or KeyRule, whether or not anything attaches it | Exact definition per assessment, although shared routing may copy it to each candidate that depends on that definition |
+| `UnresolvedLocalDependency`, naming the obligation and its declaring descriptor | A subject that reaches the defective obligation | Candidate and exact obligation version, not each property, value, array element or duplicate binding |
+
+Versions that share a semantic key are reported separately. Other findings on the same holon, such
+as a missing required property or an invalid configuration, are kept. When a Constraint's declaration
+defect already explains why a subject's check is blocked, no activation blocker is added for that
+Constraint. A failed read remains an operational error and is never reported as a defect.
+
+**Configured KeyRules** carry activation through the Rule contract. It governs Commit enforcement
+only: KeyRule selection, strategy recognition, key composition and `DS-KEY-006` uniqueness do not
+depend on it. An Enabled effective KeyRule is necessary for
+[`DS-KEY-005`](../type-system/descriptor-semantics-rules.md#ds-key-005-key-presence-and-value) to apply, but it does
+not by itself make that obligation applicable or supply an implementation.
+
 Declaration validity and subject discovery remain required even when Switchable enforcement is
 Disabled. The infrastructure plan and status register record delivery of this target model.
 
@@ -1272,6 +1313,10 @@ Disabled. The infrastructure plan and status register record delivery of this ta
 Discover the exact Rule and binding provenance. Read its activation as required schema data and
 resolve enforcement policy independently of implementation lookup. A well-formed Switchable Rule
 with Disabled is skipped without recording or evaluator-only role preparation. A missing state is an invalid declaration, not Disabled.
+
+A Switchable rule evaluated from an existing descriptor product still needs an Enabled binding. For
+example, `ConcreteDescribingType` (`DS-CONFORM-001`) reports nothing for a subject whose governor does
+not bind it, although the product that would reveal the violation is available.
 
 For an Enabled Switchable Rule or an Always On rule requiring registered execution, use its key
 to find the implementation. Missing registration or implementation produces
@@ -1322,8 +1367,8 @@ execution. Policy never selects code, and registration never overrides persisten
 
 Discovery prepares the identities, contracts and usable facts required by the validation infrastructure.
 After policy and activation are read and required implementations resolved, consumers declare
-any specialized input demand. Disabled
-obligations do not demand evaluator-only inputs. The following contracts govern reuse, retention
+any specialized input demand. Only a required binding that is also compatible with its placement
+creates demand; Disabled obligations and incompatible bindings do not. The following contracts govern reuse, retention
 and prospective relationship context without introducing another resolver or descriptor cache.
 
 <a id="assessment-scoped-descriptorpackages"></a>
@@ -1588,7 +1633,9 @@ graph-only candidates do not trigger uniqueness checking or retrospective recomp
 change, including changes to key-producing relationship inputs, is definitional.
 
 Evidence consists of bounded saved key-to-lineage associations and relevant live candidate claims,
-reused per distinct key within assessment. Already committed candidates cease to be live claims,
+reused per distinct key within assessment. A saved lookup is needed only when a claimant of that key has
+a required uniqueness obligation. Live claims include every candidate, even one whose own uniqueness
+check is Disabled, because it can still conflict with an enforced claimant. Already committed candidates cease to be live claims,
 but associations from earlier successful calls remain evidence. A confirmed abort adds no saved
 claims; retained host candidates are assessed again. Unknown publication is not a retry path. Historical
 keyed `Owns` entries expose saved lineage associations through the Reference Layer; version/head
