@@ -22,10 +22,11 @@ timing differences are not reliable.
 - **Ordinary Commit time shows no consistent change.** From B to C, median validation falls 16 ms in one
   workload and rises 15 ms in the other, with widely overlapping ranges.
 - **Bootstrap validation is about 2.0 s (34%) faster**, 5.85 s to 3.85 s, with no overlap between runs.
-  Most of it comes from resolving each Rule once instead of once per subject.
+  The largest measured reduction was in binding dispatch, consistent with resolving each exact Rule
+  version once per assessment.
 - **Total bootstrap time did not improve.** Link writes were about 1.2 s slower in C with identical
   counts and no change to that code, and time outside the loader also varied by several seconds.
-- **No further optimization is needed for #926.**
+- **These workloads show no need for further optimization in #926.**
 
 ## Ordinary Commit
 
@@ -73,9 +74,10 @@ regression. The key lookup itself also varies widely, from 9 to 45 ms per Commit
 
 This capture cannot rule out a change of a few tens of milliseconds in either direction.
 
-**Constraint selection:** checking activation, applicability and evaluator support for each value has no
-visible cost in WASM. All of `InstanceValidation` takes about 1 ms (1.06 ms in B, 1.01 ms in C for
-`usage`), so a reuse structure is not justified.
+**Constraint selection:** in these workloads, checking activation, applicability and evaluator support for
+each value has no visible cost in WASM. All of `InstanceValidation` takes about 1 ms (1.06 ms in B, 1.01 ms
+in C for `usage`). The cost for values with many Constraints or for large arrays was not measured. Caching
+the selection stays deferred until a workload shows that it matters.
 
 ## Bootstrap
 
@@ -115,7 +117,8 @@ Medians, with minimum–maximum in brackets.
 
 `BindingDispatch` prepares the Holon-level bindings of every candidate. Before #926, that step read each
 Rule's key and resolved its describing family again for every subject. Each exact Rule version is now
-resolved once per assessment. The same function prepares value bindings during `PackageValidation` and
+resolved once per assessment. The fall in this span is consistent with that change, but the
+instrumentation does not isolate it from the other changes in B to C. The same function prepares value bindings during `PackageValidation` and
 `InstanceValidation`, which is the likely reason those spans also fell, although they have no separate
 timer.
 
@@ -146,6 +149,11 @@ Each directory keeps `metadata.json`, `measurements.json` and `working-tree.patc
 not committed, so the bootstrap spans and counters are extracted into `commit-observations.json` beside
 each bootstrap measurement: [A](a-baseline/bootstrap/commit-observations.json),
 [B](b-corpus/bootstrap/commit-observations.json) and [C](c-runtime/bootstrap/commit-observations.json).
+
+**Instrumentation label:** each bootstrap `metadata.json` says `822-v2`, but the guest logs and
+`commit-observations.json` report `822-v3`, which is correct. `scripts/measure-bootstrap-performance.py`
+hardcodes the older label. All three captures used the same instrumentation, so the comparisons are
+unaffected.
 
 ## Correctness
 
