@@ -454,7 +454,10 @@ Core binds it at the root type, so production enforcement is unchanged.
 | 286 `holons_validation` unit tests; formatting; sweetest compilation and fixture authoring | Passed |
 | Sweetest `obligation_activation_acceptance` | Reported passed by the maintainer |
 | `npm run sweet:scalar-audit`, including strict Core bootstrap | Reported passed by the maintainer |
-| Full `npm run sweetest`, `npm run sweet:rejection-writes` and performance capture | Pending |
+| Full `npm run sweetest` and `npm run sweet:rejection-writes` | Pending |
 
 The later commit, `11337af8`, changes only diagnostic messages and a comment. Its unit tests, formatting and
 WASM check passed.
+
+The [performance capture](../performance/evidence/2026-12-issue-926/README.md) at `11337af8` found no added
+storage work at runtime for ordinary Commits, and bootstrap validation about 2 s faster.
