@@ -449,12 +449,12 @@ Core binds it at the root type, so production enforcement is unchanged.
 
 ### Verification
 
-| Checks at map-holons `3afc6045` | Result |
+| Checks at map-holons `3afc6045`, unless noted | Result |
 | --- | --- |
 | 286 `holons_validation` unit tests; formatting; sweetest compilation and fixture authoring | Passed |
 | Sweetest `obligation_activation_acceptance` | Reported passed by the maintainer |
 | `npm run sweet:scalar-audit`, including strict Core bootstrap | Reported passed by the maintainer |
-| Full `npm run sweetest` and `npm run sweet:rejection-writes` | Pending |
+| Full `npm run sweetest`, `npm run sweet:rejection-writes`, `npm run test:unit` and `npm run check`, at `11337af8` | Reported passed by the maintainer |
 
 The later commit, `11337af8`, changes only diagnostic messages and a comment. Its unit tests, formatting and
 WASM check passed.

@@ -151,5 +151,5 @@ each bootstrap measurement: [A](a-baseline/bootstrap/commit-observations.json),
 
 Every sampled Commit made the same number of SmartLink attempts (8), and all nine bootstraps completed. The focused activation
 sweetest and `npm run sweet:scalar-audit` passed at `3afc6045`; `11337af8` changes only diagnostic wording
-and a comment after that. The full `npm run sweetest` and `npm run sweet:rejection-writes` runs were still
-pending when this was written.
+and a comment after that. The full `npm run sweetest` and `npm run sweet:rejection-writes` runs passed at
+`11337af8`.

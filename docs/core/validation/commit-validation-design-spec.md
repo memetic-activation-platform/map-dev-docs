@@ -1161,8 +1161,9 @@ Rule, configured Constraint and configured KeyRule is Switchable. Its schema hol
 supplies Enabled/Disabled. A registration identifies an implementation and its compatibility
 and preparation requirements; it does not enable or disable anything.
 
-Read policy and required activation data before evaluator-only preparation. Missing, unreadable
-or invalid activation data blocks assessment rather than defaulting to either value. A Disabled
+Read policy and required activation data before evaluator-only preparation. Missing
+or malformed activation is a declaration defect that blocks acceptance, and an operational failure
+while reading it aborts assessment. Neither defaults to a value. A Disabled
 Always On obligation is invalid configuration. A well-formed Disabled Switchable obligation
 is skipped without recording, implementation lookup or evaluator-only inputs.
 For an Always On or Enabled Switchable obligation, resolve the implementation mechanism and block
@@ -1285,13 +1286,17 @@ no separate evaluator or lookup.
 <a id="activation-diagnostics"></a>
 
 **Activation diagnostics.** A missing or malformed value, or Disabled on an Always On Rule, is a
-defect of the obligation. It is reported in two places:
+defect of the obligation. Two findings cover it, one for each assessment scope. Declaration assessment
+reports the defect on the obligation itself; subject assessment reports it on each subject that relies
+on the obligation. An Always On Rule is still evaluated for that subject; a Switchable obligation is not. Either can occur without the other: an unattached obligation blocks no subject, and a subject
+that reaches a defective saved Rule is blocked without that Rule being assessed as a candidate.
 
-| Finding | Reported on | Once per |
-| --- | --- | --- |
-| `RuleViolation` with code `InvalidObligationActivation` | The Rule, Constraint or KeyRule, whether or not anything attaches it | Exact definition per assessment, although shared routing may copy it to each candidate that depends on that definition |
-| `UnresolvedLocalDependency`, naming the obligation and its declaring descriptor | A subject that reaches the defective obligation | Candidate and exact obligation version, not each property, value, array element or duplicate binding |
+| Finding | Scope | Reported on | Once per |
+| --- | --- | --- | --- |
+| `RuleViolation` with code `InvalidObligationActivation` | Declaration | A staged Rule, Constraint or KeyRule, attached or not, and any other Constraint whose declaration is assessed | Exact definition per assessment, then copied to each candidate that represents that same exact definition |
+| `UnresolvedLocalDependency`, naming the obligation and its declaring descriptor | Subject | A subject that reaches the defective obligation | Candidate and exact obligation version, not each property, value, array element or duplicate binding |
 
+Candidates that only depend on the definition never receive a copy of its declaration finding.
 Versions that share a semantic key are reported separately. Other findings on the same holon, such
 as a missing required property or an invalid configuration, are kept. When a Constraint's declaration
 defect already explains why a subject's check is blocked, no activation blocker is added for that
