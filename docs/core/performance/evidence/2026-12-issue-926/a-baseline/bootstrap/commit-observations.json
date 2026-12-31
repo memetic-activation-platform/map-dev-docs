@@ -1,0 +1,2591 @@
+[
+ {
+  "run": 1,
+  "commits": 1,
+  "observations": {
+   "commit-instrumentation": {
+    "version": "822-v3",
+    "substrate": "declared-demand",
+    "holon_cache_capacity": 10000,
+    "read_detail": "disabled"
+   },
+   "commit-assessment.Construction": {
+    "elapsed_us": 2329,
+    "elapsed_ms": 2,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.Construction": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.Construction": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.SubjectPreparation": {
+    "elapsed_us": 520426,
+    "elapsed_ms": 520,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.SubjectPreparation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.SubjectPreparation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 1391,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.SchemaWorksetPreparation": {
+    "elapsed_us": 110814,
+    "elapsed_ms": 110,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.SchemaWorksetPreparation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.SchemaWorksetPreparation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.PackageDiscovery": {
+    "elapsed_us": 1843092,
+    "elapsed_ms": 1843,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PackageDiscovery": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PackageDiscovery": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 661,
+    "schema_builder_successes": 661,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 130,
+    "registry_hits": 0,
+    "name_index_builds": 2238,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 290,
+    "derived_builder_successes": 290,
+    "derived_projection_attempts": 290,
+    "derived_projection_successes": 290,
+    "navigation_endpoint_resolutions": 199,
+    "structural_endpoint_resolutions": 199,
+    "endpoint_declaration_reuses": 1239,
+    "endpoint_classifications": 398,
+    "endpoint_diagnosis_reuses": 398
+   },
+   "commit-preparation-edge.Binding.DescribedBy": {
+    "requests": 32,
+    "members": 32
+   },
+   "commit-preparation-edge.Constraint.DescribedBy": {
+    "requests": 7,
+    "members": 7
+   },
+   "commit-preparation-edge.ConstraintType.ApplicableToDescriptorTypes": {
+    "requests": 8,
+    "members": 3
+   },
+   "commit-preparation-edge.ConstraintType.Extends": {
+    "requests": 8,
+    "members": 7
+   },
+   "commit-preparation-edge.ConstraintType.InstanceProperties": {
+    "requests": 8,
+    "members": 8
+   },
+   "commit-preparation-edge.EnumDefinition.Variants": {
+    "requests": 25,
+    "members": 81
+   },
+   "commit-preparation-edge.Property.DescribedBy": {
+    "requests": 160,
+    "members": 160
+   },
+   "commit-preparation-edge.Property.ValueType": {
+    "requests": 160,
+    "members": 159
+   },
+   "commit-preparation-edge.PropertyMember.ValueType": {
+    "requests": 154,
+    "members": 154
+   },
+   "commit-preparation-edge.RelationshipMember.SourceType": {
+    "requests": 199,
+    "members": 199
+   },
+   "commit-preparation-edge.RelationshipMember.TargetType": {
+    "requests": 199,
+    "members": 199
+   },
+   "commit-preparation-edge.Schema.DependsOn": {
+    "requests": 13,
+    "members": 28
+   },
+   "commit-preparation-edge.Schema.DescribedBy": {
+    "requests": 13,
+    "members": 13
+   },
+   "commit-preparation-edge.DeclaringOwnerContract.EffectiveInstanceRelationships": {
+    "requests": 1391,
+    "members": 10833
+   },
+   "commit-preparation-edge.DeclaringOwnerSelector.FirstKeyRelationship": {
+    "requests": 192,
+    "members": 0
+   },
+   "commit-preparation-edge.DeclaringOwnerSelector.SecondKeyRelationship": {
+    "requests": 192,
+    "members": 0
+   },
+   "commit-preparation-edge.KeyRuleInstance.DescribedBy": {
+    "requests": 9,
+    "members": 9
+   },
+   "commit-preparation-edge.KeyRuleSelection.EffectiveInstanceKeyRule": {
+    "requests": 1391,
+    "members": 1391
+   },
+   "commit-preparation-edge.KeyRuleStrategy.Extends": {
+    "requests": 9,
+    "members": 9
+   },
+   "commit-assessment.PreparedProducts": {
+    "elapsed_us": 1705887,
+    "elapsed_ms": 1705,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-construction": {
+    "elapsed_us": 4183581,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PreparedProducts": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PreparedProducts": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 67,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.PackageValidation": {
+    "elapsed_us": 1241478,
+    "elapsed_ms": 1241,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PackageValidation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PackageValidation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-registry": {
+    "received": "present",
+    "bypassed": "false",
+    "population": 0,
+    "governor_presence": "workload_setup"
+   },
+   "commit-preparation": {
+    "package_roots": 67,
+    "subjects": 1391,
+    "affected_schemas": 13,
+    "distinct_content": 1391,
+    "identity_role_visits": 3219,
+    "contract_consumers": 67,
+    "constraint_consumers": 951,
+    "binding_consumers": 150,
+    "requested_schema_products": 951,
+    "constructed_schema_products": 951
+   },
+   "commit-logical-reads.InstanceValidation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.InstanceValidation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-read-cost.Construction.OtherConstruction": {
+    "elapsed_us": 4183531
+   },
+   "commit-read-cost.Construction.MembershipService": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkPrefix": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkCountProbe": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkSingleScan": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkBatchedPrefix": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkDecode": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.ReferenceBinding": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.NodeBackend": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.NodeDecode": {
+    "elapsed_us": 0
+   },
+   "commit-cost-accounting": {
+    "construction_us": 4183581,
+    "accounted_us": 4183531,
+    "timer_gap_us": 50
+   },
+   "commit-assessment.InstanceValidation": {
+    "elapsed_us": 143020,
+    "elapsed_ms": 143,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "assessment_completed": "true"
+   },
+   "commit-preparation-operation.BindingDispatch.Assessment": {
+    "elapsed_us": 1279949,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.BindingRoles.Assessment": {
+    "elapsed_us": 19580,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.ContractChecks.Assessment": {
+    "elapsed_us": 222362,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.ContributionProjection.PreparedDefinition": {
+    "elapsed_us": 3776,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DeclarationChecks.Assessment": {
+    "elapsed_us": 58303,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DerivedAcquisition.PropertyType": {
+    "elapsed_us": 233516,
+    "invocations": 160,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DerivedAcquisition.ValueType": {
+    "elapsed_us": 204687,
+    "invocations": 130,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.EndpointClassification.RelationshipMember": {
+    "elapsed_us": 1927,
+    "invocations": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.EndpointDeclarations.RelationshipMember": {
+    "elapsed_us": 4293,
+    "invocations": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.FreshEffectiveSchema.PreparedDefinition": {
+    "elapsed_us": 637528,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.InterpretationGuards.Candidate": {
+    "elapsed_us": 9398,
+    "invocations": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.KindClassification.PreparedDefinition": {
+    "elapsed_us": 135829,
+    "invocations": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.NameIndexes.Defined": {
+    "elapsed_us": 67251,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.NameIndexes.Governing": {
+    "elapsed_us": 24345,
+    "invocations": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.Navigation.Defined": {
+    "elapsed_us": 40914,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.Navigation.Governing": {
+    "elapsed_us": 6191,
+    "invocations": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.RegistryLookup.PreparedDefinition": {
+    "elapsed_us": 3361,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SavedGovernors.Assessment": {
+    "elapsed_us": 23,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SavedLifecycle.Assessment": {
+    "elapsed_us": 19,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SchemaChecks.Assessment": {
+    "elapsed_us": 312,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SchemaWorkset.Assessment": {
+    "elapsed_us": 86166,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.StructuralDiagnosis.CategoryRouting": {
+    "elapsed_us": 6940,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.StructuralDiagnosis.PreparedDefinition": {
+    "elapsed_us": 167323,
+    "invocations": 2781,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.UniversalContracts.Assessment": {
+    "elapsed_us": 1106,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.saved_lineage_roots_by_key.key-evidence": {
+    "elapsed_us": 7405,
+    "invocations": 1390,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-type.Binding": {
+    "distinct_content": 0,
+    "identity_role_visits": 32,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 795
+   },
+   "commit-preparation-type.Constraint": {
+    "distinct_content": 0,
+    "identity_role_visits": 7,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 190
+   },
+   "commit-preparation-type.ConstraintType": {
+    "distinct_content": 0,
+    "identity_role_visits": 8,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 738
+   },
+   "commit-preparation-type.Declaration": {
+    "distinct_content": 1148,
+    "identity_role_visits": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 42871
+   },
+   "commit-preparation-type.DefaultMeta": {
+    "distinct_content": 0,
+    "identity_role_visits": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 1004
+   },
+   "commit-preparation-type.Defined": {
+    "distinct_content": 0,
+    "identity_role_visits": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 1321745
+   },
+   "commit-preparation-type.EnumDefinition": {
+    "distinct_content": 0,
+    "identity_role_visits": 25,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 848
+   },
+   "commit-preparation-type.Evidence": {
+    "distinct_content": 0,
+    "identity_role_visits": 46,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 241
+   },
+   "commit-preparation-type.Governing": {
+    "distinct_content": 66,
+    "identity_role_visits": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 147015
+   },
+   "commit-preparation-type.Obligations": {
+    "distinct_content": 0,
+    "identity_role_visits": 48,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 87522
+   },
+   "commit-preparation-type.Property": {
+    "distinct_content": 0,
+    "identity_role_visits": 160,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 153800
+   },
+   "commit-preparation-type.PropertyMember": {
+    "distinct_content": 0,
+    "identity_role_visits": 154,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 3845
+   },
+   "commit-preparation-type.RelationshipMember": {
+    "distinct_content": 0,
+    "identity_role_visits": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 13149
+   },
+   "commit-preparation-type.Retained": {
+    "distinct_content": 0,
+    "identity_role_visits": 88,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 368
+   },
+   "commit-preparation-type.Schema": {
+    "distinct_content": 0,
+    "identity_role_visits": 13,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 559
+   },
+   "commit-preparation-type.Value": {
+    "distinct_content": 0,
+    "identity_role_visits": 29,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 7995
+   },
+   "commit-removal-preparation": {
+    "link_queries": 0,
+    "exact_node_reads": 0
+   },
+   "commit-relationship-preparation": {
+    "descriptor_resolutions": 291,
+    "descriptor_resolution_skips": 6788,
+    "descriptor_resolution_us": 64629,
+    "endpoint_resolutions": 7802,
+    "endpoint_resolution_us": 101965
+   },
+   "guest_commit": {
+    "validation_ms": 5570,
+    "validation_candidates": 1391,
+    "pass_1_ms": 745,
+    "pass_2_ms": 8987,
+    "holon_persists": 1391,
+    "holon_persist_ms": 680,
+    "inverse_resolutions": 291,
+    "inverse_resolution_skips": 6788,
+    "inverse_resolution_ms": 144,
+    "smartlink_attempts": 15604,
+    "smartlink_total_ms": 8464,
+    "smartlink_expansions": 0,
+    "smartlink_expansion_skips": 8600,
+    "smartlink_expansion_ms": 0,
+    "smartlink_expansion_links": 0,
+    "smartlink_action_creates": 15604,
+    "smartlink_action_create_ms": 8177,
+    "semantic_forward_attempts": 7802,
+    "semantic_inverse_attempts": 7802,
+    "keyed_owns_index_attempts": 0,
+    "smartlink_inserted": 15604,
+    "smartlink_already_present": 0,
+    "owns_key_lookups": 0,
+    "owns_key_lookup_skips": 1390,
+    "owns_key_lookup_ms": 0,
+    "owns_key_lookup_links": 0,
+    "lineage_target_materializations": 0,
+    "lineage_target_materialization_skips": 5314,
+    "lineage_target_materialization_ms": 0,
+    "exact_historical_get_details_calls": 0,
+    "exact_historical_batch_requests": 0,
+    "exact_historical_read_ms": 0,
+    "inverse_dedup_expansions": 0,
+    "inverse_dedup_expansion_skips": 121,
+    "inverse_dedup_expansion_ms": 0,
+    "inverse_dedup_candidates": 0,
+    "inverse_dedup_membership_checks": 2521,
+    "inverse_dedup_skips": 0
+   },
+   "loader": {
+    "total_ms": 21996,
+    "bundles": 26,
+    "loader_holons": 1390,
+    "staged_holons": 1390,
+    "queued_relationships": 5686,
+    "pass_1_ms": 1939,
+    "pass_2_ms": 2223,
+    "links_created": 6397,
+    "default_population_ms": 518,
+    "guest_commit_ms": 17295,
+    "resolver_described_by_ms": 663,
+    "resolver_described_by_endpoint_calls": 1390,
+    "resolver_described_by_endpoint_us": 149904,
+    "resolver_extends_ms": 338,
+    "resolver_extends_endpoint_calls": 950,
+    "resolver_extends_endpoint_us": 111876,
+    "resolver_assembly_ms": 1002,
+    "resolver_assembly_endpoint_calls": 3346,
+    "resolver_assembly_endpoint_us": 395217,
+    "resolver_endpoint_calls": 5686
+   },
+   "sweettest_bootstrap_measurement": {
+    "total_ms": 88764
+   }
+  }
+ },
+ {
+  "run": 2,
+  "commits": 1,
+  "observations": {
+   "commit-instrumentation": {
+    "version": "822-v3",
+    "substrate": "declared-demand",
+    "holon_cache_capacity": 10000,
+    "read_detail": "disabled"
+   },
+   "commit-assessment.Construction": {
+    "elapsed_us": 2324,
+    "elapsed_ms": 2,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.Construction": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.Construction": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.SubjectPreparation": {
+    "elapsed_us": 546311,
+    "elapsed_ms": 546,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.SubjectPreparation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.SubjectPreparation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 1391,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.SchemaWorksetPreparation": {
+    "elapsed_us": 117715,
+    "elapsed_ms": 117,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.SchemaWorksetPreparation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.SchemaWorksetPreparation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.PackageDiscovery": {
+    "elapsed_us": 1953642,
+    "elapsed_ms": 1953,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PackageDiscovery": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PackageDiscovery": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 661,
+    "schema_builder_successes": 661,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 130,
+    "registry_hits": 0,
+    "name_index_builds": 2238,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 290,
+    "derived_builder_successes": 290,
+    "derived_projection_attempts": 290,
+    "derived_projection_successes": 290,
+    "navigation_endpoint_resolutions": 199,
+    "structural_endpoint_resolutions": 199,
+    "endpoint_declaration_reuses": 1239,
+    "endpoint_classifications": 398,
+    "endpoint_diagnosis_reuses": 398
+   },
+   "commit-preparation-edge.Binding.DescribedBy": {
+    "requests": 32,
+    "members": 32
+   },
+   "commit-preparation-edge.Constraint.DescribedBy": {
+    "requests": 7,
+    "members": 7
+   },
+   "commit-preparation-edge.ConstraintType.ApplicableToDescriptorTypes": {
+    "requests": 8,
+    "members": 3
+   },
+   "commit-preparation-edge.ConstraintType.Extends": {
+    "requests": 8,
+    "members": 7
+   },
+   "commit-preparation-edge.ConstraintType.InstanceProperties": {
+    "requests": 8,
+    "members": 8
+   },
+   "commit-preparation-edge.EnumDefinition.Variants": {
+    "requests": 25,
+    "members": 81
+   },
+   "commit-preparation-edge.Property.DescribedBy": {
+    "requests": 160,
+    "members": 160
+   },
+   "commit-preparation-edge.Property.ValueType": {
+    "requests": 160,
+    "members": 159
+   },
+   "commit-preparation-edge.PropertyMember.ValueType": {
+    "requests": 154,
+    "members": 154
+   },
+   "commit-preparation-edge.RelationshipMember.SourceType": {
+    "requests": 199,
+    "members": 199
+   },
+   "commit-preparation-edge.RelationshipMember.TargetType": {
+    "requests": 199,
+    "members": 199
+   },
+   "commit-preparation-edge.Schema.DependsOn": {
+    "requests": 13,
+    "members": 28
+   },
+   "commit-preparation-edge.Schema.DescribedBy": {
+    "requests": 13,
+    "members": 13
+   },
+   "commit-preparation-edge.DeclaringOwnerContract.EffectiveInstanceRelationships": {
+    "requests": 1391,
+    "members": 10833
+   },
+   "commit-preparation-edge.DeclaringOwnerSelector.FirstKeyRelationship": {
+    "requests": 192,
+    "members": 0
+   },
+   "commit-preparation-edge.DeclaringOwnerSelector.SecondKeyRelationship": {
+    "requests": 192,
+    "members": 0
+   },
+   "commit-preparation-edge.KeyRuleInstance.DescribedBy": {
+    "requests": 9,
+    "members": 9
+   },
+   "commit-preparation-edge.KeyRuleSelection.EffectiveInstanceKeyRule": {
+    "requests": 1391,
+    "members": 1391
+   },
+   "commit-preparation-edge.KeyRuleStrategy.Extends": {
+    "requests": 9,
+    "members": 9
+   },
+   "commit-assessment.PreparedProducts": {
+    "elapsed_us": 1812119,
+    "elapsed_ms": 1812,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-construction": {
+    "elapsed_us": 4433102,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PreparedProducts": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PreparedProducts": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 67,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.PackageValidation": {
+    "elapsed_us": 1268204,
+    "elapsed_ms": 1268,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PackageValidation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PackageValidation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-registry": {
+    "received": "present",
+    "bypassed": "false",
+    "population": 0,
+    "governor_presence": "workload_setup"
+   },
+   "commit-preparation": {
+    "package_roots": 67,
+    "subjects": 1391,
+    "affected_schemas": 13,
+    "distinct_content": 1391,
+    "identity_role_visits": 3219,
+    "contract_consumers": 67,
+    "constraint_consumers": 951,
+    "binding_consumers": 150,
+    "requested_schema_products": 951,
+    "constructed_schema_products": 951
+   },
+   "commit-logical-reads.InstanceValidation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.InstanceValidation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-read-cost.Construction.OtherConstruction": {
+    "elapsed_us": 4433058
+   },
+   "commit-read-cost.Construction.MembershipService": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkPrefix": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkCountProbe": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkSingleScan": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkBatchedPrefix": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkDecode": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.ReferenceBinding": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.NodeBackend": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.NodeDecode": {
+    "elapsed_us": 0
+   },
+   "commit-cost-accounting": {
+    "construction_us": 4433102,
+    "accounted_us": 4433058,
+    "timer_gap_us": 44
+   },
+   "commit-assessment.InstanceValidation": {
+    "elapsed_us": 143250,
+    "elapsed_ms": 143,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "assessment_completed": "true"
+   },
+   "commit-preparation-operation.BindingDispatch.Assessment": {
+    "elapsed_us": 1377496,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.BindingRoles.Assessment": {
+    "elapsed_us": 19773,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.ContractChecks.Assessment": {
+    "elapsed_us": 222779,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.ContributionProjection.PreparedDefinition": {
+    "elapsed_us": 3858,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DeclarationChecks.Assessment": {
+    "elapsed_us": 68044,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DerivedAcquisition.PropertyType": {
+    "elapsed_us": 241119,
+    "invocations": 160,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DerivedAcquisition.ValueType": {
+    "elapsed_us": 212181,
+    "invocations": 130,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.EndpointClassification.RelationshipMember": {
+    "elapsed_us": 1985,
+    "invocations": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.EndpointDeclarations.RelationshipMember": {
+    "elapsed_us": 4344,
+    "invocations": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.FreshEffectiveSchema.PreparedDefinition": {
+    "elapsed_us": 671942,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.InterpretationGuards.Candidate": {
+    "elapsed_us": 10867,
+    "invocations": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.KindClassification.PreparedDefinition": {
+    "elapsed_us": 136281,
+    "invocations": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.NameIndexes.Defined": {
+    "elapsed_us": 82040,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.NameIndexes.Governing": {
+    "elapsed_us": 27657,
+    "invocations": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.Navigation.Defined": {
+    "elapsed_us": 49246,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.Navigation.Governing": {
+    "elapsed_us": 6336,
+    "invocations": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.RegistryLookup.PreparedDefinition": {
+    "elapsed_us": 3443,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SavedGovernors.Assessment": {
+    "elapsed_us": 23,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SavedLifecycle.Assessment": {
+    "elapsed_us": 14,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SchemaChecks.Assessment": {
+    "elapsed_us": 314,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SchemaWorkset.Assessment": {
+    "elapsed_us": 88712,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.StructuralDiagnosis.CategoryRouting": {
+    "elapsed_us": 5406,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.StructuralDiagnosis.PreparedDefinition": {
+    "elapsed_us": 176781,
+    "invocations": 2781,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.UniversalContracts.Assessment": {
+    "elapsed_us": 1089,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.saved_lineage_roots_by_key.key-evidence": {
+    "elapsed_us": 7448,
+    "invocations": 1390,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-type.Binding": {
+    "distinct_content": 0,
+    "identity_role_visits": 32,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 799
+   },
+   "commit-preparation-type.Constraint": {
+    "distinct_content": 0,
+    "identity_role_visits": 7,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 210
+   },
+   "commit-preparation-type.ConstraintType": {
+    "distinct_content": 0,
+    "identity_role_visits": 8,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 707
+   },
+   "commit-preparation-type.Declaration": {
+    "distinct_content": 1148,
+    "identity_role_visits": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 47442
+   },
+   "commit-preparation-type.DefaultMeta": {
+    "distinct_content": 0,
+    "identity_role_visits": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 1016
+   },
+   "commit-preparation-type.Defined": {
+    "distinct_content": 0,
+    "identity_role_visits": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 1394649
+   },
+   "commit-preparation-type.EnumDefinition": {
+    "distinct_content": 0,
+    "identity_role_visits": 25,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 860
+   },
+   "commit-preparation-type.Evidence": {
+    "distinct_content": 0,
+    "identity_role_visits": 46,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 234
+   },
+   "commit-preparation-type.Governing": {
+    "distinct_content": 66,
+    "identity_role_visits": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 156544
+   },
+   "commit-preparation-type.Obligations": {
+    "distinct_content": 0,
+    "identity_role_visits": 48,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 96979
+   },
+   "commit-preparation-type.Property": {
+    "distinct_content": 0,
+    "identity_role_visits": 160,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 159299
+   },
+   "commit-preparation-type.PropertyMember": {
+    "distinct_content": 0,
+    "identity_role_visits": 154,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 3778
+   },
+   "commit-preparation-type.RelationshipMember": {
+    "distinct_content": 0,
+    "identity_role_visits": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 13315
+   },
+   "commit-preparation-type.Retained": {
+    "distinct_content": 0,
+    "identity_role_visits": 88,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 372
+   },
+   "commit-preparation-type.Schema": {
+    "distinct_content": 0,
+    "identity_role_visits": 13,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 593
+   },
+   "commit-preparation-type.Value": {
+    "distinct_content": 0,
+    "identity_role_visits": 29,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 7926
+   },
+   "commit-removal-preparation": {
+    "link_queries": 0,
+    "exact_node_reads": 0
+   },
+   "commit-relationship-preparation": {
+    "descriptor_resolutions": 291,
+    "descriptor_resolution_skips": 6788,
+    "descriptor_resolution_us": 63565,
+    "endpoint_resolutions": 7802,
+    "endpoint_resolution_us": 92119
+   },
+   "guest_commit": {
+    "validation_ms": 5847,
+    "validation_candidates": 1391,
+    "pass_1_ms": 777,
+    "pass_2_ms": 8355,
+    "holon_persists": 1391,
+    "holon_persist_ms": 710,
+    "inverse_resolutions": 291,
+    "inverse_resolution_skips": 6788,
+    "inverse_resolution_ms": 140,
+    "smartlink_attempts": 15604,
+    "smartlink_total_ms": 7864,
+    "smartlink_expansions": 0,
+    "smartlink_expansion_skips": 8600,
+    "smartlink_expansion_ms": 0,
+    "smartlink_expansion_links": 0,
+    "smartlink_action_creates": 15604,
+    "smartlink_action_create_ms": 7596,
+    "semantic_forward_attempts": 7802,
+    "semantic_inverse_attempts": 7802,
+    "keyed_owns_index_attempts": 0,
+    "smartlink_inserted": 15604,
+    "smartlink_already_present": 0,
+    "owns_key_lookups": 0,
+    "owns_key_lookup_skips": 1390,
+    "owns_key_lookup_ms": 0,
+    "owns_key_lookup_links": 0,
+    "lineage_target_materializations": 0,
+    "lineage_target_materialization_skips": 5314,
+    "lineage_target_materialization_ms": 0,
+    "exact_historical_get_details_calls": 0,
+    "exact_historical_batch_requests": 0,
+    "exact_historical_read_ms": 0,
+    "inverse_dedup_expansions": 0,
+    "inverse_dedup_expansion_skips": 121,
+    "inverse_dedup_expansion_ms": 0,
+    "inverse_dedup_candidates": 0,
+    "inverse_dedup_membership_checks": 2521,
+    "inverse_dedup_skips": 0
+   },
+   "loader": {
+    "total_ms": 22110,
+    "bundles": 26,
+    "loader_holons": 1390,
+    "staged_holons": 1390,
+    "queued_relationships": 5686,
+    "pass_1_ms": 2236,
+    "pass_2_ms": 2293,
+    "links_created": 6397,
+    "default_population_ms": 520,
+    "guest_commit_ms": 17041,
+    "resolver_described_by_ms": 690,
+    "resolver_described_by_endpoint_calls": 1390,
+    "resolver_described_by_endpoint_us": 151403,
+    "resolver_extends_ms": 339,
+    "resolver_extends_endpoint_calls": 950,
+    "resolver_extends_endpoint_us": 111354,
+    "resolver_assembly_ms": 1044,
+    "resolver_assembly_endpoint_calls": 3346,
+    "resolver_assembly_endpoint_us": 401866,
+    "resolver_endpoint_calls": 5686
+   },
+   "sweettest_bootstrap_measurement": {
+    "total_ms": 88266
+   }
+  }
+ },
+ {
+  "run": 3,
+  "commits": 1,
+  "observations": {
+   "commit-instrumentation": {
+    "version": "822-v3",
+    "substrate": "declared-demand",
+    "holon_cache_capacity": 10000,
+    "read_detail": "disabled"
+   },
+   "commit-assessment.Construction": {
+    "elapsed_us": 2329,
+    "elapsed_ms": 2,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.Construction": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.Construction": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.SubjectPreparation": {
+    "elapsed_us": 511177,
+    "elapsed_ms": 511,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.SubjectPreparation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.SubjectPreparation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 1391,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.SchemaWorksetPreparation": {
+    "elapsed_us": 108890,
+    "elapsed_ms": 108,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.SchemaWorksetPreparation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.SchemaWorksetPreparation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.PackageDiscovery": {
+    "elapsed_us": 1834240,
+    "elapsed_ms": 1834,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PackageDiscovery": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PackageDiscovery": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 661,
+    "schema_builder_successes": 661,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 130,
+    "registry_hits": 0,
+    "name_index_builds": 2238,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 290,
+    "derived_builder_successes": 290,
+    "derived_projection_attempts": 290,
+    "derived_projection_successes": 290,
+    "navigation_endpoint_resolutions": 199,
+    "structural_endpoint_resolutions": 199,
+    "endpoint_declaration_reuses": 1239,
+    "endpoint_classifications": 398,
+    "endpoint_diagnosis_reuses": 398
+   },
+   "commit-preparation-edge.Binding.DescribedBy": {
+    "requests": 32,
+    "members": 32
+   },
+   "commit-preparation-edge.Constraint.DescribedBy": {
+    "requests": 7,
+    "members": 7
+   },
+   "commit-preparation-edge.ConstraintType.ApplicableToDescriptorTypes": {
+    "requests": 8,
+    "members": 3
+   },
+   "commit-preparation-edge.ConstraintType.Extends": {
+    "requests": 8,
+    "members": 7
+   },
+   "commit-preparation-edge.ConstraintType.InstanceProperties": {
+    "requests": 8,
+    "members": 8
+   },
+   "commit-preparation-edge.EnumDefinition.Variants": {
+    "requests": 25,
+    "members": 81
+   },
+   "commit-preparation-edge.Property.DescribedBy": {
+    "requests": 160,
+    "members": 160
+   },
+   "commit-preparation-edge.Property.ValueType": {
+    "requests": 160,
+    "members": 159
+   },
+   "commit-preparation-edge.PropertyMember.ValueType": {
+    "requests": 154,
+    "members": 154
+   },
+   "commit-preparation-edge.RelationshipMember.SourceType": {
+    "requests": 199,
+    "members": 199
+   },
+   "commit-preparation-edge.RelationshipMember.TargetType": {
+    "requests": 199,
+    "members": 199
+   },
+   "commit-preparation-edge.Schema.DependsOn": {
+    "requests": 13,
+    "members": 28
+   },
+   "commit-preparation-edge.Schema.DescribedBy": {
+    "requests": 13,
+    "members": 13
+   },
+   "commit-preparation-edge.DeclaringOwnerContract.EffectiveInstanceRelationships": {
+    "requests": 1391,
+    "members": 10833
+   },
+   "commit-preparation-edge.DeclaringOwnerSelector.FirstKeyRelationship": {
+    "requests": 192,
+    "members": 0
+   },
+   "commit-preparation-edge.DeclaringOwnerSelector.SecondKeyRelationship": {
+    "requests": 192,
+    "members": 0
+   },
+   "commit-preparation-edge.KeyRuleInstance.DescribedBy": {
+    "requests": 9,
+    "members": 9
+   },
+   "commit-preparation-edge.KeyRuleSelection.EffectiveInstanceKeyRule": {
+    "requests": 1391,
+    "members": 1391
+   },
+   "commit-preparation-edge.KeyRuleStrategy.Extends": {
+    "requests": 9,
+    "members": 9
+   },
+   "commit-assessment.PreparedProducts": {
+    "elapsed_us": 1880103,
+    "elapsed_ms": 1880,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-construction": {
+    "elapsed_us": 4337686,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PreparedProducts": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PreparedProducts": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 67,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-assessment.PackageValidation": {
+    "elapsed_us": 1245898,
+    "elapsed_ms": 1245,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-logical-reads.PackageValidation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.PackageValidation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-registry": {
+    "received": "present",
+    "bypassed": "false",
+    "population": 0,
+    "governor_presence": "workload_setup"
+   },
+   "commit-preparation": {
+    "package_roots": 67,
+    "subjects": 1391,
+    "affected_schemas": 13,
+    "distinct_content": 1391,
+    "identity_role_visits": 3219,
+    "contract_consumers": 67,
+    "constraint_consumers": 951,
+    "binding_consumers": 150,
+    "requested_schema_products": 951,
+    "constructed_schema_products": 951
+   },
+   "commit-logical-reads.InstanceValidation": {
+    "requests": 0,
+    "distinct_memberships": 0,
+    "membership_requests": 0,
+    "content_requests": 0,
+    "hits": 0,
+    "misses": 0
+   },
+   "commit-derivation.InstanceValidation": {
+    "schema_resolution_requests": 0,
+    "schema_builder_attempts": 0,
+    "schema_builder_successes": 0,
+    "saved_restoration_attempts": 0,
+    "saved_restoration_successes": 0,
+    "contract_contribution_resolutions": 0,
+    "constraint_contribution_resolutions": 0,
+    "structural_diagnoses": 0,
+    "role_walks": 0,
+    "registry_lookups": 0,
+    "frozen_product_reuses": 0,
+    "registry_hits": 0,
+    "name_index_builds": 0,
+    "derived_registry_lookups": 0,
+    "derived_registry_hits": 0,
+    "derived_builder_attempts": 0,
+    "derived_builder_successes": 0,
+    "derived_projection_attempts": 0,
+    "derived_projection_successes": 0,
+    "navigation_endpoint_resolutions": 0,
+    "structural_endpoint_resolutions": 0,
+    "endpoint_declaration_reuses": 0,
+    "endpoint_classifications": 0,
+    "endpoint_diagnosis_reuses": 0
+   },
+   "commit-read-cost.Construction.OtherConstruction": {
+    "elapsed_us": 4337640
+   },
+   "commit-read-cost.Construction.MembershipService": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkPrefix": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkCountProbe": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkSingleScan": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkBatchedPrefix": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.LinkDecode": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.ReferenceBinding": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.NodeBackend": {
+    "elapsed_us": 0
+   },
+   "commit-read-cost.Construction.NodeDecode": {
+    "elapsed_us": 0
+   },
+   "commit-cost-accounting": {
+    "construction_us": 4337686,
+    "accounted_us": 4337640,
+    "timer_gap_us": 46
+   },
+   "commit-assessment.InstanceValidation": {
+    "elapsed_us": 143426,
+    "elapsed_ms": 143,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "assessment_completed": "true"
+   },
+   "commit-preparation-operation.BindingDispatch.Assessment": {
+    "elapsed_us": 1449805,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.BindingRoles.Assessment": {
+    "elapsed_us": 19573,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.ContractChecks.Assessment": {
+    "elapsed_us": 221824,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.ContributionProjection.PreparedDefinition": {
+    "elapsed_us": 3651,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DeclarationChecks.Assessment": {
+    "elapsed_us": 65910,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DerivedAcquisition.PropertyType": {
+    "elapsed_us": 229156,
+    "invocations": 160,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.DerivedAcquisition.ValueType": {
+    "elapsed_us": 204747,
+    "invocations": 130,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.EndpointClassification.RelationshipMember": {
+    "elapsed_us": 1851,
+    "invocations": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.EndpointDeclarations.RelationshipMember": {
+    "elapsed_us": 4114,
+    "invocations": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.FreshEffectiveSchema.PreparedDefinition": {
+    "elapsed_us": 637124,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.InterpretationGuards.Candidate": {
+    "elapsed_us": 9425,
+    "invocations": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.KindClassification.PreparedDefinition": {
+    "elapsed_us": 135249,
+    "invocations": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.NameIndexes.Defined": {
+    "elapsed_us": 70591,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.NameIndexes.Governing": {
+    "elapsed_us": 23602,
+    "invocations": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.Navigation.Defined": {
+    "elapsed_us": 41709,
+    "invocations": 661,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.Navigation.Governing": {
+    "elapsed_us": 6147,
+    "invocations": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.RegistryLookup.PreparedDefinition": {
+    "elapsed_us": 3296,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SavedGovernors.Assessment": {
+    "elapsed_us": 22,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SavedLifecycle.Assessment": {
+    "elapsed_us": 16,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SchemaChecks.Assessment": {
+    "elapsed_us": 323,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.SchemaWorkset.Assessment": {
+    "elapsed_us": 84972,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.StructuralDiagnosis.CategoryRouting": {
+    "elapsed_us": 4696,
+    "invocations": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.StructuralDiagnosis.PreparedDefinition": {
+    "elapsed_us": 165394,
+    "invocations": 2781,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.UniversalContracts.Assessment": {
+    "elapsed_us": 1027,
+    "invocations": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-operation.saved_lineage_roots_by_key.key-evidence": {
+    "elapsed_us": 7168,
+    "invocations": 1390,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0
+   },
+   "commit-preparation-type.Binding": {
+    "distinct_content": 0,
+    "identity_role_visits": 32,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 783
+   },
+   "commit-preparation-type.Constraint": {
+    "distinct_content": 0,
+    "identity_role_visits": 7,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 190
+   },
+   "commit-preparation-type.ConstraintType": {
+    "distinct_content": 0,
+    "identity_role_visits": 8,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 700
+   },
+   "commit-preparation-type.Declaration": {
+    "distinct_content": 1148,
+    "identity_role_visits": 1391,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 43046
+   },
+   "commit-preparation-type.DefaultMeta": {
+    "distinct_content": 0,
+    "identity_role_visits": 1,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 1001
+   },
+   "commit-preparation-type.Defined": {
+    "distinct_content": 0,
+    "identity_role_visits": 951,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 1317848
+   },
+   "commit-preparation-type.EnumDefinition": {
+    "distinct_content": 0,
+    "identity_role_visits": 25,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 838
+   },
+   "commit-preparation-type.Evidence": {
+    "distinct_content": 0,
+    "identity_role_visits": 46,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 228
+   },
+   "commit-preparation-type.Governing": {
+    "distinct_content": 66,
+    "identity_role_visits": 67,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 146382
+   },
+   "commit-preparation-type.Obligations": {
+    "distinct_content": 0,
+    "identity_role_visits": 48,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 86525
+   },
+   "commit-preparation-type.Property": {
+    "distinct_content": 0,
+    "identity_role_visits": 160,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 151699
+   },
+   "commit-preparation-type.PropertyMember": {
+    "distinct_content": 0,
+    "identity_role_visits": 154,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 3699
+   },
+   "commit-preparation-type.RelationshipMember": {
+    "distinct_content": 0,
+    "identity_role_visits": 199,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 12821
+   },
+   "commit-preparation-type.Retained": {
+    "distinct_content": 0,
+    "identity_role_visits": 88,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 356
+   },
+   "commit-preparation-type.Schema": {
+    "distinct_content": 0,
+    "identity_role_visits": 13,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 554
+   },
+   "commit-preparation-type.Value": {
+    "distinct_content": 0,
+    "identity_role_visits": 29,
+    "backend_calls": 0,
+    "link_queries": 0,
+    "returned_links": 0,
+    "exact_node_reads": 0,
+    "elapsed_us": 7933
+   },
+   "commit-removal-preparation": {
+    "link_queries": 0,
+    "exact_node_reads": 0
+   },
+   "commit-relationship-preparation": {
+    "descriptor_resolutions": 291,
+    "descriptor_resolution_skips": 6788,
+    "descriptor_resolution_us": 64583,
+    "endpoint_resolutions": 7802,
+    "endpoint_resolution_us": 96321
+   },
+   "guest_commit": {
+    "validation_ms": 5729,
+    "validation_candidates": 1391,
+    "pass_1_ms": 752,
+    "pass_2_ms": 8582,
+    "holon_persists": 1391,
+    "holon_persist_ms": 686,
+    "inverse_resolutions": 291,
+    "inverse_resolution_skips": 6788,
+    "inverse_resolution_ms": 143,
+    "smartlink_attempts": 15604,
+    "smartlink_total_ms": 8076,
+    "smartlink_expansions": 0,
+    "smartlink_expansion_skips": 8600,
+    "smartlink_expansion_ms": 0,
+    "smartlink_expansion_links": 0,
+    "smartlink_action_creates": 15604,
+    "smartlink_action_create_ms": 7804,
+    "semantic_forward_attempts": 7802,
+    "semantic_inverse_attempts": 7802,
+    "keyed_owns_index_attempts": 0,
+    "smartlink_inserted": 15604,
+    "smartlink_already_present": 0,
+    "owns_key_lookups": 0,
+    "owns_key_lookup_skips": 1390,
+    "owns_key_lookup_ms": 0,
+    "owns_key_lookup_links": 0,
+    "lineage_target_materializations": 0,
+    "lineage_target_materialization_skips": 5314,
+    "lineage_target_materialization_ms": 0,
+    "exact_historical_get_details_calls": 0,
+    "exact_historical_batch_requests": 0,
+    "exact_historical_read_ms": 0,
+    "inverse_dedup_expansions": 0,
+    "inverse_dedup_expansion_skips": 121,
+    "inverse_dedup_expansion_ms": 0,
+    "inverse_dedup_candidates": 0,
+    "inverse_dedup_membership_checks": 2521,
+    "inverse_dedup_skips": 0
+   },
+   "loader": {
+    "total_ms": 22045,
+    "bundles": 26,
+    "loader_holons": 1390,
+    "staged_holons": 1390,
+    "queued_relationships": 5686,
+    "pass_1_ms": 2082,
+    "pass_2_ms": 2269,
+    "links_created": 6397,
+    "default_population_ms": 533,
+    "guest_commit_ms": 17140,
+    "resolver_described_by_ms": 690,
+    "resolver_described_by_endpoint_calls": 1390,
+    "resolver_described_by_endpoint_us": 153482,
+    "resolver_extends_ms": 345,
+    "resolver_extends_endpoint_calls": 950,
+    "resolver_extends_endpoint_us": 113386,
+    "resolver_assembly_ms": 1015,
+    "resolver_assembly_endpoint_calls": 3346,
+    "resolver_assembly_endpoint_us": 401796,
+    "resolver_endpoint_calls": 5686
+   },
+   "sweettest_bootstrap_measurement": {
+    "total_ms": 90824
+   }
+  }
+ }
+]

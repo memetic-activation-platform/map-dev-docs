@@ -16,6 +16,8 @@ for [#916](https://github.com/evomimic/map-holons/issues/916).
 **F4 was delivered on December 27, 2026** in [PR #925](https://github.com/evomimic/map-holons/pull/925)
 for [#923](https://github.com/evomimic/map-holons/issues/923); see its
 [delivery evidence](validation-obligation-status.md#9-f4-evidence). F2 → F3 remain (13 Planned Dev Points).
+**F2 is implemented and awaiting merge** for [#926](https://github.com/evomimic/map-holons/issues/926);
+see its [evidence](validation-obligation-status.md#10-f2-evidence).
 
 **Completing this plan does not establish readiness for long-running production lineages.**
 The release plan must [choose the initial Enabled set](validation-obligation-status.md#7-long-running-persistent-space-readiness)
@@ -31,7 +33,7 @@ by the bundles below and the design spec, rather than the retired proposals.
 | --- | --- | --- | --- |
 | [F1 (delivered)](validation-obligation-status.md#8-always-on-routing-evidence-f1) | Explicit enforcement policy and routing for existing Always On safeguards | Existing descriptor/validation machinery | 3 |
 | [F4 (delivered)](validation-obligation-status.md#9-f4-evidence) | Separate descriptor structural usability and minimum applicability from conformance | F1; precedes F2 activation | 5 |
-| F2 | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
+| [F2 (implemented, awaiting merge)](validation-obligation-status.md#10-f2-evidence) | Persist Rule/Constraint activation and gate implementation lookup and preparation | F1, F4 | 5 |
 | F3 | Complete relationship subject and obligation discovery using that activation model; assess prospective navigation vocabulary | F2; #894 occurrence/intent evidence and #898 stored relationship reads | 8 |
 
 **Total: 21 Planned Dev Points.** F1–F3 retain their candidate identifiers and estimates;
@@ -119,6 +121,11 @@ disabled-observation wire or SDK DTO is needed. Link the authored corpus values 
 [persistent-space readiness decision](validation-obligation-status.md#7-long-running-persistent-space-readiness).
 The owning release plan chooses the required production Enabled set; F2 neither certifies
 production readiness nor migrates existing saved lineages.
+
+**Implementation:** [#926](https://github.com/evomimic/map-holons/issues/926) advances Core to v0.0.15,
+because activation is required on every Rule and configured Constraint. A Space created with an earlier
+Core release must be recreated. Configured KeyRules carry activation but have no
+key-conformance enforcement; see the [recorded limits](validation-obligation-status.md#10-f2-evidence).
 
 ### 2.3 F3: Relationship subject and obligation discovery
 

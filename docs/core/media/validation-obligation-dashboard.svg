@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="830" viewBox="0 0 1080 830" role="img" aria-labelledby="title desc">
 <title id="title">Validation obligation implementation dashboard</title>
-<desc id="desc">Count-based implementation support and recorded enforcement. Partial support earns no completion credit. Inventories overlap and are not combined. Persistent activation is unrecorded.</desc>
+<desc id="desc">Count-based implementation support and recorded enforcement. Partial support earns no completion credit. Inventories overlap and are not combined. Authored activation is configuration, not proof of enforcement.</desc>
 <rect width="1080" height="830" rx="16" fill="#ffffff"/>
 <g font-family="system-ui, sans-serif" fill="#172b39">
 <text x="32" y="36" font-size="12" fill="#536575" font-weight="500">MAP / VALIDATION DELIVERY</text>
 <text x="32" y="78" font-size="31" fill="#172b39" font-weight="500">Implemented support, by obligation count</text>
-<text x="32" y="105" font-size="13" fill="#536575" font-weight="400">Register review: December 29, 2026 · Equal weight per row · Partial support earns no completion credit</text>
+<text x="32" y="105" font-size="13" fill="#536575" font-weight="400">Register review: December 30, 2026 · Equal weight per row · Partial support earns no completion credit</text>
 <rect x="32" y="132" width="324" height="224" rx="12" fill="#f1f5f8"/>
 <text x="52" y="166" font-size="19" fill="#172b39" font-weight="500">Rules</text>
 <text x="52" y="225" font-size="48" fill="#172b39" font-weight="500">70.2%</text>
@@ -46,9 +46,9 @@
 <text x="32" y="640" font-size="15" fill="#172b39" font-weight="400">Static source verification (#914)</text>
 <rect x="435.000" y="629" width="350.000" height="12" fill="#16776b"/>
 <text x="816" y="640" font-size="19" fill="#172b39" font-weight="500">1 / 1 · 100.0%</text>
-<text x="32" y="700" font-size="15" fill="#172b39" font-weight="400">Persistent Enabled / Disabled</text>
-<text x="435" y="700" font-size="16" fill="#172b39" font-weight="500">Unrecorded · F2 pending</text>
+<text x="32" y="700" font-size="15" fill="#172b39" font-weight="400">Rules authored in Core v0.0.15</text>
+<text x="435" y="700" font-size="16" fill="#172b39" font-weight="500">33 Enabled · 14 Disabled</text>
 <text x="435" y="663" font-size="12" fill="#536575" font-weight="400">Delivered · d7bc24d · CI enforced</text>
 <text x="32" y="765" font-size="12" fill="#536575" font-weight="400">Source: Validation Obligation Status · Runtime evidence: 919a24e</text>
-<text x="32" y="790" font-size="12" fill="#536575" font-weight="400">Recorded support; no new comprehensive runtime audit · Activation values unknown, not zero</text>
+<text x="32" y="790" font-size="12" fill="#536575" font-weight="400">Recorded support; no new comprehensive runtime audit · Authored activation does not prove enforcement</text>
 </g></svg>

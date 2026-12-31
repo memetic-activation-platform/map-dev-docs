@@ -1680,6 +1680,12 @@ no semantic key.
 
 #### DS-KEY-005: Key presence and value
 
+This rule applies only when the effective selected KeyRule carries `ValidationActivation` Enabled.
+That is a necessary condition, not a sufficient one: it does not by itself establish the rule's
+Commit applicability or supply an implementation. KeyRule selection, key composition and DS-KEY-006
+do not depend on activation. See the
+[activation contract](../validation/commit-validation-design-spec.md#52-activation-and-introduction-contract).
+
 A create or new immutable version governed by a keyed strategy must carry
 exactly one key equal to the composed result for its explicit completed state.
 Validate the result against the [semantic-key shape contract](schema-design-spec.md#96-key-composition-and-identity-contract).

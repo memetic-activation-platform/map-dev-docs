@@ -63,9 +63,13 @@ def inventory(source):
     data['source_verification'].update(status=status, revision=revision[1][:7] if revision else 'unmerged')
     data['review_date'] = re.search(r'\*\*Evidence reviewed: (.*?)\.\*\*', source).group(1)
     data['runtime_revision'] = re.search(r'map-holons `([0-9a-f]+)` evidence', source).group(1)
-    # Activation is not inferable from implementation or legacy invocation. Require explicit review if the model changes.
-    assert '**Not recorded for this inventory; F2 delivery remains pending.**' in source, 'Activation model changed: update the dashboard activation summary'
-    data['activation'] = 'Unrecorded · F2 pending'
+    # Authored activation is its own column; never infer it from implementation or enforcement.
+    activation = Counter(row[5] for row in rules)
+    assert set(activation) <= {'Enabled', 'Disabled', 'Unknown'}, activation
+    release = re.search(r'\*\*Authored activation is recorded for Core Schema (v[\d.]+)\*\*', source)
+    assert release, 'Name the Core release whose authored activation is recorded'
+    data['activation'] = ' · '.join(f'{activation[state]} {state}' for state in ('Enabled', 'Disabled', 'Unknown') if activation[state])
+    data['activation_release'] = release[1]
     return data
 
 
@@ -89,7 +93,7 @@ def html_document(data):
 
 def svg_document(d):
     # Self-contained static preview for GitHub Markdown and MkDocs; no scripts or external fonts.
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="830" viewBox="0 0 1080 830" role="img" aria-labelledby="title desc">', '<title id="title">Validation obligation implementation dashboard</title>', '<desc id="desc">Count-based implementation support and recorded enforcement. Partial support earns no completion credit. Inventories overlap and are not combined. Persistent activation is unrecorded.</desc>', '<rect width="1080" height="830" rx="16" fill="#ffffff"/>', '<g font-family="system-ui, sans-serif" fill="#172b39">']
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="830" viewBox="0 0 1080 830" role="img" aria-labelledby="title desc">', '<title id="title">Validation obligation implementation dashboard</title>', '<desc id="desc">Count-based implementation support and recorded enforcement. Partial support earns no completion credit. Inventories overlap and are not combined. Authored activation is configuration, not proof of enforcement.</desc>', '<rect width="1080" height="830" rx="16" fill="#ffffff"/>', '<g font-family="system-ui, sans-serif" fill="#172b39">']
     def text(x, y, value, size=14, fill='#172b39', weight=400):
         parts.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-weight="{weight}">{escape(str(value))}</text>')
     def bar(x,y,w,g):
@@ -117,11 +121,11 @@ def svg_document(d):
         text(32,y,label,15)
         bar(435,y-11,350,g)
         text(816,y,f"{g['full']} / {g['total']} · {g['percent']}%",19,weight=500)
-    text(32,700,'Persistent Enabled / Disabled',15)
+    text(32,700,f"Rules authored in Core {d['activation_release']}",15)
     text(435,700,d['activation'],16,weight=500)
     text(435,663,f"{d['source_verification']['status']} · {d['source_verification']['revision']} · CI enforced",12,'#536575')
     text(32,765,f"Source: Validation Obligation Status · Runtime evidence: {d['runtime_revision']}",12,'#536575')
-    text(32,790,'Recorded support; no new comprehensive runtime audit · Activation values unknown, not zero',12,'#536575')
+    text(32,790,'Recorded support; no new comprehensive runtime audit · Authored activation does not prove enforcement',12,'#536575')
     parts.append('</g></svg>\n')
     return '\n'.join(parts)
 
