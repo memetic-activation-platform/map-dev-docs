@@ -336,3 +336,26 @@ reset. Never automatically delete or convert existing user state.
 Validation is recorded with the upgrade implementation; source edits and unit
 checks do not establish signed Keychain admission, full CS-L1 completion, a
 successful packaged smoke run, or candidate performance results.
+
+
+## Explicit reset to Trash — 2027-01-01
+
+The supported packaged engineering workflow now offers a single explicit Reset
+and restart action. It stops the active conductor before moving the current
+environment to system Trash and creating a fresh Space in the same native window.
+Disposal holds the existing installation lease, refusing an environment in use by
+another supported runtime.
+The saved-environment inventory, reactivation and individual cleanup IPC commands
+and Welcome permissions are retired. Earlier retained-environment/reactivation
+records describe historical behavior, not the supported current UI.
+
+Known version incompatibility is checked read-only before invoking conductor
+startup, so refusal of an old environment leaves the backend stopped and reset
+available. Startup still repeats its version check under the installation lease;
+errors or cancellation after startup invocation remain fenced. Pending
+constitution/session work and uncertain shutdown continue to deny reset.
+
+No reset or cleanup runs automatically on upgrade, and the application does not
+empty Trash. Ordinary same-version quit/reopen retains the current identities and
+content. Removing reactivation makes no new migration or recovery promise for old
+Spaces. Previously accumulated inactive folders are not silently bulk-removed.
