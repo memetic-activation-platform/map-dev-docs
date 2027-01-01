@@ -2,7 +2,9 @@
 
 # MAP metrics counting rules
 
-**Snapshot:** 2027-01-01 · [Source branch](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard) · [Audit JSON](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard/metrics/scorecard.json)
+**Snapshot:** 2026 year-end exit · **Measured:** 2027-01-01 · [Source branch](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard) · [Audit JSON](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard/metrics/scorecard.json)
+
+**Reporting period ends:** 2026-12-31. This is a retrospective exit view measured on the date above; working-tree metrics tooling is included.
 
 [Dashboard](index.md) · [Detailed scorecard](scorecard.md)
 
@@ -33,6 +35,25 @@ and `counting-rules.md`; those pages render in GitHub and MkDocs without the HTM
 preview's chart runtime. Supply the intended snapshot date when refreshing. Audit links
 target the measured source branch, so push the corresponding source/audit changes before
 publishing the DevDocs pages. Local HTML/JSON outputs remain in `map-holons/metrics/`.
+
+### Historical snapshots
+
+The first baseline is **2026 year-end exit**, reporting period ending **2026-12-31**,
+measured retrospectively on **2027-01-01**, including the new metrics tooling. Keep the
+period boundary distinct from the actual measurement date and recorded source revision.
+
+    python3 scripts/measure-map.py --snapshot-date 2027-01-01 --snapshot-id 2026-year-end --snapshot-label "2026 year-end exit" --period-end 2026-12-31 --docs-dir ../map-dev-docs/docs/roadmap/metrics
+
+A named snapshot adds an immutable JSON audit under `metrics/snapshots/` and a matching
+Markdown scorecard under the publication's `snapshots/` directory. Identical reruns are
+allowed; different content under an existing identifier is refused. Archives are excluded
+from the measured source inventory. Use new identifiers for subsequent snapshots.
+
+Recommended cadence: month-end snapshots plus major releases or milestones, refreshed
+through reviewed PRs. Record the same type-family definitions, classification policy,
+counter version, source revision and measurement scope each time. Explain methodology
+changes before comparing snapshots. This first baseline establishes no historical trend;
+scheduled automation and trend charts remain follow-up work.
 
 If needed, build the compiler from the current checkout with the repository's supported
 Rust toolchain:

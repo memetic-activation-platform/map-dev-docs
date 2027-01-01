@@ -4,11 +4,13 @@
 
 How big is the MAP? This snapshot summarizes MAP Holons’ authored type system and code footprint.
 
-**Snapshot:** 2027-01-01 · [Source branch](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard) · [Audit JSON](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard/metrics/scorecard.json)
+**Snapshot:** 2026 year-end exit · **Measured:** 2027-01-01 · [Source branch](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard) · [Audit JSON](https://github.com/evomimic/map-holons/blob/931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard/metrics/scorecard.json)
+
+**Reporting period ends:** 2026-12-31. This is a retrospective exit view measured on the date above; working-tree metrics tooling is included.
 
 | Authored types | Schema packages | Authored code lines |
 | --- | --- | --- |
-| **956** | **15** | **93,901** |
+| **956** | **15** | **93,942** |
 
 Authored code excludes comment-only lines, blank lines, tests, generated code, third-party patches, and TDL. Physical line totals are in the detailed scorecard.
 
@@ -28,8 +30,8 @@ Authored code excludes comment-only lines, blank lines, tests, generated code, t
 
 | Category | Code lines |
 | --- | --- |
-| Authored code and tooling | 93,901 |
-| Tests and harnesses | 117,427 |
+| Authored code and tooling | 93,942 |
+| Tests and harnesses | 117,435 |
 | Generated code | 8,082 |
 | Third-party patch trees | 103,660 |
 
@@ -49,8 +51,12 @@ All rows exclude comments and blanks (cloc 2.06). Third-party figures count full
 
 [Detailed scorecard](scorecard.md) · [Counting rules](counting-rules.md)
 
-Measured from base commit [dc444645](https://github.com/evomimic/map-holons/commit/dc444645119cb8c22110e20d3ba13d72d5150894) with working-tree content from `931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard` included.
+Measured from base commit [abf4abfe](https://github.com/evomimic/map-holons/commit/abf4abfe7a65116e9c4dd08228d9b39e61649d10) with working-tree content from `931-add-reproducible-map-metrics-scorecard-and-at-a-glance-dashboard` included.
 
-Inventory SHA-256: `5bb0a0766d57d4f0da7a92377d2891129e0515c537ce39e827ab9f283d2c1da5`.
+Inventory SHA-256: `0e2f4967e3daceda03a9a633bbbd48d6f9b68314ea677ced6646986219b2f758`.
 
 These are source-inventory metrics; they do not establish feature completion, test coverage, runtime capacity, or production readiness.
+
+## Snapshot history
+
+[2026 year-end exit](snapshots/2026-year-end.md) — period ending 2026-12-31, measured 2027-01-01.
