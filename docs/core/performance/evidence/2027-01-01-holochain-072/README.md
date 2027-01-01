@@ -7,8 +7,10 @@ comparison, with its different machine and schema inputs identified below.
 
 The repeated host-command medians increased **5.5%** for ordinary Commit and
 **4.7%** for registry-restored Commit against this fresh control. Selected work
-counts match. These are observed increases in the profiled workload; they require
-review before treating the upgrade as a performance non-regression.
+counts match. The maintainer subsequently accepted the approximately 5% difference
+as within tolerance for this upgrade. The [guest compiler follow-up](compiler-follow-up/README.md)
+preserves the additional paired measurements and attribution limits; this acceptance
+does not establish statistical equivalence or a general performance threshold.
 
 ## Same-machine results
 
@@ -98,7 +100,7 @@ The control first failed to link its old guest under Rust 1.96, before any measu
 It was rebuilt with its original complete Rust 1.95 toolchain. Current Nix libraries and `hc`
 0.7.2 packing tools were reused. The measured conductor is linked from each checkout's locked
 Rust dependencies, independently of the installed conductor CLI. This compares the upgrade
-and required dependency/compiler changes together; it does not isolate the Holochain crate.
+and selected dependency/compiler changes together; it does not isolate the Holochain crate.
 See [runtime resolutions](runtime-versions.json), [input and machine provenance](provenance.json),
 [control conditions](control/capture-conditions.json) and [candidate conditions](candidate/capture-conditions.json).
 

@@ -1,0 +1,32 @@
+[
+  {
+    "local_path": "/private/tmp/map-commit-isolation-2027-01-01/compiler-guest/runs/block-01-A-current.log",
+    "sha256": "1872c87bc4d0a3a059af7a9a0b555fbd8add169da59850002d4445ac4b97d805",
+    "bytes": 743780
+  },
+  {
+    "local_path": "/private/tmp/map-commit-isolation-2027-01-01/compiler-guest/runs/block-01-B-guest195.log",
+    "sha256": "f2f4683eb720e7668f23c1e346b08d937305fa8479023a3a23ec4ae9bf92de24",
+    "bytes": 743773
+  },
+  {
+    "local_path": "/private/tmp/map-commit-isolation-2027-01-01/compiler-guest/runs/block-02-A-current.log",
+    "sha256": "e27d42ad49496ed4228a0e5ff3c4963481d5ae57a0c5145e755f1bffab1b1b03",
+    "bytes": 744015
+  },
+  {
+    "local_path": "/private/tmp/map-commit-isolation-2027-01-01/compiler-guest/runs/block-02-B-guest195.log",
+    "sha256": "69e7a0b0575520b42a86720ae214eaf284ba6209e7e9930131527f7900d3b996",
+    "bytes": 743789
+  },
+  {
+    "local_path": "/private/tmp/map-commit-isolation-2027-01-01/compiler-guest/runs/block-03-A-current.log",
+    "sha256": "d9f55944a8fb398ee98195dd101251ce3489b83602dad0bfc67ffe81d3528b80",
+    "bytes": 743785
+  },
+  {
+    "local_path": "/private/tmp/map-commit-isolation-2027-01-01/compiler-guest/runs/block-03-B-guest195.log",
+    "sha256": "ebc7c039c128672c1aadee4ffb34f7d330606507959bee7cbac1093b0a68b752",
+    "bytes": 743775
+  }
+]

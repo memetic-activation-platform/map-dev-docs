@@ -1,0 +1,35 @@
+{
+  "source_revision": "ed9dc953ca8ff3366c5a641063a48bd8cc820031",
+  "diagnostic_patch_sha256": "09cef567517e5089a3dd52462b8d4fd33821c1a7f570367de1c273fbaaf2988f",
+  "scope": "ordinary Commit localization; each case is a fresh conductor/process",
+  "blocks": [
+    [
+      "A-current",
+      "B-guest195"
+    ],
+    [
+      "B-guest195",
+      "A-current"
+    ],
+    [
+      "B-guest195",
+      "A-current"
+    ]
+  ],
+  "cases": {
+    "A-current": {
+      "native": "hc072-native196-original",
+      "guest": "hc072-guest196",
+      "port_mapping": "disabled",
+      "dna_sha256": "514f1ae58b3b859dd3621cd457c49b469e821948190f7386a2af1fc3b99137a6",
+      "native_sha256": "f64b286be4e3ef4857df8d6be851b6828d86e89fe7c0204135bda7389f8450a1"
+    },
+    "B-guest195": {
+      "native": "hc072-native196-original",
+      "guest": "hc072-guest195",
+      "port_mapping": "disabled",
+      "dna_sha256": "725bbf44471f11380bf676a133df28ace94895b04e678528fa2fd68525d6ae33",
+      "native_sha256": "f64b286be4e3ef4857df8d6be851b6828d86e89fe7c0204135bda7389f8450a1"
+    }
+  }
+}
