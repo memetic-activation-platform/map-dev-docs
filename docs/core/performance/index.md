@@ -10,6 +10,7 @@ replace the owning design specifications. See the
 
 | Investigation | Status | Strongest current finding |
 |---|---|---|
+| [Holochain 0.7.2 upgrade — January 1](evidence/2027-01-01-holochain-072/README.md) | Same-Mac fresh-state comparison against patched 0.7.1 | Profiled repeated Commit medians +5.5% / +4.7%; Sweettest bootstrap −24.1%, with compiler and transport-configuration differences recorded |
 | [Session-retained Visualizer evaluation — November 22](visualizer-evaluation-comparison-2026-11-22.md) | Historical implementation checkpoint; three passing production-boundary samples | Warm Rust composition median 0.085 ms versus 952.675 ms; zero selection/transport work; browser startup 8.823 s versus 7.303 s in single observations |
 | [Visualizer evaluation baseline — November 22](visualizer-evaluation-baseline-2026-11-22.md) | Pre-registry baseline at 1166e4bc | npm start → mounted 57.933 s; browser 7.303 s; warm composition median 952.675 ms with six repeated selections |
 | [Application startup and Canvas](startup-and-canvas.md) | Regression and recovery observed | Nov 19 retained-store capture: Canvas 18.790 s and first/repeat navigation 3.721/0.274 s; faster than Nov 4 with more backend calls and non-matched conditions |

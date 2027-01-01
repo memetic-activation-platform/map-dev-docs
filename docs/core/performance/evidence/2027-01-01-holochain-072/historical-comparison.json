@@ -1,0 +1,643 @@
+{
+  "baseline_revision": "3705e8b1d06f890e87b66d322373ad50e95724ac",
+  "candidate_revision": "67264ac41f2994f25a92672b0c4e8c4f126285b1",
+  "workloads": {
+    "usage": {
+      "first": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 539.015,
+              "min": 502.56,
+              "max": 650.199,
+              "stdev": 58.47142363154843
+            },
+            "candidate": {
+              "n": 5,
+              "median": 486.791,
+              "min": 435.254,
+              "max": 495.588,
+              "stdev": 25.774551873892978
+            },
+            "change_pct": -9.688784171126963
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 509.173,
+              "min": 469.953,
+              "max": 612.655,
+              "stdev": 55.966975594541466
+            },
+            "candidate": {
+              "n": 5,
+              "median": 447.468,
+              "min": 409.083,
+              "max": 466.491,
+              "stdev": 22.571982766252503
+            },
+            "change_pct": -12.118670864323134
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 538.533,
+              "min": 501.809,
+              "max": 649.714,
+              "stdev": 58.536325143452586
+            },
+            "candidate": {
+              "n": 5,
+              "median": 480.914,
+              "min": 434.82,
+              "max": 495.094,
+              "stdev": 25.233489279130623
+            },
+            "change_pct": -10.699251485052908
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 485.0,
+              "min": 445.0,
+              "max": 583.0,
+              "stdev": 53.68426212587819
+            },
+            "candidate": {
+              "n": 5,
+              "median": 423.0,
+              "min": 388.0,
+              "max": 444.0,
+              "stdev": 22.219360926903367
+            },
+            "change_pct": -12.783505154639174
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 394.984,
+              "min": 385.322,
+              "max": 453.084,
+              "stdev": 31.025167327510097
+            },
+            "candidate": {
+              "n": 5,
+              "median": 341.447,
+              "min": 318.92,
+              "max": 372.291,
+              "stdev": 21.75890841012021
+            },
+            "change_pct": -13.554219917768817
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              168.0
+            ],
+            "candidate": [
+              168.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              197.0
+            ],
+            "candidate": [
+              197.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              134.0
+            ],
+            "candidate": [
+              134.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 502.56,
+            "run-02.log": 539.015,
+            "run-03.log": 527.674,
+            "run-04.log": 587.662,
+            "run-05.log": 650.199
+          },
+          "candidate": {
+            "run-01.log": 460.086,
+            "run-02.log": 492.243,
+            "run-03.log": 495.588,
+            "run-04.log": 486.791,
+            "run-05.log": 435.254
+          }
+        }
+      },
+      "repeated": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 502.847,
+              "min": 437.939,
+              "max": 683.346,
+              "stdev": 74.3060008739088
+            },
+            "candidate": {
+              "n": 25,
+              "median": 420.168,
+              "min": 380.347,
+              "max": 541.533,
+              "stdev": 33.84200694418107
+            },
+            "change_pct": -16.442178237117854
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 469.734,
+              "min": 407.789,
+              "max": 644.024,
+              "stdev": 70.98153223604479
+            },
+            "candidate": {
+              "n": 25,
+              "median": 391.392,
+              "min": 346.992,
+              "max": 516.037,
+              "stdev": 31.911045849256233
+            },
+            "change_pct": -16.67794964809871
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 502.36,
+              "min": 437.462,
+              "max": 682.877,
+              "stdev": 74.29741280504545
+            },
+            "candidate": {
+              "n": 25,
+              "median": 419.761,
+              "min": 379.938,
+              "max": 541.105,
+              "stdev": 33.80271607593094
+            },
+            "change_pct": -16.442192849749183
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 446.0,
+              "min": 384.0,
+              "max": 615.0,
+              "stdev": 69.04532327874689
+            },
+            "candidate": {
+              "n": 25,
+              "median": 370.0,
+              "min": 327.0,
+              "max": 492.0,
+              "stdev": 31.0433567772559
+            },
+            "change_pct": -17.040358744394624
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 332.135,
+              "min": 302.741,
+              "max": 512.38,
+              "stdev": 55.9318837900769
+            },
+            "candidate": {
+              "n": 25,
+              "median": 288.382,
+              "min": 271.958,
+              "max": 305.706,
+              "stdev": 9.00822360734901
+            },
+            "change_pct": -13.173257862013942
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              162.0
+            ],
+            "candidate": [
+              162.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              191.0
+            ],
+            "candidate": [
+              191.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              131.0
+            ],
+            "candidate": [
+              131.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 502.847,
+            "run-02.log": 459.519,
+            "run-03.log": 498.137,
+            "run-04.log": 576.587,
+            "run-05.log": 628.835
+          },
+          "candidate": {
+            "run-01.log": 415.579,
+            "run-02.log": 425.188,
+            "run-03.log": 416.369,
+            "run-04.log": 434.622,
+            "run-05.log": 414.998
+          }
+        }
+      }
+    },
+    "registry-thirtytwo-hit": {
+      "first": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 867.846,
+              "min": 778.324,
+              "max": 894.542,
+              "stdev": 52.241208686246914
+            },
+            "candidate": {
+              "n": 5,
+              "median": 640.883,
+              "min": 562.054,
+              "max": 980.615,
+              "stdev": 168.07956019189245
+            },
+            "change_pct": -26.15245101089364
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 712.053,
+              "min": 624.481,
+              "max": 734.504,
+              "stdev": 54.24114695044713
+            },
+            "candidate": {
+              "n": 5,
+              "median": 519.595,
+              "min": 445.257,
+              "max": 841.848,
+              "stdev": 160.09908769477732
+            },
+            "change_pct": -27.02860601668696
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 826.911,
+              "min": 740.281,
+              "max": 854.089,
+              "stdev": 51.764098234200894
+            },
+            "candidate": {
+              "n": 5,
+              "median": 610.155,
+              "min": 532.533,
+              "max": 948.624,
+              "stdev": 167.24169910043366
+            },
+            "change_pct": -26.212736316242015
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 573.0,
+              "min": 477.0,
+              "max": 593.0,
+              "stdev": 53.82564444574724
+            },
+            "candidate": {
+              "n": 5,
+              "median": 401.0,
+              "min": 352.0,
+              "max": 715.0,
+              "stdev": 148.84119053541596
+            },
+            "change_pct": -30.017452006980804
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 433.602,
+              "min": 385.574,
+              "max": 456.884,
+              "stdev": 35.285490740529596
+            },
+            "candidate": {
+              "n": 5,
+              "median": 311.594,
+              "min": 262.891,
+              "max": 554.546,
+              "stdev": 118.10494727021387
+            },
+            "change_pct": -28.13824659480353
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              156.0
+            ],
+            "candidate": [
+              156.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              180.0
+            ],
+            "candidate": [
+              180.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              132.0
+            ],
+            "candidate": [
+              132.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 801.373,
+            "run-02.log": 884.9,
+            "run-03.log": 894.542,
+            "run-04.log": 867.846,
+            "run-05.log": 778.324
+          },
+          "candidate": {
+            "run-01.log": 732.006,
+            "run-02.log": 980.615,
+            "run-03.log": 640.883,
+            "run-04.log": 562.054,
+            "run-05.log": 596.374
+          }
+        }
+      },
+      "repeated": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 709.891,
+              "min": 625.036,
+              "max": 917.979,
+              "stdev": 74.47450636857779
+            },
+            "candidate": {
+              "n": 25,
+              "median": 505.943,
+              "min": 460.398,
+              "max": 613.723,
+              "stdev": 34.25006993657093
+            },
+            "change_pct": -28.729481004830316
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 556.33,
+              "min": 469.206,
+              "max": 762.632,
+              "stdev": 70.25554189782231
+            },
+            "candidate": {
+              "n": 25,
+              "median": 387.809,
+              "min": 348.34,
+              "max": 490.469,
+              "stdev": 32.34250650032142
+            },
+            "change_pct": -30.291553574317398
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 668.649,
+              "min": 586.755,
+              "max": 876.256,
+              "stdev": 73.57188243325933
+            },
+            "candidate": {
+              "n": 25,
+              "median": 475.53,
+              "min": 431.242,
+              "max": 583.196,
+              "stdev": 33.852968720138364
+            },
+            "change_pct": -28.881969463799393
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 427.0,
+              "min": 340.0,
+              "max": 620.0,
+              "stdev": 66.8106777893075
+            },
+            "candidate": {
+              "n": 25,
+              "median": 288.0,
+              "min": 259.0,
+              "max": 374.0,
+              "stdev": 27.088619996842464
+            },
+            "change_pct": -32.55269320843092
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 334.631,
+              "min": 271.272,
+              "max": 467.205,
+              "stdev": 46.873239797066866
+            },
+            "candidate": {
+              "n": 25,
+              "median": 229.601,
+              "min": 208.178,
+              "max": 260.343,
+              "stdev": 12.909034233176907
+            },
+            "change_pct": -31.386811144215564
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              154.0
+            ],
+            "candidate": [
+              154.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              178.0
+            ],
+            "candidate": [
+              178.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              131.0
+            ],
+            "candidate": [
+              131.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 749.238,
+            "run-02.log": 724.172,
+            "run-03.log": 795.686,
+            "run-04.log": 683.491,
+            "run-05.log": 633.15
+          },
+          "candidate": {
+            "run-01.log": 507.832,
+            "run-02.log": 537.63,
+            "run-03.log": 478.969,
+            "run-04.log": 503.598,
+            "run-05.log": 531.583
+          }
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "baseline_ms": [
+      101107,
+      101808,
+      106097
+    ],
+    "candidate_ms": [
+      75528,
+      75403,
+      76078
+    ],
+    "change_pct": -25.813295615275813
+  }
+}

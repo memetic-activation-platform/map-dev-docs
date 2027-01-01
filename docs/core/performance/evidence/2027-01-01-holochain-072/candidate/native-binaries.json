@@ -1,0 +1,12 @@
+[
+  {
+    "path": "/Users/stevemelville/dev/map-holons/target/debug/deps/bootstrap_performance_tests-b0605089917d0e6e",
+    "sha256": "f5018d40e52de3f197a4ba00f3c8854866062df9e7c0594fa6ac764e75a34999",
+    "size": 138872896
+  },
+  {
+    "path": "/Users/stevemelville/dev/map-holons/target/debug/deps/commit_performance_tests-a228d53afdf856b4",
+    "sha256": "f64b286be4e3ef4857df8d6be851b6828d86e89fe7c0204135bda7389f8450a1",
+    "size": 139570440
+  }
+]
