@@ -117,9 +117,26 @@ Their inverses Owns, IsInteriorOf and HasSpaceProfile are Lineage-bound. Describ
 remains Version-bound to its exact first-published governor, with Lineage-bound Instances. Each declared association
 is required and fixed across all valid source versions; generic cardinality/fixed-membership
 validation establishes selected-version participation. Resolve distinct inverse root memberships
-before cardinality; None is absence and errors propagate. Non-versionable targets use Version
-binding. Mutable inverse membership must retain exact participation evidence; Lineage binding
-alone is not proof that the selected source still participates.
+before cardinality; None is absence and errors propagate. These explicit Version choices remain
+valid; they are not a restriction on binding for all relationships targeting a Space.
+Mutable inverse membership must retain exact participation evidence; Lineage binding alone is
+not proof that the selected source still participates.
+
+Both Version and Lineage binding are permitted for non-versionable target types, including
+HolonSpace. Version binding denotes exact identity; Lineage binding denotes continuing identity.
+For a non-versionable target, the two identities coincide: its Space-qualified saved identity is
+also its normalized root, and either binding identifies the same sole Holon, subject to applicable
+access, visibility and lifecycle rules. The authored binding remains explicit in descriptors and
+occurrence metadata; coincident identities do not authorize rewriting Lineage as Version.
+
+A polymorphic target declaration such as Holon may admit both versionable and non-versionable
+instances. A Lineage-bound relationship is valid across that declaration: each actual target uses
+its authoritative versionability and identity contract. For example, a Lineage-bound
+Classifies → Holon can classify a continuing versionable subject or a stable non-versionable
+HolonSpace. A versionable Holon with only one currently published version still uses ordinary
+lineage selection because it can acquire successors. Missing version metadata does not establish
+non-versionability. Resolution and normalization follow the
+[Holon Evolution contract](../architecture/holon-evolution-design-spec.md#non-versionable-target-resolution).
 
 Standalone LineageReference encapsulates root identity and context without becoming a
 HolonReference variant. Resolution returns optional pinned exact references, not modified links.
@@ -206,9 +223,9 @@ A relationship descriptor is valid only when:
 - every present `Maximum` is non-negative and not less than that constraint's `Minimum`;
 - its inverse linkage is bijective and its effective endpoint type declarations
   mirror the paired direction as defined above; and
-- its completed target binding is one supported value, Version or Lineage; non-versionable
-  target types use Version, while supported Lineage targets use the shared resolution and
-  normalized inverse-addressing contract; and
+- its completed target binding is one supported value, Version or Lineage; both are permitted
+  for non-versionable targets and polymorphic endpoint declarations, with actual targets following
+  the shared binding-aware resolution and normalized inverse-addressing contract; and
 - if it is an inverse relationship descriptor, its effective `IsOrdered` is
   `false`; and
 - every required semantic property is explicit after completion.

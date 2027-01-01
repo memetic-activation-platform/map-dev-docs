@@ -100,6 +100,70 @@ staged reads resolve saved Lineage targets without prospective overlays. Descrip
 validation enforces actual link agreement and fixed-association eligibility. No descriptor-aware
 peer validation or new in-memory relationship representation is introduced.
 
+## Required map-holons enhancement: non-versionable Lineage targets
+
+**Tracker:** [map-holons #927 — Support Lineage binding for non-versionable Holon targets](https://github.com/evomimic/map-holons/issues/927).
+
+**Status:** Grounded and filed; implementation and regression coverage remain outstanding.
+Read-only grounding on December 29, 2026 used map-holons main at
+`535820bf8d4e8b021c651b8494f2d0967ed32bdd`. Existing root normalization and restrictive
+versioning policy are reusable; authoritative non-versionable resolution and integrated coverage
+remain required. #927 records the code evidence and handoffs to #897/#898's metadata/navigation
+cutover. This documentation change does not establish runtime support.
+
+**Design authority:**
+[Target binding](../type-system/relationship-constraints-design-spec.md#target-binding),
+[descriptor validity](../type-system/relationship-constraints-design-spec.md#descriptor-validity),
+[non-versionable target resolution](holon-evolution-design-spec.md#non-versionable-target-resolution)
+and [runtime relationship reads](../core-runtime/runtime-shared-types.md#binding-aware-relationship-reads).
+
+The previous design required Version binding for non-versionable targets. The revised design
+permits either binding, including through a polymorphic Holon endpoint declaration. Documentation
+approval alone does not establish that descriptor validation, persistence or runtime navigation
+accepts and resolves these targets. The enhancement must identify and close the implementation
+gaps against this contract rather than assume that removing one validator check is sufficient.
+
+### Enhancement scope
+
+- Audit TDL/schema completion and descriptor/link conformance for a prohibition on Lineage
+  binding to non-versionable types or actual targets. Admit either binding while preserving
+  endpoint type compatibility, explicit binding and the ordinary inverse eligibility rules.
+- Establish authoritative versionability evidence at the shared identity/resolution boundary,
+  including mixed targets admitted through Holon. Normalize a non-versionable saved target to
+  its own Space-qualified identity without requiring or fabricating version topology or EU
+  affiliation. Missing required evidence must fail explicitly. Keep versionable one-version
+  lineages on ordinary selection paths.
+- Apply that contract through standalone LineageReference derivation/resolution, forward
+  navigation, binding-aware add/remove/matching, inverse pairing/discovery, cache and transport
+  paths. Preserve stored binding/direction, exact source occurrence evidence and existing physical
+  mutation anchors. Avoid duplicate discovery when exact and root buckets coincide.
+- Reconcile any affected schema declarations and generated artifacts identified by the audit.
+  Existing Version-bound OwnedBy, HasInterior and ProfileOfSpace remain valid choices and need
+  no automatic conversion. A generic Lineage-bound Classifies → Holon motivates polymorphic
+  support; choosing or changing Tag/TagSet declarations remains with their domain schema work.
+
+### Acceptance scenarios for the enhancement
+
+1. A relationship explicitly targeting non-versionable HolonSpace accepts both Version and
+   Lineage binding; both resolve to the same applicable exact Space identity. Stored reads and
+   round trips retain the binding actually authored.
+2. A Lineage-bound relationship declared against Holon accepts both a versionable subject and
+   a non-versionable Space. Selection follows the former's applicable context; the latter resolves
+   without requiring evolutionary metadata, LatestSettled or adopted EU configuration.
+3. A versionable subject with one published version follows ordinary selection; publishing a
+   successor distinguishes Version from Lineage behavior. Unknown or malformed required
+   versionability/identity evidence produces an error instead of singleton fallback.
+4. Add/remove and membership matching recognize the non-versionable identity as its root,
+   including after cache/transport round trips. Coincident inverse anchors are read once;
+   authored occurrences, duplicates, order and directional cardinality remain correct.
+5. An exact-source mutable inverse retains its participation evidence: if source successor S2
+   removes membership that S1 declared to the stable target, selecting S2 does not return S1
+   or infer participation from the source root. Permitting a stable Lineage target does not
+   enable unrestricted mutable Lineage-bound inverses.
+6. Applicable access, visibility, absence and failure behavior is preserved, and HolonSpace gains
+   no new update/delete capability. Existing fixed hybrid bindings and Version-bound navigation
+   retain their behavior.
+
 ## Stored-occurrence and navigation API integration
 
 - Keep related_holons / all_related_holons as resolved navigation. Add stored_related_holons /

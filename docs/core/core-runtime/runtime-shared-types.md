@@ -243,9 +243,16 @@ Persisted relationships carry explicit Version/Lineage target binding and declar
 The [Holon Evolution specification](../architecture/holon-evolution-design-spec.md) owns explicit
 selection and effective inverse projection; the heading remains a stable documentation anchor.
 
-A standalone LineageReference is derived from an exact reference using native root metadata and
-retains Space/access context. It is not a HolonReference variant, supports neither ReadableHolon
-nor WritableHolon, and exposes affiliation, explicit resolve(context) and root-addressed
+A standalone LineageReference is derived from an exact reference using native root metadata,
+or the target's own Space-qualified stable identity when authoritative evidence establishes
+non-versionability, and retains Space/access context. Such a non-versionable target admits either
+binding and resolves to its sole applicable exact reference without requiring evolutionary metadata,
+LatestSettled or an adopted EU configuration. Preserve authored binding metadata; missing evidence
+is not proof of non-versionability. The
+[non-versionable target resolution contract](../architecture/holon-evolution-design-spec.md#non-versionable-target-resolution)
+applies to derivation, normalization, navigation and membership matching. The standalone reference
+is not a HolonReference variant, supports neither ReadableHolon nor WritableHolon, and exposes
+affiliation, explicit resolve(context) and root-addressed
 inverse_related_holons(name, context). The latter uses the retained root as the retrieval anchor,
 not its selected version. It validates retrieved inverse direction and paired-forward Lineage
 metadata without first resolving a descriptor. Incompatible metadata is an error; successful
@@ -256,8 +263,8 @@ and root buckets together, retaining exact-anchor declared / paired-forward Vers
 evidence and root-anchor paired-forward Lineage inverse evidence. Coincident anchors are read
 once; own target binding controls resolution after scope selection. This requires no descriptor
 lookup and does not change exact property access or raw/history operations. Internal identity
-newtypes and registry keys are not the caller-facing API. Known unaffiliated lineages use
-LatestSettled; affiliated ones use the adopted EU configuration. Affiliation is fixed on the
+newtypes and registry keys are not the caller-facing API. For versionable targets, known
+unaffiliated lineages use LatestSettled; affiliated ones use the adopted EU configuration. Affiliation is fixed on the
 root at first Commit, including absence, and successors derive it without copying the fact.
 
 Version-bound forward traversal returns exact stored targets. Ordinary saved Lineage-bound

@@ -75,7 +75,8 @@ lineage does not retarget a previously returned exact reference.
 ### 2.1 Standalone LineageReference
 
 A saved exact HolonReference can derive a standalone LineageReference from its record-derived
-root identity, retaining the Space/access context needed for lineage operations. A root-version
+root identity (or the stable identity of an authoritatively non-versionable target as defined below),
+retaining the Space/access context needed for lineage operations. A root-version
 HolonReference reads that exact root version; a LineageReference identifies the whole lineage.
 Deriving the latter does not retarget or mutate the former. Existing version metadata normally
 supplies the root directly, without walking all predecessors.
@@ -96,8 +97,8 @@ These are conceptual contracts, not prescribed Rust signatures. EuAffiliation di
 confirmed Unaffiliated from Affiliated(EU LineageReference). Not-yet-determined affiliation is
 neither outcome; inability to establish it is an error, not permission to assume Unaffiliated.
 
-resolve first checks for a compatible independent-registry entry under the applicable freshness
-and concurrency rules. Its admission already proves Unaffiliated eligibility; a usable hit,
+For versionable targets, resolve first checks for a compatible independent-registry entry under
+the applicable freshness and concurrency rules. Its admission already proves Unaffiliated eligibility; a usable hit,
 including None, requires no affiliation-only root reread. On a miss or required recalculation,
 establish eligibility from the explicitly supported runtime scope or authoritative root evidence.
 Known unaffiliated lineages use LatestSettled. Affiliated lineages use the utilization context's adopted exact EU
@@ -106,6 +107,31 @@ that excludes the lineage returns None. Missing required configuration, unknown 
 operational failures return errors. They never trigger a fallback to LatestSettled. The selected
 HolonReference is exact and pinned; later resolutions do not change its referent. EU configuration
 selection does not use the EU's independent LatestSettled version in place of explicit adoption.
+
+#### Non-versionable target resolution
+
+Both Version and Lineage binding are valid for non-versionable targets such as HolonSpace.
+Their exact identity and continuing identity coincide. Normalize a saved non-versionable target
+by retaining its own Space-qualified identity as the root; do not require or fabricate
+Predecessor/Successor topology, version metadata or evolutionary-unit affiliation for that target.
+The shared Lineage resolution boundary recognizes authoritative non-versionability and returns
+an exact pinned reference to the sole Holon when accessible and applicable. It does not run
+LatestSettled or require an adopted EU configuration to select a version of that target.
+Existing access, visibility and lifecycle rules still apply; successful absence remains None and
+operational failures remain errors. This rule grants no new deletion or mutation capability.
+
+Versionability must be established from authoritative type/runtime evidence. Missing or malformed
+required evidence is an error, not permission to treat an unknown target as non-versionable.
+A versionable lineage with only one published version still follows ordinary affiliation and
+selection rules. Polymorphic relationships dispatch on each actual target's versionability,
+not a blanket assumption about their declared supertype.
+
+The same normalization applies to standalone LineageReference derivation, saved forward
+navigation, inverse addressing and binding-aware membership matching. Retain explicit authored
+binding and direction metadata even when exact and root anchors coincide. Read coincident
+anchors once and preserve independently authored occurrences, duplicates and order. Source
+versions remain exact, and a stable target does not establish participation by a selected source
+version; mutable inverses still require their ordinary participation evidence.
 
 ### 2.1.1 Explicit root-addressed inverse discovery
 
@@ -832,7 +858,9 @@ triggering historical support scans. Retraction and resolution to None do not de
 historical membership. No generic Lineage-bound mutable-inverse behavior is authorized by this
 rule: such membership would require separate participation evidence or verification. VariantOf
 remains Version-bound and follows select-then-intersect even when multiple versions share a root.
-Lineage binding is not used for non-versionable targets such as HolonSpace.
+Non-versionable targets admit either binding under the
+[non-versionable target resolution contract](#non-versionable-target-resolution); the explicit
+Version bindings in the table remain valid choices.
 
 Instances is safe under this rule because DescribedBy explicitly declares
 MembershipFixedAtFirstCommit true and first publication fixes each instance lineage's exact
