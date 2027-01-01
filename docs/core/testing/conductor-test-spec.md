@@ -70,10 +70,11 @@ Installs the production DNA. Use this default setup for assertions about the
 unaugmented production surface. Probe-enabled tests separately assert Integrity
 behavior while proving that augmentation preserves production DNA identity.
 
-Its conductor config points every WAN endpoint — bootstrap, signal, relay — at an unroutable local
-address. Sweettests run a single in-process conductor and never peer, so their network dependency is
-accidental rather than designed; leaving an endpoint unassigned silently inherits a public
-Holochain server and costs a probe timeout on every conductor start.
+Its conductor config uses a live loopback bootstrap/relay rendezvous, retained for the
+conductor lifetime. Single-agent tests disable publish and gossip, explicitly disable
+UPnP/PCP/NAT-PMP port mapping through the transport configuration, and declare full storage
+arcs after installation. Preserve local relay connectivity; an unreachable endpoint is not
+an equivalent setup. Endpoints must not silently inherit public Holochain servers.
 
 ### 3.2 `setup_probe_enabled_conductor()`
 

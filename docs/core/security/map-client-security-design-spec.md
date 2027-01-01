@@ -1,8 +1,8 @@
 # MAP Client Security Design Specification
 
-**Version:** 0.5
+**Version:** 0.6
 
-**Date:** 2026-11-16
+**Date:** 2027-01-01
 
 **Status:** Architectural ownership, required guarantees, trusted packaged-Welcome boundary and app-restricted macOS custody approved; remaining local authorization mechanisms and assurance gates are open. No implementation or production-readiness claim.
 
@@ -145,9 +145,11 @@ The passphrase remains in the native backend and protected memory used by the ex
 
 Ordinary Open retrieves the retained credential; denied or locked Keychain access, a missing credential for existing installation state, or missing retained key/database state must fail closed without substituting an empty passphrase, issuing a replacement or recreating identity. A new item is created only for a fresh installation and must never overwrite an existing item.
 
-Transition of an existing installation is an explicit offline operation, distinct from ordinary Open. It must preserve Lair signing seeds/server identity, the conductor database encryption key and salt, and all Agent/Space lineages and content. Changing only the encrypted key wrappers is permitted; resetting the installation, generating replacement keys or recreating the Lair configuration is not. Interrupted transition must remain recoverable without opening an alternate unprotected startup path. Copies of legacy wrappers retain their original unlocking capability and require protected handling and an explicit retention/retirement disposition. Retained backups that can unlock the same keys without the protected credential must be encrypted under equivalent protected custody or excluded from the supported accessible environment; ordinary file permissions do not establish isolation from other processes under the same OS account. Custody adoption does not remediate previously compromised keys or replace future recovery design.
+A supported runtime may require a fresh installation across a dependency-version boundary. Unsupported existing state must be rejected explicitly without resetting stores, replacing credentials, or reinterpreting old identities. Environments created under the supported runtime must retain their credential, author, Agent/Space associations and committed content across ordinary same-version Open and restart.
 
-Production readiness requires actual signed/provisioned package evidence of legitimate retrieval and restart, denial to unrelated local callers, locked/missing-credential behavior, and preservation through the supported transition. Trust in the OS account alone, a successful unit test or a rendered unsigned package is insufficient. The supported signed configuration must assess hardening, debugger entitlements and the embedded runtime's required execution permissions without broadly weakening protections.
+Legacy empty-passphrase conversion is not part of the supported fresh-installation lifecycle. Any future supported credential transition must be an explicit offline operation, distinct from ordinary Open, preserving signing seeds/server identity, database key and salt, Agent/Space lineages and content. It must be recoverable after interruption without an alternate unprotected startup path. Legacy wrappers and backups retain their unlocking capability and require equivalent protected custody or exclusion from the supported accessible environment; ordinary file permissions do not establish isolation from other processes under the same OS account. Custody adoption does not remediate previously compromised keys or replace future recovery design.
+
+Production readiness requires actual signed/provisioned package evidence of legitimate fresh provisioning and same-version retrieval/restart, denial to unrelated local callers, and locked/missing-credential behavior. A future supported transition requires its own preservation and recovery evidence. Trust in the OS account alone, a successful unit test or a rendered unsigned package is insufficient. The supported signed configuration must assess hardening, debugger entitlements and the embedded runtime's required execution permissions without broadly weakening protections.
 
 ## 9. Earlier security material
 

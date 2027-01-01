@@ -4,7 +4,7 @@
 
 **Date:** 2026-11-17
 
-**Status:** The approved Local Sovereign Constitution model can be exercised through the explicit local packaged debug profile, with names-only admission, keyless PersonAgent creation and saved-association reopening. Default/signed production admission remains gated; app-private macOS custody and offline wrapper cutover remain provisional pending signed-package assurance. Durable execution-principal binding/retirement and applicable shared enforcement remain separate completion obligations. No complete CS-L1 or production-readiness claim.
+**Status:** The approved Local Sovereign Constitution model can be exercised through the explicit local packaged debug profile, with names-only admission, keyless PersonAgent creation and saved-association reopening. Default/signed production admission remains gated; app-private macOS custody remains provisional pending signed-package assurance. Legacy offline wrapper conversion is retired under the fresh-environment runtime boundary. Durable execution-principal binding/retirement and applicable shared enforcement remain separate completion obligations. No complete CS-L1 or production-readiness claim.
 
 ## 1. Authority and delivery boundary
 
@@ -315,3 +315,24 @@ Host Space identity resolution now reuses the already adopted identity; status c
 
 
 **Verification:** cache-hit/cold-miss and no-adoption status tests pass. The persistent-conductor case verifies no warm discovery calls while sovereign membership remains fresh and stored identities survive restart. A live packaged reopen preserves the exact existing PersonAgent/Space IDs and current store; no constitution or import replay occurs. This uses existing cache-manager content routing and the existing adopted-identity slot, not a new authorization or content-cache mechanism.
+
+
+## Holochain 0.7.2 fresh-environment boundary — 2027-01-01
+
+[map-holons #930](https://github.com/evomimic/map-holons/issues/930) implements the
+approved fresh-environment-only dependency upgrade. Legacy wrapper preparation,
+rewrapping and offline cutover APIs are retired; the earlier cutover sections above
+remain historical evidence, not supported operations in the upgraded runtime.
+Fresh protected credential creation, fail-closed retained-credential admission,
+installation exclusion and ordinary same-version reopen remain required. The real
+native lifecycle fixture creates its nonempty credential at provisioning rather
+than converting an empty-passphrase store before restart.
+
+Upstream describes 0.7.1 → 0.7.2 as application/wire/database compatible, with an
+additive index migration. MAP's fresh-environment boundary is a scope decision
+covering its local patches and credentials, not a claim that upstream requires a
+reset. Never automatically delete or convert existing user state.
+
+Validation is recorded with the upgrade implementation; source edits and unit
+checks do not establish signed Keychain admission, full CS-L1 completion, a
+successful packaged smoke run, or candidate performance results.
