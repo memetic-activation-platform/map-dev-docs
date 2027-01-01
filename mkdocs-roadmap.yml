@@ -43,6 +43,12 @@ markdown_extensions:
 nav:
   - Home: index.md
 
+  - MAP Metrics:
+      - At a glance: metrics/index.md
+      - Detailed scorecard: metrics/scorecard.md
+      - Counting rules: metrics/counting-rules.md
+      - 2026 year-end exit: metrics/snapshots/2026-year-end.md
+
   - MAP Roadmap:
       - High-Level Roadmap: map-roadmap.md
       - Descriptor-Driven Implementation Plan: desc-driven-impl-plan.md
