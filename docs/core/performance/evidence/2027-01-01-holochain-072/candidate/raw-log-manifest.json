@@ -1,0 +1,77 @@
+[
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/build.log",
+    "sha256": "1f02a760904786e1ce66802ceaa1c242baa2241550c47b06184276ddd21054fc",
+    "bytes": 872
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/bootstrap/run-01.log",
+    "sha256": "58f0a3be64eb502f8be86584821db11fd14494202e7137e2c27e9e7cc559f8c0",
+    "bytes": 242680
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/bootstrap/run-02.log",
+    "sha256": "2833b628ea5cb717fac9f4cf4bdf50161425edf47eb860ac9f20f7a34cd88dd5",
+    "bytes": 242687
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/bootstrap/run-03.log",
+    "sha256": "e3c3da086a11d1aff07f56469c5b4b037648f68b68d0f9f53e659bb453260bc1",
+    "bytes": 242681
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/registry-thirtytwo-hit/run-01.log",
+    "sha256": "e2edbcc32c2f5d62cfd47be43bbbf9d0bf83ee24c52b6181182a6ee81e7bb28d",
+    "bytes": 773747
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/registry-thirtytwo-hit/run-02.log",
+    "sha256": "4c559af38337f649717861eb6919fbfc01823931ca05c7f82ca1a3a7b1e7da49",
+    "bytes": 773735
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/registry-thirtytwo-hit/run-03.log",
+    "sha256": "66f6420ff14c937a272dc689056afc8c190b6ab8f1f7524ee998a76281d48bbc",
+    "bytes": 773708
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/registry-thirtytwo-hit/run-04.log",
+    "sha256": "ab7272ec6009d149eaeb9fb1c97aa618902d0b9038bf09b0abed84f7c3c0583a",
+    "bytes": 773709
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/registry-thirtytwo-hit/run-05.log",
+    "sha256": "25253110a83fe37751fb573ba8e830e59289de6994dcb5f3a32bc07e536c2d67",
+    "bytes": 773708
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/usage/run-01.log",
+    "sha256": "fdefca0d8f68e5ce89d95c70dd45071b3525e2082e75a6fb7613f0155a4677f5",
+    "bytes": 743960
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/usage/run-02.log",
+    "sha256": "682a55feb0866b0bc7886bb2e3e79d8fd3e81a951116e057a6c677e028b4907c",
+    "bytes": 743949
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/usage/run-03.log",
+    "sha256": "61232939c30ae5f809eab8e0e18b30773cbb5d9eb00665946ebb1119a791d52a",
+    "bytes": 743950
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/usage/run-04.log",
+    "sha256": "e14e0fc260d58a037e7f4bee834b9ec9157c1edde5834ee9c4e98abe0085ca4d",
+    "bytes": 743965
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/captured/usage/run-05.log",
+    "sha256": "75030d7bee122532df24e6c3fa085f2beb24b6c2036ac87d1614d3d7d2be7ac6",
+    "bytes": 743954
+  },
+  {
+    "path": "/private/tmp/map-holochain-072-performance-2027-01-01/restore.log",
+    "sha256": "36f436e9f2435fcdd3d53e8146e76ff466c208306fd69a32791076f1a88ea245",
+    "bytes": 561
+  }
+]

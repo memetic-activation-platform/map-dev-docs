@@ -1,8 +1,8 @@
 # MAP Agent Spaces — Reconciled Design Specification
 
-**Version:** 0.13 (supported first-space choices with stable Space identity)
+**Version:** 0.14 (fresh reset through system Trash)
 
-**Date:** 2026-12-05
+**Date:** 2027-01-01
 
 **Project:** MAP / Agent Spaces
 **Status:** Design direction with explicit implementation gates; not a claim of implemented behavior
@@ -348,17 +348,25 @@ Navigator-capable size to the monitor once, and preserves subsequent user placem
 Backend readiness and authorization remain prerequisites for operational entry;
 obtaining a window never grants authority.
 
-Reset and restart of a Space restarts the backend inside the running application.
-The native window remains alive and visible throughout. Close operational ingress,
-exclude overlapping launch/reset/environment requests, invalidate old readiness and
-in-flight observations, confirm old conductor shutdown, and then select and initialize
-the requested independently retained environment. Publish fresh readiness only after
-ordinary compatibility, schema/import and saved-association checks succeed. Retained
-or unknown work refuses switching. Failure retains both environments, keeps the shell
-available for diagnosis, and never silently retries, reconstitutes or falls back to
-an old session. Saved-environment reactivation uses the same in-process lifecycle and
-must reopen its own exact identities without replay. No runtime/session/credential
-or readiness evidence may leak between environments.
+Reset and restart is an explicit choice to start a fresh Space. Before initiation,
+Welcome explains that the current environment and its data will move to system
+Trash. The native window remains alive and visible throughout. Close operational
+ingress, exclude overlapping launch/reset requests, invalidate old readiness and
+in-flight observations, and confirm old conductor shutdown before moving its
+store to Trash and initializing the fresh environment. Hold installation exclusion
+through disposal; another supported runtime must block reset. Never empty Trash as part
+of reset. Reset does not expose an app-managed inventory or reactivation of prior
+environments and does not promise that an incompatible environment can be reopened.
+
+Publish fresh readiness only after ordinary compatibility, schema/import and
+saved-association checks succeed. Unknown backend outcomes or retained pending
+work refuse reset. A known read-only incompatibility rejected before backend
+startup does not create an uncertain backend and must permit explicit reset.
+A failed Trash operation must stop reset and retain the previous selection when
+its directory is known to remain. Never silently retry, reconstitute, or fall
+back to an old session. No runtime/session/credential or readiness evidence may
+leak between environments. Ordinary quit/reopen of the current compatible
+environment retains its exact identities and content without bootstrap replay.
 
 Actual application quit, crash or explicit whole-process restart remains a separate
 lifecycle operation and necessarily ends the native window lifetime. Window-based
@@ -405,7 +413,7 @@ Credential-loss/compromise recovery and rotation/revocation belong to Client Sec
 
 ### 6.7 Future Upgrade, migration and rehabilitation design
 
-Retaining an incompatible Space preserves an artifact, not a supported recovery path. Listing or selecting its directory does not establish that available code can reconnect to it, interpret its schemas or rehabilitate its state. The current runtime MUST NOT imply recoverability from retention alone. Starting a fresh environment is not an Upgrade, identity continuation or transfer of the old Space's contents.
+An incompatible Space retained outside the active application, including in system Trash, is an artifact rather than a supported recovery path. Listing or selecting its directory does not establish that available code can reconnect to it, interpret its schemas or rehabilitate its state. The current runtime MUST NOT imply recoverability from retention alone. Starting a fresh environment is not an Upgrade, identity continuation or transfer of the old Space's contents.
 
 Upgrade and rehabilitation require design at the boundaries between code, schema components and persisted state. CoreSchema components are correlated with the coordinator/host code that relies on their definitions; compatibility cannot be established from a retained directory or schema version label alone. An integrity-definition change that changes DNA identity requires a new DHT; it cannot be treated as an in-place coordinator-only update.
 

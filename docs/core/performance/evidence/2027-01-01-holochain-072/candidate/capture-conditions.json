@@ -1,0 +1,14 @@
+{
+  "revision": "67264ac41f2994f25a92672b0c4e8c4f126285b1",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_count": 14,
+  "builds_completed_before_capture": true,
+  "baseline": "3705e8b1d06f890e87b66d322373ad50e95724ac",
+  "startup_timeout_secs": 60,
+  "sha256": {
+    "happ/workdir/map_holons.dna": "514f1ae58b3b859dd3621cd457c49b469e821948190f7386a2af1fc3b99137a6",
+    "happ/workdir/map-holons.happ": "9643a34a6b6208d3d86749f1f780e9441576f64f51d6bf6146009ebb0e15cf9b",
+    "Cargo.lock": "3ed8516c2b61df3b919a23d401926d0a757c02789b6e620f8efbfd86c4b58bd9"
+  }
+}

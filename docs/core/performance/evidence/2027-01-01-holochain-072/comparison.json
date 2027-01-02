@@ -1,0 +1,1319 @@
+{
+  "baseline_revision": "dc444645119cb8c22110e20d3ba13d72d5150894",
+  "candidate_revision": "67264ac41f2994f25a92672b0c4e8c4f126285b1",
+  "workloads": {
+    "usage": {
+      "first": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 438.019,
+              "min": 425.914,
+              "max": 470.769,
+              "stdev": 17.16715106824659
+            },
+            "candidate": {
+              "n": 5,
+              "median": 486.791,
+              "min": 435.254,
+              "max": 495.588,
+              "stdev": 25.774551873892978
+            },
+            "change_pct": 11.13467680625726
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 412.826,
+              "min": 398.243,
+              "max": 446.044,
+              "stdev": 18.327920591272758
+            },
+            "candidate": {
+              "n": 5,
+              "median": 447.468,
+              "min": 409.083,
+              "max": 466.491,
+              "stdev": 22.571982766252503
+            },
+            "change_pct": 8.391428834424186
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 437.578,
+              "min": 425.497,
+              "max": 470.302,
+              "stdev": 17.150506937114134
+            },
+            "candidate": {
+              "n": 5,
+              "median": 480.914,
+              "min": 434.82,
+              "max": 495.094,
+              "stdev": 25.233489279130623
+            },
+            "change_pct": 9.903605757145018
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 395.0,
+              "min": 380.0,
+              "max": 426.0,
+              "stdev": 17.683325479106017
+            },
+            "candidate": {
+              "n": 5,
+              "median": 423.0,
+              "min": 388.0,
+              "max": 444.0,
+              "stdev": 22.219360926903367
+            },
+            "change_pct": 7.088607594936702
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 325.068,
+              "min": 311.575,
+              "max": 334.676,
+              "stdev": 10.98683568185126
+            },
+            "candidate": {
+              "n": 5,
+              "median": 341.447,
+              "min": 318.92,
+              "max": 372.291,
+              "stdev": 21.75890841012021
+            },
+            "change_pct": 5.0386380695731425
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              168.0
+            ],
+            "candidate": [
+              168.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              197.0
+            ],
+            "candidate": [
+              197.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              134.0
+            ],
+            "candidate": [
+              134.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 470.769,
+            "run-02.log": 438.019,
+            "run-03.log": 437.693,
+            "run-04.log": 425.914,
+            "run-05.log": 451.963
+          },
+          "candidate": {
+            "run-01.log": 460.086,
+            "run-02.log": 492.243,
+            "run-03.log": 495.588,
+            "run-04.log": 486.791,
+            "run-05.log": 435.254
+          }
+        },
+        "outside_adapter_residual_ms": {
+          "baseline": {
+            "n": 5,
+            "median": 24.432,
+            "min": 22.518,
+            "max": 27.254,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 0,
+                "residual_ms": 24.258
+              },
+              {
+                "run": "run-02.log",
+                "sample": 0,
+                "residual_ms": 25.318
+              },
+              {
+                "run": "run-03.log",
+                "sample": 0,
+                "residual_ms": 24.432
+              },
+              {
+                "run": "run-04.log",
+                "sample": 0,
+                "residual_ms": 27.254
+              },
+              {
+                "run": "run-05.log",
+                "sample": 0,
+                "residual_ms": 22.518
+              }
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 28.603,
+            "min": 25.737,
+            "max": 33.783,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 0,
+                "residual_ms": 25.835
+              },
+              {
+                "run": "run-02.log",
+                "sample": 0,
+                "residual_ms": 33.783
+              },
+              {
+                "run": "run-03.log",
+                "sample": 0,
+                "residual_ms": 28.603
+              },
+              {
+                "run": "run-04.log",
+                "sample": 0,
+                "residual_ms": 33.446
+              },
+              {
+                "run": "run-05.log",
+                "sample": 0,
+                "residual_ms": 25.737
+              }
+            ]
+          },
+          "change_pct": 17.071872953503608
+        }
+      },
+      "repeated": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 398.378,
+              "min": 346.979,
+              "max": 433.242,
+              "stdev": 20.194351809107417
+            },
+            "candidate": {
+              "n": 25,
+              "median": 420.168,
+              "min": 380.347,
+              "max": 541.533,
+              "stdev": 33.84200694418107
+            },
+            "change_pct": 5.4696795505776
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 373.175,
+              "min": 324.77,
+              "max": 408.057,
+              "stdev": 19.620152949199966
+            },
+            "candidate": {
+              "n": 25,
+              "median": 391.392,
+              "min": 346.992,
+              "max": 516.037,
+              "stdev": 31.911045849256233
+            },
+            "change_pct": 4.881623902994581
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 397.989,
+              "min": 346.593,
+              "max": 432.819,
+              "stdev": 20.189456027590243
+            },
+            "candidate": {
+              "n": 25,
+              "median": 419.761,
+              "min": 379.938,
+              "max": 541.105,
+              "stdev": 33.80271607593094
+            },
+            "change_pct": 5.47050295359921
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 355.0,
+              "min": 307.0,
+              "max": 383.0,
+              "stdev": 18.762373694889106
+            },
+            "candidate": {
+              "n": 25,
+              "median": 370.0,
+              "min": 327.0,
+              "max": 492.0,
+              "stdev": 31.0433567772559
+            },
+            "change_pct": 4.225352112676051
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 266.17,
+              "min": 243.628,
+              "max": 286.636,
+              "stdev": 11.632812195824934
+            },
+            "candidate": {
+              "n": 25,
+              "median": 288.382,
+              "min": 271.958,
+              "max": 305.706,
+              "stdev": 9.00822360734901
+            },
+            "change_pct": 8.345042641920575
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              162.0
+            ],
+            "candidate": [
+              162.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              191.0
+            ],
+            "candidate": [
+              191.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              131.0
+            ],
+            "candidate": [
+              131.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 401.403,
+            "run-02.log": 365.993,
+            "run-03.log": 406.662,
+            "run-04.log": 396.23,
+            "run-05.log": 407.778
+          },
+          "candidate": {
+            "run-01.log": 415.579,
+            "run-02.log": 425.188,
+            "run-03.log": 416.369,
+            "run-04.log": 434.622,
+            "run-05.log": 414.998
+          }
+        },
+        "outside_adapter_residual_ms": {
+          "baseline": {
+            "n": 25,
+            "median": 24.254,
+            "min": 21.743,
+            "max": 43.156,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 1,
+                "residual_ms": 24.254
+              },
+              {
+                "run": "run-01.log",
+                "sample": 2,
+                "residual_ms": 21.743
+              },
+              {
+                "run": "run-01.log",
+                "sample": 3,
+                "residual_ms": 40.085
+              },
+              {
+                "run": "run-01.log",
+                "sample": 4,
+                "residual_ms": 23.251
+              },
+              {
+                "run": "run-01.log",
+                "sample": 5,
+                "residual_ms": 23.263
+              },
+              {
+                "run": "run-02.log",
+                "sample": 1,
+                "residual_ms": 25.497
+              },
+              {
+                "run": "run-02.log",
+                "sample": 2,
+                "residual_ms": 23.938
+              },
+              {
+                "run": "run-02.log",
+                "sample": 3,
+                "residual_ms": 21.823
+              },
+              {
+                "run": "run-02.log",
+                "sample": 4,
+                "residual_ms": 36.994
+              },
+              {
+                "run": "run-02.log",
+                "sample": 5,
+                "residual_ms": 23.06
+              },
+              {
+                "run": "run-03.log",
+                "sample": 1,
+                "residual_ms": 22.16
+              },
+              {
+                "run": "run-03.log",
+                "sample": 2,
+                "residual_ms": 23.877
+              },
+              {
+                "run": "run-03.log",
+                "sample": 3,
+                "residual_ms": 25.872
+              },
+              {
+                "run": "run-03.log",
+                "sample": 4,
+                "residual_ms": 43.156
+              },
+              {
+                "run": "run-03.log",
+                "sample": 5,
+                "residual_ms": 23.713
+              },
+              {
+                "run": "run-04.log",
+                "sample": 1,
+                "residual_ms": 24.408
+              },
+              {
+                "run": "run-04.log",
+                "sample": 2,
+                "residual_ms": 24.655
+              },
+              {
+                "run": "run-04.log",
+                "sample": 3,
+                "residual_ms": 23.81
+              },
+              {
+                "run": "run-04.log",
+                "sample": 4,
+                "residual_ms": 39.507
+              },
+              {
+                "run": "run-04.log",
+                "sample": 5,
+                "residual_ms": 22.646
+              },
+              {
+                "run": "run-05.log",
+                "sample": 1,
+                "residual_ms": 27.225
+              },
+              {
+                "run": "run-05.log",
+                "sample": 2,
+                "residual_ms": 24.762
+              },
+              {
+                "run": "run-05.log",
+                "sample": 3,
+                "residual_ms": 27.289
+              },
+              {
+                "run": "run-05.log",
+                "sample": 4,
+                "residual_ms": 39.903
+              },
+              {
+                "run": "run-05.log",
+                "sample": 5,
+                "residual_ms": 23.513
+              }
+            ]
+          },
+          "candidate": {
+            "n": 25,
+            "median": 26.103,
+            "min": 23.974,
+            "max": 65.625,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 1,
+                "residual_ms": 27.568
+              },
+              {
+                "run": "run-01.log",
+                "sample": 2,
+                "residual_ms": 25.933
+              },
+              {
+                "run": "run-01.log",
+                "sample": 3,
+                "residual_ms": 26.644
+              },
+              {
+                "run": "run-01.log",
+                "sample": 4,
+                "residual_ms": 41.548
+              },
+              {
+                "run": "run-01.log",
+                "sample": 5,
+                "residual_ms": 27.432
+              },
+              {
+                "run": "run-02.log",
+                "sample": 1,
+                "residual_ms": 25.753
+              },
+              {
+                "run": "run-02.log",
+                "sample": 2,
+                "residual_ms": 25.723
+              },
+              {
+                "run": "run-02.log",
+                "sample": 3,
+                "residual_ms": 26.069
+              },
+              {
+                "run": "run-02.log",
+                "sample": 4,
+                "residual_ms": 42.125
+              },
+              {
+                "run": "run-02.log",
+                "sample": 5,
+                "residual_ms": 25.924
+              },
+              {
+                "run": "run-03.log",
+                "sample": 1,
+                "residual_ms": 24.579
+              },
+              {
+                "run": "run-03.log",
+                "sample": 2,
+                "residual_ms": 26.103
+              },
+              {
+                "run": "run-03.log",
+                "sample": 3,
+                "residual_ms": 26.675
+              },
+              {
+                "run": "run-03.log",
+                "sample": 4,
+                "residual_ms": 41.33
+              },
+              {
+                "run": "run-03.log",
+                "sample": 5,
+                "residual_ms": 23.974
+              },
+              {
+                "run": "run-04.log",
+                "sample": 1,
+                "residual_ms": 25.068
+              },
+              {
+                "run": "run-04.log",
+                "sample": 2,
+                "residual_ms": 29.365
+              },
+              {
+                "run": "run-04.log",
+                "sample": 3,
+                "residual_ms": 27.816
+              },
+              {
+                "run": "run-04.log",
+                "sample": 4,
+                "residual_ms": 65.625
+              },
+              {
+                "run": "run-04.log",
+                "sample": 5,
+                "residual_ms": 37.127
+              },
+              {
+                "run": "run-05.log",
+                "sample": 1,
+                "residual_ms": 25.861
+              },
+              {
+                "run": "run-05.log",
+                "sample": 2,
+                "residual_ms": 25.018
+              },
+              {
+                "run": "run-05.log",
+                "sample": 3,
+                "residual_ms": 25.284
+              },
+              {
+                "run": "run-05.log",
+                "sample": 4,
+                "residual_ms": 41.74
+              },
+              {
+                "run": "run-05.log",
+                "sample": 5,
+                "residual_ms": 26.097
+              }
+            ]
+          },
+          "change_pct": 7.623484786014689
+        }
+      }
+    },
+    "registry-thirtytwo-hit": {
+      "first": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 588.701,
+              "min": 563.447,
+              "max": 689.254,
+              "stdev": 49.90192904086975
+            },
+            "candidate": {
+              "n": 5,
+              "median": 640.883,
+              "min": 562.054,
+              "max": 980.615,
+              "stdev": 168.07956019189245
+            },
+            "change_pct": 8.863922432610094
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 468.761,
+              "min": 447.165,
+              "max": 570.382,
+              "stdev": 49.23195406643941
+            },
+            "candidate": {
+              "n": 5,
+              "median": 519.595,
+              "min": 445.257,
+              "max": 841.848,
+              "stdev": 160.09908769477732
+            },
+            "change_pct": 10.844332186338024
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 557.403,
+              "min": 532.26,
+              "max": 658.635,
+              "stdev": 50.07702226370893
+            },
+            "candidate": {
+              "n": 5,
+              "median": 610.155,
+              "min": 532.533,
+              "max": 948.624,
+              "stdev": 167.24169910043366
+            },
+            "change_pct": 9.463888784236897
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 376.0,
+              "min": 356.0,
+              "max": 479.0,
+              "stdev": 49.54492910480345
+            },
+            "candidate": {
+              "n": 5,
+              "median": 401.0,
+              "min": 352.0,
+              "max": 715.0,
+              "stdev": 148.84119053541596
+            },
+            "change_pct": 6.64893617021276
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 5,
+              "median": 299.436,
+              "min": 258.916,
+              "max": 305.733,
+              "stdev": 20.075724881059713
+            },
+            "candidate": {
+              "n": 5,
+              "median": 311.594,
+              "min": 262.891,
+              "max": 554.546,
+              "stdev": 118.10494727021387
+            },
+            "change_pct": 4.06030003072444
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              156.0
+            ],
+            "candidate": [
+              156.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              180.0
+            ],
+            "candidate": [
+              180.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              132.0
+            ],
+            "candidate": [
+              132.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 611.569,
+            "run-02.log": 689.254,
+            "run-03.log": 563.447,
+            "run-04.log": 588.701,
+            "run-05.log": 576.189
+          },
+          "candidate": {
+            "run-01.log": 732.006,
+            "run-02.log": 980.615,
+            "run-03.log": 640.883,
+            "run-04.log": 562.054,
+            "run-05.log": 596.374
+          }
+        },
+        "outside_adapter_residual_ms": {
+          "baseline": {
+            "n": 5,
+            "median": 85.095,
+            "min": 81.934,
+            "max": 88.642,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 0,
+                "residual_ms": 81.934
+              },
+              {
+                "run": "run-02.log",
+                "sample": 0,
+                "residual_ms": 88.253
+              },
+              {
+                "run": "run-03.log",
+                "sample": 0,
+                "residual_ms": 85.095
+              },
+              {
+                "run": "run-04.log",
+                "sample": 0,
+                "residual_ms": 88.642
+              },
+              {
+                "run": "run-05.log",
+                "sample": 0,
+                "residual_ms": 84.914
+              }
+            ]
+          },
+          "candidate": {
+            "n": 5,
+            "median": 91.507,
+            "min": 87.276,
+            "max": 106.776,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 0,
+                "residual_ms": 91.507
+              },
+              {
+                "run": "run-02.log",
+                "sample": 0,
+                "residual_ms": 106.776
+              },
+              {
+                "run": "run-03.log",
+                "sample": 0,
+                "residual_ms": 90.56
+              },
+              {
+                "run": "run-04.log",
+                "sample": 0,
+                "residual_ms": 87.276
+              },
+              {
+                "run": "run-05.log",
+                "sample": 0,
+                "residual_ms": 92.312
+              }
+            ]
+          },
+          "change_pct": 7.5351078206710165
+        }
+      },
+      "repeated": {
+        "timings": {
+          "host_command_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 483.372,
+              "min": 459.464,
+              "max": 549.326,
+              "stdev": 27.55456318307369
+            },
+            "candidate": {
+              "n": 25,
+              "median": 505.943,
+              "min": 460.398,
+              "max": 613.723,
+              "stdev": 34.25006993657093
+            },
+            "change_pct": 4.669488509884734
+          },
+          "guest_adapter_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 362.919,
+              "min": 346.467,
+              "max": 438.301,
+              "stdev": 27.164870069141383
+            },
+            "candidate": {
+              "n": 25,
+              "median": 387.809,
+              "min": 348.34,
+              "max": 490.469,
+              "stdev": 32.34250650032142
+            },
+            "change_pct": 6.858279671221412
+          },
+          "conductor_call_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 452.991,
+              "min": 429.075,
+              "max": 518.92,
+              "stdev": 27.492300820714636
+            },
+            "candidate": {
+              "n": 25,
+              "median": 475.53,
+              "min": 431.242,
+              "max": 583.196,
+              "stdev": 33.852968720138364
+            },
+            "change_pct": 4.975595541633271
+          },
+          "validation_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 275.0,
+              "min": 255.0,
+              "max": 352.0,
+              "stdev": 27.140068779082586
+            },
+            "candidate": {
+              "n": 25,
+              "median": 288.0,
+              "min": 259.0,
+              "max": 374.0,
+              "stdev": 27.088619996842464
+            },
+            "change_pct": 4.7272727272727355
+          },
+          "package_discovery_ms": {
+            "baseline": {
+              "n": 25,
+              "median": 214.174,
+              "min": 201.592,
+              "max": 241.066,
+              "stdev": 11.361004132851404
+            },
+            "candidate": {
+              "n": 25,
+              "median": 229.601,
+              "min": 208.178,
+              "max": 260.343,
+              "stdev": 12.909034233176907
+            },
+            "change_pct": 7.2030218420536585
+          }
+        },
+        "counts": {
+          "commit-assessment.PackageDiscovery.backend_calls": {
+            "baseline": [
+              154.0
+            ],
+            "candidate": [
+              154.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.link_queries": {
+            "baseline": [
+              178.0
+            ],
+            "candidate": [
+              178.0
+            ]
+          },
+          "commit-assessment.PackageDiscovery.exact_node_reads": {
+            "baseline": [
+              131.0
+            ],
+            "candidate": [
+              131.0
+            ]
+          },
+          "commit-derivation.PackageDiscovery.structural_diagnoses": {
+            "baseline": [
+              107.0
+            ],
+            "candidate": [
+              107.0
+            ]
+          },
+          "guest_commit.validation_candidates": {
+            "baseline": [
+              1.0
+            ],
+            "candidate": [
+              1.0
+            ]
+          },
+          "guest_commit.smartlink_inserted": {
+            "baseline": [
+              8.0
+            ],
+            "candidate": [
+              8.0
+            ]
+          }
+        },
+        "per_run_command_medians_ms": {
+          "baseline": {
+            "run-01.log": 480.614,
+            "run-02.log": 497.915,
+            "run-03.log": 472.006,
+            "run-04.log": 497.777,
+            "run-05.log": 474.383
+          },
+          "candidate": {
+            "run-01.log": 507.832,
+            "run-02.log": 537.63,
+            "run-03.log": 478.969,
+            "run-04.log": 503.598,
+            "run-05.log": 531.583
+          }
+        },
+        "outside_adapter_residual_ms": {
+          "baseline": {
+            "n": 25,
+            "median": 83.675,
+            "min": 80.619,
+            "max": 103.193,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 1,
+                "residual_ms": 80.619
+              },
+              {
+                "run": "run-01.log",
+                "sample": 2,
+                "residual_ms": 82.288
+              },
+              {
+                "run": "run-01.log",
+                "sample": 3,
+                "residual_ms": 82.593
+              },
+              {
+                "run": "run-01.log",
+                "sample": 4,
+                "residual_ms": 103.193
+              },
+              {
+                "run": "run-01.log",
+                "sample": 5,
+                "residual_ms": 84.38
+              },
+              {
+                "run": "run-02.log",
+                "sample": 1,
+                "residual_ms": 83.583
+              },
+              {
+                "run": "run-02.log",
+                "sample": 2,
+                "residual_ms": 81.662
+              },
+              {
+                "run": "run-02.log",
+                "sample": 3,
+                "residual_ms": 83.675
+              },
+              {
+                "run": "run-02.log",
+                "sample": 4,
+                "residual_ms": 96.688
+              },
+              {
+                "run": "run-02.log",
+                "sample": 5,
+                "residual_ms": 83.031
+              },
+              {
+                "run": "run-03.log",
+                "sample": 1,
+                "residual_ms": 84.321
+              },
+              {
+                "run": "run-03.log",
+                "sample": 2,
+                "residual_ms": 80.897
+              },
+              {
+                "run": "run-03.log",
+                "sample": 3,
+                "residual_ms": 83.808
+              },
+              {
+                "run": "run-03.log",
+                "sample": 4,
+                "residual_ms": 97.339
+              },
+              {
+                "run": "run-03.log",
+                "sample": 5,
+                "residual_ms": 80.891
+              },
+              {
+                "run": "run-04.log",
+                "sample": 1,
+                "residual_ms": 87.283
+              },
+              {
+                "run": "run-04.log",
+                "sample": 2,
+                "residual_ms": 90.012
+              },
+              {
+                "run": "run-04.log",
+                "sample": 3,
+                "residual_ms": 89.504
+              },
+              {
+                "run": "run-04.log",
+                "sample": 4,
+                "residual_ms": 100.119
+              },
+              {
+                "run": "run-04.log",
+                "sample": 5,
+                "residual_ms": 82.889
+              },
+              {
+                "run": "run-05.log",
+                "sample": 1,
+                "residual_ms": 81.548
+              },
+              {
+                "run": "run-05.log",
+                "sample": 2,
+                "residual_ms": 82.073
+              },
+              {
+                "run": "run-05.log",
+                "sample": 3,
+                "residual_ms": 83.708
+              },
+              {
+                "run": "run-05.log",
+                "sample": 4,
+                "residual_ms": 97.27
+              },
+              {
+                "run": "run-05.log",
+                "sample": 5,
+                "residual_ms": 82.092
+              }
+            ]
+          },
+          "candidate": {
+            "n": 25,
+            "median": 87.721,
+            "min": 82.0,
+            "max": 101.878,
+            "samples": [
+              {
+                "run": "run-01.log",
+                "sample": 1,
+                "residual_ms": 88.651
+              },
+              {
+                "run": "run-01.log",
+                "sample": 2,
+                "residual_ms": 89.515
+              },
+              {
+                "run": "run-01.log",
+                "sample": 3,
+                "residual_ms": 88.991
+              },
+              {
+                "run": "run-01.log",
+                "sample": 4,
+                "residual_ms": 99.739
+              },
+              {
+                "run": "run-01.log",
+                "sample": 5,
+                "residual_ms": 85.358
+              },
+              {
+                "run": "run-02.log",
+                "sample": 1,
+                "residual_ms": 92.727
+              },
+              {
+                "run": "run-02.log",
+                "sample": 2,
+                "residual_ms": 93.14
+              },
+              {
+                "run": "run-02.log",
+                "sample": 3,
+                "residual_ms": 89.495
+              },
+              {
+                "run": "run-02.log",
+                "sample": 4,
+                "residual_ms": 101.878
+              },
+              {
+                "run": "run-02.log",
+                "sample": 5,
+                "residual_ms": 86.169
+              },
+              {
+                "run": "run-03.log",
+                "sample": 1,
+                "residual_ms": 82.413
+              },
+              {
+                "run": "run-03.log",
+                "sample": 2,
+                "residual_ms": 83.628
+              },
+              {
+                "run": "run-03.log",
+                "sample": 3,
+                "residual_ms": 82.0
+              },
+              {
+                "run": "run-03.log",
+                "sample": 4,
+                "residual_ms": 96.984
+              },
+              {
+                "run": "run-03.log",
+                "sample": 5,
+                "residual_ms": 82.902
+              },
+              {
+                "run": "run-04.log",
+                "sample": 1,
+                "residual_ms": 85.25
+              },
+              {
+                "run": "run-04.log",
+                "sample": 2,
+                "residual_ms": 82.63
+              },
+              {
+                "run": "run-04.log",
+                "sample": 3,
+                "residual_ms": 87.721
+              },
+              {
+                "run": "run-04.log",
+                "sample": 4,
+                "residual_ms": 99.394
+              },
+              {
+                "run": "run-04.log",
+                "sample": 5,
+                "residual_ms": 82.934
+              },
+              {
+                "run": "run-05.log",
+                "sample": 1,
+                "residual_ms": 95.682
+              },
+              {
+                "run": "run-05.log",
+                "sample": 2,
+                "residual_ms": 86.278
+              },
+              {
+                "run": "run-05.log",
+                "sample": 3,
+                "residual_ms": 86.069
+              },
+              {
+                "run": "run-05.log",
+                "sample": 4,
+                "residual_ms": 98.151
+              },
+              {
+                "run": "run-05.log",
+                "sample": 5,
+                "residual_ms": 86.095
+              }
+            ]
+          },
+          "change_pct": 4.835374962653138
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "baseline_ms": [
+      119999,
+      94109,
+      99490
+    ],
+    "candidate_ms": [
+      75528,
+      75403,
+      76078
+    ],
+    "change_pct": -24.084832646497134
+  }
+}

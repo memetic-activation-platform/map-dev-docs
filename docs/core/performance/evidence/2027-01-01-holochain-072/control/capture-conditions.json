@@ -1,0 +1,15 @@
+{
+  "revision": "dc444645119cb8c22110e20d3ba13d72d5150894",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpu_count": 14,
+  "builds_completed_before_capture": true,
+  "shell_revision": "67264ac41f2994f25a92672b0c4e8c4f126285b1",
+  "shell_note": "Current Nix shell libraries and packing tools; original Rust 1.95 compiler selected explicitly after the 1.96 WASM link preflight failed. Source checkout flake.lock is not the selected shell.",
+  "startup_timeout_secs": 60,
+  "sha256": {
+    "happ/workdir/map_holons.dna": "9d740e7d3b5556ea0217925385caa1f2fab227cc4ca45142ee97fd45ac58b0ca",
+    "happ/workdir/map-holons.happ": "d32239f0573ff4babc4db4b9ffa4fdff9abf40469629e0f19e639b9c5d06921a",
+    "Cargo.lock": "8a003a823dc6204511df7cdc10941022c1a740609c83f0f9daea71fc5cf1339e"
+  }
+}
